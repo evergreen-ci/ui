@@ -1,6 +1,16 @@
-import { Fragment, useState } from "react";
-import { Menu, MenuGroup, MenuItem, MenuSeparator } from "@leafygreen-ui/menu";
-import { Link, To } from "react-router-dom";
+import { useState } from "react";
+import { Button, ButtonVariant } from "@via-ds/components/button";
+import {
+  Menu,
+  MenuItem,
+  MenuPopover,
+  MenuRoot,
+  MenuSection,
+  MenuSeparator,
+} from "@via-ds/components/menu";
+import { Header } from "@via-ds/components/structure";
+import { Text } from "@via-ds/components/typography";
+import { To, createPath } from "react-router-dom";
 import { Icon } from "@evg-ui/lib/components/Icon";
 import styles from "./index.module.css";
 
@@ -22,40 +32,32 @@ export interface MenuGroupType {
   menuItems: MenuItemType[];
 }
 
-interface NavDropdownItemType extends MenuItemType {
-  closeMenu: () => void;
-}
+const getItemHref = ({ href, to }: MenuItemType) => {
+  if (to === undefined) {
+    return href;
+  }
+  return typeof to === "string" ? to : createPath(to);
+};
 
-const NavDropdownItem: React.FC<NavDropdownItemType> = ({
-  closeMenu,
-  "data-testid": itemDataTestId,
-  href,
-  text,
-  to,
-  ...rest
-}) => {
-  const isInternalLink = to !== undefined;
-
-  return isInternalLink ? (
+const renderMenuItem = (menuItem: MenuItemType) => {
+  const id = menuItem["data-testid"] ?? `dropdown_${menuItem.text}`;
+  return (
     <MenuItem
-      {...rest}
-      as={Link}
-      data-testid={itemDataTestId}
-      onClick={closeMenu}
-      to={to}
+      key={id}
+      data-testid={menuItem["data-testid"]}
+      href={getItemHref(menuItem)}
+      id={id}
+      onAction={menuItem.onClick}
+      textValue={typeof menuItem.text === "string" ? menuItem.text : undefined}
     >
-      {text}
-    </MenuItem>
-  ) : (
-    <MenuItem
-      {...rest}
-      as="a"
-      data-testid={itemDataTestId}
-      // @ts-expect-error: FIXME. This comment was added by an automated script.
-      href={href}
-      onClick={closeMenu}
-    >
-      {text}
+      {menuItem.description ? (
+        <>
+          <Text slot="label">{menuItem.text}</Text>
+          <Text slot="description">{menuItem.description}</Text>
+        </>
+      ) : (
+        menuItem.text
+      )}
     </MenuItem>
   );
 };
@@ -74,47 +76,35 @@ export const NavDropdown: React.FC<NavDropdownProps> = ({
   const [openMenu, setOpenMenu] = useState(false);
 
   return (
-    <Menu
-      darkMode // This prop shouldn't be required, but otherwise MenuGroup is white
-      justify="start"
-      open={openMenu}
-      setOpen={setOpenMenu}
-      trigger={
-        <span className={styles.navDropdownTitle} data-testid={dataTestId}>
-          {title}
-          <NavDropdownMenuIcon open={openMenu} />
-        </span>
-      }
-    >
-      {menuItems.map((menuItem) => (
-        <Fragment key={`dropdown_${menuItem.text}`}>
-          {"menuItems" in menuItem ? (
-            <>
-              <MenuSeparator />
-              <MenuGroup title={menuItem.text}>
-                {menuItem.menuItems.map((m) => (
-                  <NavDropdownItem
-                    key={`dropdown_${m.text}`}
-                    closeMenu={() => {
-                      m.onClick?.(); // call if exists
-                      setOpenMenu(false);
-                    }}
-                    {...m}
-                  />
-                ))}
-              </MenuGroup>
-            </>
-          ) : (
-            <NavDropdownItem
-              closeMenu={() => {
-                menuItem.onClick?.(); // call if exists
-                setOpenMenu(false);
-              }}
-              {...menuItem}
-            />
+    <MenuRoot isOpen={openMenu} onOpenChange={setOpenMenu}>
+      <Button
+        className={styles.navDropdownTitle}
+        data-testid={dataTestId}
+        variant={ButtonVariant.Tertiary}
+      >
+        {title}
+        <NavDropdownMenuIcon open={openMenu} />
+      </Button>
+      <MenuPopover>
+        <Menu aria-label={title}>
+          {menuItems.flatMap((menuItem) =>
+            "menuItems" in menuItem
+              ? [
+                  <MenuSeparator key={`separator_${menuItem.text}`} />,
+                  <MenuSection
+                    key={`section_${menuItem.text}`}
+                    id={`section_${menuItem.text}`}
+                  >
+                    <Header>
+                      <Text slot="heading">{menuItem.text}</Text>
+                    </Header>
+                    {menuItem.menuItems.map(renderMenuItem)}
+                  </MenuSection>,
+                ]
+              : [renderMenuItem(menuItem)],
           )}
-        </Fragment>
-      ))}
-    </Menu>
+        </Menu>
+      </MenuPopover>
+    </MenuRoot>
   );
 };
