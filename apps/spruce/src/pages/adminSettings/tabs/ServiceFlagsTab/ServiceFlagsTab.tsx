@@ -3,7 +3,7 @@ import { useMutation, useQuery } from "@apollo/client/react";
 import styled from "@emotion/styled";
 import { Button, Variant as ButtonVariant } from "@leafygreen-ui/button";
 import { FormSkeleton } from "@leafygreen-ui/skeleton-loader";
-import { InlineCode } from "@leafygreen-ui/typography";
+import { InlineCode } from "@via-ds/components/typography";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { SpruceForm } from "components/SpruceForm";

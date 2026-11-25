@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { H2 } from "@leafygreen-ui/typography";
+import { H2 } from "@via-ds/components/typography";
 import { ValidateProps } from "components/SpruceForm";
 import { AdminSettingsGeneralSection } from "constants/routes";
 import { BaseTab } from "../../BaseTab";
