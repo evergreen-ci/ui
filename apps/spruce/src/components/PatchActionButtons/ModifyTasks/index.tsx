@@ -22,7 +22,7 @@ export const ModifyTasks: React.FC<ModifyTasksProps> = ({ versionId }) => {
     <>
       <MenuRoot>
         <Button data-testid="modify-tasks" isDisabled={selectedCount === 0}>
-          Modify tasks
+          Modify tasks{" "}
           {selectedCount > 0 && (
             <span className={styles.tabularNums}>({selectedCount})</span>
           )}
