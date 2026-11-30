@@ -7647,8 +7647,8 @@ export type ScheduleTasksByFilterMutation = {
     }>;
     taskErrors: Array<{
       __typename?: "TaskError";
-      taskId: string;
       reason: string;
+      taskId: string;
     }>;
   };
 };
@@ -7676,8 +7676,8 @@ export type ScheduleTasksByIdsMutation = {
     }>;
     taskErrors: Array<{
       __typename?: "TaskError";
-      taskId: string;
       reason: string;
+      taskId: string;
     }>;
   };
 };
