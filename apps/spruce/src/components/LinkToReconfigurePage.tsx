@@ -1,7 +1,7 @@
 import { Align, Justify, Tooltip } from "@leafygreen-ui/tooltip";
 import { Link } from "react-router-dom";
 import { usePatchAnalytics, useVersionAnalytics } from "analytics";
-import { DropdownItem } from "components/ButtonDropdown";
+import { DropdownItem } from "components/LegacyButtonDropdown";
 import { getPatchRoute } from "constants/routes";
 
 export const LinkToReconfigurePage: React.FC<{

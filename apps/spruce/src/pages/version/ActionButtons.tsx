@@ -1,4 +1,4 @@
-import { ButtonDropdown } from "components/ButtonDropdown";
+import { ButtonDropdown } from "components/LegacyButtonDropdown";
 import { LinkToReconfigurePage } from "components/LinkToReconfigurePage";
 import {
   AddNotification,
@@ -10,7 +10,7 @@ import {
   ScheduleUndispatchedBaseTasks,
   UnscheduleTasks,
 } from "components/PatchActionButtons";
-import SetPriority from "components/SetPriority";
+import SetPriority from "components/SetPriority/LegacySetPriority";
 import { PageButtonRow } from "components/styles";
 import { Requester } from "constants/requesters";
 
