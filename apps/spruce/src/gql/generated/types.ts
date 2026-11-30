@@ -167,6 +167,7 @@ export type AdminSettings = {
   githubCheckRun?: Maybe<GitHubCheckRunConfig>;
   githubOrgs?: Maybe<Array<Scalars["String"]["output"]>>;
   githubPRCreatorOrg?: Maybe<Scalars["String"]["output"]>;
+  githubRecoveryApp?: Maybe<GitHubRecoveryAppConfig>;
   githubWebhookSecret?: Maybe<Scalars["String"]["output"]>;
   graphite?: Maybe<GraphiteConfig>;
   hostInit?: Maybe<HostInitConfig>;
@@ -226,6 +227,7 @@ export type AdminSettingsInput = {
   githubCheckRun?: InputMaybe<GitHubCheckRunConfigInput>;
   githubOrgs?: InputMaybe<Array<Scalars["String"]["input"]>>;
   githubPRCreatorOrg?: InputMaybe<Scalars["String"]["input"]>;
+  githubRecoveryApp?: InputMaybe<GitHubRecoveryAppConfigInput>;
   githubWebhookSecret?: InputMaybe<Scalars["String"]["input"]>;
   graphite?: InputMaybe<GraphiteConfigInput>;
   hostInit?: InputMaybe<HostInitConfigInput>;
@@ -497,6 +499,7 @@ export type BucketConfigInput = {
 export type BucketsConfig = {
   __typename?: "BucketsConfig";
   credentials?: Maybe<S3Credentials>;
+  githubFileCacheBucket?: Maybe<BucketConfig>;
   internalBuckets?: Maybe<Array<Scalars["String"]["output"]>>;
   logBucket?: Maybe<BucketConfig>;
   logBucketFailedTasks?: Maybe<BucketConfig>;
@@ -512,6 +515,7 @@ export type BucketsConfig = {
 
 export type BucketsConfigInput = {
   credentials?: InputMaybe<S3CredentialsInput>;
+  githubFileCacheBucket?: InputMaybe<BucketConfigInput>;
   internalBuckets?: InputMaybe<Array<Scalars["String"]["input"]>>;
   logBucket?: InputMaybe<BucketConfigInput>;
   logBucketFailedTasks?: InputMaybe<BucketConfigInput>;
@@ -554,6 +558,16 @@ export type BuildVariantTuple = {
   __typename?: "BuildVariantTuple";
   buildVariant: Scalars["String"]["output"];
   displayName: Scalars["String"]["output"];
+};
+
+/**
+ * BulkTaskOperationResult is the result of an operation applied to a set of tasks. Tasks that could not be modified are
+ * reported in taskErrors rather than failing the whole operation.
+ */
+export type BulkTaskOperationResult = {
+  __typename?: "BulkTaskOperationResult";
+  modifiedTasks: Array<Task>;
+  taskErrors: Array<TaskError>;
 };
 
 export type CedarConfig = {
@@ -697,6 +711,7 @@ export type Cost = {
   adjustedEBSStorageCost?: Maybe<Scalars["Float"]["output"]>;
   adjustedEBSThroughputCost?: Maybe<Scalars["Float"]["output"]>;
   adjustedEC2Cost?: Maybe<Scalars["Float"]["output"]>;
+  adjustedEngFlowCost?: Maybe<Scalars["Float"]["output"]>;
   adjustedS3ArtifactPutCost?: Maybe<Scalars["Float"]["output"]>;
   adjustedS3ArtifactStorageCost?: Maybe<Scalars["Float"]["output"]>;
   adjustedS3LogPutCost?: Maybe<Scalars["Float"]["output"]>;
@@ -1036,14 +1051,6 @@ export enum ExecutionPlatform {
   Host = "HOST",
 }
 
-/**
- * ExecutionTasksFilterOptions is an input for the task.executionTasksFull field.
- * It's used to filter a display task's execution tasks.
- */
-export type ExecutionTasksFilterOptions = {
-  statuses?: InputMaybe<Array<Scalars["String"]["input"]>>;
-};
-
 export type Expansion = {
   __typename?: "Expansion";
   key: Scalars["String"]["output"];
@@ -1188,6 +1195,17 @@ export type GitHubDynamicTokenPermissionGroup = {
 export type GitHubDynamicTokenPermissionGroupInput = {
   name: Scalars["String"]["input"];
   permissions: Scalars["StringMap"]["input"];
+};
+
+export type GitHubRecoveryAppConfig = {
+  __typename?: "GitHubRecoveryAppConfig";
+  appId?: Maybe<Scalars["Int"]["output"]>;
+  privateKey?: Maybe<Scalars["String"]["output"]>;
+};
+
+export type GitHubRecoveryAppConfigInput = {
+  appId?: InputMaybe<Scalars["Int"]["input"]>;
+  privateKey?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type GitTag = {
@@ -1996,6 +2014,8 @@ export type Mutation = {
   saveSubscription: Scalars["Boolean"]["output"];
   schedulePatch: Patch;
   scheduleTasks: Array<Task>;
+  scheduleTasksByFilter: BulkTaskOperationResult;
+  scheduleTasksByIds: BulkTaskOperationResult;
   scheduleUndispatchedBaseTasks?: Maybe<Array<Task>>;
   setAnnotationMetadataLinks: Scalars["Boolean"]["output"];
   setLastRevision: SetLastRevisionPayload;
@@ -2228,6 +2248,15 @@ export type MutationSchedulePatchArgs = {
 export type MutationScheduleTasksArgs = {
   taskIds: Array<Scalars["String"]["input"]>;
   versionId: Scalars["String"]["input"];
+};
+
+export type MutationScheduleTasksByFilterArgs = {
+  filter: TaskFilterOptions;
+  versionId: Scalars["String"]["input"];
+};
+
+export type MutationScheduleTasksByIdsArgs = {
+  taskIds: Array<Scalars["String"]["input"]>;
 };
 
 export type MutationScheduleUndispatchedBaseTasksArgs = {
@@ -2764,6 +2793,7 @@ export type Project = {
   branch: Scalars["String"]["output"];
   buildBaronSettings: BuildBaronSettings;
   commitQueue: CommitQueueParams;
+  commits: ProjectCommits;
   deactivatePrevious?: Maybe<Scalars["Boolean"]["output"]>;
   debugSpawnHostsDisabled?: Maybe<Scalars["Boolean"]["output"]>;
   disabledStatsCache?: Maybe<Scalars["Boolean"]["output"]>;
@@ -2802,7 +2832,6 @@ export type Project = {
   repotrackerError?: Maybe<RepotrackerError>;
   restricted?: Maybe<Scalars["Boolean"]["output"]>;
   runEveryMainlineCommit?: Maybe<Scalars["Boolean"]["output"]>;
-  sourceCacheMode?: Maybe<SourceCacheMode>;
   spawnHostScriptPath: Scalars["String"]["output"];
   stepbackBisect?: Maybe<Scalars["Boolean"]["output"]>;
   stepbackDisabled?: Maybe<Scalars["Boolean"]["output"]>;
@@ -2815,6 +2844,11 @@ export type Project = {
   virtualTasksEnabled?: Maybe<Scalars["Boolean"]["output"]>;
   waterfallDisabled?: Maybe<Scalars["Boolean"]["output"]>;
   workstationConfig: WorkstationConfig;
+};
+
+/** Project models single repository on GitHub. */
+export type ProjectCommitsArgs = {
+  options: ProjectCommitsOptions;
 };
 
 /** Project models single repository on GitHub. */
@@ -2867,6 +2901,23 @@ export type ProjectBuildVariant = {
   displayName: Scalars["String"]["output"];
   name: Scalars["String"]["output"];
   tasks: Array<Scalars["String"]["output"]>;
+};
+
+export type ProjectCommits = {
+  __typename?: "ProjectCommits";
+  pagination: ProjectCommitsPagination;
+  versions: Array<Version>;
+};
+
+export type ProjectCommitsOptions = {
+  limit?: InputMaybe<Scalars["Int"]["input"]>;
+  maxOrder?: InputMaybe<Scalars["Int"]["input"]>;
+};
+
+export type ProjectCommitsPagination = {
+  __typename?: "ProjectCommitsPagination";
+  hasNextPage: Scalars["Boolean"]["output"];
+  nextPageOrder: Scalars["Int"]["output"];
 };
 
 export type ProjectCreationConfig = {
@@ -2957,7 +3008,6 @@ export type ProjectInput = {
   repotrackerDisabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   restricted?: InputMaybe<Scalars["Boolean"]["input"]>;
   runEveryMainlineCommit?: InputMaybe<Scalars["Boolean"]["input"]>;
-  sourceCacheMode?: InputMaybe<SourceCacheMode>;
   spawnHostScriptPath?: InputMaybe<Scalars["String"]["input"]>;
   stepbackBisect?: InputMaybe<Scalars["Boolean"]["input"]>;
   stepbackDisabled?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -3466,7 +3516,6 @@ export type RepoRef = {
   repotrackerDisabled: Scalars["Boolean"]["output"];
   restricted: Scalars["Boolean"]["output"];
   runEveryMainlineCommit: Scalars["Boolean"]["output"];
-  sourceCacheMode?: Maybe<SourceCacheMode>;
   spawnHostScriptPath: Scalars["String"]["output"];
   stepbackBisect?: Maybe<Scalars["Boolean"]["output"]>;
   stepbackDisabled: Scalars["Boolean"]["output"];
@@ -3519,7 +3568,6 @@ export type RepoRefInput = {
   repotrackerDisabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   restricted?: InputMaybe<Scalars["Boolean"]["input"]>;
   runEveryMainlineCommit?: InputMaybe<Scalars["Boolean"]["input"]>;
-  sourceCacheMode?: InputMaybe<SourceCacheMode>;
   spawnHostScriptPath?: InputMaybe<Scalars["String"]["input"]>;
   stepbackBisect?: InputMaybe<Scalars["Boolean"]["input"]>;
   stepbackDisabled?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -3788,6 +3836,7 @@ export type SchedulerConfig = {
   expectedRuntimeFactor?: Maybe<Scalars["Int"]["output"]>;
   futureHostFraction?: Maybe<Scalars["Float"]["output"]>;
   generateTaskFactor?: Maybe<Scalars["Int"]["output"]>;
+  gitTagFactor?: Maybe<Scalars["Int"]["output"]>;
   groupVersions: Scalars["Boolean"]["output"];
   hostAllocator?: Maybe<HostAllocatorVersion>;
   hostAllocatorFeedbackRule?: Maybe<FeedbackRule>;
@@ -3813,6 +3862,7 @@ export type SchedulerConfigInput = {
   expectedRuntimeFactor: Scalars["Int"]["input"];
   futureHostFraction: Scalars["Float"]["input"];
   generateTaskFactor: Scalars["Int"]["input"];
+  gitTagFactor: Scalars["Int"]["input"];
   groupVersions: Scalars["Boolean"]["input"];
   hostAllocator: HostAllocatorVersion;
   hostAllocatorFeedbackRule: FeedbackRule;
@@ -3970,17 +4020,6 @@ export type Source = {
   requester: Scalars["String"]["output"];
   time: Scalars["Time"]["output"];
 };
-
-/**
- * SourceCacheMode controls whether a project's tasks may use the git source cache.
- * OFF disables it, ALL enables it for every build, and WATERFALL enables it only
- * for mainline (waterfall/commit) builds.
- */
-export enum SourceCacheMode {
-  All = "ALL",
-  Off = "OFF",
-  Waterfall = "WATERFALL",
-}
 
 export type SpawnHostConfig = {
   __typename?: "SpawnHostConfig";
@@ -4264,11 +4303,6 @@ export type Task = {
 };
 
 /** Task models a task, the simplest unit of execution for Evergreen. */
-export type TaskExecutionTasksFullArgs = {
-  options?: InputMaybe<ExecutionTasksFilterOptions>;
-};
-
-/** Task models a task, the simplest unit of execution for Evergreen. */
 export type TaskPrevTaskCompletedArgs = {
   prevTaskOptions?: InputMaybe<PrevTaskOptions>;
 };
@@ -4333,6 +4367,12 @@ export type TaskEndDetail = {
   type: Scalars["String"]["output"];
 };
 
+export type TaskError = {
+  __typename?: "TaskError";
+  reason: Scalars["String"]["output"];
+  taskId: Scalars["String"]["output"];
+};
+
 export type TaskEventLogData = {
   __typename?: "TaskEventLogData";
   blockedOn?: Maybe<Scalars["String"]["output"]>;
@@ -4381,13 +4421,16 @@ export type TaskFiles = {
 /** TaskFilterOptions defines the parameters that are used when fetching tasks from a Version. */
 export type TaskFilterOptions = {
   baseStatuses?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  excludeTaskIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
   includeNeverActivatedTasks?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit?: InputMaybe<Scalars["Int"]["input"]>;
   page?: InputMaybe<Scalars["Int"]["input"]>;
   sorts?: InputMaybe<Array<SortOrder>>;
   statuses?: InputMaybe<Array<Scalars["String"]["input"]>>;
   taskName?: InputMaybe<Scalars["String"]["input"]>;
+  taskTags?: InputMaybe<Array<Scalars["String"]["input"]>>;
   variant?: InputMaybe<Scalars["String"]["input"]>;
+  variantTags?: InputMaybe<Array<Scalars["String"]["input"]>>;
 };
 
 export type TaskHistory = {
@@ -4922,6 +4965,7 @@ export type UpdateVolumeInput = {
 
 export type UpstreamProject = {
   __typename?: "UpstreamProject";
+  baseVersion?: Maybe<Version>;
   owner: Scalars["String"]["output"];
   project: Scalars["String"]["output"];
   repo: Scalars["String"]["output"];
@@ -5199,6 +5243,8 @@ export type WaterfallOptions = {
   limit?: InputMaybe<Scalars["Int"]["input"]>;
   /** Return versions with an order lower than maxOrder. Used for paginating forward. */
   maxOrder?: InputMaybe<Scalars["Int"]["input"]>;
+  /** Max active versions to return to the client, between 1 and 300. Mostly used to allow smaller tests. */
+  maxVersions?: InputMaybe<Scalars["Int"]["input"]>;
   /** Return versions with an order greater than minOrder. Used for paginating backward. */
   minOrder?: InputMaybe<Scalars["Int"]["input"]>;
   omitInactiveBuilds?: InputMaybe<Scalars["Boolean"]["input"]>;
@@ -5603,7 +5649,6 @@ export type ProjectGeneralSettingsFragment = {
   repo: string;
   repotrackerDisabled?: boolean | null;
   runEveryMainlineCommit?: boolean | null;
-  sourceCacheMode?: SourceCacheMode | null;
   spawnHostScriptPath: string;
   stepbackBisect?: boolean | null;
   stepbackDisabled?: boolean | null;
@@ -5628,7 +5673,6 @@ export type RepoGeneralSettingsFragment = {
   repo: string;
   repotrackerDisabled: boolean;
   runEveryMainlineCommit: boolean;
-  sourceCacheMode?: SourceCacheMode | null;
   spawnHostScriptPath: string;
   stepbackBisect?: boolean | null;
   stepbackDisabled: boolean;
@@ -5809,7 +5853,6 @@ export type ProjectSettingsFieldsFragment = {
     repo: string;
     repotrackerDisabled?: boolean | null;
     runEveryMainlineCommit?: boolean | null;
-    sourceCacheMode?: SourceCacheMode | null;
     spawnHostScriptPath: string;
     stepbackBisect?: boolean | null;
     stepbackDisabled?: boolean | null;
@@ -6032,7 +6075,6 @@ export type RepoSettingsFieldsFragment = {
     repo: string;
     repotrackerDisabled: boolean;
     runEveryMainlineCommit: boolean;
-    sourceCacheMode?: SourceCacheMode | null;
     spawnHostScriptPath: string;
     stepbackBisect?: boolean | null;
     stepbackDisabled: boolean;
@@ -6450,7 +6492,6 @@ export type ProjectEventSettingsFragment = {
     repo: string;
     repotrackerDisabled?: boolean | null;
     runEveryMainlineCommit?: boolean | null;
-    sourceCacheMode?: SourceCacheMode | null;
     spawnHostScriptPath: string;
     stepbackBisect?: boolean | null;
     stepbackDisabled?: boolean | null;
@@ -6808,6 +6849,47 @@ export type UpstreamProjectFragment = {
     revision: string;
     triggerID: string;
     triggerType: string;
+    task?: {
+      __typename?: "Task";
+      id: string;
+      displayName: string;
+      execution: number;
+    } | null;
+    version?: { __typename?: "Version"; id: string } | null;
+  } | null;
+};
+
+export type UpstreamProjectHashFragment = {
+  __typename?: "Version";
+  id: string;
+  upstreamProject?: { __typename?: "UpstreamProject"; revision: string } | null;
+};
+
+export type VersionTriggerInfoFragment = {
+  __typename?: "Version";
+  id: string;
+  upstreamProject?: {
+    __typename?: "UpstreamProject";
+    owner: string;
+    project: string;
+    repo: string;
+    revision: string;
+    triggerID: string;
+    triggerType: string;
+    baseVersion?: {
+      __typename?: "Version";
+      id: string;
+      createTime: Date;
+      message: string;
+      revision: string;
+      projectMetadata?: {
+        __typename?: "Project";
+        id: string;
+        owner: string;
+        repo: string;
+      } | null;
+      user: { __typename?: "User"; id: string; displayName?: string | null };
+    } | null;
     task?: {
       __typename?: "Task";
       id: string;
@@ -7397,6 +7479,7 @@ export type SaveAdminSettingsMutation = {
       expectedRuntimeFactor?: number | null;
       futureHostFraction?: number | null;
       generateTaskFactor?: number | null;
+      gitTagFactor?: number | null;
       groupVersions: boolean;
       hostAllocator?: HostAllocatorVersion | null;
       hostAllocatorFeedbackRule?: FeedbackRule | null;
@@ -7937,6 +8020,11 @@ export type AdminSettingsQuery = {
         key?: string | null;
         secret?: string | null;
       } | null;
+      githubFileCacheBucket?: {
+        __typename?: "BucketConfig";
+        name?: string | null;
+        roleARN?: string | null;
+      } | null;
       logBucket?: {
         __typename?: "BucketConfig";
         expirationDays?: number | null;
@@ -8034,6 +8122,11 @@ export type AdminSettingsQuery = {
     githubCheckRun?: {
       __typename?: "GitHubCheckRunConfig";
       checkRunLimit?: number | null;
+    } | null;
+    githubRecoveryApp?: {
+      __typename?: "GitHubRecoveryAppConfig";
+      appId?: number | null;
+      privateKey?: string | null;
     } | null;
     graphite?: {
       __typename?: "GraphiteConfig";
@@ -8199,6 +8292,7 @@ export type AdminSettingsQuery = {
       expectedRuntimeFactor?: number | null;
       futureHostFraction?: number | null;
       generateTaskFactor?: number | null;
+      gitTagFactor?: number | null;
       groupVersions: boolean;
       hostAllocator?: HostAllocatorVersion | null;
       hostAllocatorFeedbackRule?: FeedbackRule | null;
@@ -9262,6 +9356,40 @@ export type MainlineCommitsForHistoryQuery = {
           displayName?: string | null;
           userId: string;
         };
+        upstreamProject?: {
+          __typename?: "UpstreamProject";
+          owner: string;
+          project: string;
+          repo: string;
+          revision: string;
+          triggerID: string;
+          triggerType: string;
+          baseVersion?: {
+            __typename?: "Version";
+            id: string;
+            createTime: Date;
+            message: string;
+            revision: string;
+            projectMetadata?: {
+              __typename?: "Project";
+              id: string;
+              owner: string;
+              repo: string;
+            } | null;
+            user: {
+              __typename?: "User";
+              id: string;
+              displayName?: string | null;
+            };
+          } | null;
+          task?: {
+            __typename?: "Task";
+            id: string;
+            displayName: string;
+            execution: number;
+          } | null;
+          version?: { __typename?: "Version"; id: string } | null;
+        } | null;
       }> | null;
       version?: {
         __typename?: "Version";
@@ -9300,6 +9428,24 @@ export type MainlineCommitsForHistoryQuery = {
           revision: string;
           triggerID: string;
           triggerType: string;
+          baseVersion?: {
+            __typename?: "Version";
+            id: string;
+            createTime: Date;
+            message: string;
+            revision: string;
+            projectMetadata?: {
+              __typename?: "Project";
+              id: string;
+              owner: string;
+              repo: string;
+            } | null;
+            user: {
+              __typename?: "User";
+              id: string;
+              displayName?: string | null;
+            };
+          } | null;
           task?: {
             __typename?: "Task";
             id: string;
@@ -9613,7 +9759,6 @@ export type ProjectEventLogsQuery = {
           repo: string;
           repotrackerDisabled?: boolean | null;
           runEveryMainlineCommit?: boolean | null;
-          sourceCacheMode?: SourceCacheMode | null;
           spawnHostScriptPath: string;
           stepbackBisect?: boolean | null;
           stepbackDisabled?: boolean | null;
@@ -9850,7 +9995,6 @@ export type ProjectEventLogsQuery = {
           repo: string;
           repotrackerDisabled?: boolean | null;
           runEveryMainlineCommit?: boolean | null;
-          sourceCacheMode?: SourceCacheMode | null;
           spawnHostScriptPath: string;
           stepbackBisect?: boolean | null;
           stepbackDisabled?: boolean | null;
@@ -10152,7 +10296,6 @@ export type ProjectSettingsQuery = {
       repo: string;
       repotrackerDisabled?: boolean | null;
       runEveryMainlineCommit?: boolean | null;
-      sourceCacheMode?: SourceCacheMode | null;
       spawnHostScriptPath: string;
       stepbackBisect?: boolean | null;
       stepbackDisabled?: boolean | null;
@@ -10437,7 +10580,6 @@ export type RepoEventLogsQuery = {
           repo: string;
           repotrackerDisabled?: boolean | null;
           runEveryMainlineCommit?: boolean | null;
-          sourceCacheMode?: SourceCacheMode | null;
           spawnHostScriptPath: string;
           stepbackBisect?: boolean | null;
           stepbackDisabled?: boolean | null;
@@ -10674,7 +10816,6 @@ export type RepoEventLogsQuery = {
           repo: string;
           repotrackerDisabled?: boolean | null;
           runEveryMainlineCommit?: boolean | null;
-          sourceCacheMode?: SourceCacheMode | null;
           spawnHostScriptPath: string;
           stepbackBisect?: boolean | null;
           stepbackDisabled?: boolean | null;
@@ -10917,7 +11058,6 @@ export type RepoSettingsQuery = {
       repo: string;
       repotrackerDisabled: boolean;
       runEveryMainlineCommit: boolean;
-      sourceCacheMode?: SourceCacheMode | null;
       spawnHostScriptPath: string;
       stepbackBisect?: boolean | null;
       stepbackDisabled: boolean;
@@ -11510,7 +11650,48 @@ export type TaskHistoryQuery = {
         __typename?: "Version";
         id: string;
         message: string;
+        revision: string;
+        projectMetadata?: {
+          __typename?: "Project";
+          id: string;
+          owner: string;
+          repo: string;
+        } | null;
         user: { __typename?: "User"; id: string; displayName?: string | null };
+        upstreamProject?: {
+          __typename?: "UpstreamProject";
+          owner: string;
+          project: string;
+          repo: string;
+          revision: string;
+          triggerID: string;
+          triggerType: string;
+          baseVersion?: {
+            __typename?: "Version";
+            id: string;
+            createTime: Date;
+            message: string;
+            revision: string;
+            projectMetadata?: {
+              __typename?: "Project";
+              id: string;
+              owner: string;
+              repo: string;
+            } | null;
+            user: {
+              __typename?: "User";
+              id: string;
+              displayName?: string | null;
+            };
+          } | null;
+          task?: {
+            __typename?: "Task";
+            id: string;
+            displayName: string;
+            execution: number;
+          } | null;
+          version?: { __typename?: "Version"; id: string } | null;
+        } | null;
       };
     }>;
   };
@@ -11935,7 +12116,15 @@ export type TaskQuery = {
       revision?: string | null;
       status: string;
       timeTaken?: number | null;
-      versionMetadata: { __typename?: "Version"; id: string; revision: string };
+      versionMetadata: {
+        __typename?: "Version";
+        id: string;
+        revision: string;
+        upstreamProject?: {
+          __typename?: "UpstreamProject";
+          revision: string;
+        } | null;
+      };
     } | null;
     dependsOn?: Array<{
       __typename?: "Dependency";
@@ -12003,6 +12192,7 @@ export type TaskQuery = {
     project?: {
       __typename?: "Project";
       id: string;
+      enabled?: boolean | null;
       identifier: string;
       owner: string;
       repo: string;
@@ -12024,6 +12214,7 @@ export type TaskQuery = {
       adjustedEBSStorageCost?: number | null;
       adjustedEBSThroughputCost?: number | null;
       adjustedEC2Cost?: number | null;
+      adjustedEngFlowCost?: number | null;
       adjustedS3ArtifactPutCost?: number | null;
       adjustedS3ArtifactStorageCost?: number | null;
       adjustedS3LogPutCost?: number | null;
@@ -12047,6 +12238,10 @@ export type TaskQuery = {
         displayName?: string | null;
         userId: string;
       };
+      upstreamProject?: {
+        __typename?: "UpstreamProject";
+        revision: string;
+      } | null;
     };
   } | null;
 };
@@ -12355,32 +12550,6 @@ export type UserQuery = {
   };
 };
 
-export type VersionBasedOnQueryVariables = Exact<{
-  versionId: Scalars["String"]["input"];
-}>;
-
-export type VersionBasedOnQuery = {
-  __typename?: "Query";
-  version: {
-    __typename?: "Version";
-    id: string;
-    repotrackerBaseVersion?: {
-      __typename?: "Version";
-      id: string;
-      createTime: Date;
-      message: string;
-      revision: string;
-      projectMetadata?: {
-        __typename?: "Project";
-        id: string;
-        owner: string;
-        repo: string;
-      } | null;
-      user: { __typename?: "User"; id: string; displayName?: string | null };
-    } | null;
-  };
-};
-
 export type VersionQuarantinedTasksQueryVariables = Exact<{
   versionId: Scalars["String"]["input"];
 }>;
@@ -12408,6 +12577,7 @@ export type VersionQuarantinedTasksQuery = {
 export type VersionTaskDurationsQueryVariables = Exact<{
   versionId: Scalars["String"]["input"];
   taskFilterOptions: TaskFilterOptions;
+  includeNeverActivatedTasks?: InputMaybe<Scalars["Boolean"]["input"]>;
 }>;
 
 export type VersionTaskDurationsQuery = {
@@ -12416,6 +12586,7 @@ export type VersionTaskDurationsQuery = {
     __typename?: "Version";
     id: string;
     isPatch: boolean;
+    taskCount?: number | null;
     childVersions?: Array<{
       __typename?: "Version";
       id: string;
@@ -12476,6 +12647,7 @@ export type VersionTaskDurationsQuery = {
 export type VersionTasksQueryVariables = Exact<{
   versionId: Scalars["String"]["input"];
   taskFilterOptions: TaskFilterOptions;
+  includeNeverActivatedTasks?: InputMaybe<Scalars["Boolean"]["input"]>;
 }>;
 
 export type VersionTasksQuery = {
@@ -12484,6 +12656,7 @@ export type VersionTasksQuery = {
     __typename?: "Version";
     id: string;
     isPatch: boolean;
+    taskCount?: number | null;
     tasks: {
       __typename?: "VersionTasks";
       count: number;
@@ -12583,7 +12756,6 @@ export type VersionUpstreamProjectQuery = {
 
 export type VersionQueryVariables = Exact<{
   id: Scalars["String"]["input"];
-  includeNeverActivatedTasks?: InputMaybe<Scalars["Boolean"]["input"]>;
 }>;
 
 export type VersionQuery = {
@@ -12605,7 +12777,6 @@ export type VersionQuery = {
     revision: string;
     startTime?: Date | null;
     status: string;
-    taskCount?: number | null;
     warnings: Array<string>;
     baseVersion?: { __typename?: "Version"; id: string } | null;
     childVersions?: Array<{
@@ -12631,6 +12802,7 @@ export type VersionQuery = {
       adjustedEBSStorageCost?: number | null;
       adjustedEBSThroughputCost?: number | null;
       adjustedEC2Cost?: number | null;
+      adjustedEngFlowCost?: number | null;
       adjustedS3ArtifactPutCost?: number | null;
       adjustedS3ArtifactStorageCost?: number | null;
       adjustedS3LogPutCost?: number | null;
@@ -12679,11 +12851,16 @@ export type VersionQuery = {
       __typename?: "Version";
       id: string;
       revision: string;
+      upstreamProject?: {
+        __typename?: "UpstreamProject";
+        revision: string;
+      } | null;
     } | null;
     projectMetadata?: {
       __typename?: "Project";
       id: string;
       branch: string;
+      enabled?: boolean | null;
       identifier: string;
       owner: string;
       repo: string;
@@ -12786,6 +12963,12 @@ export type WaterfallQuery = {
       requester: string;
       revision: string;
       gitTags?: Array<{ __typename?: "GitTag"; tag: string }> | null;
+      projectMetadata?: {
+        __typename?: "Project";
+        id: string;
+        owner: string;
+        repo: string;
+      } | null;
       user: {
         __typename?: "User";
         displayName?: string | null;
@@ -12805,6 +12988,40 @@ export type WaterfallQuery = {
           execution: number;
         }>;
       }> | null;
+      upstreamProject?: {
+        __typename?: "UpstreamProject";
+        owner: string;
+        project: string;
+        repo: string;
+        revision: string;
+        triggerID: string;
+        triggerType: string;
+        baseVersion?: {
+          __typename?: "Version";
+          id: string;
+          createTime: Date;
+          message: string;
+          revision: string;
+          projectMetadata?: {
+            __typename?: "Project";
+            id: string;
+            owner: string;
+            repo: string;
+          } | null;
+          user: {
+            __typename?: "User";
+            id: string;
+            displayName?: string | null;
+          };
+        } | null;
+        task?: {
+          __typename?: "Task";
+          id: string;
+          displayName: string;
+          execution: number;
+        } | null;
+        version?: { __typename?: "Version"; id: string } | null;
+      } | null;
     }>;
   };
 };

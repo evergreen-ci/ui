@@ -1,8 +1,9 @@
 import { gql } from "@apollo/client";
 import { UPSTREAM_PROJECT } from "../fragments/upstreamProject";
+import { UPSTREAM_PROJECT_HASH } from "../fragments/upstreamProjectHash";
 
 export const VERSION = gql`
-  query Version($id: String!, $includeNeverActivatedTasks: Boolean) {
+  query Version($id: String!) {
     version(versionId: $id) {
       ...UpstreamProject
       id
@@ -31,6 +32,7 @@ export const VERSION = gql`
         adjustedEBSStorageCost
         adjustedEBSThroughputCost
         adjustedEC2Cost
+        adjustedEngFlowCost
         adjustedS3ArtifactPutCost
         adjustedS3ArtifactStorageCost
         adjustedS3LogPutCost
@@ -80,12 +82,14 @@ export const VERSION = gql`
         patchNumber
       }
       previousVersion {
+        ...UpstreamProjectHash
         id
         revision
       }
       projectMetadata {
         id
         branch
+        enabled
         identifier
         owner
         repo
@@ -99,9 +103,6 @@ export const VERSION = gql`
       revision
       startTime
       status
-      taskCount(
-        options: { includeNeverActivatedTasks: $includeNeverActivatedTasks }
-      )
       user {
         displayName
         userId: id
@@ -114,4 +115,5 @@ export const VERSION = gql`
     }
   }
   ${UPSTREAM_PROJECT}
+  ${UPSTREAM_PROJECT_HASH}
 `;

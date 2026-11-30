@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@apollo/client/react";
-import Cookies from "js-cookie";
 import { useParams } from "react-router-dom";
-import { useErrorToast, useQueryParam } from "@evg-ui/lib/hooks";
+import { useErrorToast } from "@evg-ui/lib/hooks";
 import { shortenGithash } from "@evg-ui/lib/utils/string";
 import { TTLInfo } from "components/404/TTLInfo";
 import { ErrorBanner, ProjectBanner, WarningBanner } from "components/Banners";
@@ -15,14 +14,12 @@ import {
   PageSider,
   PageWrapper,
 } from "components/styles";
-import { INCLUDE_NEVER_ACTIVATED_TASKS } from "constants/cookies";
 import { slugs } from "constants/routes";
 import { VersionQuery, VersionQueryVariables } from "gql/generated/types";
 import { VERSION } from "gql/queries";
 import { usePolling, useSpruceConfig } from "hooks";
 import { PageDoesNotExist } from "pages/NotFound";
-import { PatchTasksQueryParams } from "types/task";
-import { githubPRLinkify, jiraLinkify } from "utils/string";
+import { getDisplayRevision, githubPRLinkify, jiraLinkify } from "utils/string";
 import { ActionButtons } from "./version/ActionButtons";
 import VersionPageBreadcrumbs from "./version/Breadcrumbs";
 import BuildVariantCard from "./version/BuildVariantCard";
@@ -30,14 +27,11 @@ import { IgnoredBanner } from "./version/IgnoredBanner";
 import { Metadata } from "./version/Metadata";
 import { NameChangeModal } from "./version/NameChangeModal";
 import VersionTabs from "./version/Tabs";
+import { TaskSelectionProvider } from "./version/TaskSelection";
 
 export const VersionPage: React.FC = () => {
   const spruceConfig = useSpruceConfig();
   const { [slugs.versionId]: versionId = "" } = useParams();
-  const [includeNeverActivatedTasks] = useQueryParam<boolean | undefined>(
-    PatchTasksQueryParams.IncludeNeverActivatedTasks,
-    Cookies.get(INCLUDE_NEVER_ACTIVATED_TASKS) === "true",
-  );
   const {
     data: versionData,
     error,
@@ -46,7 +40,7 @@ export const VersionPage: React.FC = () => {
     startPolling,
     stopPolling,
   } = useQuery<VersionQuery, VersionQueryVariables>(VERSION, {
-    variables: { id: versionId, includeNeverActivatedTasks },
+    variables: { id: versionId },
     fetchPolicy: "cache-and-network",
   });
   useErrorToast(error, "There was an error loading the version");
@@ -99,10 +93,13 @@ export const VersionPage: React.FC = () => {
     requester,
     revision,
     status,
+    upstreamProject,
     warnings,
   } = version || {};
   const { patchNumber } = patch || {};
-  const versionText = shortenGithash(revision || versionId);
+  const versionText = shortenGithash(
+    revision ? getDisplayRevision({ revision, upstreamProject }) : versionId,
+  );
   const pageTitle = isPatch
     ? `Patch - ${patchNumber}`
     : `Version - ${versionText}`;
@@ -125,33 +122,38 @@ export const VersionPage: React.FC = () => {
           versionMetadata={version}
         />
       )}
-      <PageTitle
-        badge={<PatchStatusBadge status={status} />}
-        buttons={
-          <ActionButtons
-            activeTaskIds={activeTaskIds}
-            isPatch={!!isPatch}
-            requester={requester}
-            versionId={versionId}
-          />
-        }
-        loading={false}
-        pageTitle={pageTitle}
-        title={linkifiedMessage || `Version ${order}`}
-      >
-        {isPatch && (
-          <NameChangeModal originalPatchName={message} patchId={versionId} />
-        )}
-      </PageTitle>
-      <PageLayout hasSider>
-        <PageSider>
-          <Metadata version={version} />
-          <BuildVariantCard versionId={versionId} />
-        </PageSider>
-        <PageContent>
-          <VersionTabs setActiveTaskIds={setActiveTaskIds} version={version} />
-        </PageContent>
-      </PageLayout>
+      <TaskSelectionProvider versionId={versionId}>
+        <PageTitle
+          badge={<PatchStatusBadge status={status} />}
+          buttons={
+            <ActionButtons
+              activeTaskIds={activeTaskIds}
+              isPatch={!!isPatch}
+              requester={requester}
+              versionId={versionId}
+            />
+          }
+          loading={false}
+          pageTitle={pageTitle}
+          title={linkifiedMessage || `Version ${order}`}
+        >
+          {isPatch && (
+            <NameChangeModal originalPatchName={message} patchId={versionId} />
+          )}
+        </PageTitle>
+        <PageLayout hasSider>
+          <PageSider>
+            <Metadata version={version} />
+            <BuildVariantCard versionId={versionId} />
+          </PageSider>
+          <PageContent>
+            <VersionTabs
+              setActiveTaskIds={setActiveTaskIds}
+              version={version}
+            />
+          </PageContent>
+        </PageLayout>
+      </TaskSelectionProvider>
     </PageWrapper>
   );
 };

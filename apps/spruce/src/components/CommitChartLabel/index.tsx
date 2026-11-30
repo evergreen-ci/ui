@@ -1,39 +1,35 @@
 import { Body } from "@leafygreen-ui/typography";
-import { StyledRouterLink } from "@evg-ui/lib/components/styles";
-import { BasedOnVersion } from "components/BasedOnVersion";
-import { CommitDescription } from "components/CommitDescription";
+import { Unpacked } from "@evg-ui/lib/types/utils";
+import {
+  BasedOnVersion,
+  CommitDescription,
+  TriggeredBy,
+} from "components/CommitLabel";
+import { MainlineCommitsForHistoryMainlineCommitsVersionsRolledUpVersions } from "components/HistoryTable/types";
 import { RevisionLink } from "components/RevisionLink";
-import { getTriggerRoute, getVersionRoute } from "constants/routes";
-import { GitTag, UpstreamProjectFragment } from "gql/generated/types";
+import { getVersionRoute } from "constants/routes";
 import { useDateFormat } from "hooks";
+import { getDisplayRevision } from "utils/string";
 import styles from "./index.module.css";
 
+type Commit =
+  Unpacked<MainlineCommitsForHistoryMainlineCommitsVersionsRolledUpVersions>;
+
 interface Props {
-  githash: string;
-  gitTags?: GitTag[] | null;
-  createTime: Date;
-  author: string;
-  message: string;
-  versionId: string;
   onClickGithash?: () => void;
   onClickJiraTicket?: () => void;
   onClickUpstreamProject?: () => void;
-  upstreamProject?: UpstreamProjectFragment["upstreamProject"];
+  version: Commit;
 }
 
 const CommitChartLabel: React.FC<Props> = ({
-  author,
-  createTime,
-  gitTags,
-  githash,
-  message,
   onClickGithash = () => {},
   onClickJiraTicket = () => {},
   onClickUpstreamProject = () => {},
-  upstreamProject,
-  versionId,
+  version,
 }) => {
   const getDateCopy = useDateFormat();
+  const { createTime, gitTags, id, message, upstreamProject, user } = version;
   const createDate = new Date(createTime);
 
   return (
@@ -47,30 +43,20 @@ const CommitChartLabel: React.FC<Props> = ({
         <RevisionLink
           data-testid="githash-link"
           onClick={onClickGithash}
-          revision={githash}
-          to={getVersionRoute(versionId)}
+          revision={getDisplayRevision(version)}
+          to={getVersionRoute(id)}
         />
-        {upstreamProject && (
-          <Body className={styles.labelText}>
-            Module:{" "}
-            <StyledRouterLink
-              onClick={onClickUpstreamProject}
-              to={getTriggerRoute({
-                triggerType: upstreamProject.triggerType,
-                upstreamTask: upstreamProject.task,
-                upstreamVersion: upstreamProject.version,
-                upstreamRevision: upstreamProject.revision,
-                upstreamOwner: upstreamProject.owner,
-                upstreamRepo: upstreamProject.repo,
-              })}
-            >
-              {upstreamProject.project}
-            </StyledRouterLink>
-          </Body>
-        )}
+        <BasedOnVersion
+          baseVersion={upstreamProject?.baseVersion}
+          showSeparator
+        />
       </div>
+      <TriggeredBy
+        onClick={onClickUpstreamProject}
+        upstreamProject={upstreamProject}
+      />
       <CommitDescription
-        author={author}
+        author={user.displayName ?? user.userId}
         className={styles.labelText}
         inline
         lineClamp={upstreamProject ? 2 : 3}
@@ -79,7 +65,6 @@ const CommitChartLabel: React.FC<Props> = ({
         onJiraLinkClick={onClickJiraTicket}
         title={message}
       />
-      <BasedOnVersion isTrigger={!!upstreamProject} versionId={versionId} />
       {gitTags && (
         <Body className={styles.labelText}>
           Git Tags: {gitTags.map((g) => g.tag).join(", ")}

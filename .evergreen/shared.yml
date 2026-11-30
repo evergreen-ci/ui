@@ -44,6 +44,7 @@ functions:
 
   run-make-background:
     command: subprocess.exec
+    retry_on_failure: true
     params:
       working_dir: ui/evergreen
       binary: make
@@ -113,8 +114,9 @@ functions:
             ${decompress} mongodb-tools.tgz
             mv ./mongodb-*/bin/* .
 
-  setup-node:
+  setup-pnpm-and-node:
     - command: subprocess.exec
+      retry_on_failure: true
       params:
         binary: bash
         args:
@@ -131,13 +133,9 @@ functions:
           - |
             ${PREPARE_SHELL}
 
-            # Download Node.js directly from official releases (with retries).
-            curl --output nodejs.tar.xz --fail --retry 5 --retry-delay 10 "https://nodejs.org/dist/v${node_version}/node-v${node_version}-linux-x64.tar.xz"
-            tar xf nodejs.tar.xz
-            mv "node-v${node_version}-linux-x64" "$NODE_HOME"
-
-            # Enable pnpm via corepack (uses packageManager field in package.json).
-            corepack enable pnpm
+            { curl -fsSL https://get.pnpm.io/ -o /tmp/pnpm-install.sh \
+            || curl -fsSL https://github.com/pnpm/get.pnpm.io/releases/latest/download/install.sh -o /tmp/pnpm-install.sh; } \
+            && sh /tmp/pnpm-install.sh
 
   symlink:
     command: subprocess.exec
@@ -187,9 +185,20 @@ functions:
           # Install Chromium browser to use with Playwright tests.
           pnpm exec playwright install chromium
 
-          # Allow spec filtering for an intentional patch.
-          if [[ "${playwright_spec}" != "" ]]; then
+          task_name_value="${task_name}"
+          playwright_shard=""
+          if [[ "$task_name_value" == *e2e_spruce_[1-4]* ]]; then
+            playwright_shard="$(sed -E 's/.*e2e_spruce_([1-4]).*/\1/' <<< "$task_name_value")/4"
+          fi
+
+          # Allow spec filtering for an intentional patch, supplying the shard flag when present.
+          # Four tasks will still be created, but that's okay.
+          if [[ "${playwright_spec}" != "" && "$playwright_shard" != "" ]]; then
+            pnpm playwright:test ${playwright_spec} --shard="$playwright_shard"
+          elif [[ "${playwright_spec}" != "" ]]; then
             pnpm playwright:test ${playwright_spec}
+          elif [[ "$playwright_shard" != "" ]]; then
+            pnpm playwright:test --shard="$playwright_shard"
           else
             pnpm playwright:test
           fi
@@ -291,7 +300,8 @@ tasks:
       - func: symlink
       - func: pnpm-build
 
-  - name: e2e
+  - &run-e2e-task
+    name: e2e
     commands:
       - func: setup-mongodb
       - func: generate-token
@@ -305,6 +315,22 @@ tasks:
       - func: wait-for-evergreen
       - func: pnpm-verify-backend
       - func: pnpm-playwright
+
+  - <<: *run-e2e-task
+    name: e2e_spruce_1
+    tags: ["spruce-e2e-shard"]
+
+  - <<: *run-e2e-task
+    name: e2e_spruce_2
+    tags: ["spruce-e2e-shard"]
+
+  - <<: *run-e2e-task
+    name: e2e_spruce_3
+    tags: ["spruce-e2e-shard"]
+
+  - <<: *run-e2e-task
+    name: e2e_spruce_4
+    tags: ["spruce-e2e-shard"]
 
   - name: lint
     commands:

@@ -43,7 +43,6 @@ const baseVersion: Version = {
   revision: "abc123def456",
   startTime: new Date("2024-01-01"),
   status: PatchStatus.Started,
-  taskCount: null,
   warnings: [],
   baseVersion: null,
   cost: null,
@@ -322,7 +321,7 @@ describe("version metadata cost display", () => {
     );
     await user.click(screen.getByTestId("cost-details-button"));
     expect(screen.getByTestId("cost-modal")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Close modal" }));
+    await user.click(screen.getByRole("button", { name: "Close dialog" }));
     expect(screen.queryByTestId("cost-modal")).not.toBeInTheDocument();
     await user.click(screen.getByTestId("cost-details-button"));
     expect(screen.getByTestId("cost-modal")).toBeInTheDocument();

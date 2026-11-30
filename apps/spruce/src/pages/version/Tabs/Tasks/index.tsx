@@ -14,20 +14,22 @@ import { VERSION_TASKS } from "gql/queries";
 import { usePolling } from "hooks";
 import { useUpdateURLQueryParams } from "hooks/useUpdateURLQueryParams";
 import { PatchTasksQueryParams } from "types/task";
+import { useTaskSelectionContext } from "../../TaskSelection";
 import { useQueryVariables } from "../useQueryVariables";
 import { VersionTasksTable } from "./VersionTasksTable";
 
 interface Props {
   setActiveTaskIds: React.Dispatch<React.SetStateAction<string[]>>;
-  taskCount: number;
   versionId: string;
 }
 
-const Tasks: React.FC<Props> = ({ setActiveTaskIds, taskCount, versionId }) => {
+const Tasks: React.FC<Props> = ({ setActiveTaskIds, versionId }) => {
   const updateQueryParams = useUpdateURLQueryParams();
   const versionAnalytics = useVersionAnalytics(versionId || "");
   const queryVariables = useQueryVariables(versionId || "");
   const { limit, page, sorts } = queryVariables.taskFilterOptions;
+  const { clearSelection, isSelected, selectedCount, toggleAll, toggleRows } =
+    useTaskSelectionContext();
 
   useEffect(() => {
     const hasValidSortsForTab =
@@ -42,6 +44,7 @@ const Tasks: React.FC<Props> = ({ setActiveTaskIds, taskCount, versionId }) => {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const clearQueryParams = () => {
+    clearSelection();
     updateQueryParams({
       // @ts-expect-error: FIXME. This comment was added by an automated script.
       [PatchTasksQueryParams.TaskName]: undefined,
@@ -79,7 +82,7 @@ const Tasks: React.FC<Props> = ({ setActiveTaskIds, taskCount, versionId }) => {
     refetch,
   });
   const { version } = data || {};
-  const { isPatch, tasks } = version || {};
+  const { isPatch, taskCount, tasks } = version || {};
   const { count = 0, data: tasksData = [] } = tasks || {};
 
   const activeTaskIds = useMemo(
@@ -102,11 +105,16 @@ const Tasks: React.FC<Props> = ({ setActiveTaskIds, taskCount, versionId }) => {
       clearQueryParams={clearQueryParams}
       filteredCount={count}
       isPatch={isPatch ?? false}
+      isRowSelected={isSelected}
       limit={limit ?? 0}
       loading={tasksData.length === 0 && loading}
+      onFilterChange={clearSelection}
+      onToggleAll={() => toggleAll(count)}
+      onToggleRows={toggleRows}
       page={page ?? 0}
+      selectedCount={selectedCount}
       tasks={tasksData}
-      totalCount={taskCount}
+      totalCount={taskCount ?? 0}
       versionId={versionId}
     />
   );
