@@ -52,7 +52,6 @@ export const ScheduleTasks: React.FC<ScheduleTasksProps> = ({
   >(SCHEDULE_TASKS_BY_IDS, {
     onCompleted: (data) => onCompleted(data.scheduleTasksByIds),
     onError,
-    refetchQueries: ["VersionTasks"],
   });
 
   const [scheduleTasksByFilter] = useMutation<
@@ -61,7 +60,6 @@ export const ScheduleTasks: React.FC<ScheduleTasksProps> = ({
   >(SCHEDULE_TASKS_BY_FILTER, {
     onCompleted: (data) => onCompleted(data.scheduleTasksByFilter),
     onError,
-    refetchQueries: ["VersionTasks"],
   });
 
   const scheduleTasks = () => {
