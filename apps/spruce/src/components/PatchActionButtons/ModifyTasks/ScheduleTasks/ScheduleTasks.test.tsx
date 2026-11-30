@@ -63,6 +63,9 @@ interface RenderOptions {
 
 const renderScheduleTasks = ({ mocks = [], taskSelection }: RenderOptions) => {
   const clearSelection = vi.fn();
+  const selectTasks = vi.fn();
+  const setModalOpen = vi.fn();
+  const setTaskErrors = vi.fn();
   const { Component, dispatchToast } = RenderFakeToastContext(
     <MockedProvider mocks={mocks}>
       <MenuRoot>
@@ -71,6 +74,9 @@ const renderScheduleTasks = ({ mocks = [], taskSelection }: RenderOptions) => {
           <Menu aria-label="Modify tasks">
             <ScheduleTasks
               clearSelection={clearSelection}
+              selectTasks={selectTasks}
+              setModalOpen={setModalOpen}
+              setTaskErrors={setTaskErrors}
               taskSelection={taskSelection}
               versionId={versionId}
             />
@@ -80,7 +86,7 @@ const renderScheduleTasks = ({ mocks = [], taskSelection }: RenderOptions) => {
     </MockedProvider>,
   );
   render(<Component />);
-  return { clearSelection, dispatchToast };
+  return { clearSelection, dispatchToast, selectTasks, setTaskErrors };
 };
 
 describe("scheduleTasks", () => {
@@ -127,26 +133,30 @@ describe("scheduleTasks", () => {
       expect(dispatchToast.warning).not.toHaveBeenCalled();
     });
 
-    it("warns about tasks that could not be scheduled", async () => {
+    it("warns about tasks that could not be scheduled and reselects them", async () => {
       const user = userEvent.setup();
-      const { dispatchToast } = renderScheduleTasks({
-        mocks: [
-          scheduleTasksByIdsMock(["task-1", "task-2"], {
-            modifiedTasks: [makeTask("task-1")],
-            taskErrors: [{ taskId: "task-2", reason: "already scheduled" }],
-          }),
-        ],
-        taskSelection,
-      });
+      const { dispatchToast, selectTasks, setTaskErrors } = renderScheduleTasks(
+        {
+          mocks: [
+            scheduleTasksByIdsMock(["task-1", "task-2"], {
+              modifiedTasks: [makeTask("task-1")],
+              taskErrors: [{ taskId: "task-2", reason: "already scheduled" }],
+            }),
+          ],
+          taskSelection,
+        },
+      );
 
       await user.click(screen.getByRole("button", { name: "Open" }));
       await user.click(screen.getByTestId("schedule-selected-tasks"));
 
       await waitFor(() => {
-        expect(dispatchToast.warning).toHaveBeenCalledWith(
-          "Unable to schedule 1 task",
-        );
+        expect(dispatchToast.warning).toHaveBeenCalledTimes(1);
       });
+      expect(selectTasks).toHaveBeenCalledWith(["task-2"]);
+      expect(setTaskErrors).toHaveBeenCalledWith([
+        { taskId: "task-2", reason: "already scheduled" },
+      ]);
       expect(dispatchToast.success).toHaveBeenCalledWith("Scheduled 1 task");
     });
 

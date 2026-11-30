@@ -1,5 +1,6 @@
 import { useMutation } from "@apollo/client/react";
-import { MenuItem, Text } from "@via-ds/components";
+import { Button, MenuItem, Size, Text } from "@via-ds/components";
+import { ColorScheme } from "@via-ds/components/types";
 import pluralize from "pluralize";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import {
@@ -7,23 +8,31 @@ import {
   ScheduleTasksByFilterMutationVariables,
   ScheduleTasksByIdsMutation,
   ScheduleTasksByIdsMutationVariables,
+  TaskError,
 } from "gql/generated/types";
 import { SCHEDULE_TASKS_BY_FILTER, SCHEDULE_TASKS_BY_IDS } from "gql/mutations";
 import { SelectedMode, SelectionState } from "pages/version/TaskSelection";
+import styles from "./index.module.css";
 
 interface BulkOperationResult {
   modifiedTasks: unknown[];
-  taskErrors: { taskId: string; reason: string }[];
+  taskErrors: TaskError[];
 }
 
 interface ScheduleTasksProps {
   clearSelection: () => void;
+  selectTasks: (taskIds: string[]) => void;
+  setModalOpen: (open: boolean) => void;
+  setTaskErrors: (taskErrors: TaskError[]) => void;
   taskSelection: SelectionState | null;
   versionId: string;
 }
 
 export const ScheduleTasks: React.FC<ScheduleTasksProps> = ({
   clearSelection,
+  selectTasks,
+  setModalOpen,
+  setTaskErrors,
   taskSelection,
   versionId,
 }) => {
@@ -36,8 +45,22 @@ export const ScheduleTasks: React.FC<ScheduleTasksProps> = ({
       );
     }
     if (taskErrors.length > 0) {
+      selectTasks(taskErrors.map(({ taskId }) => taskId)); // Keep failed tasks selected.
+      setTaskErrors(taskErrors);
       dispatchToast.warning(
-        `Unable to schedule ${taskErrors.length} ${pluralize("task", taskErrors.length)}`,
+        <div className={styles.warningToast}>
+          <span>
+            {`Unable to schedule ${taskErrors.length} ${pluralize("task", taskErrors.length)}`}
+          </span>
+          {/* The toast is always dark, so the button doesn't get the right color mode. Fix this in Via */}
+          <Button
+            colorScheme={ColorScheme.Dark}
+            onPress={() => setModalOpen(true)}
+            size={Size.Small}
+          >
+            View details
+          </Button>
+        </div>,
       );
     }
   };
