@@ -551,6 +551,7 @@ export type BuildBaronSettingsInput = {
  */
 export type BuildVariantOptions = {
   includeBaseTasks?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /** Ignored by the mainlineCommits query, which always includes never-activated tasks. */
   includeNeverActivatedTasks?: InputMaybe<Scalars["Boolean"]["input"]>;
   statuses?: InputMaybe<Array<Scalars["String"]["input"]>>;
   tasks?: InputMaybe<Array<Scalars["String"]["input"]>>;
@@ -4350,6 +4351,10 @@ export type TaskConfig = {
 
 /** TaskCountOptions defines the parameters that are used when counting tasks from a Version. */
 export type TaskCountOptions = {
+  /**
+   * Ignored for non-patch versions, which always include never-activated tasks. For patches, in practice this only has an
+   * effect with generated tasks.
+   */
   includeNeverActivatedTasks?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
 
@@ -4424,6 +4429,10 @@ export type TaskFiles = {
 export type TaskFilterOptions = {
   baseStatuses?: InputMaybe<Array<Scalars["String"]["input"]>>;
   excludeTaskIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  /**
+   * Ignored for non-patch versions, which always include never-activated tasks. For patches, in practice this only has an
+   * effect with generated tasks.
+   */
   includeNeverActivatedTasks?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit?: InputMaybe<Scalars["Int"]["input"]>;
   page?: InputMaybe<Scalars["Int"]["input"]>;
