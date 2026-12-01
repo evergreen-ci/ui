@@ -363,40 +363,41 @@ export const getSingleTaskDistroSchema = () => ({
   },
 });
 
-const lifecycleSchema = {
-  expirationDays: {
-    type: "number" as const,
-    title: "Expiration Days",
-    readOnly: true,
+const lifecycleFields = {
+  schema: {
+    expirationDays: {
+      type: "number" as const,
+      title: "Expiration Days",
+      readOnly: true,
+    },
+    transitionToIADays: {
+      type: "number" as const,
+      title: "Transition to IA Days",
+      readOnly: true,
+    },
+    transitionToGlacierDays: {
+      type: "number" as const,
+      title: "Transition to Glacier Days",
+      readOnly: true,
+    },
+    lifecycleLastSyncedAt: {
+      type: "string" as const,
+      title: "Lifecycle Last Synced At",
+      readOnly: true,
+    },
+    lifecycleSyncError: {
+      type: "string" as const,
+      title: "Lifecycle Sync Error",
+      readOnly: true,
+    },
   },
-  transitionToIADays: {
-    type: "number" as const,
-    title: "Transition to IA Days",
-    readOnly: true,
+  uiSchema: {
+    expirationDays: { "ui:readonly": true },
+    transitionToIADays: { "ui:readonly": true },
+    transitionToGlacierDays: { "ui:readonly": true },
+    lifecycleLastSyncedAt: { "ui:readonly": true },
+    lifecycleSyncError: { "ui:readonly": true },
   },
-  transitionToGlacierDays: {
-    type: "number" as const,
-    title: "Transition to Glacier Days",
-    readOnly: true,
-  },
-  lifecycleLastSyncedAt: {
-    type: "string" as const,
-    title: "Lifecycle Last Synced At",
-    readOnly: true,
-  },
-  lifecycleSyncError: {
-    type: "string" as const,
-    title: "Lifecycle Sync Error",
-    readOnly: true,
-  },
-};
-
-const lifecycleUiSchema = {
-  expirationDays: { "ui:readonly": true },
-  transitionToIADays: { "ui:readonly": true },
-  transitionToGlacierDays: { "ui:readonly": true },
-  lifecycleLastSyncedAt: { "ui:readonly": true },
-  lifecycleSyncError: { "ui:readonly": true },
 };
 
 export const bucketConfig = {
@@ -409,7 +410,7 @@ export const bucketConfig = {
           type: "string" as const,
           title: "Default Log Bucket",
         },
-        ...lifecycleSchema,
+        ...lifecycleFields.schema,
       },
     },
     longRetention: {
@@ -420,7 +421,7 @@ export const bucketConfig = {
           type: "string" as const,
           title: "Long Retention Log Bucket",
         },
-        ...lifecycleSchema,
+        ...lifecycleFields.schema,
         projects: {
           type: "array" as const,
           title: "Projects Requiring Long Retention",
@@ -438,7 +439,7 @@ export const bucketConfig = {
           type: "string" as const,
           title: "Failed Tasks Log Bucket",
         },
-        ...lifecycleSchema,
+        ...lifecycleFields.schema,
         retryFailedLogMoveLookbackDays: {
           type: "number" as const,
           title: "Retry Failed Log Move Lookback Days",
@@ -528,12 +529,12 @@ export const bucketConfig = {
     logBucket: {
       "ui:data-testid": "log-bucket",
       "ui:fieldCss": nestedObjectGridCss,
-      ...lifecycleUiSchema,
+      ...lifecycleFields.uiSchema,
     },
     longRetention: {
       "ui:data-testid": "long-retention-bucket",
       "ui:fieldCss": nestedObjectGridCss,
-      ...lifecycleUiSchema,
+      ...lifecycleFields.uiSchema,
       projects: {
         "ui:widget": widgets.ChipInputWidget,
         "ui:fieldCss": fullWidthCss,
@@ -542,7 +543,7 @@ export const bucketConfig = {
     failedTasks: {
       "ui:data-testid": "failed-tasks-log-bucket",
       "ui:fieldCss": nestedObjectGridCss,
-      ...lifecycleUiSchema,
+      ...lifecycleFields.uiSchema,
     },
     testResults: {
       "ui:data-testid": "test-results-bucket",
