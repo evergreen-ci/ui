@@ -38,7 +38,9 @@
   flex: 1;
 }
 
-.groupedTextInput input {
+/* Via draws the border and radius on the input wrapper, not the <input>. */
+.groupedTextInput input,
+.groupedTextInput [class*="inputWrapper"] {
   border-bottom-left-radius: 0;
   border-top-left-radius: 0;
 }
