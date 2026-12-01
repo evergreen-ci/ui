@@ -11,9 +11,7 @@ export const WaterfallScrollToTop: React.FC = () => {
     <Button
       aria-label="Scroll to top"
       className={styles.button}
-      onPress={() => {
-        document.scrollingElement?.scrollTo({ top: 0 });
-      }}
+      onPress={() => document.scrollingElement?.scrollTo({ top: 0 })}
       variant="tertiary"
     >
       <ArrowUp />
