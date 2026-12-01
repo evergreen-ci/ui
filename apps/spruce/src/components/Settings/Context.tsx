@@ -60,8 +60,8 @@ type Action<T extends SettingsRoutes, FormStateMap extends Record<T, any>> =
 const reducer =
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   <T extends SettingsRoutes, FormStateMap extends Record<T, any>>(
-      getTransformer: Record<T, FormToGqlFunction<T>>,
-    ) =>
+    getTransformer: Record<T, FormToGqlFunction<T>>,
+  ) =>
     (
       state: TabState<T, FormStateMap>,
       action: Action<T, FormStateMap>,

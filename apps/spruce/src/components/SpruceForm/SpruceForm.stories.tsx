@@ -2,7 +2,6 @@ import { useState } from "react";
 import { action } from "storybook/actions";
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
 import widgets from "components/SpruceForm/Widgets";
-
 import { SpruceForm, SpruceFormContainer } from ".";
 
 export default {
