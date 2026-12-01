@@ -5,20 +5,29 @@ import {
   TableDetailsPanel,
   TableDetailsProvider,
 } from "@via-ds/components/table";
-import { Outlet } from "react-router-dom";
+import { Outlet, useMatch } from "react-router-dom";
 import { FullPageLoad } from "@evg-ui/lib/components/FullPageLoad";
 import { useAuthProviderContext } from "@evg-ui/lib/context/AuthProvider";
 import { useAnalyticsAttributes } from "analytics";
 import { Feedback } from "components/Feedback";
 import { Header } from "components/Header";
 import { TaskStatusIconLegend } from "components/TaskStatusIconLegend";
+import { routes, slugs } from "constants/routes";
 import { UserQuery, UserQueryVariables } from "gql/generated/types";
 import { USER } from "gql/queries";
 import { WaterfallScrollToTop } from "pages/waterfall/ScrollToTop";
+import { TaskTab } from "types/task";
 import styles from "./Layout.module.css";
 
 export const Layout: React.FC = () => {
   const { isAuthenticated } = useAuthProviderContext();
+  const spawnMatch = useMatch(`${routes.spawn}/*`);
+  const preferencesMatch = useMatch(`${routes.preferences}/*`);
+  const taskMatch = useMatch(routes.task);
+  const hasTableDetails =
+    !!spawnMatch ||
+    !!preferencesMatch ||
+    taskMatch?.params[slugs.tab] === TaskTab.Files;
 
   // this top-level query is required for authentication to work
   // afterware is used at apollo link level to authenticate or deauthenticate user based on response to query
@@ -43,9 +52,11 @@ export const Layout: React.FC = () => {
             <Feedback />
           </div>
         </div>
-        <BottomPanelGroup aria-label="Details" slot="bottompanel">
-          <TableDetailsPanel />
-        </BottomPanelGroup>
+        {hasTableDetails && (
+          <BottomPanelGroup aria-label="Details" slot="bottompanel">
+            <TableDetailsPanel />
+          </BottomPanelGroup>
+        )}
       </TableDetailsProvider>
     </AppLayout>
   );

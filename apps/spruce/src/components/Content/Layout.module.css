@@ -1,5 +1,10 @@
 .appLayout {
-  overflow: visible;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+.appLayout:not([data-bottompanel-open])::before {
+  border-block-start-width: 0;
 }
 
 .content {
