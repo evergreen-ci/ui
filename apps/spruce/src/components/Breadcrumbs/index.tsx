@@ -46,7 +46,7 @@ const BreadcrumbLabel: React.FC<{ text: string }> = ({ text }) => {
       align="center"
       delay={0}
       isDisabled={!shouldTrimMessage}
-      side="top"
+      side="bottom"
     >
       <TooltipTrigger>
         <span>{trimStringFromMiddle(text, 30)}</span>
