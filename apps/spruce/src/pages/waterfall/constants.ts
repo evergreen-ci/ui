@@ -13,8 +13,6 @@ export const VERSION_LIMIT = 5;
 export const TASK_FILTER_SETTING_KEY = "task-filter-setting";
 export const VARIANT_FILTER_SETTING_KEY = "variant-filter-setting";
 
-export const waterfallPageContainerId = "waterfall-page";
-
 export const waterfallGuideId = "data-waterfall-guide-id";
 
 export const walkthroughSteps: WalkthroughStep[] = [
