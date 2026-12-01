@@ -8945,12 +8945,6 @@ export type GithubProjectConflictsQuery = {
   };
 };
 
-export type HasVersionQueryVariables = Exact<{
-  id: Scalars["String"]["input"];
-}>;
-
-export type HasVersionQuery = { __typename?: "Query"; hasVersion: boolean };
-
 export type HostEventsQueryVariables = Exact<{
   id: Scalars["String"]["input"];
   opts: HostEventsInput;
@@ -9642,6 +9636,19 @@ export type ConfigurePatchQuery = {
       name: string;
       tasks: Array<string>;
     }>;
+  };
+};
+
+export type PatchVersionQueryVariables = Exact<{
+  id: Scalars["String"]["input"];
+}>;
+
+export type PatchVersionQuery = {
+  __typename?: "Query";
+  patch: {
+    __typename?: "Patch";
+    id: string;
+    version?: { __typename?: "Version"; id: string } | null;
   };
 };
 
