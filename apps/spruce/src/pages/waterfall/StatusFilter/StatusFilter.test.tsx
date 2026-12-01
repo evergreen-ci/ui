@@ -12,7 +12,7 @@ describe("statusFilter", () => {
       route: "/project/evergreen/waterfall?statuses=failed",
       path: "/project/:projectId/waterfall",
     });
-    expect(await screen.findByPlaceholderText("1 item selected")).toBeVisible();
+    expect(await screen.findByPlaceholderText("Failed")).toBeVisible();
   });
 
   it("writes the selected statuses to the url", async () => {
