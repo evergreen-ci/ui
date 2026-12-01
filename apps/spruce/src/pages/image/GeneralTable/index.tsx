@@ -2,9 +2,9 @@ import { useMemo } from "react";
 import { useQuery } from "@apollo/client/react";
 import { StyledRouterLink, WordBreak } from "@evg-ui/lib/components/styles";
 import {
-  BaseTable,
-  LGColumnDef,
-  useLeafyGreenTable,
+  ViaBaseTable,
+  ViaColumnDef,
+  useTable,
 } from "@evg-ui/lib/components/Table";
 import { useErrorToast } from "@evg-ui/lib/hooks";
 import { getTaskRoute } from "constants/routes";
@@ -71,7 +71,7 @@ export const GeneralTable: React.FC<GeneralTableProps> = ({ imageId }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [imageData?.image]);
 
-  const table = useLeafyGreenTable<GeneralInfo>({
+  const table = useTable<GeneralInfo>({
     columns,
     data,
     defaultColumn: {
@@ -80,8 +80,9 @@ export const GeneralTable: React.FC<GeneralTableProps> = ({ imageId }) => {
   });
 
   return (
-    <BaseTable
-      data-testid-row="general-table-row"
+    <ViaBaseTable
+      data-loading={loading}
+      data-testid="general-table"
       loading={loading}
       loadingRows={4}
       shouldAlternateRowColor
@@ -90,7 +91,7 @@ export const GeneralTable: React.FC<GeneralTableProps> = ({ imageId }) => {
   );
 };
 
-const columns: LGColumnDef<GeneralInfo>[] = [
+const columns: ViaColumnDef<GeneralInfo>[] = [
   {
     header: "Property",
     accessorKey: "property",

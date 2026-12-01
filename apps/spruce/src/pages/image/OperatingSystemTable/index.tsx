@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useQuery } from "@apollo/client/react";
 import {
-  BaseTable,
   ColumnFiltersState,
-  LGColumnDef,
   PaginationState,
+  ViaBaseTable,
+  ViaColumnDef,
   onChangeHandler,
-  useLeafyGreenTable,
+  useTable,
 } from "@evg-ui/lib/components/Table";
 import { DEFAULT_PAGE_SIZE } from "@evg-ui/lib/constants/pagination";
 import { useErrorToast } from "@evg-ui/lib/hooks";
@@ -62,7 +62,7 @@ export const OperatingSystemTable: React.FC<OperatingSystemTableProps> = ({
     osData?.image?.operatingSystem.filteredCount ??
     osData?.image?.operatingSystem.totalCount;
 
-  const table = useLeafyGreenTable<OsInfo>({
+  const table = useTable<OsInfo>({
     columns,
     data: operatingSystemInfo,
     defaultColumn: {
@@ -94,8 +94,9 @@ export const OperatingSystemTable: React.FC<OperatingSystemTableProps> = ({
   });
 
   return (
-    <BaseTable
-      data-testid-row="os-table-row"
+    <ViaBaseTable
+      data-loading={loading}
+      data-testid="os-table"
       loading={loading}
       loadingRows={pagination.pageSize}
       numTotalItems={numTotalItems}
@@ -106,7 +107,7 @@ export const OperatingSystemTable: React.FC<OperatingSystemTableProps> = ({
   );
 };
 
-const columns: LGColumnDef<OsInfo>[] = [
+const columns: ViaColumnDef<OsInfo>[] = [
   {
     header: "Name",
     accessorKey: "name",

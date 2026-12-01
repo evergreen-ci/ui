@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useQuery } from "@apollo/client/react";
 import {
-  BaseTable,
   ColumnFiltersState,
-  LGColumnDef,
   PaginationState,
+  ViaBaseTable,
+  ViaColumnDef,
   onChangeHandler,
-  useLeafyGreenTable,
+  useTable,
 } from "@evg-ui/lib/components/Table";
 import { DEFAULT_PAGE_SIZE } from "@evg-ui/lib/constants/pagination";
 import { useErrorToast } from "@evg-ui/lib/hooks";
@@ -56,7 +56,7 @@ export const PackagesTable: React.FC<PackagesTableProps> = ({ imageId }) => {
     packagesData?.image?.packages.filteredCount ??
     packagesData?.image?.packages.totalCount;
 
-  const table = useLeafyGreenTable<Package>({
+  const table = useTable<Package>({
     columns,
     data: packages,
     defaultColumn: {
@@ -88,8 +88,9 @@ export const PackagesTable: React.FC<PackagesTableProps> = ({ imageId }) => {
   });
 
   return (
-    <BaseTable
-      data-testid-row="packages-table-row"
+    <ViaBaseTable
+      data-loading={loading}
+      data-testid="packages-table"
       loading={loading}
       loadingRows={pagination.pageSize}
       numTotalItems={numPackages}
@@ -100,7 +101,7 @@ export const PackagesTable: React.FC<PackagesTableProps> = ({ imageId }) => {
   );
 };
 
-const columns: LGColumnDef<Package>[] = [
+const columns: ViaColumnDef<Package>[] = [
   {
     header: "Name",
     accessorKey: "name",
