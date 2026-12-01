@@ -83,7 +83,9 @@ export const AddIssueModal: React.FC<Props> = ({
       issueKey,
       confidenceScore: toDecimal(formState.advancedOptions.confidenceScore),
     };
-    addAnnotation({ variables: { taskId, execution, apiIssue, isIssue } });
+    addAnnotation({
+      variables: { opts: { taskId, execution, apiIssue, isIssue } },
+    });
   };
 
   const handleCancel = () => {

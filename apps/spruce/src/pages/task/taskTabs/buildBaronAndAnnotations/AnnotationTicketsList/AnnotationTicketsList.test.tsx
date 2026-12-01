@@ -54,17 +54,14 @@ describe("annotationTicketsList", () => {
   });
 });
 
-const apiIssue = {
-  url: "https://fake-url/EVG-1234567",
-  issueKey: "EVG-1234567",
-};
+const issueKey = "EVG-1234567";
 const moveAnnotationMock: ApolloMock<
   MoveAnnotationIssueMutation,
   MoveAnnotationIssueMutationVariables
 > = {
   request: {
     query: MOVE_ANNOTATION,
-    variables: { taskId, execution, apiIssue, isIssue: true },
+    variables: { opts: { taskId, execution, issueKey, isIssue: true } },
   },
   result: { data: { moveAnnotationIssue: true } },
 };
@@ -74,7 +71,7 @@ const removeAnnotationMock: ApolloMock<
 > = {
   request: {
     query: REMOVE_ANNOTATION,
-    variables: { taskId, execution, apiIssue, isIssue: true },
+    variables: { opts: { taskId, execution, issueKey, isIssue: true } },
   },
   result: { data: { removeAnnotationIssue: true } },
 };

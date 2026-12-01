@@ -120,6 +120,13 @@ export enum AccessLevel {
   View = "VIEW",
 }
 
+export type AddAnnotationIssueInput = {
+  apiIssue: IssueLinkInput;
+  execution: Scalars["Int"]["input"];
+  isIssue: Scalars["Boolean"]["input"];
+  taskId: Scalars["String"]["input"];
+};
+
 export type AddFavoriteProjectInput = {
   projectIdentifier: Scalars["String"]["input"];
 };
@@ -429,6 +436,11 @@ export enum BannerTheme {
   Information = "INFORMATION",
   Warning = "WARNING",
 }
+
+export type BbCreateTicketInput = {
+  execution: Scalars["Int"]["input"];
+  taskId: Scalars["String"]["input"];
+};
 
 export type BetaFeatures = {
   __typename?: "BetaFeatures";
@@ -1015,6 +1027,13 @@ export type Ec2Key = {
   key: Scalars["String"]["output"];
   name: Scalars["String"]["output"];
   secret: Scalars["String"]["output"];
+};
+
+export type EditAnnotationNoteInput = {
+  execution: Scalars["Int"]["input"];
+  newMessage: Scalars["String"]["input"];
+  originalMessage: Scalars["String"]["input"];
+  taskId: Scalars["String"]["input"];
 };
 
 /**
@@ -1944,6 +1963,13 @@ export enum MongoDbEnvironment {
   Uat = "UAT",
 }
 
+export type MoveAnnotationIssueInput = {
+  execution: Scalars["Int"]["input"];
+  isIssue: Scalars["Boolean"]["input"];
+  issueKey: Scalars["String"]["input"];
+  taskId: Scalars["String"]["input"];
+};
+
 /**
  * MoveProjectInput is the input to the attachProjectToNewRepo mutation.
  * It contains information used to move a project to a a new owner and repo.
@@ -2048,10 +2074,7 @@ export type MutationAbortTaskArgs = {
 };
 
 export type MutationAddAnnotationIssueArgs = {
-  apiIssue: IssueLinkInput;
-  execution: Scalars["Int"]["input"];
-  isIssue: Scalars["Boolean"]["input"];
-  taskId: Scalars["String"]["input"];
+  opts: AddAnnotationIssueInput;
 };
 
 export type MutationAddFavoriteProjectArgs = {
@@ -2071,8 +2094,7 @@ export type MutationAttachVolumeToHostArgs = {
 };
 
 export type MutationBbCreateTicketArgs = {
-  execution?: InputMaybe<Scalars["Int"]["input"]>;
-  taskId: Scalars["String"]["input"];
+  opts: BbCreateTicketInput;
 };
 
 export type MutationCopyDistroArgs = {
@@ -2128,10 +2150,7 @@ export type MutationDetachVolumeFromHostArgs = {
 };
 
 export type MutationEditAnnotationNoteArgs = {
-  execution: Scalars["Int"]["input"];
-  newMessage: Scalars["String"]["input"];
-  originalMessage: Scalars["String"]["input"];
-  taskId: Scalars["String"]["input"];
+  opts: EditAnnotationNoteInput;
 };
 
 export type MutationEditSpawnHostArgs = {
@@ -2148,10 +2167,7 @@ export type MutationMigrateVolumeArgs = {
 };
 
 export type MutationMoveAnnotationIssueArgs = {
-  apiIssue: IssueLinkInput;
-  execution: Scalars["Int"]["input"];
-  isIssue: Scalars["Boolean"]["input"];
-  taskId: Scalars["String"]["input"];
+  opts: MoveAnnotationIssueInput;
 };
 
 export type MutationOverrideTaskDependenciesArgs = {
@@ -2179,10 +2195,7 @@ export type MutationRefreshGitHubStatusesArgs = {
 };
 
 export type MutationRemoveAnnotationIssueArgs = {
-  apiIssue: IssueLinkInput;
-  execution: Scalars["Int"]["input"];
-  isIssue: Scalars["Boolean"]["input"];
-  taskId: Scalars["String"]["input"];
+  opts: RemoveAnnotationIssueInput;
 };
 
 export type MutationRemoveFavoriteProjectArgs = {
@@ -2267,9 +2280,7 @@ export type MutationScheduleUndispatchedBaseTasksArgs = {
 };
 
 export type MutationSetAnnotationMetadataLinksArgs = {
-  execution: Scalars["Int"]["input"];
-  metadataLinks: Array<MetadataLinkInput>;
-  taskId: Scalars["String"]["input"];
+  opts: SetAnnotationMetadataLinksInput;
 };
 
 export type MutationSetLastRevisionArgs = {
@@ -3467,6 +3478,13 @@ export type ReleaseModeConfigInput = {
   targetTimeSecondsOverride?: InputMaybe<Scalars["Int"]["input"]>;
 };
 
+export type RemoveAnnotationIssueInput = {
+  execution: Scalars["Int"]["input"];
+  isIssue: Scalars["Boolean"]["input"];
+  issueKey: Scalars["String"]["input"];
+  taskId: Scalars["String"]["input"];
+};
+
 export type RemoveFavoriteProjectInput = {
   projectIdentifier: Scalars["String"]["input"];
 };
@@ -3921,6 +3939,12 @@ export type ServiceFlag = {
 export type ServiceFlagInput = {
   enabled: Scalars["Boolean"]["input"];
   name: Scalars["String"]["input"];
+};
+
+export type SetAnnotationMetadataLinksInput = {
+  execution: Scalars["Int"]["input"];
+  metadataLinks: Array<MetadataLinkInput>;
+  taskId: Scalars["String"]["input"];
 };
 
 /**
@@ -6937,10 +6961,7 @@ export type AbortTaskMutation = {
 };
 
 export type AddAnnotationIssueMutationVariables = Exact<{
-  taskId: Scalars["String"]["input"];
-  execution: Scalars["Int"]["input"];
-  apiIssue: IssueLinkInput;
-  isIssue: Scalars["Boolean"]["input"];
+  opts: AddAnnotationIssueInput;
 }>;
 
 export type AddAnnotationIssueMutation = {
@@ -7121,10 +7142,7 @@ export type DetachVolumeFromHostMutation = {
 };
 
 export type EditAnnotationNoteMutationVariables = Exact<{
-  taskId: Scalars["String"]["input"];
-  execution: Scalars["Int"]["input"];
-  originalMessage: Scalars["String"]["input"];
-  newMessage: Scalars["String"]["input"];
+  opts: EditAnnotationNoteInput;
 }>;
 
 export type EditAnnotationNoteMutation = {
@@ -7195,8 +7213,7 @@ export type EditSpawnHostMutation = {
 };
 
 export type BuildBaronCreateTicketMutationVariables = Exact<{
-  taskId: Scalars["String"]["input"];
-  execution?: InputMaybe<Scalars["Int"]["input"]>;
+  opts: BbCreateTicketInput;
 }>;
 
 export type BuildBaronCreateTicketMutation = {
@@ -7224,10 +7241,7 @@ export type MigrateVolumeMutation = {
 };
 
 export type MoveAnnotationIssueMutationVariables = Exact<{
-  taskId: Scalars["String"]["input"];
-  execution: Scalars["Int"]["input"];
-  apiIssue: IssueLinkInput;
-  isIssue: Scalars["Boolean"]["input"];
+  opts: MoveAnnotationIssueInput;
 }>;
 
 export type MoveAnnotationIssueMutation = {
@@ -7288,10 +7302,7 @@ export type RefreshGithubStatusesMutation = {
 };
 
 export type RemoveAnnotationIssueMutationVariables = Exact<{
-  taskId: Scalars["String"]["input"];
-  execution: Scalars["Int"]["input"];
-  apiIssue: IssueLinkInput;
-  isIssue: Scalars["Boolean"]["input"];
+  opts: RemoveAnnotationIssueInput;
 }>;
 
 export type RemoveAnnotationIssueMutation = {

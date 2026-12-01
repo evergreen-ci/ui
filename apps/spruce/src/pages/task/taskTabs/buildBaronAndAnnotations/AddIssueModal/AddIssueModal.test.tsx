@@ -170,14 +170,16 @@ const addAnnotationMock: ApolloMock<
   request: {
     query: ADD_ANNOTATION,
     variables: {
-      taskId: "1",
-      execution: 0,
-      apiIssue: {
-        url: "https://jira.mongodb.org/browse/EVG-123",
-        issueKey: "EVG-123",
-        confidenceScore: 0.12,
+      opts: {
+        taskId: "1",
+        execution: 0,
+        apiIssue: {
+          url: "https://jira.mongodb.org/browse/EVG-123",
+          issueKey: "EVG-123",
+          confidenceScore: 0.12,
+        },
+        isIssue: true,
       },
-      isIssue: true,
     },
   },
   result: {

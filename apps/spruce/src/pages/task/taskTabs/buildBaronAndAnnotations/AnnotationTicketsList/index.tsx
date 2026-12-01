@@ -71,12 +71,10 @@ const AnnotationTicketsList: React.FC<AnnotationTicketsListProps> = ({
     refetchQueries: ["SuspectedIssues", "Issues"],
   });
 
-  const handleRemove = (url: string, issueKey: string): void => {
-    const apiIssue = {
-      url,
-      issueKey,
-    };
-    removeAnnotation({ variables: { taskId, execution, apiIssue, isIssue } });
+  const handleRemove = (issueKey: string): void => {
+    removeAnnotation({
+      variables: { opts: { taskId, execution, issueKey, isIssue } },
+    });
 
     annotationAnalytics.sendEvent({
       name: "Deleted annotation",
@@ -84,14 +82,12 @@ const AnnotationTicketsList: React.FC<AnnotationTicketsListProps> = ({
     });
   };
 
-  const handleMove = (apiIssue: {
-    url: string;
-    issueKey: string;
-    confidenceScore?: number | null;
-  }): void => {
-    moveAnnotation({ variables: { taskId, execution, apiIssue, isIssue } });
+  const handleMove = (issueKey: string): void => {
+    moveAnnotation({
+      variables: { opts: { taskId, execution, issueKey, isIssue } },
+    });
 
-    setSelectedRowKey(apiIssue.issueKey);
+    setSelectedRowKey(issueKey);
     annotationAnalytics.sendEvent({
       name: "Clicked move annotation button",
       type: isIssue ? "Issue" : "Suspected Issue",
