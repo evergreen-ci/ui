@@ -203,7 +203,7 @@ functions:
             pnpm playwright:test
           fi
 
-  pnpm-eslint:
+  pnpm-lint:
     command: subprocess.exec
     params:
       working_dir: ui/${app_dir}
@@ -212,7 +212,7 @@ functions:
         - "-c"
         - |
           ${PREPARE_SHELL}
-          pnpm eslint:strict
+          pnpm lint && pnpm format:check
 
   pnpm-install:
     command: subprocess.exec
@@ -335,7 +335,7 @@ tasks:
   - name: lint
     commands:
       - func: symlink
-      - func: pnpm-eslint
+      - func: pnpm-lint
 
   - name: storybook
     commands:

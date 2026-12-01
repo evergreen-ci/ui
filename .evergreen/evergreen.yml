@@ -112,7 +112,7 @@ buildvariants:
     display_name: Lib
     activate: true
     paths:
-      - "packages/eslint-config/**"
+      - "packages/lint-config/**"
       - "packages/lib/**"
       - "packages/storybook-config/**"
       - ".evergreen/**"
@@ -136,7 +136,7 @@ buildvariants:
     display_name: Deploy Utils
     activate: true
     paths:
-      - "packages/eslint-config/**"
+      - "packages/lint-config/**"
       - "packages/deploy-utils/**"
       - "packages/storybook-config/**"
       - ".evergreen/**"
@@ -157,7 +157,7 @@ buildvariants:
     activate: true
     paths:
       - "packages/fungi/**"
-      - "packages/eslint-config/**"
+      - "packages/lint-config/**"
       - "packages/lib/**"
       - "packages/storybook-config/**"
       - ".evergreen/**"
@@ -179,7 +179,7 @@ buildvariants:
     activate: true
     paths:
       - "packages/analytics-visualizer/**"
-      - "packages/eslint-config/**"
+      - "packages/lint-config/**"
       - ".evergreen/**"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
