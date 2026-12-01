@@ -44,3 +44,9 @@
   border-bottom-left-radius: 0;
   border-top-left-radius: 0;
 }
+
+/* Via's select is as tall as the input, so an outer focus ring would stick out
+   past the select's top and bottom edges. Draw it inside the box instead. */
+.groupedTextInput [class*="inputWrapper"] {
+  outline-offset: -2px;
+}
