@@ -17,11 +17,17 @@ const ButtonRow: React.FC = () => {
   const { sendEvent } = usePreferencesAnalytics();
   const { logMetadata } = useLogContext();
   const { success } = useToastContext();
-  const { loading: isLoadingLogOrigin, logOrigin } = useLogOrigin();
+  const {
+    error: logConfigError,
+    loading: isLoadingLogOrigin,
+    logOrigin,
+  } = useLogOrigin();
   const { htmlLogURL, jobLogsURL, rawLogURL } = logMetadata || {};
   const safeHtmlLogURL = getSafeHttpURL(htmlLogURL);
   const safeJobLogsURL = getSafeHttpURL(jobLogsURL);
   const safeRawLogURL = getSafeHttpURL(rawLogURL);
+  const canDownloadLog =
+    !!safeRawLogURL && !isLoadingLogOrigin && !logConfigError;
 
   return (
     <DetailRow>
@@ -50,7 +56,7 @@ const ButtonRow: React.FC = () => {
           trigger={
             <Button
               data-testid="raw-log-button"
-              disabled={!safeRawLogURL || isLoadingLogOrigin}
+              disabled={!safeRawLogURL}
               href={safeRawLogURL}
               leftGlyph={<Export />}
               onClick={() => sendEvent({ name: "Clicked raw logs link" })}
@@ -84,10 +90,10 @@ const ButtonRow: React.FC = () => {
           trigger={
             <Button
               data-testid="download-log-button"
-              disabled={!safeRawLogURL}
+              disabled={!canDownloadLog}
               leftGlyph={<Download />}
               onClick={() => {
-                if (safeRawLogURL && !isLoadingLogOrigin) {
+                if (canDownloadLog) {
                   const { fileName, taskID, testID } = logMetadata ?? {};
                   const filename =
                     fileName ?? (testID ? `${testID}.log` : `${taskID}.log`);

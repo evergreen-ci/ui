@@ -1,8 +1,8 @@
 import { evergreenURL } from "utils/environmentVariables";
 
-const getSafeHttpURL = (url?: string | null): string => {
+const parseHttpURL = (url?: string | null): URL | undefined => {
   if (!url?.trim()) {
-    return "";
+    return undefined;
   }
 
   try {
@@ -13,47 +13,35 @@ const getSafeHttpURL = (url?: string | null): string => {
       parsedURL.username ||
       parsedURL.password
     ) {
-      return "";
+      return undefined;
     }
-    return url;
+    return parsedURL;
   } catch {
-    return "";
+    return undefined;
   }
 };
 
-const getURLOrigin = (url?: string | null): string => {
-  const safeURL = getSafeHttpURL(url);
-  if (!safeURL) {
-    return "";
-  }
+const getSafeHttpURL = (url?: string | null): string =>
+  parseHttpURL(url) ? (url ?? "") : "";
 
-  try {
-    return new URL(safeURL, window.location.origin).origin;
-  } catch {
-    return "";
-  }
-};
+const getURLOrigin = (url?: string | null): string =>
+  parseHttpURL(url)?.origin ?? "";
 
 const getCredentialsForURL = (
   url: string,
   logOrigin?: string,
 ): RequestCredentials => {
-  const safeURL = getSafeHttpURL(url);
-  if (!safeURL) {
+  const requestOrigin = getURLOrigin(url);
+  if (!requestOrigin) {
     return "omit";
   }
 
-  try {
-    const requestOrigin = new URL(safeURL, window.location.origin).origin;
-    const trustedOrigins = [
-      window.location.origin,
-      getURLOrigin(evergreenURL),
-      getURLOrigin(logOrigin),
-    ];
-    return trustedOrigins.includes(requestOrigin) ? "include" : "omit";
-  } catch {
-    return "omit";
-  }
+  const trustedOrigins = [
+    window.location.origin,
+    getURLOrigin(evergreenURL),
+    getURLOrigin(logOrigin),
+  ];
+  return trustedOrigins.includes(requestOrigin) ? "include" : "omit";
 };
 
 export { getCredentialsForURL, getSafeHttpURL, getURLOrigin };

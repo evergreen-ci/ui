@@ -1,19 +1,11 @@
 import { gql } from "@apollo/client";
 
-export const PARSLEY_LOG_URL_FRAGMENT = gql`
-  fragment ParsleyLogURL on Query {
+export const PARSLEY_CONFIG = gql`
+  query ParsleyConfig {
     spruceConfig {
       ui {
         logUrl
       }
     }
   }
-`;
-
-export const PARSLEY_CONFIG = gql`
-  query ParsleyConfig {
-    ...ParsleyLogURL
-  }
-
-  ${PARSLEY_LOG_URL_FRAGMENT}
 `;
