@@ -72,7 +72,13 @@ test.describe("Build information", () => {
       await page.getByTestId("os-name-filter").click();
       await page.getByPlaceholder("Name regex").fill("fakeOS");
       await page.getByPlaceholder("Name regex").press("Enter");
-      await expect(loadedRows(page, "os-table")).toHaveCount(0);
+      await expect(page.getByTestId("os-table")).toHaveAttribute(
+        "data-loading",
+        "false",
+      );
+      await expect(
+        page.getByTestId("os-table").getByTestId("via-table-row"),
+      ).toHaveCount(0);
     });
   });
 
@@ -113,7 +119,13 @@ test.describe("Build information", () => {
       await page.getByTestId("package-name-filter").click();
       await page.getByPlaceholder("Name regex").fill("boguspackage");
       await page.getByPlaceholder("Name regex").press("Enter");
-      await expect(loadedRows(page, "packages-table")).toHaveCount(0);
+      await expect(page.getByTestId("packages-table")).toHaveAttribute(
+        "data-loading",
+        "false",
+      );
+      await expect(
+        page.getByTestId("packages-table").getByTestId("via-table-row"),
+      ).toHaveCount(0);
     });
   });
 
@@ -156,7 +168,13 @@ test.describe("Build information", () => {
       await page.getByTestId("toolchain-name-filter").click();
       await page.getByPlaceholder("Name regex").fill("faketoolchain");
       await page.getByPlaceholder("Name regex").press("Enter");
-      await expect(loadedRows(page, "toolchains-table")).toHaveCount(0);
+      await expect(page.getByTestId("toolchains-table")).toHaveAttribute(
+        "data-loading",
+        "false",
+      );
+      await expect(
+        page.getByTestId("toolchains-table").getByTestId("via-table-row"),
+      ).toHaveCount(0);
     });
   });
 
@@ -197,7 +215,13 @@ test.describe("Build information", () => {
       await page.getByTestId("file-name-filter").click();
       await page.getByPlaceholder("Name regex").fill("notarealfile");
       await page.getByPlaceholder("Name regex").press("Enter");
-      await expect(loadedRows(page, "files-table")).toHaveCount(0);
+      await expect(page.getByTestId("files-table")).toHaveAttribute(
+        "data-loading",
+        "false",
+      );
+      await expect(
+        page.getByTestId("files-table").getByTestId("via-table-row"),
+      ).toHaveCount(0);
     });
   });
 });
