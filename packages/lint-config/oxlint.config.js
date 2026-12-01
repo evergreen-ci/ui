@@ -121,10 +121,6 @@ const eslintRules = {
 
 // Stylistic rules that Oxfmt doesn't cover.
 const stylisticRules = {
-  "@stylistic/jsx-curly-brace-presence": [
-    "error",
-    { propElementValues: "always" },
-  ],
   "@stylistic/jsx-function-call-newline": ["error", "multiline"],
   "@stylistic/lines-between-class-members": [
     "error",
@@ -137,6 +133,7 @@ const stylisticRules = {
 // typescript-eslint recommended rules plus our own.
 const typescriptRules = {
   "typescript/ban-ts-comment": "error",
+  "typescript/dot-notation": ["error", { allowKeywords: true }],
   "typescript/no-array-constructor": "error",
   "typescript/no-deprecated": "error",
   "typescript/no-duplicate-enum-values": "error",
@@ -199,6 +196,7 @@ const typescriptOverrides = {
 
 const importRules = {
   "import/default": "error",
+  "import/export": "error",
   "import/first": "error",
   "import/namespace": "error",
   "import/newline-after-import": "error",
@@ -273,7 +271,7 @@ const reactRules = {
   "react/jsx-boolean-value": ["error", "never", { always: [] }],
   "react/jsx-curly-brace-presence": [
     "error",
-    { props: "never", children: "never" },
+    { props: "never", children: "never", propElementValues: "always" },
   ],
   "react/jsx-filename-extension": ["error", { extensions: [".tsx"] }],
   "react/jsx-no-constructed-context-values": "error",
@@ -467,7 +465,6 @@ const testingLibraryRules = {
 
 // eslint-plugin-storybook's flat/recommended rules.
 const storybookRules = {
-  "import/no-anonymous-default-export": "off",
   "react/rules-of-hooks": "off",
   "storybook/await-interactions": "error",
   "storybook/context-in-play-function": "error",
@@ -475,6 +472,7 @@ const storybookRules = {
   "storybook/hierarchy-separator": "error",
   "storybook/no-redundant-story-name": "error",
   "storybook/no-renderer-packages": "error",
+  "storybook/no-stories-of": "error",
   "storybook/prefer-pascal-case": "error",
   "storybook/story-exports": "error",
   "storybook/use-storybook-expect": "error",
@@ -600,12 +598,14 @@ export default {
       rules: testingLibraryRules,
     },
     {
-      files: ["**/*.stories.{ts,tsx,js,jsx,mjs,cjs}"],
+      files: [
+        "**/*.stories.{ts,tsx,js,jsx,mjs,cjs}",
+        "**/*.story.{ts,tsx,js,jsx,mjs,cjs}",
+      ],
       jsPlugins: [plugins.storybook],
       rules: {
         ...storybookRules,
         "react/jsx-no-constructed-context-values": "off",
-        "storybook/no-stories-of": "error",
       },
     },
     {

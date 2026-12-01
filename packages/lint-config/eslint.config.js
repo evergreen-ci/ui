@@ -1,6 +1,6 @@
 import graphqlPlugin from "@graphql-eslint/eslint-plugin";
+import tsParser from "@typescript-eslint/parser";
 import { defineConfig } from "eslint/config";
-import tseslint from "typescript-eslint";
 
 // ESLint only runs the GraphQL rules, since Oxlint can't parse GraphQL. Everything else is in oxlint.config.js.
 
@@ -11,7 +11,7 @@ const graphQLProcessorConfig = {
   files: ["src/gql/**/*.ts"],
   ignores: ["**/*.test.ts", "**/*.test.tsx"],
   languageOptions: {
-    parser: tseslint.parser,
+    parser: tsParser,
   },
   processor: graphqlPlugin.processor,
 };
