@@ -221,14 +221,14 @@ const VersionTabs: React.FC<VersionTabProps> = ({
       activeTabs[tabIndex] && handleTabChange(activeTabs[tabIndex], true),
   });
 
-  return selectedTab ? (
+  return selectedTab && tabIsActive[selectedTab] ? (
     <StyledTabs
       aria-label="Version Tabs"
       onValueChange={(tabIndex: number) =>
         activeTabs[tabIndex] && handleTabChange(activeTabs[tabIndex], true)
       }
       tabs={activeTabs.map((t: VersionPageTabs) => allTabs[t])}
-      value={Math.max(0, activeTabs.indexOf(selectedTab))}
+      value={activeTabs.indexOf(selectedTab)}
     />
   ) : null;
 };

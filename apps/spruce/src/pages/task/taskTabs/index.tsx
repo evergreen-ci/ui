@@ -274,10 +274,11 @@ const TaskTabs: React.FC<TaskTabProps> = ({ isDisplayTask, task }) => {
     [activeTabs, failedTestCount, isDisplayTask, urlTab],
   );
 
+  const isValidTab = !!urlTab && activeTabs.includes(urlTab);
+
   // Update the default tab in the url if it isn't populated or if the tab is not the same as the current tab
   useEffect(() => {
-    const isValidTab = urlTab && activeTabs.includes(urlTab);
-    if (urlTab === undefined || !isValidTab) {
+    if (!isValidTab) {
       navigate(
         getTaskRoute(task.id, {
           ...params,
@@ -325,14 +326,14 @@ const TaskTabs: React.FC<TaskTabProps> = ({ isDisplayTask, task }) => {
     setSelectedTab: handleTabChange,
   });
 
-  return (
+  return isValidTab ? (
     <StyledTabs
       aria-label="Task Page Tabs"
       onValueChange={handleTabChange}
       tabs={activeTabs.map((tab) => tabMap[tab])}
       value={tabIndex}
     />
-  );
+  ) : null;
 };
 
 export default TaskTabs;
