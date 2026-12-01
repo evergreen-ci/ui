@@ -17,14 +17,23 @@ export const RequesterFilter = () => {
     sendEvent({ name: "Filtered by requester", requesters: value });
   };
 
+  // Via keeps the input placeholder while focused or open, so mirror the
+  // selection summary there too or "All" shows next to an active filter.
+  const summarize = (count: number) =>
+    count === 1
+      ? (requesterToTitle[requesters[0] as keyof typeof requesterToTitle] ??
+        requesters[0])
+      : `${count} selected`;
+
   return (
     <Combobox<object, "multiple">
       data-testid="requester-filter"
       dropdownWidthBasis="option"
+      formatSelectionCount={summarize}
       label="Requesters"
       menuTriggerAriaLabel="Requesters"
       onChange={handleChange}
-      placeholder="All"
+      placeholder={requesters.length ? summarize(requesters.length) : "All"}
       selectionMode="multiple"
       showChips={false}
       value={requesters}

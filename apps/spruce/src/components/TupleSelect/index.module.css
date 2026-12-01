@@ -20,10 +20,21 @@
   width: max-content;
 }
 
+/* Overlap the borders by 1px so no gap shows between select and input. */
+.groupedSelect {
+  margin-right: -1px;
+}
+
 .groupedSelect button {
   border-bottom-right-radius: 0;
-  border-right-width: 0;
   border-top-right-radius: 0;
+}
+
+.groupedSelect button:hover,
+.groupedSelect button:focus-visible,
+.groupedSelect button[aria-expanded="true"] {
+  position: relative;
+  z-index: 1;
 }
 
 .groupedTextInput {

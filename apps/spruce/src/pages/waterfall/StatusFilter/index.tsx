@@ -18,13 +18,21 @@ export const StatusFilter = () => {
     sendEvent({ name: "Filtered by task status", statuses: value });
   };
 
+  // Via keeps the input placeholder while focused or open, so mirror the
+  // selection summary there too or "All" shows next to an active filter.
+  const summarize = (count: number) =>
+    count === 1 && statuses[0] in taskStatusToCopy
+      ? taskStatusToCopy[statuses[0] as keyof typeof taskStatusToCopy]
+      : `${count} selected`;
+
   return (
     <Combobox<object, "multiple">
       data-testid="status-filter"
+      formatSelectionCount={summarize}
       label="Task Status"
       menuTriggerAriaLabel="Task Status"
       onChange={handleChange}
-      placeholder="All"
+      placeholder={statuses.length ? summarize(statuses.length) : "All"}
       selectionMode="multiple"
       showChips={false}
       value={statuses}

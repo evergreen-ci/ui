@@ -75,7 +75,9 @@ test.describe("requester filtering", () => {
     await expect(page.getByTestId("version-label-active")).toHaveCount(3);
   });
 
-  test("clears requester filters", async ({ page }) => {
+  test("removes the requester filter when the option is deselected", async ({
+    page,
+  }) => {
     const versionRevisions = page
       .getByTestId("version-label-active")
       .locator("code");
