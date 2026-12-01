@@ -1,3 +1,7 @@
+.menu {
+  max-inline-size: 240px;
+}
+
 .openItem[role="menuitem"] {
   background-color: light-dark(
     var(--via-color-green-100),
