@@ -71,7 +71,15 @@ const removeAnnotationMock: ApolloMock<
 > = {
   request: {
     query: REMOVE_ANNOTATION,
-    variables: { opts: { taskId, execution, issueKey, isIssue: true } },
+    variables: {
+      opts: {
+        taskId,
+        execution,
+        issueKey,
+        url: "https://fake-url/EVG-1234567",
+        isIssue: true,
+      },
+    },
   },
   result: { data: { removeAnnotationIssue: true } },
 };

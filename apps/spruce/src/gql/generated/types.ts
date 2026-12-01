@@ -3483,6 +3483,8 @@ export type RemoveAnnotationIssueInput = {
   isIssue: Scalars["Boolean"]["input"];
   issueKey: Scalars["String"]["input"];
   taskId: Scalars["String"]["input"];
+  /** url is used to find the issue when issueKey is empty. */
+  url?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type RemoveFavoriteProjectInput = {
