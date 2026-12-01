@@ -4,6 +4,8 @@ import { useWaterfallAnalytics } from "analytics";
 import { mainlineRequesters, requesterToTitle } from "constants/requesters";
 import { WaterfallFilterOptions } from "../types";
 
+const listFormat = new Intl.ListFormat("en", { type: "conjunction" });
+
 export const RequesterFilter = () => {
   const { sendEvent } = useWaterfallAnalytics();
   const [requesters, setRequesters] = useQueryParam<string[]>(
@@ -19,11 +21,14 @@ export const RequesterFilter = () => {
 
   // Via keeps the input placeholder while focused or open, so mirror the
   // selection summary there too or "All" shows next to an active filter.
-  const summarize = (count: number) =>
-    count === 1 && Object.hasOwn(requesterToTitle, requesters[0])
-      ? (requesterToTitle[requesters[0] as keyof typeof requesterToTitle] ??
-        requesters[0])
-      : `${count} selected`;
+  const summarize = () =>
+    listFormat.format(
+      requesters.map((r) =>
+        Object.hasOwn(requesterToTitle, r)
+          ? (requesterToTitle[r as keyof typeof requesterToTitle] ?? r)
+          : r,
+      ),
+    );
 
   return (
     <Combobox<object, "multiple">
@@ -33,7 +38,7 @@ export const RequesterFilter = () => {
       label="Requesters"
       menuTriggerAriaLabel="Requesters"
       onChange={handleChange}
-      placeholder={requesters.length ? summarize(requesters.length) : "All"}
+      placeholder={requesters.length ? summarize() : "All"}
       selectionMode="multiple"
       showChips={false}
       value={requesters}
