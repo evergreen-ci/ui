@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useQuery } from "@apollo/client/react";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { leaveBreadcrumb, reportError } from "@evg-ui/lib/utils/errorReporting";
 import { SentryBreadcrumbTypes } from "@evg-ui/lib/utils/sentry/types";
@@ -9,6 +10,12 @@ import {
   LOG_LINE_TOO_LARGE_WARNING,
 } from "constants/errors";
 import { LOG_FILE_SIZE_LIMIT, LOG_LINE_SIZE_LIMIT } from "constants/logs";
+import {
+  ParsleyConfigQuery,
+  ParsleyConfigQueryVariables,
+} from "gql/generated/types";
+import { PARSLEY_CONFIG } from "gql/queries";
+import { useLogOrigin } from "hooks/useLogOrigin";
 import useStateRef from "hooks/useStateRef";
 import { isProductionBuild } from "utils/environmentVariables";
 import { fetchLogFile } from "utils/fetchLogFile";
@@ -46,6 +53,12 @@ const useLogDownloader = ({
   const [isLoading, setIsLoading] = useState(false);
   const { sendEvent } = useLogDownloadAnalytics();
   const dispatchToast = useToastContext();
+  const { loading: isLoadingLogConfig } = useQuery<
+    ParsleyConfigQuery,
+    ParsleyConfigQueryVariables
+  >(PARSLEY_CONFIG);
+  const { loading: isLoadingLogOrigin, logOrigin } = useLogOrigin();
+  const isLoadingTrustedOrigin = isLoadingLogConfig || isLoadingLogOrigin;
 
   useEffect(() => {
     leaveBreadcrumb("useLogDownloader", { url }, SentryBreadcrumbTypes.HTTP);
@@ -55,13 +68,14 @@ const useLogDownloader = ({
       : undefined;
     const timeStart = Date.now();
 
-    if (url) {
+    if (url && !isLoadingTrustedOrigin) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setIsLoading(true);
       fetchLogFile(url, {
         abortController,
         downloadSizeLimit,
         logLineSizeLimit: LOG_LINE_SIZE_LIMIT,
+        logOrigin,
         onIncompleteDownload: (reason, incompleteDownloadError) => {
           reportError(new Error("Incomplete download"), {
             context: {
@@ -158,8 +172,8 @@ const useLogDownloader = ({
       abortController?.abort();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [url, sendEvent]);
-  return { error, fileSize, isLoading };
+  }, [url, sendEvent, isLoadingTrustedOrigin, logOrigin]);
+  return { error, fileSize, isLoading: isLoading || isLoadingTrustedOrigin };
 };
 
 export { useLogDownloader };

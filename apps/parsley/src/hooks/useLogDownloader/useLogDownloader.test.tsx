@@ -1,14 +1,47 @@
 import { RenderFakeToastContext } from "@evg-ui/lib/context/toast/__mocks__";
-import { renderHook, waitFor } from "@evg-ui/lib/test_utils";
+import { MockedProvider, renderHook, waitFor } from "@evg-ui/lib/test_utils";
+import { ApolloMock } from "@evg-ui/lib/test_utils/types";
 import { LogTypes } from "constants/enums";
 import {
   LOG_FILE_DOWNLOAD_TOO_LARGE_WARNING,
   LOG_LINE_TOO_LARGE_WARNING,
 } from "constants/errors";
 import { LOG_LINE_SIZE_LIMIT } from "constants/logs";
+import {
+  ParsleyConfigQuery,
+  ParsleyConfigQueryVariables,
+} from "gql/generated/types";
+import { PARSLEY_CONFIG } from "gql/queries";
 import { useLogDownloader } from ".";
 
-const API_URL = "/some/endpoint";
+vi.mock("hooks/useLogOrigin", () => ({
+  useLogOrigin: () => ({
+    loading: false,
+    logOrigin: "https://logs.example.com",
+  }),
+}));
+
+const API_URL = "https://logs.example.com/some/endpoint";
+const parsleyConfigMock: ApolloMock<
+  ParsleyConfigQuery,
+  ParsleyConfigQueryVariables
+> = {
+  request: { query: PARSLEY_CONFIG, variables: {} },
+  result: {
+    data: {
+      spruceConfig: {
+        __typename: "SpruceConfig",
+        ui: {
+          __typename: "UIConfig",
+          logUrl: "https://logs.example.com",
+        },
+      },
+    },
+  },
+};
+const apolloWrapper: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => <MockedProvider mocks={[parsleyConfigMock]}>{children}</MockedProvider>;
 
 const textMessage =
   "Fetched a multiline log file\nSome more lines\nAnd some more";
@@ -34,12 +67,14 @@ describe("useLogDownloader", () => {
     // RenderFakeToastContext is a mock of the ToastContext
     RenderFakeToastContext();
     const mockOnComplete = vi.fn();
-    const { result } = renderHook(() =>
-      useLogDownloader({
-        logType: LogTypes.EVERGREEN_TEST_LOGS,
-        onComplete: mockOnComplete,
-        url: API_URL,
-      }),
+    const { result } = renderHook(
+      () =>
+        useLogDownloader({
+          logType: LogTypes.EVERGREEN_TEST_LOGS,
+          onComplete: mockOnComplete,
+          url: API_URL,
+        }),
+      { wrapper: apolloWrapper },
     );
     expect(result.current.isLoading).toBe(true);
     await waitFor(() => {
@@ -60,12 +95,14 @@ describe("useLogDownloader", () => {
     // RenderFakeToastContext is a mock of the ToastContext
     RenderFakeToastContext();
     const mockOnComplete = vi.fn();
-    const { result } = renderHook(() =>
-      useLogDownloader({
-        logType: LogTypes.EVERGREEN_TASK_LOGS,
-        onComplete: mockOnComplete,
-        url: API_URL,
-      }),
+    const { result } = renderHook(
+      () =>
+        useLogDownloader({
+          logType: LogTypes.EVERGREEN_TASK_LOGS,
+          onComplete: mockOnComplete,
+          url: API_URL,
+        }),
+      { wrapper: apolloWrapper },
     );
     expect(result.current.isLoading).toBe(true);
     await waitFor(() => {
@@ -84,12 +121,14 @@ describe("useLogDownloader", () => {
     // RenderFakeToastContext is a mock of the ToastContext
     RenderFakeToastContext();
     const mockOnComplete = vi.fn();
-    const { result } = renderHook(() =>
-      useLogDownloader({
-        logType: LogTypes.EVERGREEN_TEST_LOGS,
-        onComplete: mockOnComplete,
-        url: API_URL,
-      }),
+    const { result } = renderHook(
+      () =>
+        useLogDownloader({
+          logType: LogTypes.EVERGREEN_TEST_LOGS,
+          onComplete: mockOnComplete,
+          url: API_URL,
+        }),
+      { wrapper: apolloWrapper },
     );
     expect(result.current.isLoading).toBe(true);
     expect(result.current.fileSize).toBe(0);
@@ -108,12 +147,14 @@ describe("useLogDownloader", () => {
     // RenderFakeToastContext is a mock of the ToastContext
     RenderFakeToastContext();
     const mockOnComplete = vi.fn();
-    const { result } = renderHook(() =>
-      useLogDownloader({
-        logType: LogTypes.EVERGREEN_TEST_LOGS,
-        onComplete: mockOnComplete,
-        url: API_URL,
-      }),
+    const { result } = renderHook(
+      () =>
+        useLogDownloader({
+          logType: LogTypes.EVERGREEN_TEST_LOGS,
+          onComplete: mockOnComplete,
+          url: API_URL,
+        }),
+      { wrapper: apolloWrapper },
     );
     expect(result.current.isLoading).toBe(true);
     await waitFor(() => {
@@ -132,13 +173,15 @@ describe("useLogDownloader", () => {
     // RenderFakeToastContext is a mock of the ToastContext
     const { dispatchToast } = RenderFakeToastContext();
     const mockOnComplete = vi.fn();
-    const { result } = renderHook(() =>
-      useLogDownloader({
-        downloadSizeLimit: 5,
-        logType: LogTypes.EVERGREEN_TEST_LOGS,
-        onComplete: mockOnComplete,
-        url: API_URL,
-      }),
+    const { result } = renderHook(
+      () =>
+        useLogDownloader({
+          downloadSizeLimit: 5,
+          logType: LogTypes.EVERGREEN_TEST_LOGS,
+          onComplete: mockOnComplete,
+          url: API_URL,
+        }),
+      { wrapper: apolloWrapper },
     );
     expect(result.current.isLoading).toBe(true);
     await waitFor(() => {
@@ -163,12 +206,14 @@ describe("useLogDownloader", () => {
     // RenderFakeToastContext is a mock of the ToastContext
     const { dispatchToast } = RenderFakeToastContext();
     const mockOnComplete = vi.fn();
-    const { result } = renderHook(() =>
-      useLogDownloader({
-        logType: LogTypes.EVERGREEN_TEST_LOGS,
-        onComplete: mockOnComplete,
-        url: API_URL,
-      }),
+    const { result } = renderHook(
+      () =>
+        useLogDownloader({
+          logType: LogTypes.EVERGREEN_TEST_LOGS,
+          onComplete: mockOnComplete,
+          url: API_URL,
+        }),
+      { wrapper: apolloWrapper },
     );
     expect(result.current.isLoading).toBe(true);
     await waitFor(() => {

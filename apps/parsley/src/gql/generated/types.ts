@@ -5468,6 +5468,19 @@ export type ProjectFiltersQuery = {
   };
 };
 
+export type ParsleyConfigQueryVariables = Exact<{ [key: string]: never }>;
+
+export type ParsleyConfigQuery = {
+  __typename?: "Query";
+  spruceConfig?: {
+    __typename?: "SpruceConfig";
+    ui: {
+      __typename?: "UIConfig";
+      logUrl?: string | null;
+    };
+  } | null;
+};
+
 export type SecretFieldsQueryVariables = Exact<{ [key: string]: never }>;
 
 export type SecretFieldsQuery = {

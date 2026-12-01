@@ -1,4 +1,5 @@
 import { useCallback, useEffect } from "react";
+import { useQuery } from "@apollo/client/react";
 import styled from "@emotion/styled";
 import { fontFamilies } from "@leafygreen-ui/tokens";
 import { Body } from "@leafygreen-ui/typography";
@@ -12,6 +13,11 @@ import LoadingBar from "components/LoadingBar";
 import { LogTypes } from "constants/enums";
 import { slugs } from "constants/routes";
 import { useLogContext } from "context/LogContext";
+import {
+  ParsleyConfigQuery,
+  ParsleyConfigQueryVariables,
+} from "gql/generated/types";
+import { PARSLEY_CONFIG } from "gql/queries";
 import { useLogDownloader } from "hooks";
 import NotFound from "pages/404";
 import { getBytesAsString } from "utils/string";
@@ -41,6 +47,10 @@ const parseExecution = (execution?: string): string | undefined => {
 };
 
 const LoadingPage: React.FC<LoadingPageProps> = ({ logType }) => {
+  const { loading: isLoadingLogConfig } = useQuery<
+    ParsleyConfigQuery,
+    ParsleyConfigQueryVariables
+  >(PARSLEY_CONFIG);
   const {
     [slugs.execution]: unvalidatedExecution,
     [slugs.fileName]: fileName,
@@ -130,7 +140,7 @@ const LoadingPage: React.FC<LoadingPageProps> = ({ logType }) => {
   } = useLogDownloader({
     logType,
     onComplete,
-    url: downloadURL,
+    url: isLoadingLogConfig ? "" : downloadURL,
   });
 
   useEffect(() => {
@@ -147,7 +157,7 @@ const LoadingPage: React.FC<LoadingPageProps> = ({ logType }) => {
     );
   }
 
-  if (isLoadingLog || isLoadingEvergreen) {
+  if (isLoadingLog || isLoadingEvergreen || isLoadingLogConfig) {
     return (
       <Container>
         <LoadingBarContainer>

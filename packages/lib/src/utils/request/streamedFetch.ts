@@ -25,6 +25,7 @@ enum IncompleteDownloadReason {
 
 export type StreamedFetchOptions = {
   abortController?: AbortController;
+  credentials?: RequestCredentials;
   onProgress?: (progress: number) => void;
   onIncompleteDownload?: (
     reason: IncompleteDownloadReason,
@@ -48,7 +49,7 @@ export const streamedFetch = async (
         const streamedFetchSpan = tracer.startSpan("streamedFetch");
         try {
           const response = await fetch(url, {
-            credentials: "include",
+            credentials: options.credentials ?? "include",
             signal: options.abortController
               ? options.abortController.signal
               : undefined,

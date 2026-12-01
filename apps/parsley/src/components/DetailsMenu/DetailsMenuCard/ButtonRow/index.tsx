@@ -8,6 +8,8 @@ import { useToastContext } from "@evg-ui/lib/context/toast";
 import { downloadFile } from "@evg-ui/lib/utils/request";
 import { usePreferencesAnalytics } from "analytics";
 import { useLogContext } from "context/LogContext";
+import { useLogOrigin } from "hooks/useLogOrigin";
+import { getCredentialsForURL, getSafeHttpURL } from "utils/safeURL";
 import { DetailRow } from "../styles";
 import { CopyTextButton } from "./CopyTextButton";
 
@@ -15,7 +17,11 @@ const ButtonRow: React.FC = () => {
   const { sendEvent } = usePreferencesAnalytics();
   const { logMetadata } = useLogContext();
   const { success } = useToastContext();
+  const { loading: isLoadingLogOrigin, logOrigin } = useLogOrigin();
   const { htmlLogURL, jobLogsURL, rawLogURL } = logMetadata || {};
+  const safeHtmlLogURL = getSafeHttpURL(htmlLogURL);
+  const safeJobLogsURL = getSafeHttpURL(jobLogsURL);
+  const safeRawLogURL = getSafeHttpURL(rawLogURL);
 
   return (
     <DetailRow>
@@ -27,8 +33,8 @@ const ButtonRow: React.FC = () => {
           trigger={
             <Button
               data-testid="job-logs-button"
-              disabled={!jobLogsURL}
-              href={jobLogsURL}
+              disabled={!safeJobLogsURL}
+              href={safeJobLogsURL}
               leftGlyph={<Export />}
               onClick={() => sendEvent({ name: "Clicked job logs link" })}
             >
@@ -44,8 +50,8 @@ const ButtonRow: React.FC = () => {
           trigger={
             <Button
               data-testid="raw-log-button"
-              disabled={!rawLogURL}
-              href={rawLogURL}
+              disabled={!safeRawLogURL || isLoadingLogOrigin}
+              href={safeRawLogURL}
               leftGlyph={<Export />}
               onClick={() => sendEvent({ name: "Clicked raw logs link" })}
             >
@@ -61,8 +67,8 @@ const ButtonRow: React.FC = () => {
           trigger={
             <Button
               data-testid="html-log-button"
-              disabled={!htmlLogURL}
-              href={htmlLogURL}
+              disabled={!safeHtmlLogURL}
+              href={safeHtmlLogURL}
               leftGlyph={<Export />}
               onClick={() => sendEvent({ name: "Clicked HTML logs link" })}
             >
@@ -78,16 +84,26 @@ const ButtonRow: React.FC = () => {
           trigger={
             <Button
               data-testid="download-log-button"
-              disabled={!rawLogURL}
+              disabled={!safeRawLogURL}
               leftGlyph={<Download />}
               onClick={() => {
-                if (rawLogURL) {
+                if (safeRawLogURL && !isLoadingLogOrigin) {
                   const { fileName, taskID, testID } = logMetadata ?? {};
                   const filename =
                     fileName ?? (testID ? `${testID}.log` : `${taskID}.log`);
-                  downloadFile(rawLogURL, filename, () => {
-                    success("Log downloaded started");
-                  });
+                  downloadFile(
+                    safeRawLogURL,
+                    filename,
+                    () => {
+                      success("Log downloaded started");
+                    },
+                    {
+                      credentials: getCredentialsForURL(
+                        safeRawLogURL,
+                        logOrigin,
+                      ),
+                    },
+                  );
                   sendEvent({ name: "Clicked download logs button" });
                 }
               }}
