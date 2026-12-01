@@ -3230,6 +3230,7 @@ export type Query = {
   distroTaskQueue: Array<TaskQueueItem>;
   distros: Array<Distro>;
   githubProjectConflicts: GithubProjectConflicts;
+  /** @deprecated Use patch.version instead */
   hasVersion: Scalars["Boolean"]["output"];
   host?: Maybe<Host>;
   hosts: HostsResponse;
