@@ -1,4 +1,4 @@
-import { Align, Side } from "@via-ds/components";
+import { Side } from "@via-ds/components";
 import {
   Breadcrumb as ViaBreadcrumb,
   Breadcrumbs as ViaBreadcrumbs,
@@ -43,16 +43,13 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ breadcrumbs }) => (
 const BreadcrumbLabel: React.FC<{ text: string }> = ({ text }) => {
   const shouldTrimMessage = text.length > 30;
   return (
-    <TooltipRoot
-      align={Align.Start}
-      delay={0}
-      isDisabled={!shouldTrimMessage}
-      side={Side.Bottom}
-    >
+    <TooltipRoot delay={0} isDisabled={!shouldTrimMessage} side={Side.Bottom}>
       <TooltipTrigger>
         <span>{trimStringFromMiddle(text, 30)}</span>
       </TooltipTrigger>
-      <Tooltip data-testid="breadcrumb-tooltip">{text}</Tooltip>
+      <Tooltip data-testid="breadcrumb-tooltip">
+        <span className={styles.tooltipText}>{text}</span>
+      </Tooltip>
     </TooltipRoot>
   );
 };
