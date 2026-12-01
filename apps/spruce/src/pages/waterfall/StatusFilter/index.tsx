@@ -21,7 +21,7 @@ export const StatusFilter = () => {
   // Via keeps the input placeholder while focused or open, so mirror the
   // selection summary there too or "All" shows next to an active filter.
   const summarize = (count: number) =>
-    count === 1 && statuses[0] in taskStatusToCopy
+    count === 1 && Object.hasOwn(taskStatusToCopy, statuses[0])
       ? taskStatusToCopy[statuses[0] as keyof typeof taskStatusToCopy]
       : `${count} selected`;
 

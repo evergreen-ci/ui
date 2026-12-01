@@ -20,7 +20,7 @@ export const RequesterFilter = () => {
   // Via keeps the input placeholder while focused or open, so mirror the
   // selection summary there too or "All" shows next to an active filter.
   const summarize = (count: number) =>
-    count === 1
+    count === 1 && Object.hasOwn(requesterToTitle, requesters[0])
       ? (requesterToTitle[requesters[0] as keyof typeof requesterToTitle] ??
         requesters[0])
       : `${count} selected`;

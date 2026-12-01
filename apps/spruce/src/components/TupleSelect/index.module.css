@@ -17,12 +17,9 @@
 
 .groupedSelect {
   flex-shrink: 0;
-  width: max-content;
-}
-
-/* Overlap the borders by 1px so no gap shows between select and input. */
-.groupedSelect {
+  /* Overlap the borders by 1px so no gap shows between select and input. */
   margin-right: -1px;
+  width: max-content;
 }
 
 .groupedSelect button {
