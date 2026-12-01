@@ -90,15 +90,17 @@ const columns: ViaColumnDef<Distro>[] = [
           aria-label="Information about instance type"
           data-testid="instance-type-information"
         >
-          Amazon instance type definitions can be found{" "}
-          <StyledLink
-            hideExternalIcon={false}
-            href={amazonEC2InstanceTypeDocumentationUrl}
-            target="_blank"
-          >
-            here
-          </StyledLink>
-          .
+          <span>
+            Amazon instance type definitions can be found{" "}
+            <StyledLink
+              hideExternalIcon={false}
+              href={amazonEC2InstanceTypeDocumentationUrl}
+              target="_blank"
+            >
+              here
+            </StyledLink>
+            .
+          </span>
         </InfoSprinkle>
       </div>
     ),
