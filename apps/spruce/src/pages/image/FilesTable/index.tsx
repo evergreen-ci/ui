@@ -120,6 +120,6 @@ const columns: ViaColumnDef<ImageFile>[] = [
   {
     header: "File SHA",
     accessorKey: "version",
-    cell: ({ getValue }) => <WordBreak>{getValue() as string}</WordBreak>,
+    cell: ({ getValue }) => <WordBreak all>{getValue() as string}</WordBreak>,
   },
 ];
