@@ -1,19 +1,18 @@
-import styled from "@emotion/styled";
 import { Button, Size as ButtonSize } from "@leafygreen-ui/button";
-import { Body } from "@leafygreen-ui/typography";
 import {
   ArrayFieldItemTemplateProps,
   ArrayFieldTemplateProps,
 } from "@rjsf/utils";
+import { Body } from "@via-ds/components/typography";
 import Trash from "@via-ds/icons/Trash";
 import {
-  BaseTable,
-  LGColumnDef,
-  useLeafyGreenTable,
+  ViaBaseTable,
+  ViaColumnDef,
+  useTable,
 } from "@evg-ui/lib/components/Table";
-import { size } from "@evg-ui/lib/constants/tokens";
+import { cx } from "@evg-ui/lib/utils/css";
 import { PlusButton } from "components/Buttons";
-import { tableColumnOffset } from "constants/tokens";
+import styles from "./FieldTemplates.module.css";
 
 type ArrayItem = ArrayFieldTemplateProps["items"][number];
 
@@ -24,7 +23,7 @@ export const ArrayFieldTemplate: React.FC<
   >
 > = ({ disabled, items, onAddClick, readonly }) => {
   const isDisabled = readonly || disabled;
-  const table = useLeafyGreenTable<ArrayItem>({
+  const table = useTable<ArrayItem>({
     columns,
     data: items,
     defaultColumn: {
@@ -34,16 +33,17 @@ export const ArrayFieldTemplate: React.FC<
 
   return (
     <>
-      <BaseTable
+      <ViaBaseTable
+        className={styles.table}
         data-testid="github-permissions-table"
         emptyComponent={
-          <Body style={{ marginLeft: tableColumnOffset, marginTop: size.xs }}>
+          <Body className={styles.emptyMessage}>
             No permission groups added yet.
           </Body>
         }
         table={table}
       />
-      <ButtonWrapper>
+      <div className={styles.buttonWrapper}>
         <PlusButton
           data-testid="add-permission-button"
           disabled={isDisabled}
@@ -52,34 +52,20 @@ export const ArrayFieldTemplate: React.FC<
         >
           Add permission
         </PlusButton>
-      </ButtonWrapper>
+      </div>
     </>
   );
 };
 
-const ButtonWrapper = styled.div`
-  margin-top: ${size.s};
-`;
-
-const ArrayItemWrapper = styled.div`
-  align-items: center;
-  display: flex;
-  gap: ${size.xs};
-`;
-
-const HeaderLabel = styled.span`
-  width: 100%;
-`;
-
-const columns: LGColumnDef<ArrayItem>[] = [
+const columns: ViaColumnDef<ArrayItem>[] = [
   {
     id: "fields",
     header: () => (
       <>
-        <HeaderLabel>Permission Type</HeaderLabel>
-        <HeaderLabel style={{ marginLeft: tableColumnOffset }}>
+        <span className={styles.headerLabel}>Permission Type</span>
+        <span className={cx(styles.headerLabel, styles.columnOffset)}>
           Permission Value
-        </HeaderLabel>
+        </span>
       </>
     ),
     cell: ({ row }) => row.original as ArrayItem,
@@ -92,7 +78,7 @@ export const ArrayFieldItemTemplate: React.FC<ArrayFieldItemTemplateProps> = ({
   disabled,
   readonly,
 }) => (
-  <ArrayItemWrapper>
+  <div className={styles.arrayItem}>
     {children}
     {buttonsProps.hasRemove && (
       <Button
@@ -102,5 +88,5 @@ export const ArrayFieldItemTemplate: React.FC<ArrayFieldItemTemplateProps> = ({
         onClick={buttonsProps.onRemoveItem}
       />
     )}
-  </ArrayItemWrapper>
+  </div>
 );
