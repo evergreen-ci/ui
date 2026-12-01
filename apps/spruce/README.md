@@ -53,9 +53,9 @@ Run `pnpm run storybook` to launch storybook and view our shared components.
 
 ### Code Formatting
 
-Install the Prettier code formatting plugin in your code editor if you don't
-have it already. The plugin will use the .prettierrc settings file found at the
-root of Spruce to format your code.
+Install the Oxc extension in your code editor if you don't have it already. It
+formats with Oxfmt and lints with Oxlint using the configs in this repo. Run
+`pnpm format` to format from the terminal.
 
 ### GQL Query Linting
 
@@ -67,8 +67,8 @@ results.
    to a file named sdlschema in the root of the Spruce directory to enable query
    linting with ESLint like so
    `ln -s <path_to_evergreen_repo>/graphql/schema sdlschema`
-2. Run `pnpm run eslint:strict` to see the results of query linting in your terminal or
-   install a plugin to integrate ESlint into your editor. If you are using VS
+2. Run `pnpm run lint` to see the results of query linting in your terminal or
+   install a plugin to integrate ESLint into your editor. If you are using VS
    Code, we recommend ESLint by Dirk Baeumer.
 
 ### Environment Variables
