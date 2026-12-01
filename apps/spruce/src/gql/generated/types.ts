@@ -2074,7 +2074,11 @@ export type MutationAbortTaskArgs = {
 };
 
 export type MutationAddAnnotationIssueArgs = {
-  opts: AddAnnotationIssueInput;
+  apiIssue?: InputMaybe<IssueLinkInput>;
+  execution?: InputMaybe<Scalars["Int"]["input"]>;
+  isIssue?: InputMaybe<Scalars["Boolean"]["input"]>;
+  opts?: InputMaybe<AddAnnotationIssueInput>;
+  taskId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type MutationAddFavoriteProjectArgs = {
@@ -2094,7 +2098,9 @@ export type MutationAttachVolumeToHostArgs = {
 };
 
 export type MutationBbCreateTicketArgs = {
-  opts: BbCreateTicketInput;
+  execution?: InputMaybe<Scalars["Int"]["input"]>;
+  opts?: InputMaybe<BbCreateTicketInput>;
+  taskId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type MutationCopyDistroArgs = {
@@ -2150,7 +2156,11 @@ export type MutationDetachVolumeFromHostArgs = {
 };
 
 export type MutationEditAnnotationNoteArgs = {
-  opts: EditAnnotationNoteInput;
+  execution?: InputMaybe<Scalars["Int"]["input"]>;
+  newMessage?: InputMaybe<Scalars["String"]["input"]>;
+  opts?: InputMaybe<EditAnnotationNoteInput>;
+  originalMessage?: InputMaybe<Scalars["String"]["input"]>;
+  taskId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type MutationEditSpawnHostArgs = {
@@ -2167,7 +2177,11 @@ export type MutationMigrateVolumeArgs = {
 };
 
 export type MutationMoveAnnotationIssueArgs = {
-  opts: MoveAnnotationIssueInput;
+  apiIssue?: InputMaybe<IssueLinkInput>;
+  execution?: InputMaybe<Scalars["Int"]["input"]>;
+  isIssue?: InputMaybe<Scalars["Boolean"]["input"]>;
+  opts?: InputMaybe<MoveAnnotationIssueInput>;
+  taskId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type MutationOverrideTaskDependenciesArgs = {
@@ -2195,7 +2209,11 @@ export type MutationRefreshGitHubStatusesArgs = {
 };
 
 export type MutationRemoveAnnotationIssueArgs = {
-  opts: RemoveAnnotationIssueInput;
+  apiIssue?: InputMaybe<IssueLinkInput>;
+  execution?: InputMaybe<Scalars["Int"]["input"]>;
+  isIssue?: InputMaybe<Scalars["Boolean"]["input"]>;
+  opts?: InputMaybe<RemoveAnnotationIssueInput>;
+  taskId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type MutationRemoveFavoriteProjectArgs = {
@@ -2280,7 +2298,10 @@ export type MutationScheduleUndispatchedBaseTasksArgs = {
 };
 
 export type MutationSetAnnotationMetadataLinksArgs = {
-  opts: SetAnnotationMetadataLinksInput;
+  execution?: InputMaybe<Scalars["Int"]["input"]>;
+  metadataLinks?: InputMaybe<Array<MetadataLinkInput>>;
+  opts?: InputMaybe<SetAnnotationMetadataLinksInput>;
+  taskId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type MutationSetLastRevisionArgs = {
