@@ -1,0 +1,77 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 80,
+  "sortPackageJson": false,
+  "sortImports": {
+    "newlinesBetween": false,
+    "customGroups": [
+      {
+        "groupName": "react",
+        "elementNamePattern": [
+          "react"
+        ]
+      },
+      {
+        "groupName": "evg-ui",
+        "elementNamePattern": [
+          "@evg-ui/**"
+        ]
+      },
+      {
+        "groupName": "scoped-external",
+        "elementNamePattern": [
+          "@**"
+        ]
+      },
+      {
+        "groupName": "app-alias",
+        "elementNamePattern": [
+          "analytics",
+          "analytics/**",
+          "App",
+          "components",
+          "components/**",
+          "constants",
+          "constants/**",
+          "context",
+          "context/**",
+          "gql",
+          "gql/**",
+          "hoc",
+          "hoc/**",
+          "hooks",
+          "hooks/**",
+          "pages",
+          "pages/**",
+          "test_data",
+          "test_data/**",
+          "test_utils",
+          "test_utils/**",
+          "types",
+          "types/**",
+          "utils",
+          "utils/**"
+        ]
+      }
+    ],
+    "groups": [
+      "react",
+      "scoped-external",
+      "external",
+      "builtin",
+      "evg-ui",
+      "app-alias",
+      [
+        "internal",
+        "subpath"
+      ],
+      "parent",
+      "sibling",
+      "index",
+      "unknown"
+    ]
+  },
+  "ignorePatterns": [
+    "**/*.{css,graphql,html,json,md,yaml,yml}"
+  ]
+}
