@@ -212,7 +212,7 @@ functions:
         - "-c"
         - |
           ${PREPARE_SHELL}
-          pnpm lint && pnpm format:check
+          pnpm lint && pnpm -w format:check
 
   pnpm-install:
     command: subprocess.exec

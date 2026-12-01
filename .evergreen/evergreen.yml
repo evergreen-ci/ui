@@ -42,6 +42,7 @@ buildvariants:
       - "apps/spruce/**"
       - "packages/**"
       - ".evergreen/**"
+      - ".oxfmtrc.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
     run_on:
@@ -82,6 +83,7 @@ buildvariants:
       - "apps/parsley/**"
       - "packages/**"
       - ".evergreen/**"
+      - ".oxfmtrc.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
     expansions:
@@ -116,6 +118,7 @@ buildvariants:
       - "packages/lib/**"
       - "packages/storybook-config/**"
       - ".evergreen/**"
+      - ".oxfmtrc.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
     expansions:
@@ -140,6 +143,7 @@ buildvariants:
       - "packages/deploy-utils/**"
       - "packages/storybook-config/**"
       - ".evergreen/**"
+      - ".oxfmtrc.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
     expansions:
@@ -161,6 +165,7 @@ buildvariants:
       - "packages/lib/**"
       - "packages/storybook-config/**"
       - ".evergreen/**"
+      - ".oxfmtrc.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
     expansions:
@@ -181,6 +186,7 @@ buildvariants:
       - "packages/analytics-visualizer/**"
       - "packages/lint-config/**"
       - ".evergreen/**"
+      - ".oxfmtrc.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
     expansions:

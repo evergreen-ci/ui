@@ -21,8 +21,6 @@
     "deploy:staging": "env-cmd -e staging pnpm deploy-utils-deploy",
     "deploy:prod": "env-cmd -e production pnpm deploy-utils-deploy",
     "dev": "env-cmd -e devLocal vite",
-    "format": "oxfmt",
-    "format:check": "oxfmt --check",
     "lint": "oxlint && eslint --max-warnings=0 src/gql",
     "lint:fix": "oxlint --fix && eslint --fix src/gql",
     "evg-db-ops": "../../scripts/evg-db-ops.sh",

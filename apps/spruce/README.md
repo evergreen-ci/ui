@@ -55,7 +55,7 @@ Run `pnpm run storybook` to launch storybook and view our shared components.
 
 Install the Oxc extension in your code editor if you don't have it already. It
 formats with Oxfmt and lints with Oxlint using the configs in this repo. Run
-`pnpm format` to format from the terminal.
+`pnpm format` from the root of the repo to format from the terminal.
 
 ### GQL Query Linting
 

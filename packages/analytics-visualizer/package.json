@@ -8,8 +8,6 @@
   },
   "scripts": {
     "check-types": "tsc -p tsconfig.json --noEmit",
-    "format": "oxfmt",
-    "format:check": "oxfmt --check",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "test": "vitest run"

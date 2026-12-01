@@ -72,6 +72,6 @@
     ]
   },
   "ignorePatterns": [
-    "**/*.{css,graphql,html,json,md,yaml,yml}"
+    "**/*.{css,graphql,html,json,md,mdx,yaml,yml}"
   ]
 }
