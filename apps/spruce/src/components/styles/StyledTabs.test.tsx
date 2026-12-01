@@ -40,4 +40,19 @@ describe("StyledTabs", () => {
     await user.click(screen.getByRole("tab", { name: "First" }));
     expect(onValueChange).toHaveBeenCalledExactlyOnceWith(0);
   });
+
+  it("puts tabProps data attributes on the tab", () => {
+    render(
+      <StyledTabs
+        aria-label="Tabs"
+        onValueChange={vi.fn()}
+        tabs={[{ ...tabs[0], tabProps: { "data-guide": "first-tab" } }]}
+        value={0}
+      />,
+    );
+    expect(screen.getByRole("tab", { name: "First" })).toHaveAttribute(
+      "data-guide",
+      "first-tab",
+    );
+  });
 });

@@ -11,6 +11,7 @@ export interface StyledTab {
   key: string;
   name: React.ReactNode;
   content: React.ReactNode;
+  tabProps?: { [attribute: `data-${string}`]: string };
 }
 
 interface StyledTabsProps {
@@ -33,8 +34,10 @@ export const StyledTabs: React.FC<StyledTabsProps> = ({
     selectedKey={tabs[value]?.key}
   >
     <TabList aria-label={ariaLabel}>
-      {tabs.map(({ key, name }) => (
-        <Tab key={key}>{name}</Tab>
+      {tabs.map(({ key, name, tabProps }) => (
+        <Tab key={key} {...tabProps}>
+          {name}
+        </Tab>
       ))}
     </TabList>
     <TabPanels className={styles.panels}>
