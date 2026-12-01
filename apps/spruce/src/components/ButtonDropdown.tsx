@@ -41,7 +41,9 @@ export const ButtonDropdown: React.FC<Props> = ({
       <Ellipsis />
     </Button>
     <MenuPopover>
-      <Menu data-testid="card-dropdown">{dropdownItems ?? children}</Menu>
+      <Menu className={styles.menu} data-testid="card-dropdown">
+        {dropdownItems ?? children}
+      </Menu>
     </MenuPopover>
   </MenuRoot>
 );
