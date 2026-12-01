@@ -1,3 +1,11 @@
 .container {
   margin-bottom: var(--via-space-600);
+
+  li:not([data-current]) [data-viaid="via-link"] {
+    color: var(--via-color-text-link);
+
+    &:hover {
+      color: light-dark(var(--via-color-blue-500), var(--via-color-blue-200));
+    }
+  }
 }
