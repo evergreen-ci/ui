@@ -1,9 +1,6 @@
-import { palette } from "@leafygreen-ui/palette";
 import { taskStatusToCopy } from "@evg-ui/lib/constants/task";
 import { TaskStatus, TaskStatusUmbrella } from "@evg-ui/lib/types/task";
 import { groupStatusesByUmbrellaStatus } from "./groupStatusesByUmbrellaStatus";
-
-const { blue, gray, green, purple, red, yellow } = palette;
 
 describe("groupStatusesByUmbrellaStatus", () => {
   it("separates statuses into groups based on umbrella status", () => {
@@ -19,14 +16,14 @@ describe("groupStatusesByUmbrellaStatus", () => {
         {
           count: 6,
           statuses: [taskStatusToCopy[TaskStatus.Succeeded]],
-          color: green.dark1,
+          color: "var(--via-color-green-500)",
           umbrellaStatus: TaskStatus.Succeeded,
           statusCounts: { [TaskStatus.Succeeded]: 6 },
         },
         {
           count: 2,
           statuses: [taskStatusToCopy[TaskStatus.Failed]],
-          color: red.base,
+          color: "var(--via-color-red-400)",
           umbrellaStatus: TaskStatusUmbrella.Failed,
           statusCounts: { failed: 2 },
         },
@@ -36,7 +33,7 @@ describe("groupStatusesByUmbrellaStatus", () => {
             taskStatusToCopy[TaskStatus.Dispatched],
             taskStatusToCopy[TaskStatus.Started],
           ],
-          color: yellow.base,
+          color: "var(--via-color-yellow-400)",
           umbrellaStatus: TaskStatusUmbrella.Running,
           statusCounts: { [TaskStatus.Dispatched]: 4, [TaskStatus.Started]: 5 },
         },
@@ -64,7 +61,7 @@ describe("groupStatusesByUmbrellaStatus", () => {
             taskStatusToCopy[TaskStatus.TestTimedOut],
             taskStatusToCopy[TaskStatus.Failed],
           ],
-          color: red.base,
+          color: "var(--via-color-red-400)",
           umbrellaStatus: TaskStatusUmbrella.Failed,
           statusCounts: {
             [TaskStatus.TestTimedOut]: 6,
@@ -77,7 +74,7 @@ describe("groupStatusesByUmbrellaStatus", () => {
             taskStatusToCopy[TaskStatus.SystemTimedOut],
             taskStatusToCopy[TaskStatus.SystemUnresponsive],
           ],
-          color: purple.dark2,
+          color: "var(--via-color-purple-600)",
           umbrellaStatus: TaskStatusUmbrella.SystemFailure,
           statusCounts: {
             [TaskStatus.SystemTimedOut]: 5,
@@ -87,14 +84,14 @@ describe("groupStatusesByUmbrellaStatus", () => {
         {
           count: 4,
           statuses: [taskStatusToCopy[TaskStatus.Dispatched]],
-          color: yellow.base,
+          color: "var(--via-color-yellow-400)",
           umbrellaStatus: TaskStatusUmbrella.Running,
           statusCounts: { [TaskStatus.Dispatched]: 4 },
         },
         {
           count: 2,
           statuses: [taskStatusToCopy[TaskStatus.WillRun]],
-          color: gray.base,
+          color: "var(--via-color-neutral-400)",
           umbrellaStatus: TaskStatusUmbrella.Scheduled,
           statusCounts: { [TaskStatus.WillRun]: 2 },
         },
@@ -119,14 +116,14 @@ describe("groupStatusesByUmbrellaStatus", () => {
         {
           count: 4,
           statuses: [taskStatusToCopy[TaskStatus.Succeeded]],
-          color: green.dark1,
+          color: "var(--via-color-green-500)",
           umbrellaStatus: TaskStatus.Succeeded,
           statusCounts: { [TaskStatus.Succeeded]: 4 },
         },
         {
           count: 6,
           statuses: [taskStatusToCopy[TaskStatus.TaskTimedOut]],
-          color: red.base,
+          color: "var(--via-color-red-400)",
           umbrellaStatus: TaskStatusUmbrella.Failed,
           statusCounts: { [TaskStatus.TaskTimedOut]: 6 },
         },
@@ -136,7 +133,7 @@ describe("groupStatusesByUmbrellaStatus", () => {
             taskStatusToCopy[TaskStatus.SystemFailed],
             taskStatusToCopy[TaskStatus.SystemUnresponsive],
           ],
-          color: purple.dark2,
+          color: "var(--via-color-purple-600)",
           umbrellaStatus: TaskStatusUmbrella.SystemFailure,
           statusCounts: {
             [TaskStatus.SystemFailed]: 5,
@@ -146,21 +143,21 @@ describe("groupStatusesByUmbrellaStatus", () => {
         {
           count: 3,
           statuses: [taskStatusToCopy[TaskStatus.SetupFailed]],
-          color: blue.base,
+          color: "var(--via-color-blue-400)",
           umbrellaStatus: TaskStatus.SetupFailed,
           statusCounts: { [TaskStatus.SetupFailed]: 3 },
         },
         {
           count: 3,
           statuses: [taskStatusToCopy[TaskStatus.Started]],
-          color: yellow.base,
+          color: "var(--via-color-yellow-400)",
           umbrellaStatus: TaskStatusUmbrella.Running,
           statusCounts: { [TaskStatus.Started]: 3 },
         },
         {
           count: 2,
           statuses: [taskStatusToCopy[TaskStatus.Unscheduled]],
-          color: gray.dark1,
+          color: "var(--via-color-neutral-500)",
           umbrellaStatus: TaskStatusUmbrella.Undispatched,
           statusCounts: { [TaskStatus.Unscheduled]: 2 },
         },
