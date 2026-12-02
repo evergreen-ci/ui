@@ -2,7 +2,7 @@ import { useState } from "react";
 import { TextInput } from "@leafygreen-ui/text-input";
 import { labelValue } from "@rjsf/utils";
 import { CharKey } from "@evg-ui/lib/constants/keys";
-import { PlusButton, Variant } from "components/Buttons";
+import { PlusButton } from "components/Buttons";
 import FilterChips from "../../FilterChips/index";
 import ElementWrapper from "../ElementWrapper";
 import styles from "./ChipInput.module.css";
@@ -47,9 +47,10 @@ export const ChipInput: React.FC<SpruceWidgetProps> = ({
           value={text}
         />
         <PlusButton
-          disabled={isDisabled || text.trim().length === 0}
-          onClick={handleAdd}
-          variant={Variant.Primary}
+          aria-label="Add"
+          isDisabled={isDisabled || text.trim().length === 0}
+          onPress={handleAdd}
+          variant="primary"
         />
       </div>
       {chips.length > 0 && (

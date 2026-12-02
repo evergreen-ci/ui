@@ -4,9 +4,9 @@ import { Card } from "@leafygreen-ui/card";
 import { SearchInput } from "@leafygreen-ui/search-input";
 import { ParagraphSkeleton } from "@leafygreen-ui/skeleton-loader";
 import { Subtitle } from "@leafygreen-ui/typography";
+import { Button } from "@via-ds/components/button";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { useImageAnalytics } from "analytics";
-import { LoadingButton } from "components/Buttons";
 import { useEvents } from "components/Settings/EventLog/useEvents";
 import { ImageEvent } from "gql/generated/types";
 import { Header } from "./Header";
@@ -74,17 +74,17 @@ export const ImageEventLog: React.FC<ImageEventLogProps> = ({
         );
       })}
       {!allEventsFetched && events.length > 0 && (
-        <LoadingButton
+        <Button
           data-testid="load-more-button"
-          loading={loading}
-          onClick={() => {
+          isPending={loading}
+          onPress={() => {
             sendEvent({ name: "Clicked 'Load more events' button" });
             handleFetchMore();
           }}
           variant="primary"
         >
           Load more events
-        </LoadingButton>
+        </Button>
       )}
       {allEventsFetched && <Subtitle>{allEventsFetchedCopy}</Subtitle>}
     </Container>

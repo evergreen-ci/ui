@@ -153,18 +153,18 @@ export const ArrayFieldTemplate: React.FC<ArrayFieldTemplateProps> = ({
   const arrayCss = uiSchema["ui:arrayCSS"];
   // Override RJSF's default array behavior; add new elements to beginning of array unless otherwise specified.
   const addToEnd = uiSchema["ui:addToEnd"] ?? false;
-  const handleAddClick = (event?: React.MouseEvent) => {
+  const handleAddClick = () => {
     const addIndex = items.length && !addToEnd ? 0 : undefined;
     // RJSF's type omits the optional insertion index supported by the callback.
     // @ts-expect-error RJSF accepts an optional index at runtime.
-    onAddClick(event, addIndex);
+    onAddClick(undefined, addIndex);
   };
 
   const addButton = (
     <PlusButton
       data-testid="add-button"
-      disabled={isDisabled}
-      onClick={handleAddClick}
+      isDisabled={isDisabled}
+      onPress={handleAddClick}
       size={addButtonSize}
     >
       {addButtonText}

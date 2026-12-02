@@ -28,7 +28,7 @@ describe("spawnHostButton", () => {
       const spawnButton = screen.getByRole("button", {
         name: "Spawn a host",
       });
-      expect(spawnButton).toHaveAttribute("aria-disabled", "true");
+      expect(spawnButton).toBeDisabled();
     });
   });
 
@@ -43,7 +43,7 @@ describe("spawnHostButton", () => {
       const spawnButton = screen.getByRole("button", {
         name: "Spawn a host",
       });
-      expect(spawnButton).toHaveAttribute("aria-disabled", "false");
+      expect(spawnButton).toBeEnabled();
     });
   });
 
@@ -60,7 +60,7 @@ describe("spawnHostButton", () => {
       const spawnButton = screen.getByRole("button", {
         name: "Spawn a host",
       });
-      expect(spawnButton).toHaveAttribute("aria-disabled", "false");
+      expect(spawnButton).toBeEnabled();
     });
   });
 });
