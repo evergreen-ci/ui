@@ -1,13 +1,9 @@
 import { useState } from "react";
 import { skipToken, useMutation, useQuery } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { Button, Variant as ButtonVariant } from "@leafygreen-ui/button";
-import { ConfirmationModal } from "@leafygreen-ui/confirmation-modal";
-import { Spinner } from "@leafygreen-ui/loading-indicator/spinner";
-import { Description } from "@leafygreen-ui/typography";
+import { Button, Description, ProgressCircle, Text } from "@via-ds/components";
+import { AlertDialog, DialogRoot } from "@via-ds/components/dialog";
 import { toZonedTime } from "date-fns-tz";
-import { StyledRouterLink, wordBreakCss } from "@evg-ui/lib/components/styles";
-import { size } from "@evg-ui/lib/constants/tokens";
+import { StyledRouterLink } from "@evg-ui/lib/components/styles";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { getTaskRoute } from "constants/routes";
 import { utcTimeZone } from "constants/time";
@@ -20,6 +16,7 @@ import {
 } from "gql/generated/types";
 import { RESTART_ADMIN_TASKS } from "gql/mutations";
 import { ADMIN_TASKS_TO_RESTART } from "gql/queries";
+import styles from "./RestartTasksButton.module.css";
 import { RestartTasksFormState } from "./types";
 
 interface RestartTasksModalProps {
@@ -59,62 +56,66 @@ const RestartTasksModal: React.FC<RestartTasksModalProps> = ({
     },
   });
 
-  const onConfirm = () => {
-    restartAdminTasks({ variables: { opts: restartOpts } });
-    handleClose();
-  };
-
   const hasTasksToRestart = tasksToRestart && tasksToRestart.length > 0;
 
   return (
-    <ConfirmationModal
-      cancelButtonProps={{ onClick: handleClose }}
-      confirmButtonProps={{
-        children: "Confirm",
-        disabled: !hasTasksToRestart,
-        onClick: onConfirm,
+    <DialogRoot
+      isOpen={open}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          handleClose();
+        }
       }}
-      data-testid="restart-tasks-modal"
-      open={open}
-      title="Submit Restart Tasks"
     >
-      {loading ? (
-        <LoadingIndicatorContainer>
-          <Spinner size="large" />
-          <Description>Loading…</Description>
-        </LoadingIndicatorContainer>
-      ) : (
-        <div>
-          {hasTasksToRestart ? (
-            <>
-              <Description>
-                The following {tasksToRestart.length} tasks will be restarted:
-              </Description>
-              <ul data-testid="restart-tasks-list">
-                {tasksToRestart.map((t) => (
-                  <li key={t.id}>
-                    <TaskLink to={getTaskRoute(t.id)}>{t.id}</TaskLink>
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            "No tasks found."
-          )}
-        </div>
-      )}
-    </ConfirmationModal>
+      <AlertDialog data-testid="restart-tasks-modal">
+        <Text slot="title">Submit Restart Tasks</Text>
+        {loading ? (
+          <Text className={styles.loadingIndicator} elementType="div">
+            <ProgressCircle
+              aria-label="Loading tasks to restart"
+              size="4xlarge"
+            />
+            <Description>Loading…</Description>
+          </Text>
+        ) : (
+          <Text elementType="div">
+            {hasTasksToRestart ? (
+              <>
+                <Description>
+                  The following {tasksToRestart.length} tasks will be restarted:
+                </Description>
+                <ul data-testid="restart-tasks-list">
+                  {tasksToRestart.map((t) => (
+                    <li key={t.id}>
+                      <StyledRouterLink
+                        className={styles.taskLink}
+                        to={getTaskRoute(t.id)}
+                      >
+                        {t.id}
+                      </StyledRouterLink>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              "No tasks found."
+            )}
+          </Text>
+        )}
+        <Button slot="cancel">Cancel</Button>
+        <Button
+          isDisabled={!hasTasksToRestart}
+          onPress={() =>
+            restartAdminTasks({ variables: { opts: restartOpts } })
+          }
+          slot="action"
+        >
+          Confirm
+        </Button>
+      </AlertDialog>
+    </DialogRoot>
   );
 };
-
-const LoadingIndicatorContainer = styled.div`
-  margin: ${size.m} auto 0 auto;
-  text-align: center;
-`;
-
-const TaskLink = styled(StyledRouterLink)`
-  ${wordBreakCss};
-`;
 
 interface RestartTasksButtonProps {
   disabled: boolean;
@@ -152,9 +153,9 @@ export const RestartTasksButton: React.FC<RestartTasksButtonProps> = ({
       />
       <Button
         data-testid="restart-tasks-button"
-        disabled={disabled}
-        onClick={() => setModalOpen(true)}
-        variant={ButtonVariant.Primary}
+        isDisabled={disabled}
+        onPress={() => setModalOpen(true)}
+        variant="primary"
       >
         Preview restart tasks
       </Button>

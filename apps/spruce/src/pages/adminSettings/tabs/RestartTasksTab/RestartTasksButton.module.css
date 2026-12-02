@@ -1,0 +1,11 @@
+.loadingIndicator {
+  margin: var(--via-space-600) auto 0 auto;
+  text-align: center;
+}
+
+.taskLink {
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  hyphens: auto;
+  word-break: normal;
+}
