@@ -59,12 +59,14 @@
   margin-bottom: var(--via-space-200);
 }
 
-.titleWrapper {
-  margin-right: var(--via-space-400);
+.expandableCard {
+  margin-bottom: var(--via-space-800);
 }
 
-.expandableCard.expandableCard {
-  margin-bottom: var(--via-space-800);
+.expandableCardHeader {
+  align-items: center;
+  display: flex;
+  gap: var(--via-space-400);
 }
 
 .placeholder.placeholder {
