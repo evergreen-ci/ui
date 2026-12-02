@@ -3227,6 +3227,7 @@ export type Query = {
   distroTaskQueue: Array<TaskQueueItem>;
   distros: Array<Distro>;
   githubProjectConflicts: GithubProjectConflicts;
+  /** @deprecated Use patch.version instead */
   hasVersion: Scalars["Boolean"]["output"];
   host?: Maybe<Host>;
   hosts: HostsResponse;
@@ -4752,6 +4753,7 @@ export type TestQuarantineEntry = {
 export type TestResult = {
   __typename?: "TestResult";
   baseStatus?: Maybe<Scalars["String"]["output"]>;
+  canQuarantine: Scalars["Boolean"]["output"];
   duration?: Maybe<Scalars["Float"]["output"]>;
   endTime?: Maybe<Scalars["Time"]["output"]>;
   execution?: Maybe<Scalars["Int"]["output"]>;
@@ -8945,12 +8947,6 @@ export type GithubProjectConflictsQuery = {
   };
 };
 
-export type HasVersionQueryVariables = Exact<{
-  id: Scalars["String"]["input"];
-}>;
-
-export type HasVersionQuery = { __typename?: "Query"; hasVersion: boolean };
-
 export type HostEventsQueryVariables = Exact<{
   id: Scalars["String"]["input"];
   opts: HostEventsInput;
@@ -9642,6 +9638,19 @@ export type ConfigurePatchQuery = {
       name: string;
       tasks: Array<string>;
     }>;
+  };
+};
+
+export type PatchVersionQueryVariables = Exact<{
+  id: Scalars["String"]["input"];
+}>;
+
+export type PatchVersionQuery = {
+  __typename?: "Query";
+  patch: {
+    __typename?: "Patch";
+    id: string;
+    version?: { __typename?: "Version"; id: string } | null;
   };
 };
 
@@ -11975,6 +11984,7 @@ export type TaskTestsQuery = {
         __typename?: "TestResult";
         id: string;
         baseStatus?: string | null;
+        canQuarantine: boolean;
         duration?: number | null;
         isManuallyQuarantined: boolean;
         status: string;
