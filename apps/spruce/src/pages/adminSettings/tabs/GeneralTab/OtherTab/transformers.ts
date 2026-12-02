@@ -1,6 +1,7 @@
 import { AdminSettingsGeneralSection } from "constants/routes";
+import { BucketConfig, Maybe } from "gql/generated/types";
 import { FormToGqlFunction, GqlToFormFunction } from "../../types";
-import { OtherFormState } from "./types";
+import { BucketLifecycleFormState, OtherFormState } from "./types";
 
 type Tab = AdminSettingsGeneralSection.Other;
 
@@ -20,6 +21,18 @@ const convertExpansionsToGql = (
 
   return Object.keys(expansionsObj).length > 0 ? expansionsObj : undefined;
 };
+
+const lifecycleToForm = (
+  bucket?: Maybe<BucketConfig>,
+): BucketLifecycleFormState => ({
+  expirationDays: bucket?.expirationDays ?? 0,
+  transitionToIADays: bucket?.transitionToIADays ?? 0,
+  transitionToGlacierDays: bucket?.transitionToGlacierDays ?? 0,
+  lifecycleLastSyncedAt: bucket?.lifecycleLastSyncedAt
+    ? new Date(bucket.lifecycleLastSyncedAt).toISOString()
+    : "",
+  lifecycleSyncError: bucket?.lifecycleSyncError ?? "",
+});
 
 export const gqlToForm = ((data) => {
   if (!data) return null;
@@ -116,63 +129,42 @@ export const gqlToForm = ((data) => {
       },
 
       bucketConfig: {
-        defaultLogBucket: buckets?.logBucket?.name ?? "",
-        logBucketExpirationDays: buckets?.logBucket?.expirationDays ?? 0,
-        logBucketTransitionToIADays:
-          buckets?.logBucket?.transitionToIADays ?? 0,
-        logBucketTransitionToGlacierDays:
-          buckets?.logBucket?.transitionToGlacierDays ?? 0,
-        logBucketLifecycleLastSyncedAt: buckets?.logBucket
-          ?.lifecycleLastSyncedAt
-          ? new Date(buckets.logBucket.lifecycleLastSyncedAt).toISOString()
-          : "",
-        logBucketLifecycleSyncError:
-          buckets?.logBucket?.lifecycleSyncError ?? "",
-        logBucketLongRetentionName: buckets?.logBucketLongRetention?.name ?? "",
-        logBucketLongRetentionExpirationDays:
-          buckets?.logBucketLongRetention?.expirationDays ?? 0,
-        logBucketLongRetentionTransitionToIADays:
-          buckets?.logBucketLongRetention?.transitionToIADays ?? 0,
-        logBucketLongRetentionTransitionToGlacierDays:
-          buckets?.logBucketLongRetention?.transitionToGlacierDays ?? 0,
-        logBucketLongRetentionLifecycleLastSyncedAt: buckets
-          ?.logBucketLongRetention?.lifecycleLastSyncedAt
-          ? new Date(
-              buckets.logBucketLongRetention.lifecycleLastSyncedAt,
-            ).toISOString()
-          : "",
-        logBucketLongRetentionLifecycleSyncError:
-          buckets?.logBucketLongRetention?.lifecycleSyncError ?? "",
-        longRetentionProjects: buckets?.longRetentionProjects ?? [],
-        testResultsBucketName: buckets?.testResultsBucket?.name ?? "",
-        testResultsBucketTestResultsPrefix:
-          buckets?.testResultsBucket?.testResultsPrefix ?? "",
-        testResultsBucketType: buckets?.testResultsBucket?.type ?? "",
-        testResultsBucketRoleARN: buckets?.testResultsBucket?.roleARN ?? "",
-        sourceCacheBucketName: buckets?.sourceCacheBucket?.name ?? "",
-        sourceCacheBucketRoleARN: buckets?.sourceCacheBucket?.roleARN ?? "",
-        sourceCacheOptOutProjects: buckets?.sourceCacheOptOutProjects ?? [],
-        credentialsKey: buckets?.credentials?.key ?? "",
-        credentialsSecret: buckets?.credentials?.secret ?? "",
-        failedTasksLogBucketName: buckets?.logBucketFailedTasks?.name ?? "",
-        failedTasksLogBucketExpirationDays:
-          buckets?.logBucketFailedTasks?.expirationDays ?? 0,
-        failedTasksLogBucketTransitionToIADays:
-          buckets?.logBucketFailedTasks?.transitionToIADays ?? 0,
-        failedTasksLogBucketTransitionToGlacierDays:
-          buckets?.logBucketFailedTasks?.transitionToGlacierDays ?? 0,
-        failedTasksLogBucketLifecycleLastSyncedAt: buckets?.logBucketFailedTasks
-          ?.lifecycleLastSyncedAt
-          ? new Date(
-              buckets.logBucketFailedTasks.lifecycleLastSyncedAt,
-            ).toISOString()
-          : "",
-        failedTasksLogBucketLifecycleSyncError:
-          buckets?.logBucketFailedTasks?.lifecycleSyncError ?? "",
-        retryFailedLogMoveLookbackDays:
-          buckets?.retryFailedLogMoveLookbackDays ?? 0,
-        retryFailedLogMoveMaxJobsPerRun:
-          buckets?.retryFailedLogMoveMaxJobsPerRun ?? 0,
+        logBucket: {
+          name: buckets?.logBucket?.name ?? "",
+          ...lifecycleToForm(buckets?.logBucket),
+        },
+        longRetention: {
+          name: buckets?.logBucketLongRetention?.name ?? "",
+          ...lifecycleToForm(buckets?.logBucketLongRetention),
+          projects: buckets?.longRetentionProjects ?? [],
+        },
+        failedTasks: {
+          name: buckets?.logBucketFailedTasks?.name ?? "",
+          ...lifecycleToForm(buckets?.logBucketFailedTasks),
+          retryFailedLogMoveLookbackDays:
+            buckets?.retryFailedLogMoveLookbackDays ?? 0,
+          retryFailedLogMoveMaxJobsPerRun:
+            buckets?.retryFailedLogMoveMaxJobsPerRun ?? 0,
+        },
+        testResults: {
+          name: buckets?.testResultsBucket?.name ?? "",
+          prefix: buckets?.testResultsBucket?.testResultsPrefix ?? "",
+          type: buckets?.testResultsBucket?.type ?? "",
+          roleARN: buckets?.testResultsBucket?.roleARN ?? "",
+        },
+        githubFileCache: {
+          name: buckets?.githubFileCacheBucket?.name ?? "",
+          roleARN: buckets?.githubFileCacheBucket?.roleARN ?? "",
+        },
+        sourceCache: {
+          name: buckets?.sourceCacheBucket?.name ?? "",
+          roleARN: buckets?.sourceCacheBucket?.roleARN ?? "",
+          optOutProjects: buckets?.sourceCacheOptOutProjects ?? [],
+        },
+        credentials: {
+          key: buckets?.credentials?.key ?? "",
+          secret: buckets?.credentials?.secret ?? "",
+        },
       },
 
       sshPairs: {
@@ -376,38 +368,41 @@ export const formToGql = ((form: OtherFormState) => {
 
     buckets: {
       logBucket: {
-        name: bucketConfig.defaultLogBucket || undefined,
+        name: bucketConfig.logBucket.name || undefined,
       },
       logBucketLongRetention: {
-        name: bucketConfig.logBucketLongRetentionName || undefined,
+        name: bucketConfig.longRetention.name || undefined,
       },
       logBucketFailedTasks: {
-        name: bucketConfig.failedTasksLogBucketName || undefined,
+        name: bucketConfig.failedTasks.name || undefined,
       },
-      longRetentionProjects: bucketConfig.longRetentionProjects,
-      sourceCacheOptOutProjects: bucketConfig.sourceCacheOptOutProjects,
+      longRetentionProjects: bucketConfig.longRetention.projects,
+      sourceCacheOptOutProjects: bucketConfig.sourceCache.optOutProjects,
       testResultsBucket: {
-        name: bucketConfig.testResultsBucketName || undefined,
-        testResultsPrefix:
-          bucketConfig.testResultsBucketTestResultsPrefix || undefined,
-        roleARN: bucketConfig.testResultsBucketRoleARN || undefined,
-        type: bucketConfig.testResultsBucketType || undefined,
+        name: bucketConfig.testResults.name || undefined,
+        testResultsPrefix: bucketConfig.testResults.prefix || undefined,
+        roleARN: bucketConfig.testResults.roleARN || undefined,
+        type: bucketConfig.testResults.type || undefined,
       },
       // These fields are always serialized, even when empty, so that clearing
       // them in the form persists. The backend merge skips omitted (nil) fields,
       // which would otherwise leave the previous values in place.
       sourceCacheBucket: {
-        name: bucketConfig.sourceCacheBucketName,
-        roleARN: bucketConfig.sourceCacheBucketRoleARN,
+        name: bucketConfig.sourceCache.name,
+        roleARN: bucketConfig.sourceCache.roleARN,
+      },
+      githubFileCacheBucket: {
+        name: bucketConfig.githubFileCache.name,
+        roleARN: bucketConfig.githubFileCache.roleARN,
       },
       credentials: {
-        key: bucketConfig.credentialsKey || undefined,
-        secret: bucketConfig.credentialsSecret || undefined,
+        key: bucketConfig.credentials.key || undefined,
+        secret: bucketConfig.credentials.secret || undefined,
       },
       retryFailedLogMoveLookbackDays:
-        bucketConfig.retryFailedLogMoveLookbackDays || undefined,
+        bucketConfig.failedTasks.retryFailedLogMoveLookbackDays || undefined,
       retryFailedLogMoveMaxJobsPerRun:
-        bucketConfig.retryFailedLogMoveMaxJobsPerRun || undefined,
+        bucketConfig.failedTasks.retryFailedLogMoveMaxJobsPerRun || undefined,
     },
 
     ssh: {

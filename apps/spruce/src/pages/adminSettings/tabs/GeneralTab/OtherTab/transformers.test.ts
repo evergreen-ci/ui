@@ -50,7 +50,7 @@ describe("other tab transformers", () => {
     };
 
     const loaded = gqlToForm(adminSettingsWithSyncTime);
-    expect(loaded?.other.bucketConfig.logBucketLifecycleLastSyncedAt).toBe(
+    expect(loaded?.other.bucketConfig.logBucket.lifecycleLastSyncedAt).toBe(
       isoString,
     );
   });
@@ -66,7 +66,7 @@ describe("other tab transformers", () => {
 
     const loaded = gqlToForm(adminSettingsWithEmptyOptOut);
     expect(loaded).not.toBeNull();
-    expect(loaded?.other.bucketConfig.sourceCacheOptOutProjects).toStrictEqual(
+    expect(loaded?.other.bucketConfig.sourceCache.optOutProjects).toStrictEqual(
       [],
     );
     expect(formToGql(loaded!)).toStrictEqual({
@@ -88,13 +88,35 @@ describe("other tab transformers", () => {
     };
 
     const loaded = gqlToForm(adminSettingsWithEmptyLongRetention);
-    expect(loaded?.other.bucketConfig.longRetentionProjects).toStrictEqual([]);
+    expect(loaded?.other.bucketConfig.longRetention.projects).toStrictEqual([]);
     expect(formToGql(loaded!)).toStrictEqual({
       ...expectedGql,
       buckets: {
         ...expectedGql.buckets,
         longRetentionProjects: [],
       },
+    });
+  });
+
+  it("round-trips a pre-existing GitHub file cache bucket so a save preserves it", () => {
+    const adminSettingsWithGithubFileCache: AdminSettingsData = {
+      ...mockAdminSettings,
+      buckets: {
+        ...mockAdminSettings.buckets,
+        githubFileCacheBucket: {
+          name: "pre-existing-github-file-cache",
+          roleARN: "",
+        },
+      },
+    };
+
+    const loaded = gqlToForm(adminSettingsWithGithubFileCache);
+    expect(loaded?.other.bucketConfig.githubFileCache.name).toBe(
+      "pre-existing-github-file-cache",
+    );
+    expect(formToGql(loaded!).buckets.githubFileCacheBucket).toStrictEqual({
+      name: "pre-existing-github-file-cache",
+      roleARN: "",
     });
   });
 
@@ -226,6 +248,10 @@ const mockAdminSettings: AdminSettingsData = {
     sourceCacheBucket: {
       name: "evergreen-source-cache",
       roleARN: "arn:aws:iam::123456789:role/SourceCacheRole",
+    },
+    githubFileCacheBucket: {
+      name: "evergreen-github-file-cache",
+      roleARN: "",
     },
     sourceCacheOptOutProjects: ["project3"],
     credentials: {
@@ -360,36 +386,52 @@ const expectedForm: OtherFormState = {
       ],
     },
     bucketConfig: {
-      defaultLogBucket: "evergreen-logs",
-      logBucketExpirationDays: 0,
-      logBucketTransitionToIADays: 0,
-      logBucketTransitionToGlacierDays: 0,
-      logBucketLifecycleLastSyncedAt: "",
-      logBucketLifecycleSyncError: "",
-      logBucketLongRetentionName: "logBucketLongRetention",
-      logBucketLongRetentionExpirationDays: 0,
-      logBucketLongRetentionTransitionToIADays: 0,
-      logBucketLongRetentionTransitionToGlacierDays: 0,
-      logBucketLongRetentionLifecycleLastSyncedAt: "",
-      logBucketLongRetentionLifecycleSyncError: "",
-      longRetentionProjects: ["project1", "project2"],
-      testResultsBucketName: "evergreen-test-results",
-      testResultsBucketTestResultsPrefix: "results/",
-      testResultsBucketRoleARN: "arn:aws:iam::123456789:role/TestRole",
-      testResultsBucketType: "s3",
-      sourceCacheBucketName: "evergreen-source-cache",
-      sourceCacheBucketRoleARN: "arn:aws:iam::123456789:role/SourceCacheRole",
-      sourceCacheOptOutProjects: ["project3"],
-      credentialsKey: "cred-key",
-      credentialsSecret: "cred-secret",
-      failedTasksLogBucketName: "evergreen-failed-tasks",
-      failedTasksLogBucketExpirationDays: 0,
-      failedTasksLogBucketTransitionToIADays: 0,
-      failedTasksLogBucketTransitionToGlacierDays: 0,
-      failedTasksLogBucketLifecycleLastSyncedAt: "",
-      failedTasksLogBucketLifecycleSyncError: "",
-      retryFailedLogMoveLookbackDays: 0,
-      retryFailedLogMoveMaxJobsPerRun: 0,
+      logBucket: {
+        name: "evergreen-logs",
+        expirationDays: 0,
+        transitionToIADays: 0,
+        transitionToGlacierDays: 0,
+        lifecycleLastSyncedAt: "",
+        lifecycleSyncError: "",
+      },
+      longRetention: {
+        name: "logBucketLongRetention",
+        expirationDays: 0,
+        transitionToIADays: 0,
+        transitionToGlacierDays: 0,
+        lifecycleLastSyncedAt: "",
+        lifecycleSyncError: "",
+        projects: ["project1", "project2"],
+      },
+      failedTasks: {
+        name: "evergreen-failed-tasks",
+        expirationDays: 0,
+        transitionToIADays: 0,
+        transitionToGlacierDays: 0,
+        lifecycleLastSyncedAt: "",
+        lifecycleSyncError: "",
+        retryFailedLogMoveLookbackDays: 0,
+        retryFailedLogMoveMaxJobsPerRun: 0,
+      },
+      testResults: {
+        name: "evergreen-test-results",
+        prefix: "results/",
+        roleARN: "arn:aws:iam::123456789:role/TestRole",
+        type: "s3",
+      },
+      githubFileCache: {
+        name: "evergreen-github-file-cache",
+        roleARN: "",
+      },
+      sourceCache: {
+        name: "evergreen-source-cache",
+        roleARN: "arn:aws:iam::123456789:role/SourceCacheRole",
+        optOutProjects: ["project3"],
+      },
+      credentials: {
+        key: "cred-key",
+        secret: "cred-secret",
+      },
     },
     sshPairs: {
       taskHostKey: {
@@ -527,6 +569,10 @@ const expectedGql: AdminSettingsInput = {
     sourceCacheBucket: {
       name: "evergreen-source-cache",
       roleARN: "arn:aws:iam::123456789:role/SourceCacheRole",
+    },
+    githubFileCacheBucket: {
+      name: "evergreen-github-file-cache",
+      roleARN: "",
     },
     sourceCacheOptOutProjects: ["project3"],
     credentials: {

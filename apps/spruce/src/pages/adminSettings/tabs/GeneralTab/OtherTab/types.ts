@@ -1,3 +1,11 @@
+export interface BucketLifecycleFormState {
+  expirationDays: number;
+  transitionToIADays: number;
+  transitionToGlacierDays: number;
+  lifecycleLastSyncedAt: string;
+  lifecycleSyncError: string;
+}
+
 export interface OtherFormState {
   other: {
     miscSettings: {
@@ -52,36 +60,37 @@ export interface OtherFormState {
     };
 
     bucketConfig: {
-      defaultLogBucket: string;
-      logBucketExpirationDays: number;
-      logBucketTransitionToIADays: number;
-      logBucketTransitionToGlacierDays: number;
-      logBucketLifecycleLastSyncedAt: string;
-      logBucketLifecycleSyncError: string;
-      logBucketLongRetentionName: string;
-      logBucketLongRetentionExpirationDays: number;
-      logBucketLongRetentionTransitionToIADays: number;
-      logBucketLongRetentionTransitionToGlacierDays: number;
-      logBucketLongRetentionLifecycleLastSyncedAt: string;
-      logBucketLongRetentionLifecycleSyncError: string;
-      longRetentionProjects: string[];
-      testResultsBucketName: string;
-      testResultsBucketTestResultsPrefix: string;
-      testResultsBucketRoleARN: string;
-      testResultsBucketType: string;
-      sourceCacheBucketName: string;
-      sourceCacheBucketRoleARN: string;
-      sourceCacheOptOutProjects: string[];
-      credentialsKey: string;
-      credentialsSecret: string;
-      failedTasksLogBucketName: string;
-      failedTasksLogBucketExpirationDays: number;
-      failedTasksLogBucketTransitionToIADays: number;
-      failedTasksLogBucketTransitionToGlacierDays: number;
-      failedTasksLogBucketLifecycleLastSyncedAt: string;
-      failedTasksLogBucketLifecycleSyncError: string;
-      retryFailedLogMoveLookbackDays: number;
-      retryFailedLogMoveMaxJobsPerRun: number;
+      logBucket: BucketLifecycleFormState & {
+        name: string;
+      };
+      longRetention: BucketLifecycleFormState & {
+        name: string;
+        projects: string[];
+      };
+      failedTasks: BucketLifecycleFormState & {
+        name: string;
+        retryFailedLogMoveLookbackDays: number;
+        retryFailedLogMoveMaxJobsPerRun: number;
+      };
+      testResults: {
+        name: string;
+        prefix: string;
+        roleARN: string;
+        type: string;
+      };
+      githubFileCache: {
+        name: string;
+        roleARN: string;
+      };
+      sourceCache: {
+        name: string;
+        roleARN: string;
+        optOutProjects: string[];
+      };
+      credentials: {
+        key: string;
+        secret: string;
+      };
     };
 
     sshPairs: {

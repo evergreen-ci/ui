@@ -548,6 +548,7 @@ export type BuildBaronSettingsInput = {
  */
 export type BuildVariantOptions = {
   includeBaseTasks?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /** Ignored by the mainlineCommits query, which always includes never-activated tasks. */
   includeNeverActivatedTasks?: InputMaybe<Scalars["Boolean"]["input"]>;
   statuses?: InputMaybe<Array<Scalars["String"]["input"]>>;
   tasks?: InputMaybe<Array<Scalars["String"]["input"]>>;
@@ -3226,6 +3227,7 @@ export type Query = {
   distroTaskQueue: Array<TaskQueueItem>;
   distros: Array<Distro>;
   githubProjectConflicts: GithubProjectConflicts;
+  /** @deprecated Use patch.version instead */
   hasVersion: Scalars["Boolean"]["output"];
   host?: Maybe<Host>;
   hosts: HostsResponse;
@@ -4348,6 +4350,10 @@ export type TaskConfig = {
 
 /** TaskCountOptions defines the parameters that are used when counting tasks from a Version. */
 export type TaskCountOptions = {
+  /**
+   * Ignored for non-patch versions, which always include never-activated tasks. For patches, in practice this only has an
+   * effect with generated tasks.
+   */
   includeNeverActivatedTasks?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
 
@@ -4422,6 +4428,10 @@ export type TaskFiles = {
 export type TaskFilterOptions = {
   baseStatuses?: InputMaybe<Array<Scalars["String"]["input"]>>;
   excludeTaskIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  /**
+   * Ignored for non-patch versions, which always include never-activated tasks. For patches, in practice this only has an
+   * effect with generated tasks.
+   */
   includeNeverActivatedTasks?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit?: InputMaybe<Scalars["Int"]["input"]>;
   page?: InputMaybe<Scalars["Int"]["input"]>;
@@ -8020,6 +8030,11 @@ export type AdminSettingsQuery = {
         key?: string | null;
         secret?: string | null;
       } | null;
+      githubFileCacheBucket?: {
+        __typename?: "BucketConfig";
+        name?: string | null;
+        roleARN?: string | null;
+      } | null;
       logBucket?: {
         __typename?: "BucketConfig";
         expirationDays?: number | null;
@@ -8931,12 +8946,6 @@ export type GithubProjectConflictsQuery = {
   };
 };
 
-export type HasVersionQueryVariables = Exact<{
-  id: Scalars["String"]["input"];
-}>;
-
-export type HasVersionQuery = { __typename?: "Query"; hasVersion: boolean };
-
 export type HostEventsQueryVariables = Exact<{
   id: Scalars["String"]["input"];
   opts: HostEventsInput;
@@ -9628,6 +9637,19 @@ export type ConfigurePatchQuery = {
       name: string;
       tasks: Array<string>;
     }>;
+  };
+};
+
+export type PatchVersionQueryVariables = Exact<{
+  id: Scalars["String"]["input"];
+}>;
+
+export type PatchVersionQuery = {
+  __typename?: "Query";
+  patch: {
+    __typename?: "Patch";
+    id: string;
+    version?: { __typename?: "Version"; id: string } | null;
   };
 };
 
