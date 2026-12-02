@@ -2842,7 +2842,6 @@ export type Project = {
   testSelection?: Maybe<TestSelectionSettings>;
   triggers?: Maybe<Array<TriggerAlias>>;
   versionControlEnabled?: Maybe<Scalars["Boolean"]["output"]>;
-  virtualTasksEnabled?: Maybe<Scalars["Boolean"]["output"]>;
   waterfallDisabled?: Maybe<Scalars["Boolean"]["output"]>;
   workstationConfig: WorkstationConfig;
 };
@@ -3018,7 +3017,6 @@ export type ProjectInput = {
   testSelection?: InputMaybe<TestSelectionSettingsInput>;
   triggers?: InputMaybe<Array<TriggerAliasInput>>;
   versionControlEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
-  virtualTasksEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   waterfallDisabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   workstationConfig?: InputMaybe<WorkstationConfigInput>;
 };
@@ -3527,7 +3525,6 @@ export type RepoRef = {
   testSelection?: Maybe<RepoTestSelectionSettings>;
   triggers: Array<TriggerAlias>;
   versionControlEnabled: Scalars["Boolean"]["output"];
-  virtualTasksEnabled?: Maybe<Scalars["Boolean"]["output"]>;
   waterfallDisabled: Scalars["Boolean"]["output"];
   workstationConfig: RepoWorkstationConfig;
 };
@@ -3579,7 +3576,6 @@ export type RepoRefInput = {
   testSelection?: InputMaybe<TestSelectionSettingsInput>;
   triggers?: InputMaybe<Array<TriggerAliasInput>>;
   versionControlEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
-  virtualTasksEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   waterfallDisabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   workstationConfig?: InputMaybe<WorkstationConfigInput>;
 };
@@ -5665,7 +5661,6 @@ export type ProjectGeneralSettingsFragment = {
   stepbackDisabled?: boolean | null;
   stepbackPushTriggers?: boolean | null;
   versionControlEnabled?: boolean | null;
-  virtualTasksEnabled?: boolean | null;
   waterfallDisabled?: boolean | null;
 };
 
@@ -5689,7 +5684,6 @@ export type RepoGeneralSettingsFragment = {
   stepbackDisabled: boolean;
   stepbackPushTriggers: boolean;
   versionControlEnabled: boolean;
-  virtualTasksEnabled?: boolean | null;
   waterfallDisabled: boolean;
 };
 
@@ -5869,7 +5863,6 @@ export type ProjectSettingsFieldsFragment = {
     stepbackDisabled?: boolean | null;
     stepbackPushTriggers?: boolean | null;
     versionControlEnabled?: boolean | null;
-    virtualTasksEnabled?: boolean | null;
     waterfallDisabled?: boolean | null;
     notifyOnBuildFailure?: boolean | null;
     githubMQTriggerAliases?: Array<string> | null;
@@ -6091,7 +6084,6 @@ export type RepoSettingsFieldsFragment = {
     stepbackDisabled: boolean;
     stepbackPushTriggers: boolean;
     versionControlEnabled: boolean;
-    virtualTasksEnabled?: boolean | null;
     waterfallDisabled: boolean;
     notifyOnBuildFailure: boolean;
     githubMQTriggerAliases?: Array<string> | null;
@@ -6508,7 +6500,6 @@ export type ProjectEventSettingsFragment = {
     stepbackDisabled?: boolean | null;
     stepbackPushTriggers?: boolean | null;
     versionControlEnabled?: boolean | null;
-    virtualTasksEnabled?: boolean | null;
     waterfallDisabled?: boolean | null;
     notifyOnBuildFailure?: boolean | null;
     githubMQTriggerAliases?: Array<string> | null;
@@ -9782,7 +9773,6 @@ export type ProjectEventLogsQuery = {
           stepbackDisabled?: boolean | null;
           stepbackPushTriggers?: boolean | null;
           versionControlEnabled?: boolean | null;
-          virtualTasksEnabled?: boolean | null;
           waterfallDisabled?: boolean | null;
           notifyOnBuildFailure?: boolean | null;
           githubMQTriggerAliases?: Array<string> | null;
@@ -10018,7 +10008,6 @@ export type ProjectEventLogsQuery = {
           stepbackDisabled?: boolean | null;
           stepbackPushTriggers?: boolean | null;
           versionControlEnabled?: boolean | null;
-          virtualTasksEnabled?: boolean | null;
           waterfallDisabled?: boolean | null;
           notifyOnBuildFailure?: boolean | null;
           githubMQTriggerAliases?: Array<string> | null;
@@ -10319,7 +10308,6 @@ export type ProjectSettingsQuery = {
       stepbackDisabled?: boolean | null;
       stepbackPushTriggers?: boolean | null;
       versionControlEnabled?: boolean | null;
-      virtualTasksEnabled?: boolean | null;
       waterfallDisabled?: boolean | null;
       notifyOnBuildFailure?: boolean | null;
       githubMQTriggerAliases?: Array<string> | null;
@@ -10603,7 +10591,6 @@ export type RepoEventLogsQuery = {
           stepbackDisabled?: boolean | null;
           stepbackPushTriggers?: boolean | null;
           versionControlEnabled?: boolean | null;
-          virtualTasksEnabled?: boolean | null;
           waterfallDisabled?: boolean | null;
           notifyOnBuildFailure?: boolean | null;
           githubMQTriggerAliases?: Array<string> | null;
@@ -10839,7 +10826,6 @@ export type RepoEventLogsQuery = {
           stepbackDisabled?: boolean | null;
           stepbackPushTriggers?: boolean | null;
           versionControlEnabled?: boolean | null;
-          virtualTasksEnabled?: boolean | null;
           waterfallDisabled?: boolean | null;
           notifyOnBuildFailure?: boolean | null;
           githubMQTriggerAliases?: Array<string> | null;
@@ -11081,7 +11067,6 @@ export type RepoSettingsQuery = {
       stepbackDisabled: boolean;
       stepbackPushTriggers: boolean;
       versionControlEnabled: boolean;
-      virtualTasksEnabled?: boolean | null;
       waterfallDisabled: boolean;
       notifyOnBuildFailure: boolean;
       githubMQTriggerAliases?: Array<string> | null;
