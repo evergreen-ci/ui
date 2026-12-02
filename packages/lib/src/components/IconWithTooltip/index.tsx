@@ -1,5 +1,5 @@
 import { Align, Justify, Tooltip, TriggerEvent } from "@leafygreen-ui/tooltip";
-import Icon from "../Icon";
+import { Icon } from "../Icon";
 import styles from "./index.module.css";
 
 interface IconWithTooltipProps extends React.ComponentProps<typeof Icon> {

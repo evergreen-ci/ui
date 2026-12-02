@@ -62,7 +62,7 @@ const clickHiddenElementByLabel = async (locator: Locator) => {
     ? locator.page().locator(`label[for="${id}"]`)
     : locator.locator("xpath=ancestor::label[1]");
   await label.click();
-}
+};
 
 /**
  * Checkboxes are not visible in LG so they cannot be clicked directly.
@@ -146,6 +146,9 @@ export function hasOperationName(
  * @param operationName - The operation name to check for
  * @returns True if the request targets the GraphQL endpoint with the specified operation name
  */
-export const isGraphQLQuery = (request: Request, operationName: string): boolean =>
+export const isGraphQLQuery = (
+  request: Request,
+  operationName: string,
+): boolean =>
   request.url().endsWith("/graphql/query") &&
   hasOperationName(request.postDataJSON(), operationName);
