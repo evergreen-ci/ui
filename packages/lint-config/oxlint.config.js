@@ -68,6 +68,7 @@ const eslintRules = {
   "no-this-before-super": "error",
   "no-unassigned-vars": "error",
   "no-unreachable": "error",
+  "no-unreachable-loop": "error",
   "no-unsafe-finally": "error",
   "no-unsafe-negation": "error",
   "no-unsafe-optional-chaining": "error",
@@ -75,6 +76,7 @@ const eslintRules = {
   "no-unused-private-class-members": "error",
   "no-useless-backreference": "error",
   "no-useless-catch": "error",
+  "no-useless-assignment": "error",
   "no-useless-escape": "error",
   "no-with": "error",
   "preserve-caught-error": "error",
@@ -259,6 +261,7 @@ const reactRules = {
   "react/no-render-return-value": "error",
   "react/no-string-refs": "error",
   "react/no-unescaped-entities": "error",
+  "react/require-render-return": "error",
 
   "react/button-has-type": "error",
   "react/function-component-definition": [
