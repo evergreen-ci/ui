@@ -1,6 +1,5 @@
 import { forwardRef } from "react";
 import { type IconProps, createGlyphComponent } from "@via-ds/icons";
-import tokens from "@via-ds/tokens";
 
 interface ParsleyLogoProps extends IconProps {
   leftFill?: string;
@@ -53,10 +52,10 @@ const ParsleyLogoGlyph = createGlyphComponent(
 export const ParsleyLogo = Object.assign(
   forwardRef<SVGSVGElement, ParsleyLogoProps>(function ParsleyLogoComponent(
     {
-      leftFill = tokens.color.green[300].$value,
+      leftFill = "var(--via-color-green-300)",
       leftStroke,
-      rightFill = tokens.color.green[400].$value,
-      stroke = tokens.color.green[600].$value,
+      rightFill = "var(--via-color-green-400)",
+      stroke = "var(--via-color-green-600)",
       style,
       useStroke = false,
       ...rest

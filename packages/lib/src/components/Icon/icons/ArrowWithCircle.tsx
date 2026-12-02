@@ -1,5 +1,4 @@
 import { createGlyphComponent } from "@via-ds/icons";
-import tokens from "@via-ds/tokens";
 
 export const ArrowWithCircle = createGlyphComponent(
   "ArrowWithCircle",
@@ -10,5 +9,5 @@ export const ArrowWithCircle = createGlyphComponent(
     fill="currentColor"
     fillRule="evenodd"
   />,
-  { defaultFill: tokens.color.neutral[900].$value },
+  { defaultFill: "var(--via-color-neutral-900)" },
 );

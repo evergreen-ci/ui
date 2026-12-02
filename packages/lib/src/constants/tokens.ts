@@ -1,16 +1,12 @@
-import tokens from "@via-ds/tokens";
-
-const { duration, space } = tokens;
-
 // Should be used for spacing such as margins and padding.
 export const size = {
-  xxs: space[100].$value,
-  xs: space[200].$value,
-  s: space[400].$value,
-  m: space[600].$value,
-  l: space[800].$value,
-  xl: space[1600].$value,
-  xxl: space[1800].$value,
+  xxs: "var(--via-space-100)",
+  xs: "var(--via-space-200)",
+  s: "var(--via-space-400)",
+  m: "var(--via-space-600)",
+  l: "var(--via-space-800)",
+  xl: "var(--via-space-1600)",
+  xxl: "var(--via-space-1800)",
 } as const;
 
 export const fontSize = {
@@ -26,10 +22,3 @@ export const textInputHeight = "36px";
  * This constant can be used to achieve alignment with the header columns.
  */
 export const tableColumnOffset = size.l;
-
-export const transitionDuration = {
-  faster: Number.parseInt(duration.faster.$value, 10),
-  default: Number.parseInt(duration.default.$value, 10),
-  slower: Number.parseInt(duration.slower.$value, 10),
-  slowest: Number.parseInt(duration.slowest.$value, 10),
-} as const;

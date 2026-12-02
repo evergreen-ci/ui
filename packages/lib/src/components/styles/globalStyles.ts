@@ -1,5 +1,3 @@
-import tokens from "@via-ds/tokens";
-
 export const resetStyles = `
   /* Reset styles, usage recommended by LeafyGreen. */
   *,
@@ -11,6 +9,6 @@ export const resetStyles = `
 
 export const bodyStyles = `
   font-family: 'Euclid Circular A', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  font-size: ${tokens.fontSize.base.$value};
+  font-size: var(--via-font-size-base);
   margin: 0;
 `;

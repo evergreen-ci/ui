@@ -1,5 +1,4 @@
 import { createGlyphComponent } from "@via-ds/icons";
-import tokens from "@via-ds/tokens";
 
 export const ClosedEye = createGlyphComponent(
   "ClosedEye",
@@ -26,5 +25,5 @@ export const ClosedEye = createGlyphComponent(
       strokeLinejoin="round"
     />
   </>,
-  { defaultFill: tokens.color.neutral[900].$value },
+  { defaultFill: "var(--via-color-neutral-900)" },
 );

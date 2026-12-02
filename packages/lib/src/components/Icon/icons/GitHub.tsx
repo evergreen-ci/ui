@@ -1,5 +1,4 @@
 import { createGlyphComponent } from "@via-ds/icons";
-import tokens from "@via-ds/tokens";
 
 export const GitHub = createGlyphComponent(
   "GitHub",
@@ -10,5 +9,5 @@ export const GitHub = createGlyphComponent(
     fill="currentColor"
     fillRule="evenodd"
   />,
-  { defaultFill: tokens.color.neutral[900].$value, label: "GitHub Icon" },
+  { defaultFill: "var(--via-color-neutral-900)", label: "GitHub Icon" },
 );

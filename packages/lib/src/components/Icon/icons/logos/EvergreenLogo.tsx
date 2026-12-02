@@ -1,5 +1,4 @@
 import { createGlyphComponent } from "@via-ds/icons";
-import tokens from "@via-ds/tokens";
 
 export const EvergreenLogo = createGlyphComponent(
   "EvergreenLogo",
@@ -22,5 +21,5 @@ export const EvergreenLogo = createGlyphComponent(
       fill="currentColor"
     />
   </>,
-  { defaultFill: tokens.color.green[500].$value, label: "Evergreen Logo Icon" },
+  { defaultFill: "var(--via-color-green-500)", label: "Evergreen Logo Icon" },
 );

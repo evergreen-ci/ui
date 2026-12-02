@@ -1,5 +1,4 @@
 import { createGlyphComponent } from "@via-ds/icons";
-import tokens from "@via-ds/tokens";
 
 export const Expand = createGlyphComponent(
   "Expand",
@@ -22,5 +21,5 @@ export const Expand = createGlyphComponent(
       stroke="currentColor"
     />
   </>,
-  { defaultFill: tokens.color.neutral[900].$value },
+  { defaultFill: "var(--via-color-neutral-900)" },
 );

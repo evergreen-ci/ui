@@ -1,5 +1,4 @@
 import { createGlyphComponent } from "@via-ds/icons";
-import tokens from "@via-ds/tokens";
 
 export const KnownFailure = createGlyphComponent(
   "KnownFailure",
@@ -9,5 +8,5 @@ export const KnownFailure = createGlyphComponent(
     fill="none"
     stroke="currentColor"
   />,
-  { defaultFill: tokens.color.red[400].$value, label: "Known Failure Icon" },
+  { defaultFill: "var(--via-color-red-400)", label: "Known Failure Icon" },
 );
