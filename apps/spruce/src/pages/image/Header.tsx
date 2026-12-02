@@ -13,7 +13,7 @@ export const Header: React.FC<HeaderProps> = ({ imageId, tab }) => {
 
   return (
     <div className={styles.container} data-testid="image-tab-title">
-      <H6 elementType="p">{title}</H6>
+      <H6 elementType="div">{title}</H6>
       <div className={styles.titleContainer}>
         <H2>{imageId}</H2>
       </div>
