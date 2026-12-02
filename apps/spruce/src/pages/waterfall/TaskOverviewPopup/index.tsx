@@ -1,6 +1,15 @@
 import { skipToken, useQuery } from "@apollo/client/react";
-import { Code } from "@leafygreen-ui/code"; // TODO(UXE-616): swap to Via CodeEditor
-import { Body, Popover, PopoverRoot, Skeleton } from "@via-ds/components";
+import {
+  Body,
+  Button,
+  CodeBlock,
+  CodeSnippet,
+  CopyButton,
+  Popover,
+  PopoverRoot,
+  Skeleton,
+} from "@via-ds/components";
+import Copy from "@via-ds/icons/Copy";
 import TaskStatusBadge from "@evg-ui/lib/components/Badge/TaskStatusBadge";
 import { StyledRouterLink } from "@evg-ui/lib/components/styles";
 import { TaskStatus } from "@evg-ui/lib/types/task";
@@ -131,9 +140,14 @@ export const TaskOverviewPopup: React.FC<Props> = ({
               {command && (
                 <div className={styles.commandBlock}>
                   <b>{isFailingTask ? "Failing Command: " : "Command: "}</b>
-                  <Code className={styles.codeBlock} language="none">
-                    {command}
-                  </Code>
+                  <CodeBlock language="none">
+                    <CodeSnippet>{command}</CodeSnippet>
+                    <CopyButton copyText={command}>
+                      <Button aria-label="Copy">
+                        <Copy role="presentation" />
+                      </Button>
+                    </CopyButton>
+                  </CodeBlock>
                 </div>
               )}
               {isFailingTask && (

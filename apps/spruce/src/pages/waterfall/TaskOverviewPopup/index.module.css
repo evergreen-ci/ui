@@ -32,8 +32,3 @@
   flex-direction: column;
   gap: var(--via-space-100);
 }
-
-/* Make words overflow to the next line. */
-.codeBlock > div > pre {
-  white-space: normal;
-}
