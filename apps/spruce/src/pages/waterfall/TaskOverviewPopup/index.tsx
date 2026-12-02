@@ -140,7 +140,7 @@ export const TaskOverviewPopup: React.FC<Props> = ({
               {command && (
                 <div className={styles.commandBlock}>
                   <b>{isFailingTask ? "Failing Command: " : "Command: "}</b>
-                  <CodeBlock language="none">
+                  <CodeBlock className={styles.codeBlock} language="none">
                     <CodeSnippet>{command}</CodeSnippet>
                     <CopyButton copyText={command}>
                       <Button aria-label="Copy">

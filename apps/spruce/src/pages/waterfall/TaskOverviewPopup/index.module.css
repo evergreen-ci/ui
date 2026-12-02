@@ -32,3 +32,14 @@
   flex-direction: column;
   gap: var(--via-space-100);
 }
+
+.codeBlock code {
+  inline-size: auto;
+  flex-shrink: 1;
+  min-inline-size: 0;
+}
+
+.codeBlock code * {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
