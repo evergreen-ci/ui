@@ -8,4 +8,5 @@
   word-wrap: break-word;
   hyphens: auto;
   word-break: normal;
+  overflow-wrap: anywhere;
 }
