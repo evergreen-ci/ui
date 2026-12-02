@@ -71,9 +71,10 @@ const AnnotationTicketsList: React.FC<AnnotationTicketsListProps> = ({
     refetchQueries: ["SuspectedIssues", "Issues"],
   });
 
-  const handleRemove = (issueKey: string, url: string): void => {
+  const handleRemove = (url: string, issueKey: string): void => {
+    const issue = { url, issueKey };
     removeAnnotation({
-      variables: { opts: { taskId, execution, issueKey, url, isIssue } },
+      variables: { opts: { taskId, execution, issue, isIssue } },
     });
 
     annotationAnalytics.sendEvent({

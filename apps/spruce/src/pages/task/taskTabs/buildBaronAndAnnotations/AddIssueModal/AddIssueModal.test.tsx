@@ -173,7 +173,7 @@ const addAnnotationMock: ApolloMock<
       opts: {
         taskId: "1",
         execution: 0,
-        apiIssue: {
+        issue: {
           url: "https://jira.mongodb.org/browse/EVG-123",
           issueKey: "EVG-123",
           confidenceScore: 0.12,

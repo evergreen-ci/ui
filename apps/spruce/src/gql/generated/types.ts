@@ -121,9 +121,9 @@ export enum AccessLevel {
 }
 
 export type AddAnnotationIssueInput = {
-  apiIssue: IssueLinkInput;
   execution: Scalars["Int"]["input"];
   isIssue: Scalars["Boolean"]["input"];
+  issue: IssueLinkInput;
   taskId: Scalars["String"]["input"];
 };
 
@@ -3502,10 +3502,8 @@ export type ReleaseModeConfigInput = {
 export type RemoveAnnotationIssueInput = {
   execution: Scalars["Int"]["input"];
   isIssue: Scalars["Boolean"]["input"];
-  issueKey: Scalars["String"]["input"];
+  issue: IssueLinkInput;
   taskId: Scalars["String"]["input"];
-  /** url is used to find the issue when issueKey is empty. */
-  url?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type RemoveFavoriteProjectInput = {

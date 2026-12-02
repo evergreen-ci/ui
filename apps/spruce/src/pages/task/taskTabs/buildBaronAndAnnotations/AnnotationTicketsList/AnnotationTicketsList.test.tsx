@@ -75,8 +75,7 @@ const removeAnnotationMock: ApolloMock<
       opts: {
         taskId,
         execution,
-        issueKey,
-        url: "https://fake-url/EVG-1234567",
+        issue: { url: "https://fake-url/EVG-1234567", issueKey },
         isIssue: true,
       },
     },

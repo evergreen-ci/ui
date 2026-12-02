@@ -9,7 +9,7 @@ import { AnnotationTicketAction } from "./AnnotationTicketAction";
 
 const { gray } = palette;
 interface AnnotationTicketRowWithActionsProps extends AnnotationTicketRowProps {
-  onRemove: (issueKey: string, url: string) => void;
+  onRemove: (url: string, issueKey: string) => void;
   userCanModify: boolean;
   onMove: (issueKey: string) => void;
   issueString: string;
@@ -53,7 +53,7 @@ const AnnotationTicketRowWithActions = forwardRef<
               data-testid={`${issueKey}-delete-btn`}
               iconGlyph="Trash"
               onConfirm={() => {
-                onRemove(issueKey, url);
+                onRemove(url, issueKey);
               }}
               userCanModify={userCanModify}
             />
