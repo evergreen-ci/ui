@@ -1,6 +1,6 @@
 import { useMemo, useReducer } from "react";
-import { IconButton } from "@leafygreen-ui/icon-button";
-import { TextArea } from "@leafygreen-ui/text-area";
+import { Button } from "@via-ds/components/button";
+import { TextArea } from "@via-ds/components/text-area";
 import Checkmark from "@via-ds/icons/Checkmark";
 import Trash from "@via-ds/icons/Trash";
 import { PlusButton } from "components/Buttons";
@@ -41,9 +41,9 @@ export const TagRow: React.FC<TagRowProps> = ({
               data-testid="user-tag-key-field"
               id={`tag_key_${tagId}`}
               label="Key"
-              onChange={(e) =>
+              onChange={(v) =>
                 // @ts-expect-error: FIXME. This comment was added by an automated script.
-                dispatch({ type: "updateTag", key: e.target.value })
+                dispatch({ type: "updateTag", key: v })
               }
               value={key}
             />
@@ -53,22 +53,22 @@ export const TagRow: React.FC<TagRowProps> = ({
               data-testid="user-tag-value-field"
               id={`tag_value_${tagId}`}
               label="Value"
-              onChange={(e) =>
+              onChange={(v) =>
                 // @ts-expect-error: FIXME. This comment was added by an automated script.
-                dispatch({ type: "updateTag", value: e.target.value })
+                dispatch({ type: "updateTag", value: v })
               }
               value={value}
             />
           </div>
           {canSave ? (
-            <IconButton
+            <Button
               aria-label="Update tag"
-              disabled={
+              isDisabled={
                 !isInputValid ||
                 // @ts-expect-error: FIXME. This comment was added by an automated script.
                 ((isNewTag || key !== tag.key) && !isValidKey(key))
               }
-              onClick={() => {
+              onPress={() => {
                 // @ts-expect-error: FIXME. This comment was added by an automated script.
                 dispatch({
                   type: isNewTag ? "cancelNewTag" : "inActive",
@@ -80,22 +80,24 @@ export const TagRow: React.FC<TagRowProps> = ({
                   !isNewTag && key !== tag.key ? tag.key : undefined,
                 );
               }}
+              variant="tertiary"
             >
               <Checkmark data-testid="user-tag-edit-icon" size="medium" />
-            </IconButton>
+            </Button>
           ) : (
-            <IconButton
+            <Button
               aria-label="Delete Tag"
-              onClick={
+              onPress={
                 isNewTag
                   ? // @ts-expect-error: FIXME. This comment was added by an automated script.
                     () => dispatch({ type: "cancelNewTag" })
                   : // @ts-expect-error: FIXME. This comment was added by an automated script.
                     () => onDelete(tag.key)
               }
+              variant="tertiary"
             >
               <Trash data-testid="user-tag-trash-icon" size="medium" />
-            </IconButton>
+            </Button>
           )}
         </div>
       )}

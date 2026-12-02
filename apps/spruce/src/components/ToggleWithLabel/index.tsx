@@ -1,5 +1,4 @@
-import { Toggle, ToggleProps, Size as ToggleSize } from "@leafygreen-ui/toggle";
-import { Description, Label } from "@leafygreen-ui/typography";
+import { Switch, SwitchProps } from "@via-ds/components/switch";
 import styles from "./index.module.css";
 
 interface Props {
@@ -8,7 +7,7 @@ interface Props {
   disabled?: boolean;
   id: string;
   label: string;
-  onChange: ToggleProps["onChange"];
+  onChange: NonNullable<SwitchProps["onChange"]>;
 }
 
 export const ToggleWithLabel: React.FC<Props> = ({
@@ -20,19 +19,15 @@ export const ToggleWithLabel: React.FC<Props> = ({
   onChange,
 }) => (
   <div className={styles.toggleContainer}>
-    <Toggle
-      aria-labelledby={`${id}-label`}
-      checked={checked}
-      disabled={disabled}
+    <Switch
+      description={description}
       id={id}
+      isDisabled={disabled}
+      isSelected={checked}
       onChange={onChange}
-      size={ToggleSize.Small}
-    />
-    <div>
-      <Label htmlFor={id} id={`${id}-label`}>
-        {label}
-      </Label>
-      <Description>{description}</Description>
-    </div>
+      size="small"
+    >
+      {label}
+    </Switch>
   </div>
 );
