@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { useQuery } from "@apollo/client/react";
-import { FormSkeleton } from "@leafygreen-ui/skeleton-loader";
+import { Body, Skeleton } from "@via-ds/components";
 import { AdminSettingsGeneralSection } from "constants/routes";
 import {
   AdminSettingsQuery,
@@ -34,7 +34,15 @@ export const GeneralTab: React.FC = () => {
   useScrollToAnchor(Boolean(tabData));
 
   if (loading && !adminSettings) {
-    return <FormSkeleton data-testid="admin-settings-skeleton" />;
+    return (
+      <div data-testid="admin-settings-skeleton">
+        <Skeleton isLoading>
+          <Body>Loading admin settings</Body>
+          <Body>Loading admin settings</Body>
+          <Body>Loading admin settings</Body>
+        </Skeleton>
+      </div>
+    );
   }
 
   if (!tabData) {

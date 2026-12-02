@@ -1,4 +1,4 @@
-import { ParagraphSkeleton } from "@leafygreen-ui/skeleton-loader";
+import { Body, Skeleton } from "@via-ds/components";
 import EventLog from "components/Settings/EventLog";
 import { Event } from "components/Settings/EventLog/types";
 import { ADMIN_EVENT_LIMIT, useAdminEvents } from "./useAdminEvents";
@@ -16,7 +16,15 @@ export const EventLogsTab: React.FC = () => {
   }));
 
   if (loading && transformedEvents.length === 0) {
-    return <ParagraphSkeleton data-testid="admin-events-skeleton" />;
+    return (
+      <div data-testid="admin-events-skeleton">
+        <Skeleton isLoading>
+          <Body>Loading admin events</Body>
+          <Body>Loading admin events</Body>
+          <Body>Loading admin events</Body>
+        </Skeleton>
+      </div>
+    );
   }
 
   return (

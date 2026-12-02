@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery } from "@apollo/client/react";
 import styled from "@emotion/styled";
-import { FormSkeleton } from "@leafygreen-ui/skeleton-loader";
+import { Body, Skeleton } from "@via-ds/components";
 import { Button } from "@via-ds/components/button";
 import { InlineCode } from "@via-ds/components/typography";
 import { size } from "@evg-ui/lib/constants/tokens";
@@ -29,7 +29,15 @@ export const ServiceFlagsTab: React.FC = () => {
   >(SERVICE_FLAGS_LIST);
 
   if (loading) {
-    return <FormSkeleton data-testid="admin-settings-skeleton" />;
+    return (
+      <div data-testid="admin-settings-skeleton">
+        <Skeleton isLoading>
+          <Body>Loading service flags</Body>
+          <Body>Loading service flags</Body>
+          <Body>Loading service flags</Body>
+        </Skeleton>
+      </div>
+    );
   }
 
   return (
