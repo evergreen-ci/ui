@@ -204,6 +204,8 @@ const importRules = {
   "import/newline-after-import": "error",
   "import/no-duplicates": ["error", { "prefer-inline": true }],
   "import/no-dynamic-require": "error",
+  "import/no-named-as-default": "error",
+  "import/no-named-as-default-member": "error",
 };
 
 // eslint-plugin-jsdoc's recommended-typescript-error rules. The ones Oxlint doesn't implement yet run through the

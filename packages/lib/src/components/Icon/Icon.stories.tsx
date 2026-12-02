@@ -1,7 +1,7 @@
 import { palette } from "@leafygreen-ui/palette";
 import { CustomMeta, CustomStoryObj } from "test_utils/types";
 import styles from "./Icon.stories.module.css";
-import Icon, { IconProps, localGlyphs, sizeMap, viaGlyphs } from ".";
+import { Icon, IconProps, localGlyphs, sizeMap, viaGlyphs } from ".";
 
 const { green } = palette;
 
