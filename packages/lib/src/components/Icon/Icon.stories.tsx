@@ -1,9 +1,7 @@
-import { palette } from "@leafygreen-ui/palette";
+import tokens from "@via-ds/tokens";
 import { CustomMeta, CustomStoryObj } from "test_utils/types";
 import styles from "./Icon.stories.module.css";
 import Icon, { IconProps, localGlyphs, sizeMap, viaGlyphs } from ".";
-
-const { green } = palette;
 
 const glyphNames = [
   ...Object.keys(viaGlyphs),
@@ -25,7 +23,7 @@ export const Default: CustomStoryObj<typeof Icon> = {
     },
   },
   args: {
-    fill: green.dark3,
+    fill: tokens.color.green[700].$value,
     size: sizeMap.medium,
   },
   render: (args) => (

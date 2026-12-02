@@ -1,7 +1,5 @@
-import { palette } from "@leafygreen-ui/palette";
 import { createGlyphComponent } from "@via-ds/icons";
-
-const { black } = palette;
+import tokens from "@via-ds/tokens";
 
 export const ArrowWithCircle = createGlyphComponent(
   "ArrowWithCircle",
@@ -12,5 +10,5 @@ export const ArrowWithCircle = createGlyphComponent(
     fill="currentColor"
     fillRule="evenodd"
   />,
-  { defaultFill: black },
+  { defaultFill: tokens.color.neutral[900].$value },
 );

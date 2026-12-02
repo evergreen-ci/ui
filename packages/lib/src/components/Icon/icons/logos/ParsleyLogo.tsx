@@ -1,8 +1,6 @@
 import { forwardRef } from "react";
-import { palette } from "@leafygreen-ui/palette";
 import { type IconProps, createGlyphComponent } from "@via-ds/icons";
-
-const { green } = palette;
+import tokens from "@via-ds/tokens";
 
 interface ParsleyLogoProps extends IconProps {
   leftFill?: string;
@@ -55,10 +53,10 @@ const ParsleyLogoGlyph = createGlyphComponent(
 export const ParsleyLogo = Object.assign(
   forwardRef<SVGSVGElement, ParsleyLogoProps>(function ParsleyLogoComponent(
     {
-      leftFill = green.light1,
+      leftFill = tokens.color.green[300].$value,
       leftStroke,
-      rightFill = green.base,
-      stroke = green.dark2,
+      rightFill = tokens.color.green[400].$value,
+      stroke = tokens.color.green[600].$value,
       style,
       useStroke = false,
       ...rest

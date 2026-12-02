@@ -1,7 +1,5 @@
-import { palette } from "@leafygreen-ui/palette";
 import { createGlyphComponent } from "@via-ds/icons";
-
-const { black } = palette;
+import tokens from "@via-ds/tokens";
 
 export const GitHub = createGlyphComponent(
   "GitHub",
@@ -12,5 +10,5 @@ export const GitHub = createGlyphComponent(
     fill="currentColor"
     fillRule="evenodd"
   />,
-  { defaultFill: black, label: "GitHub Icon" },
+  { defaultFill: tokens.color.neutral[900].$value, label: "GitHub Icon" },
 );

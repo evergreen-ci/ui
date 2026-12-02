@@ -1,4 +1,4 @@
-import { BaseFontSize, fontFamilies } from "@leafygreen-ui/tokens";
+import tokens from "@via-ds/tokens";
 
 export const resetStyles = `
   /* Reset styles, usage recommended by LeafyGreen. */
@@ -10,7 +10,7 @@ export const resetStyles = `
 `;
 
 export const bodyStyles = `
-  font-family: ${fontFamilies.default};
-  font-size: ${BaseFontSize.Body1}px;
+  font-family: 'Euclid Circular A', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-size: ${tokens.fontSize.base.$value};
   margin: 0;
 `;
