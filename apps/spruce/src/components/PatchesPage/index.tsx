@@ -20,6 +20,7 @@ interface Props {
   pageTitle: string;
   pageType: "project" | "user";
   patches?: PatchesPagePatchesFragment;
+  summaryComp?: React.ReactNode;
 }
 
 export const PatchesPage: React.FC<Props> = ({
@@ -28,6 +29,7 @@ export const PatchesPage: React.FC<Props> = ({
   pageTitle,
   pageType,
   patches,
+  summaryComp,
 }) => {
   usePageTitle(pageTitle);
   const userPatchesAnalytics = useUserPatchesAnalytics();
@@ -116,6 +118,7 @@ export const PatchesPage: React.FC<Props> = ({
           />
         </div>
       </div>
+      {summaryComp}
       <ListArea
         loading={loading}
         pageType={pageType}

@@ -1904,6 +1904,13 @@ export type Manifest = {
   revision: Scalars["String"]["output"];
 };
 
+export type MergeQueueStats = {
+  __typename?: "MergeQueueStats";
+  failed: Scalars["Int"]["output"];
+  invalidatedByUpstream: Scalars["Int"]["output"];
+  succeeded: Scalars["Int"]["output"];
+};
+
 export enum MetStatus {
   Met = "MET",
   Pending = "PENDING",
@@ -3236,6 +3243,7 @@ export type Query = {
   instanceTypes: Array<Scalars["String"]["output"]>;
   isRepo: Scalars["Boolean"]["output"];
   mainlineCommits?: Maybe<MainlineCommits>;
+  mergeQueueStats: MergeQueueStats;
   myHosts: Array<Host>;
   myPublicKeys: Array<PublicKey>;
   myVolumes: Array<Volume>;
@@ -3326,6 +3334,12 @@ export type QueryIsRepoArgs = {
 export type QueryMainlineCommitsArgs = {
   buildVariantOptions?: InputMaybe<BuildVariantOptions>;
   options: MainlineCommitsOptions;
+};
+
+export type QueryMergeQueueStatsArgs = {
+  endTime?: InputMaybe<Scalars["Time"]["input"]>;
+  projectIdentifier: Scalars["String"]["input"];
+  startTime?: InputMaybe<Scalars["Time"]["input"]>;
 };
 
 export type QueryPatchArgs = {
@@ -9461,6 +9475,20 @@ export type MainlineCommitsForHistoryQuery = {
       } | null;
     }>;
   } | null;
+};
+
+export type MergeQueueStatsQueryVariables = Exact<{
+  projectIdentifier: Scalars["String"]["input"];
+}>;
+
+export type MergeQueueStatsQuery = {
+  __typename?: "Query";
+  mergeQueueStats: {
+    __typename?: "MergeQueueStats";
+    failed: number;
+    invalidatedByUpstream: number;
+    succeeded: number;
+  };
 };
 
 export type MyHostsQueryVariables = Exact<{ [key: string]: never }>;
