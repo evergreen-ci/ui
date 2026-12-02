@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery } from "@apollo/client/react";
 import styled from "@emotion/styled";
-import { Body, Skeleton } from "@via-ds/components";
 import { Button } from "@via-ds/components/button";
 import { InlineCode } from "@via-ds/components/typography";
 import { size } from "@evg-ui/lib/constants/tokens";
@@ -16,6 +15,7 @@ import {
 } from "gql/generated/types";
 import { SET_SERVICE_FLAGS } from "gql/mutations";
 import { SERVICE_FLAGS_LIST } from "gql/queries";
+import { AdminSettingsSkeleton } from "../AdminSettingsSkeleton";
 import { getFormSchema } from "./getFormSchema";
 
 type ServiceFlag = NonNullable<
@@ -30,13 +30,10 @@ export const ServiceFlagsTab: React.FC = () => {
 
   if (loading) {
     return (
-      <div data-testid="admin-settings-skeleton">
-        <Skeleton isLoading>
-          <Body>Loading service flags</Body>
-          <Body>Loading service flags</Body>
-          <Body>Loading service flags</Body>
-        </Skeleton>
-      </div>
+      <AdminSettingsSkeleton
+        data-testid="admin-settings-skeleton"
+        variant="form"
+      />
     );
   }
 

@@ -1,0 +1,26 @@
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--via-space-400);
+}
+
+.row {
+  display: flex;
+  gap: var(--via-space-400);
+}
+
+.bar {
+  flex: 1;
+}
+
+.form .bar {
+  height: var(--via-space-800);
+}
+
+.paragraph .bar {
+  height: var(--via-space-400);
+}
+
+.halfRow {
+  width: 50%;
+}

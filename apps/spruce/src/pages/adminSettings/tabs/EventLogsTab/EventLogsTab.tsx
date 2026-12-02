@@ -1,6 +1,6 @@
-import { Body, Skeleton } from "@via-ds/components";
 import EventLog from "components/Settings/EventLog";
 import { Event } from "components/Settings/EventLog/types";
+import { AdminSettingsSkeleton } from "../AdminSettingsSkeleton";
 import { ADMIN_EVENT_LIMIT, useAdminEvents } from "./useAdminEvents";
 
 export const EventLogsTab: React.FC = () => {
@@ -17,13 +17,10 @@ export const EventLogsTab: React.FC = () => {
 
   if (loading && transformedEvents.length === 0) {
     return (
-      <div data-testid="admin-events-skeleton">
-        <Skeleton isLoading>
-          <Body>Loading admin events</Body>
-          <Body>Loading admin events</Body>
-          <Body>Loading admin events</Body>
-        </Skeleton>
-      </div>
+      <AdminSettingsSkeleton
+        data-testid="admin-events-skeleton"
+        variant="paragraph"
+      />
     );
   }
 
