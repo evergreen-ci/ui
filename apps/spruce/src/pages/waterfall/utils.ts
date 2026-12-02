@@ -5,9 +5,14 @@ import { BuildVariant, FilterType, GroupedVersion, Version } from "./types";
 
 const listFormat = new Intl.ListFormat("en", { type: "conjunction" });
 
-// Join selected filter values into a readable list ("A, B, and C"), swapping
-// each value for its display label. Values without a label (such as unknown
-// entries from the URL) are shown as-is.
+/**
+ * Join selected filter values into a readable list ("A, B, and C"), swapping
+ * each value for its display label. Values without a label (such as unknown
+ * entries from the URL) are shown as-is.
+ * @param values - Selected filter values, usually from the URL.
+ * @param labels - Map of value to display label.
+ * @returns The formatted list, or an empty string when nothing is selected.
+ */
 export const summarizeSelection = (
   values: string[],
   labels: Readonly<Record<string, string | undefined>>,
