@@ -194,7 +194,7 @@ const AccordionTitle: React.FC<{ children?: React.ReactNode }> = ({
   <Text
     className={styles.accordionTitle}
     elementType="h6"
-    textStyle={TextStyle.subtitle}
+    textStyle={TextStyle.heading4}
   >
     {children}
   </Text>

@@ -78,7 +78,7 @@ describe("arrayFieldTemplates", () => {
       const [card] = screen.getAllByTestId("expandable-card");
       const trigger = within(card).getByRole("button", { name: "Item" });
       const deleteButton = within(card).getByRole("button", {
-        name: "Delete Item",
+        name: "Delete item",
       });
       expect(
         within(trigger).queryByTestId("delete-item-button"),
@@ -142,23 +142,6 @@ describe("arrayFieldTemplates", () => {
       screen
         .getAllByTestId("delete-item-button")
         .forEach((button) => expect(button).toBeDisabled());
-    });
-
-    it("includes the item title in the button labels", () => {
-      render(
-        <SpruceForm
-          formData={formData}
-          onChange={vi.fn()}
-          schema={schema}
-          uiSchema={{ items: { items: { "ui:title": "Expansion" } } }}
-        />,
-      );
-      expect(
-        screen.getAllByRole("button", { name: "Delete Expansion" }),
-      ).toHaveLength(2);
-      expect(
-        screen.getByRole("button", { name: "Move Expansion down" }),
-      ).toBeInTheDocument();
     });
   });
 });

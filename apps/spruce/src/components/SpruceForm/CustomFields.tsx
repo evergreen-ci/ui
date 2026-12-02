@@ -24,7 +24,7 @@ export const TitleField: React.FC<TitleFieldProps> = ({
       className={styles.subtitle}
       elementType="h6"
       id={id}
-      textStyle={TextStyle.subtitle}
+      textStyle={TextStyle.heading4}
     >
       {title}
     </Text>

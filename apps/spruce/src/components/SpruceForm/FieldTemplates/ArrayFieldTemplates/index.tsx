@@ -54,10 +54,9 @@ export const ArrayFieldItemTemplate: React.FC<ArrayFieldItemTemplateProps> = ({
   const { title: parentItemTitle } = getUiOptions(itemUiSchema);
   const title = itemTitle ?? parentItemTitle ?? schema.title ?? "";
   const isDisabled = disabled || readonly;
-  const itemLabel = title || "item";
   const deleteButton = (
     <Button
-      aria-label={`Delete ${itemLabel}`}
+      aria-label="Delete item"
       data-testid="delete-item-button"
       isDisabled={isDisabled}
       onPress={() => onRemoveItem()}
@@ -97,7 +96,7 @@ export const ArrayFieldItemTemplate: React.FC<ArrayFieldItemTemplateProps> = ({
         >
           {hasMoveUp && (
             <Button
-              aria-label={`Move ${itemLabel} up`}
+              aria-label="Move item up"
               data-testid="array-up-button"
               isDisabled={isDisabled}
               onPress={() => onMoveUpItem()}
@@ -107,7 +106,7 @@ export const ArrayFieldItemTemplate: React.FC<ArrayFieldItemTemplateProps> = ({
           )}
           {hasMoveDown && (
             <Button
-              aria-label={`Move ${itemLabel} down`}
+              aria-label="Move item down"
               data-testid="array-down-button"
               isDisabled={isDisabled}
               onPress={() => onMoveDownItem()}
