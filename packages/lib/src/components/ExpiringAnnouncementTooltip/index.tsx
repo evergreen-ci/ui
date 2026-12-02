@@ -26,6 +26,7 @@ type Props = {
 export const ExpiringAnnouncementTooltip: React.FC<
   Props & Pick<GuideCueProps, "children" | "title" | "tooltipAlign">
 > = ({ activeDays = 8, cookieName, loading = false, ...guideCueProps }) => {
+  // oxlint-disable-next-line react/purity -- pre-existing violation, surfaced by the Oxlint migration
   const now = new Date();
   const infoRef = useRef(null);
 
