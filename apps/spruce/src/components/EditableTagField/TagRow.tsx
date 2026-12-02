@@ -92,7 +92,7 @@ export const TagRow: React.FC<TagRowProps> = ({
         <div className={styles.buttonContainer}>
           <PlusButton
             data-testid="add-tag-button"
-            onClick={() => dispatch({ type: "newTag" })}
+            onPress={() => dispatch({ type: "newTag" })}
           >
             {buttonText}
           </PlusButton>
