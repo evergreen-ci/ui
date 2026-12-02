@@ -64,7 +64,7 @@ describe("arrayFieldTemplates", () => {
       ).toHaveAttribute("aria-expanded", "false");
     });
 
-    it("removes an item with the delete button without toggling the card", async () => {
+    it("removes an item with a delete button that sits outside the card toggle", async () => {
       const user = userEvent.setup();
       const onChange = vi.fn();
       render(
@@ -77,11 +77,31 @@ describe("arrayFieldTemplates", () => {
       );
       const [card] = screen.getAllByTestId("expandable-card");
       const trigger = within(card).getByRole("button", { name: "Item" });
-      await user.click(within(card).getByTestId("delete-item-button"));
-      expect(trigger).toHaveAttribute("aria-expanded", "true");
+      const deleteButton = within(card).getByRole("button", {
+        name: "Delete Item",
+      });
+      expect(
+        within(trigger).queryByTestId("delete-item-button"),
+      ).not.toBeInTheDocument();
+      await user.click(deleteButton);
       expect(lastFormData(onChange)).toStrictEqual({
         items: [{ name: "second" }],
       });
+    });
+
+    it("names the toggle when the item has no title", () => {
+      render(
+        <SpruceForm
+          formData={formData}
+          onChange={vi.fn()}
+          schema={schema}
+          uiSchema={{ items: { "ui:useExpandableCard": true } }}
+        />,
+      );
+      expect(screen.getAllByRole("button", { name: "Item" })).toHaveLength(2);
+      expect(
+        screen.getAllByRole("button", { name: "Delete item" }),
+      ).toHaveLength(2);
     });
   });
 
@@ -105,6 +125,40 @@ describe("arrayFieldTemplates", () => {
       expect(lastFormData(onChange)).toStrictEqual({
         items: [{ name: "first" }],
       });
+    });
+
+    it("disables the move and delete buttons when the form is disabled", () => {
+      render(
+        <SpruceForm
+          disabled
+          formData={formData}
+          onChange={vi.fn()}
+          schema={schema}
+          uiSchema={{}}
+        />,
+      );
+      expect(screen.getByTestId("array-down-button")).toBeDisabled();
+      expect(screen.getByTestId("array-up-button")).toBeDisabled();
+      screen
+        .getAllByTestId("delete-item-button")
+        .forEach((button) => expect(button).toBeDisabled());
+    });
+
+    it("includes the item title in the button labels", () => {
+      render(
+        <SpruceForm
+          formData={formData}
+          onChange={vi.fn()}
+          schema={schema}
+          uiSchema={{ items: { items: { "ui:title": "Expansion" } } }}
+        />,
+      );
+      expect(
+        screen.getAllByRole("button", { name: "Delete Expansion" }),
+      ).toHaveLength(2);
+      expect(
+        screen.getByRole("button", { name: "Move Expansion down" }),
+      ).toBeInTheDocument();
     });
   });
 });
