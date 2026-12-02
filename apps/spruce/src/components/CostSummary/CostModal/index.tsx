@@ -1,6 +1,6 @@
 import { Disclaimer } from "@via-ds/components/typography";
 import IconWithTooltip from "@evg-ui/lib/components/IconWithTooltip";
-import { StyledLink } from "@evg-ui/lib/components/styles";
+import { StyledLink, WordBreak } from "@evg-ui/lib/components/styles";
 import {
   ViaBaseTable,
   ViaColumnDef,
@@ -140,7 +140,11 @@ export const CostModal: React.FC<CostModalProps> = ({
       data-testid="cost-modal"
       isOpen={open}
       onOpenChange={setOpen}
-      title={`Cost breakdown for ${name}`}
+      title={
+        <>
+          Cost breakdown for <WordBreak>{name}</WordBreak>
+        </>
+      }
     >
       <div className={styles.content}>
         <StyledLink hideExternalIcon={false} href={costDocumentationUrl}>
