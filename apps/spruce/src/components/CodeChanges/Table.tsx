@@ -13,12 +13,14 @@ import { FileDiffText } from "./Badge";
 interface TableProps {
   disableDiffLinks?: boolean;
   fileDiffs: FileDiffsFragment[];
+  loading?: boolean;
   patchId: string;
   moduleIndex: number;
 }
 export const Table: React.FC<TableProps> = ({
   disableDiffLinks = false,
   fileDiffs,
+  loading = false,
   moduleIndex,
   patchId,
 }) => {
@@ -33,6 +35,7 @@ export const Table: React.FC<TableProps> = ({
   return (
     <ViaBaseTable
       data-testid="code-changes-table"
+      loading={loading}
       shouldAlternateRowColor
       table={table}
     />
