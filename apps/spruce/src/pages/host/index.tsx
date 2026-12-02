@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { skipToken, useQuery } from "@apollo/client/react";
-import { Code } from "@leafygreen-ui/code"; // TODO(UXE-616): swap to Via CodeEditor
-import { Button } from "@via-ds/components";
+import { Button, CodeBlock, CodeSnippet, CopyButton } from "@via-ds/components";
+import Copy from "@via-ds/icons/Copy";
 import { useParams } from "react-router-dom";
 import { ALL_VALUE } from "@evg-ui/lib/components/TreeSelect";
 import { useErrorToast, useQueryParam } from "@evg-ui/lib/hooks";
@@ -136,9 +136,14 @@ const Host: React.FC = () => {
                 loading={hostMetadataLoading}
               />
               {sshAddress && (
-                <Code data-testid="ssh-command" language="shell">
-                  {sshCommand}
-                </Code>
+                <CodeBlock data-testid="ssh-command" language="shell">
+                  <CodeSnippet>{sshCommand}</CodeSnippet>
+                  <CopyButton copyText={sshCommand}>
+                    <Button aria-label="Copy">
+                      <Copy role="presentation" />
+                    </Button>
+                  </CopyButton>
+                </CodeBlock>
               )}
             </PageSider>
             <PageContent>
