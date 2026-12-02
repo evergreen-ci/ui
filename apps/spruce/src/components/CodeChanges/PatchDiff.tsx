@@ -1,5 +1,6 @@
 import { useRef } from "react";
-import { ListSkeleton } from "@leafygreen-ui/skeleton-loader";
+import { List, ListItem } from "@via-ds/components/list";
+import { Skeleton } from "@via-ds/components/skeleton";
 import { useParams, useSearchParams } from "react-router-dom";
 import styles from "./PatchDiff.module.css";
 import { usePatchDiffStream } from "./usePatchDiffStream";
@@ -28,7 +29,15 @@ export const PatchDiff: React.FC = () => {
 
   return (
     <div className={styles.container}>
-      {isLoading && <ListSkeleton />}
+      {isLoading && (
+        <Skeleton isLoading>
+          <List>
+            {Array.from({ length: 3 }, (_, index) => (
+              <ListItem key={index}>Loading diff</ListItem>
+            ))}
+          </List>
+        </Skeleton>
+      )}
       <pre ref={containerRef} />
     </div>
   );

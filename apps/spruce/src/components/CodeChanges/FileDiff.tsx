@@ -1,6 +1,7 @@
 import { useRef } from "react";
-import { ListSkeleton } from "@leafygreen-ui/skeleton-loader";
-import { Body } from "@leafygreen-ui/typography";
+import { List, ListItem } from "@via-ds/components/list";
+import { Skeleton } from "@via-ds/components/skeleton";
+import { Body } from "@via-ds/components/typography";
 import { useParams, useSearchParams } from "react-router-dom";
 import styles from "./FileDiff.module.css";
 import { useFileDiffStream } from "./useFileDiffStream";
@@ -41,10 +42,18 @@ export const FileDiff: React.FC = () => {
     <div className={styles.container}>
       {fileName && (
         <div className={styles.fileNameContainer}>
-          <Body weight="medium">{fileName}</Body>
+          <Body>{fileName}</Body>
         </div>
       )}
-      {isLoading && <ListSkeleton />}
+      {isLoading && (
+        <Skeleton isLoading>
+          <List>
+            {Array.from({ length: 3 }, (_, index) => (
+              <ListItem key={index}>Loading diff</ListItem>
+            ))}
+          </List>
+        </Skeleton>
+      )}
       <pre ref={containerRef} />
     </div>
   );
