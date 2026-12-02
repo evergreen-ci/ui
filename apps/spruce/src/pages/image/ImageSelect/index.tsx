@@ -28,7 +28,6 @@ export const ImageSelect: React.FC<ImageSelectProps> = ({ selectedImage }) => {
   return (
     <Skeleton isLoading={loading}>
       <Combobox
-        data-testid="images-select"
         label="Images"
         onChange={(key) => {
           if (key === null) {

@@ -22,10 +22,9 @@ describe("image select", () => {
     );
     render(<Component />, { wrapper });
     await waitFor(() => {
-      expect(screen.getByTestId("images-select")).toBeInTheDocument();
-    });
-    await waitFor(() => {
-      expect(screen.getByDisplayValue("ubuntu2204")).toBeVisible();
+      expect(screen.getByRole("combobox", { name: "Images" })).toHaveValue(
+        "ubuntu2204",
+      );
     });
   });
 

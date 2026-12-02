@@ -11,9 +11,10 @@ test.describe("/image/imageId/random redirect route", () => {
 test.describe("Image dropdown", () => {
   test("navigates to the image when clicked", async ({ page }) => {
     await page.goto("/image/amazon2/build-information");
-    const imagesSelect = page
-      .getByTestId("images-select")
-      .getByRole("combobox", { name: "Images" });
+    const imagesSelect = page.getByRole("combobox", {
+      name: "Images",
+      exact: true,
+    });
     await expect(imagesSelect).toBeEnabled();
     await imagesSelect.click();
 
