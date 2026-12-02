@@ -1,11 +1,10 @@
 import { useMemo, useRef } from "react";
-import { Global } from "@emotion/react";
 import styled from "@emotion/styled";
 import { ListSkeleton } from "@leafygreen-ui/skeleton-loader";
 import { useParams, useSearchParams } from "react-router-dom";
 import { getEvergreenTestLogURL } from "@evg-ui/lib/constants/logURLTemplates";
 import { size } from "@evg-ui/lib/constants/tokens";
-import { styles } from "hooks/useHTMLStream/utils";
+import styles from "./HTMLLog.module.css";
 import { useHTMLLogStream } from "./useHTMLLogStream";
 import { validateTestLogParams } from "./utils";
 
@@ -51,8 +50,7 @@ export const TestHTMLLog: React.FC = () => {
   return (
     <Container>
       {isLoading && <ListSkeleton />}
-      <Global styles={styles} />
-      <pre ref={containerRef} />
+      <pre ref={containerRef} className={styles.log} />
     </Container>
   );
 };

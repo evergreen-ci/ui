@@ -1,6 +1,9 @@
-import { ColumnFiltersState, PaginationState } from "@leafygreen-ui/table";
 import { useParams } from "react-router-dom";
 import { useAnalyticsRoot } from "@evg-ui/lib/analytics/hooks";
+import {
+  ColumnFiltersState,
+  PaginationState,
+} from "@evg-ui/lib/components/Table";
 import { AnalyticsIdentifier } from "analytics/types";
 import { ImageTabRoutes, slugs } from "constants/routes";
 
