@@ -41,18 +41,23 @@ export const SpawnHostButton: React.FC = () => {
         enabled={reachedMaxNumHosts}
         justify="middle"
         trigger={
-          <PlusButton
-            data-testid="spawn-host-button"
-            disabled={reachedMaxNumHosts}
-            onClick={() => {
-              setOpenModal(true);
-              spawnAnalytics.sendEvent({
-                name: "Viewed spawn host modal",
-              });
-            }}
+          <span
+            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The disabled button cannot receive focus for its tooltip.
+            tabIndex={reachedMaxNumHosts ? 0 : undefined}
           >
-            Spawn a host
-          </PlusButton>
+            <PlusButton
+              data-testid="spawn-host-button"
+              isDisabled={reachedMaxNumHosts}
+              onPress={() => {
+                setOpenModal(true);
+                spawnAnalytics.sendEvent({
+                  name: "Viewed spawn host modal",
+                });
+              }}
+            >
+              Spawn a host
+            </PlusButton>
+          </span>
         }
         triggerEvent="hover"
       >
