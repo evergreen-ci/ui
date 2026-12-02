@@ -216,6 +216,6 @@ describe("CodeChanges", () => {
       </MockedProvider>,
     );
 
-    expect(screen.getByRole("table")).toBeInTheDocument();
+    expect(screen.getByRole("list")).toBeInTheDocument();
   });
 });
