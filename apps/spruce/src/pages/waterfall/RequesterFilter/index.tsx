@@ -3,8 +3,7 @@ import { useQueryParam } from "@evg-ui/lib/hooks";
 import { useWaterfallAnalytics } from "analytics";
 import { mainlineRequesters, requesterToTitle } from "constants/requesters";
 import { WaterfallFilterOptions } from "../types";
-
-const listFormat = new Intl.ListFormat("en", { type: "conjunction" });
+import { summarizeSelection } from "../utils";
 
 export const RequesterFilter = () => {
   const { sendEvent } = useWaterfallAnalytics();
@@ -21,14 +20,7 @@ export const RequesterFilter = () => {
 
   // Via keeps the input placeholder while focused or open, so mirror the
   // selection summary there too or "All" shows next to an active filter.
-  const summarize = () =>
-    listFormat.format(
-      requesters.map((r) =>
-        Object.hasOwn(requesterToTitle, r)
-          ? (requesterToTitle[r as keyof typeof requesterToTitle] ?? r)
-          : r,
-      ),
-    );
+  const summarize = () => summarizeSelection(requesters, requesterToTitle);
 
   return (
     <Combobox<object, "multiple">

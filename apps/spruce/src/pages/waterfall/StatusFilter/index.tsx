@@ -4,8 +4,7 @@ import { useQueryParam } from "@evg-ui/lib/hooks";
 import { SortedTaskStatus } from "@evg-ui/lib/types/task";
 import { useWaterfallAnalytics } from "analytics";
 import { WaterfallFilterOptions } from "../types";
-
-const listFormat = new Intl.ListFormat("en", { type: "conjunction" });
+import { summarizeSelection } from "../utils";
 
 export const StatusFilter = () => {
   const { sendEvent } = useWaterfallAnalytics();
@@ -22,14 +21,7 @@ export const StatusFilter = () => {
 
   // Via keeps the input placeholder while focused or open, so mirror the
   // selection summary there too or "All" shows next to an active filter.
-  const summarize = () =>
-    listFormat.format(
-      statuses.map((s) =>
-        Object.hasOwn(taskStatusToCopy, s)
-          ? taskStatusToCopy[s as keyof typeof taskStatusToCopy]
-          : s,
-      ),
-    );
+  const summarize = () => summarizeSelection(statuses, taskStatusToCopy);
 
   return (
     <Combobox<object, "multiple">
