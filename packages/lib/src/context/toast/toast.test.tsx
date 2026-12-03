@@ -63,6 +63,21 @@ describe("toast", () => {
     expect(screen.getByText("test string")).toBeInTheDocument();
   });
 
+  it.each(["", null, undefined])(
+    "renders a title-only toast for message %j",
+    async (message) => {
+      const { result } = renderHook(useToastContext, { wrapper });
+
+      act(() => {
+        result.current.success(message);
+      });
+
+      expect(await screen.findByRole("listitem")).toHaveTextContent(
+        /^Success!$/,
+      );
+    },
+  );
+
   it.each([
     ["success", "Success!"],
     ["error", "Error!"],
@@ -145,37 +160,55 @@ describe("toast", () => {
     });
 
     it.each([
-      { name: "the default duration", options: {}, duration: TOAST_TIMEOUT },
+      {
+        name: "the default duration",
+        options: {},
+        duration: TOAST_TIMEOUT,
+        closable: true,
+      },
       {
         name: "an explicit timeout",
         options: { shouldTimeout: false, timeout: 500 },
         duration: 500,
+        closable: true,
       },
-    ])("dismisses a toast after $name", async ({ duration, options }) => {
+      {
+        name: "a timeout without a close button",
+        options: { timeout: 500 },
+        duration: 500,
+        closable: false,
+      },
+    ])(
+      "dismisses a toast after $name",
+      async ({ closable, duration, options }) => {
+        vi.useFakeTimers();
+        const onClose = vi.fn();
+        const { result } = renderHook(useToastContext, { wrapper });
+        act(() => {
+          result.current.info("test string", closable, { ...options, onClose });
+          vi.advanceTimersByTime(0);
+        });
+
+        act(() => vi.advanceTimersByTime(duration - 1));
+        expect(screen.getByText("test string")).toBeInTheDocument();
+        expect(onClose).not.toHaveBeenCalled();
+
+        act(() => vi.advanceTimersByTime(1));
+        await waitFor(() => {
+          expect(screen.queryByText("test string")).not.toBeInTheDocument();
+        });
+        expect(onClose).toHaveBeenCalledTimes(closable ? 1 : 0);
+      },
+    );
+
+    it.each([
+      { name: "the timeout is disabled", options: { shouldTimeout: false } },
+      { name: "the timeout is zero", options: { timeout: 0 } },
+    ])("keeps a toast visible when $name", ({ options }) => {
       vi.useFakeTimers();
-      const onClose = vi.fn();
       const { result } = renderHook(useToastContext, { wrapper });
       act(() => {
-        result.current.info("test string", true, { ...options, onClose });
-        vi.advanceTimersByTime(0);
-      });
-
-      act(() => vi.advanceTimersByTime(duration - 1));
-      expect(screen.getByText("test string")).toBeInTheDocument();
-      expect(onClose).not.toHaveBeenCalled();
-
-      act(() => vi.advanceTimersByTime(1));
-      await waitFor(() => {
-        expect(screen.queryByText("test string")).not.toBeInTheDocument();
-      });
-      expect(onClose).toHaveBeenCalledTimes(1);
-    });
-
-    it("keeps a toast visible when its timeout is disabled", () => {
-      vi.useFakeTimers();
-      const { result } = renderHook(useToastContext, { wrapper });
-      act(() => {
-        result.current.warning("test string", true, { shouldTimeout: false });
+        result.current.warning("test string", true, options);
         vi.advanceTimersByTime(0);
       });
 

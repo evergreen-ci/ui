@@ -28,6 +28,8 @@ const createDispatchToast =
     closable = true,
     { onClose, shouldTimeout = true, timeout, title } = {},
   ) => {
+    const duration = timeout ?? (shouldTimeout ? TOAST_TIMEOUT : Infinity);
+
     toast[variant](
       // TODO(UXE-1641): Remove the marker once Via exposes the variant on the toast.
       <span data-testid="toast-title" data-variant={variant}>
@@ -38,7 +40,7 @@ const createDispatchToast =
           message != null && message !== "" ? (
             <WordBreak>{message}</WordBreak>
           ) : undefined,
-        duration: timeout ?? (shouldTimeout ? TOAST_TIMEOUT : Infinity),
+        duration: duration === 0 ? Infinity : duration,
         isDismissible: closable,
         onClose: closable ? onClose : undefined,
       },

@@ -36,17 +36,15 @@ export const validateToast = async (
   message: string,
   shouldClose?: boolean,
 ) => {
-  const titleId = "toast-title";
+  const title = page
+    .getByTestId("toast-title")
+    .and(page.locator(`[data-variant=${JSON.stringify(status)}]`));
   const notification = page
     .getByRole("region", { name: "Notifications", exact: true })
     .locator("[data-sonner-toast]")
-    .filter({ has: page.getByTestId(titleId), hasText: message });
+    .filter({ has: title, hasText: message || undefined });
 
   await expect(notification).toBeVisible();
-  await expect(notification.getByTestId(titleId)).toHaveAttribute(
-    "data-variant",
-    status,
-  );
 
   if (shouldClose) {
     await notification
