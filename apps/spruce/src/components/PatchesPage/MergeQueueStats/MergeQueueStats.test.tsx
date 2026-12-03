@@ -4,6 +4,7 @@ import {
   MockedProvider,
   render,
   screen,
+  userEvent,
   waitFor,
 } from "@evg-ui/lib/test_utils";
 import { ApolloMock } from "@evg-ui/lib/test_utils/types";
@@ -28,6 +29,23 @@ describe("MergeQueueStats", () => {
     expect(screen.getByText("12 Succeeded")).toBeInTheDocument();
     expect(screen.getByText("3 Failed")).toBeInTheDocument();
     expect(screen.getByText("2 Invalidated by upstream")).toBeInTheDocument();
+  });
+
+  it("opens the 7 day trend in a modal", async () => {
+    const user = userEvent.setup();
+    const { Component } = RenderFakeToastContext(
+      <MockedProvider mocks={[statsMock]}>
+        <MergeQueueStats projectIdentifier={projectIdentifier} />
+      </MockedProvider>,
+    );
+    render(<Component />);
+    await waitFor(() => {
+      expect(
+        screen.getByTestId("merge-queue-trend-button"),
+      ).toBeInTheDocument();
+    });
+    await user.click(screen.getByTestId("merge-queue-trend-button"));
+    expect(screen.getByText("Merge queue, last 7 days")).toBeInTheDocument();
   });
 
   it("dispatches an error toast and renders nothing when the query fails", async () => {

@@ -9478,6 +9478,74 @@ export type MainlineCommitsForHistoryQuery = {
   } | null;
 };
 
+export type MergeQueueStatsTrendQueryVariables = Exact<{
+  projectIdentifier: Scalars["String"]["input"];
+  s0: Scalars["Time"]["input"];
+  e0: Scalars["Time"]["input"];
+  s1: Scalars["Time"]["input"];
+  e1: Scalars["Time"]["input"];
+  s2: Scalars["Time"]["input"];
+  e2: Scalars["Time"]["input"];
+  s3: Scalars["Time"]["input"];
+  e3: Scalars["Time"]["input"];
+  s4: Scalars["Time"]["input"];
+  e4: Scalars["Time"]["input"];
+  s5: Scalars["Time"]["input"];
+  e5: Scalars["Time"]["input"];
+  s6: Scalars["Time"]["input"];
+  e6: Scalars["Time"]["input"];
+}>;
+
+export type MergeQueueStatsTrendQuery = {
+  __typename?: "Query";
+  project: {
+    __typename?: "Project";
+    id: string;
+    d0: {
+      __typename?: "MergeQueueStats";
+      failed: number;
+      invalidatedByUpstream: number;
+      succeeded: number;
+    };
+    d1: {
+      __typename?: "MergeQueueStats";
+      failed: number;
+      invalidatedByUpstream: number;
+      succeeded: number;
+    };
+    d2: {
+      __typename?: "MergeQueueStats";
+      failed: number;
+      invalidatedByUpstream: number;
+      succeeded: number;
+    };
+    d3: {
+      __typename?: "MergeQueueStats";
+      failed: number;
+      invalidatedByUpstream: number;
+      succeeded: number;
+    };
+    d4: {
+      __typename?: "MergeQueueStats";
+      failed: number;
+      invalidatedByUpstream: number;
+      succeeded: number;
+    };
+    d5: {
+      __typename?: "MergeQueueStats";
+      failed: number;
+      invalidatedByUpstream: number;
+      succeeded: number;
+    };
+    d6: {
+      __typename?: "MergeQueueStats";
+      failed: number;
+      invalidatedByUpstream: number;
+      succeeded: number;
+    };
+  };
+};
+
 export type MergeQueueStatsQueryVariables = Exact<{
   projectIdentifier: Scalars["String"]["input"];
 }>;

@@ -32,6 +32,7 @@ export { JIRA_ISSUES } from "./jira-issues";
 export { JIRA_SUSPECTED_ISSUES } from "./jira-suspected-issues";
 export { MAINLINE_COMMITS_FOR_HISTORY } from "./mainline-commits-for-history";
 export { MERGE_QUEUE_STATS } from "./merge-queue-stats";
+export { MERGE_QUEUE_STATS_TREND } from "./merge-queue-stats-trend";
 export { MY_HOSTS } from "./my-hosts";
 export { MY_VOLUMES } from "./my-volumes";
 export { PATCH } from "./patch";
