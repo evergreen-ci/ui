@@ -1,3 +1,5 @@
+import { ViaProvider } from "@via-ds/components/provider";
+import { toast } from "@via-ds/components/toast";
 import {
   act,
   render,
@@ -12,22 +14,18 @@ import { TOAST_TIMEOUT } from "./constants";
 import { ToastProvider, useToastContext } from ".";
 
 const wrapper = ({ children }: { children: React.ReactNode }) => (
-  <ToastProvider>
-    <div>{children}</div>
-  </ToastProvider>
+  <ViaProvider>
+    <ToastProvider>{children}</ToastProvider>
+  </ViaProvider>
 );
 
-const toastDataTestId = "lg-toast";
+const toastTitleId = "toast-title";
 
 describe("toast", () => {
-  const closeIconLabel = "Close Message";
-
-  beforeEach(() => {
-    vi.useFakeTimers();
-  });
+  const closeIconLabel = "Close";
 
   afterEach(() => {
-    vi.clearAllTimers();
+    act(() => toast.dismiss());
     vi.useRealTimers();
   });
 
@@ -46,7 +44,7 @@ describe("toast", () => {
   it("should not display a toast by default", () => {
     const { Component } = renderComponentWithHook(useToastContext, <div />);
     render(<Component />, { wrapper });
-    expect(screen.queryByTestId(toastDataTestId)).toBeNull();
+    expect(screen.queryByTestId(toastTitleId)).not.toBeInTheDocument();
   });
 
   it("should be able to set a custom title for a toast", async () => {
@@ -60,99 +58,33 @@ describe("toast", () => {
     act(() => {
       hook.current.info("test string", true, { title: "Custom Title" });
     });
+    expect(await screen.findByText("Custom Title")).toBeInTheDocument();
     expect(screen.queryByText("Something Happened!")).not.toBeInTheDocument();
-    expect(screen.getByText("Custom Title")).toBeInTheDocument();
     expect(screen.getByText("test string")).toBeInTheDocument();
   });
 
-  describe("displays a toast which corresponds to the variant dispatched", () => {
-    it("success", async () => {
-      const { Component, hook } = renderComponentWithHook(
-        useToastContext,
-        <div />,
-      );
-      render(<Component />, {
-        wrapper,
-      });
-      act(() => {
-        hook.current.success("test string");
-      });
-      expect(screen.getByTestId(toastDataTestId)).toBeInTheDocument();
-      expect(screen.getByText("Success!")).toBeInTheDocument();
-      expect(screen.getByText("test string")).toBeInTheDocument();
+  it.each([
+    ["success", "Success!"],
+    ["error", "Error!"],
+    ["warning", "Warning!"],
+    ["info", "Something Happened!"],
+  ] as const)("displays a %s toast", async (variant, title) => {
+    const { result } = renderHook(useToastContext, { wrapper });
+
+    act(() => {
+      result.current[variant]("test string");
     });
 
-    it("error", async () => {
-      const { Component, hook } = renderComponentWithHook(
-        useToastContext,
-        <div />,
-      );
-      render(<Component />, {
-        wrapper,
-      });
-      act(() => {
-        hook.current.error("test string");
-      });
-      expect(screen.getByTestId(toastDataTestId)).toBeInTheDocument();
-      expect(screen.getByText("Error!")).toBeInTheDocument();
-      expect(screen.getByText("test string")).toBeInTheDocument();
-    });
-
-    it("warning", async () => {
-      const { Component, hook } = renderComponentWithHook(
-        useToastContext,
-        <div />,
-      );
-      render(<Component />, {
-        wrapper,
-      });
-      act(() => {
-        hook.current.warning("test string");
-      });
-      expect(screen.getByTestId(toastDataTestId)).toBeInTheDocument();
-      expect(screen.getByText("Warning!")).toBeInTheDocument();
-      expect(screen.getByText("test string")).toBeInTheDocument();
-    });
-
-    it("info", async () => {
-      const { Component, hook } = renderComponentWithHook(
-        useToastContext,
-        <div />,
-      );
-      render(<Component />, {
-        wrapper,
-      });
-      act(() => {
-        hook.current.info("test string");
-      });
-      expect(screen.getByTestId(toastDataTestId)).toBeInTheDocument();
-      expect(screen.getByText("Something Happened!")).toBeInTheDocument();
-      expect(screen.getByText("test string")).toBeInTheDocument();
-    });
-
-    it("progress", async () => {
-      const { Component, hook } = renderComponentWithHook(
-        useToastContext,
-        <div />,
-      );
-      render(<Component />, {
-        wrapper,
-      });
-      act(() => {
-        hook.current.progress("test string", 0.8);
-      });
-      expect(screen.getByTestId(toastDataTestId)).toBeInTheDocument();
-      expect(screen.getByText("Loading...")).toBeInTheDocument();
-      expect(screen.getByText("test string")).toBeInTheDocument();
-
-      const progressBar = screen.getByRole("progressbar");
-      expect(progressBar).toHaveAttribute("aria-valuenow", "80");
-    });
+    expect(await screen.findByText(title)).toHaveAttribute(
+      "data-variant",
+      variant,
+    );
+    expect(screen.getByText("test string")).toBeInTheDocument();
   });
 
   describe("closing the toast", () => {
     it("should be able to close a toast by clicking the X button by default", async () => {
-      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      const user = userEvent.setup();
       const { Component, hook } = renderComponentWithHook(
         useToastContext,
         <div />,
@@ -164,10 +96,11 @@ describe("toast", () => {
         hook.current.info("test string");
       });
 
-      expect(screen.getByTestId(toastDataTestId)).toBeInTheDocument();
-      await user.click(screen.getByLabelText(closeIconLabel));
+      await user.click(
+        await screen.findByRole("button", { name: closeIconLabel }),
+      );
       await waitFor(() => {
-        expect(screen.queryByTestId(toastDataTestId)).not.toBeInTheDocument();
+        expect(screen.queryByTestId(toastTitleId)).not.toBeInTheDocument();
       });
     });
 
@@ -182,12 +115,14 @@ describe("toast", () => {
       act(() => {
         hook.current.info("test string", false);
       });
-      expect(screen.getByTestId(toastDataTestId)).toBeInTheDocument();
-      expect(screen.queryByLabelText(closeIconLabel)).toBeNull();
+      expect(await screen.findByTestId(toastTitleId)).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: closeIconLabel }),
+      ).not.toBeInTheDocument();
     });
 
     it("should trigger a callback function onClose", async () => {
-      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      const user = userEvent.setup();
       const onClose = vi.fn();
       const { Component, hook } = renderComponentWithHook(
         useToastContext,
@@ -200,34 +135,52 @@ describe("toast", () => {
         hook.current.info("test string", true, { onClose });
       });
 
-      expect(screen.getByTestId(toastDataTestId)).toBeInTheDocument();
-      await user.click(screen.getByLabelText(closeIconLabel));
+      await user.click(
+        await screen.findByRole("button", { name: closeIconLabel }),
+      );
       await waitFor(() => {
-        expect(screen.queryByTestId(toastDataTestId)).not.toBeInTheDocument();
+        expect(screen.queryByTestId(toastTitleId)).not.toBeInTheDocument();
       });
       expect(onClose).toHaveBeenCalledTimes(1);
     });
 
-    it("should close on its own after a timeout has completed", async () => {
-      const { Component, hook } = renderComponentWithHook(
-        useToastContext,
-        <div />,
-      );
-      render(<Component />, {
-        wrapper,
-      });
+    it.each([
+      { name: "the default duration", options: {}, duration: TOAST_TIMEOUT },
+      {
+        name: "an explicit timeout",
+        options: { shouldTimeout: false, timeout: 500 },
+        duration: 500,
+      },
+    ])("dismisses a toast after $name", async ({ duration, options }) => {
+      vi.useFakeTimers();
+      const onClose = vi.fn();
+      const { result } = renderHook(useToastContext, { wrapper });
       act(() => {
-        hook.current.info("test string");
+        result.current.info("test string", true, { ...options, onClose });
+        vi.advanceTimersByTime(0);
       });
-      expect(screen.getByTestId(toastDataTestId)).toBeInTheDocument();
 
-      // Advance timer so that the timeout is triggered.
-      act(() => {
-        vi.advanceTimersByTime(TOAST_TIMEOUT);
-      });
+      act(() => vi.advanceTimersByTime(duration - 1));
+      expect(screen.getByText("test string")).toBeInTheDocument();
+      expect(onClose).not.toHaveBeenCalled();
+
+      act(() => vi.advanceTimersByTime(1));
       await waitFor(() => {
-        expect(screen.queryByTestId(toastDataTestId)).not.toBeInTheDocument();
+        expect(screen.queryByText("test string")).not.toBeInTheDocument();
       });
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it("keeps a toast visible when its timeout is disabled", () => {
+      vi.useFakeTimers();
+      const { result } = renderHook(useToastContext, { wrapper });
+      act(() => {
+        result.current.warning("test string", true, { shouldTimeout: false });
+        vi.advanceTimersByTime(0);
+      });
+
+      act(() => vi.advanceTimersByTime(TOAST_TIMEOUT));
+      expect(screen.getByText("test string")).toBeInTheDocument();
     });
   });
 });
