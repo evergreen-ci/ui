@@ -548,6 +548,7 @@ export type BuildBaronSettingsInput = {
  */
 export type BuildVariantOptions = {
   includeBaseTasks?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /** Ignored by the mainlineCommits query, which always includes never-activated tasks. */
   includeNeverActivatedTasks?: InputMaybe<Scalars["Boolean"]["input"]>;
   statuses?: InputMaybe<Array<Scalars["String"]["input"]>>;
   tasks?: InputMaybe<Array<Scalars["String"]["input"]>>;
@@ -2841,7 +2842,6 @@ export type Project = {
   testSelection?: Maybe<TestSelectionSettings>;
   triggers?: Maybe<Array<TriggerAlias>>;
   versionControlEnabled?: Maybe<Scalars["Boolean"]["output"]>;
-  virtualTasksEnabled?: Maybe<Scalars["Boolean"]["output"]>;
   waterfallDisabled?: Maybe<Scalars["Boolean"]["output"]>;
   workstationConfig: WorkstationConfig;
 };
@@ -3017,7 +3017,6 @@ export type ProjectInput = {
   testSelection?: InputMaybe<TestSelectionSettingsInput>;
   triggers?: InputMaybe<Array<TriggerAliasInput>>;
   versionControlEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
-  virtualTasksEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   waterfallDisabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   workstationConfig?: InputMaybe<WorkstationConfigInput>;
 };
@@ -3226,6 +3225,7 @@ export type Query = {
   distroTaskQueue: Array<TaskQueueItem>;
   distros: Array<Distro>;
   githubProjectConflicts: GithubProjectConflicts;
+  /** @deprecated Use patch.version instead */
   hasVersion: Scalars["Boolean"]["output"];
   host?: Maybe<Host>;
   hosts: HostsResponse;
@@ -3525,7 +3525,6 @@ export type RepoRef = {
   testSelection?: Maybe<RepoTestSelectionSettings>;
   triggers: Array<TriggerAlias>;
   versionControlEnabled: Scalars["Boolean"]["output"];
-  virtualTasksEnabled?: Maybe<Scalars["Boolean"]["output"]>;
   waterfallDisabled: Scalars["Boolean"]["output"];
   workstationConfig: RepoWorkstationConfig;
 };
@@ -3577,7 +3576,6 @@ export type RepoRefInput = {
   testSelection?: InputMaybe<TestSelectionSettingsInput>;
   triggers?: InputMaybe<Array<TriggerAliasInput>>;
   versionControlEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
-  virtualTasksEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   waterfallDisabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   workstationConfig?: InputMaybe<WorkstationConfigInput>;
 };
@@ -4348,6 +4346,10 @@ export type TaskConfig = {
 
 /** TaskCountOptions defines the parameters that are used when counting tasks from a Version. */
 export type TaskCountOptions = {
+  /**
+   * Ignored for non-patch versions, which always include never-activated tasks. For patches, in practice this only has an
+   * effect with generated tasks.
+   */
   includeNeverActivatedTasks?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
 
@@ -4422,6 +4424,10 @@ export type TaskFiles = {
 export type TaskFilterOptions = {
   baseStatuses?: InputMaybe<Array<Scalars["String"]["input"]>>;
   excludeTaskIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  /**
+   * Ignored for non-patch versions, which always include never-activated tasks. For patches, in practice this only has an
+   * effect with generated tasks.
+   */
   includeNeverActivatedTasks?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit?: InputMaybe<Scalars["Int"]["input"]>;
   page?: InputMaybe<Scalars["Int"]["input"]>;
@@ -4743,6 +4749,7 @@ export type TestQuarantineEntry = {
 export type TestResult = {
   __typename?: "TestResult";
   baseStatus?: Maybe<Scalars["String"]["output"]>;
+  canQuarantine: Scalars["Boolean"]["output"];
   duration?: Maybe<Scalars["Float"]["output"]>;
   endTime?: Maybe<Scalars["Time"]["output"]>;
   execution?: Maybe<Scalars["Int"]["output"]>;
@@ -5654,7 +5661,6 @@ export type ProjectGeneralSettingsFragment = {
   stepbackDisabled?: boolean | null;
   stepbackPushTriggers?: boolean | null;
   versionControlEnabled?: boolean | null;
-  virtualTasksEnabled?: boolean | null;
   waterfallDisabled?: boolean | null;
 };
 
@@ -5678,7 +5684,6 @@ export type RepoGeneralSettingsFragment = {
   stepbackDisabled: boolean;
   stepbackPushTriggers: boolean;
   versionControlEnabled: boolean;
-  virtualTasksEnabled?: boolean | null;
   waterfallDisabled: boolean;
 };
 
@@ -5858,7 +5863,6 @@ export type ProjectSettingsFieldsFragment = {
     stepbackDisabled?: boolean | null;
     stepbackPushTriggers?: boolean | null;
     versionControlEnabled?: boolean | null;
-    virtualTasksEnabled?: boolean | null;
     waterfallDisabled?: boolean | null;
     notifyOnBuildFailure?: boolean | null;
     githubMQTriggerAliases?: Array<string> | null;
@@ -6080,7 +6084,6 @@ export type RepoSettingsFieldsFragment = {
     stepbackDisabled: boolean;
     stepbackPushTriggers: boolean;
     versionControlEnabled: boolean;
-    virtualTasksEnabled?: boolean | null;
     waterfallDisabled: boolean;
     notifyOnBuildFailure: boolean;
     githubMQTriggerAliases?: Array<string> | null;
@@ -6497,7 +6500,6 @@ export type ProjectEventSettingsFragment = {
     stepbackDisabled?: boolean | null;
     stepbackPushTriggers?: boolean | null;
     versionControlEnabled?: boolean | null;
-    virtualTasksEnabled?: boolean | null;
     waterfallDisabled?: boolean | null;
     notifyOnBuildFailure?: boolean | null;
     githubMQTriggerAliases?: Array<string> | null;
@@ -8936,12 +8938,6 @@ export type GithubProjectConflictsQuery = {
   };
 };
 
-export type HasVersionQueryVariables = Exact<{
-  id: Scalars["String"]["input"];
-}>;
-
-export type HasVersionQuery = { __typename?: "Query"; hasVersion: boolean };
-
 export type HostEventsQueryVariables = Exact<{
   id: Scalars["String"]["input"];
   opts: HostEventsInput;
@@ -9636,6 +9632,19 @@ export type ConfigurePatchQuery = {
   };
 };
 
+export type PatchVersionQueryVariables = Exact<{
+  id: Scalars["String"]["input"];
+}>;
+
+export type PatchVersionQuery = {
+  __typename?: "Query";
+  patch: {
+    __typename?: "Patch";
+    id: string;
+    version?: { __typename?: "Version"; id: string } | null;
+  };
+};
+
 export type PatchQueryVariables = Exact<{
   id: Scalars["String"]["input"];
 }>;
@@ -9764,7 +9773,6 @@ export type ProjectEventLogsQuery = {
           stepbackDisabled?: boolean | null;
           stepbackPushTriggers?: boolean | null;
           versionControlEnabled?: boolean | null;
-          virtualTasksEnabled?: boolean | null;
           waterfallDisabled?: boolean | null;
           notifyOnBuildFailure?: boolean | null;
           githubMQTriggerAliases?: Array<string> | null;
@@ -10000,7 +10008,6 @@ export type ProjectEventLogsQuery = {
           stepbackDisabled?: boolean | null;
           stepbackPushTriggers?: boolean | null;
           versionControlEnabled?: boolean | null;
-          virtualTasksEnabled?: boolean | null;
           waterfallDisabled?: boolean | null;
           notifyOnBuildFailure?: boolean | null;
           githubMQTriggerAliases?: Array<string> | null;
@@ -10301,7 +10308,6 @@ export type ProjectSettingsQuery = {
       stepbackDisabled?: boolean | null;
       stepbackPushTriggers?: boolean | null;
       versionControlEnabled?: boolean | null;
-      virtualTasksEnabled?: boolean | null;
       waterfallDisabled?: boolean | null;
       notifyOnBuildFailure?: boolean | null;
       githubMQTriggerAliases?: Array<string> | null;
@@ -10585,7 +10591,6 @@ export type RepoEventLogsQuery = {
           stepbackDisabled?: boolean | null;
           stepbackPushTriggers?: boolean | null;
           versionControlEnabled?: boolean | null;
-          virtualTasksEnabled?: boolean | null;
           waterfallDisabled?: boolean | null;
           notifyOnBuildFailure?: boolean | null;
           githubMQTriggerAliases?: Array<string> | null;
@@ -10821,7 +10826,6 @@ export type RepoEventLogsQuery = {
           stepbackDisabled?: boolean | null;
           stepbackPushTriggers?: boolean | null;
           versionControlEnabled?: boolean | null;
-          virtualTasksEnabled?: boolean | null;
           waterfallDisabled?: boolean | null;
           notifyOnBuildFailure?: boolean | null;
           githubMQTriggerAliases?: Array<string> | null;
@@ -11063,7 +11067,6 @@ export type RepoSettingsQuery = {
       stepbackDisabled: boolean;
       stepbackPushTriggers: boolean;
       versionControlEnabled: boolean;
-      virtualTasksEnabled?: boolean | null;
       waterfallDisabled: boolean;
       notifyOnBuildFailure: boolean;
       githubMQTriggerAliases?: Array<string> | null;
@@ -11966,6 +11969,7 @@ export type TaskTestsQuery = {
         __typename?: "TestResult";
         id: string;
         baseStatus?: string | null;
+        canQuarantine: boolean;
         duration?: number | null;
         isManuallyQuarantined: boolean;
         status: string;

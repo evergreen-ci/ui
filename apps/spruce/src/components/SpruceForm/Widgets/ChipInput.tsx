@@ -52,13 +52,15 @@ export const ChipInput: React.FC<SpruceWidgetProps> = ({
           variant={Variant.Primary}
         />
       </div>
-      <FilterChips
-        chips={chips}
-        onClearAll={() => onChange([])}
-        onRemove={(chip) => removeChip(chip.value)}
-        showValueOnly
-        truncateChipLength={100}
-      />
+      {chips.length > 0 && (
+        <FilterChips
+          chips={chips}
+          onClearAll={() => onChange([])}
+          onRemove={(chip) => removeChip(chip.value)}
+          showValueOnly
+          truncateChipLength={100}
+        />
+      )}
     </ElementWrapper>
   );
 };

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { skipToken, useQuery } from "@apollo/client/react";
-import { Code } from "@leafygreen-ui/code"; // TODO(UXE-616): swap to Via CodeEditor
-import { Button } from "@via-ds/components";
+import { Button, CodeBlock, CodeSnippet, CopyButton } from "@via-ds/components";
+import Copy from "@via-ds/icons/Copy";
 import { useParams } from "react-router-dom";
 import { ALL_VALUE } from "@evg-ui/lib/components/TreeSelect";
 import { useErrorToast, useQueryParam } from "@evg-ui/lib/hooks";
@@ -12,6 +12,7 @@ import { RestartJasper } from "components/Hosts/RestartJasper";
 import HostStatusBadge from "components/HostStatusBadge";
 import PageTitle from "components/PageTitle";
 import {
+  PageButtonRow,
   PageContent,
   PageLayout,
   PageSider,
@@ -29,7 +30,6 @@ import { HOST, HOST_EVENTS } from "gql/queries/index";
 import { HostStatus } from "types/host";
 import { HostQueryParams } from "./constants";
 import HostTable from "./HostTable";
-import styles from "./index.module.css";
 import { Metadata } from "./Metadata";
 
 const Host: React.FC = () => {
@@ -97,38 +97,30 @@ const Host: React.FC = () => {
           <PageTitle
             badge={<HostStatusBadge status={status} />}
             buttons={
-              <div>
-                <div className={styles.buttonsWrapper}>
-                  <span className={styles.buttonSpacer}>
-                    <Button
-                      data-testid="update-status-button"
-                      onPress={() => setIsUpdateStatusModalVisible(true)}
-                    >
-                      Update Status
-                    </Button>
-                  </span>
-                  <span className={styles.buttonSpacer}>
-                    <RestartJasper
-                      canRestartJasper={canRestartJasperOrReprovision}
-                      hostUrl={hostUrl}
-                      isSingleHost
-                      jasperTooltipMessage="Jasper cannot be restarted for this host"
-                      // @ts-expect-error: FIXME. This comment was added by an automated script.
-                      selectedHostIds={[hostId]}
-                    />
-                  </span>
-                  <span className={styles.buttonSpacer}>
-                    <Reprovision
-                      canReprovision={canRestartJasperOrReprovision}
-                      hostUrl={hostUrl}
-                      isSingleHost
-                      reprovisionTooltipMessage="This host cannot be reprovisioned"
-                      // @ts-expect-error: FIXME. This comment was added by an automated script.
-                      selectedHostIds={[hostId]}
-                    />
-                  </span>
-                </div>
-              </div>
+              <PageButtonRow>
+                <Button
+                  data-testid="update-status-button"
+                  onPress={() => setIsUpdateStatusModalVisible(true)}
+                >
+                  Update Status
+                </Button>
+                <RestartJasper
+                  canRestartJasper={canRestartJasperOrReprovision}
+                  hostUrl={hostUrl}
+                  isSingleHost
+                  jasperTooltipMessage="Jasper cannot be restarted for this host"
+                  // @ts-expect-error: FIXME. This comment was added by an automated script.
+                  selectedHostIds={[hostId]}
+                />
+                <Reprovision
+                  canReprovision={canRestartJasperOrReprovision}
+                  hostUrl={hostUrl}
+                  isSingleHost
+                  reprovisionTooltipMessage="This host cannot be reprovisioned"
+                  // @ts-expect-error: FIXME. This comment was added by an automated script.
+                  selectedHostIds={[hostId]}
+                />
+              </PageButtonRow>
             }
             loading={hostMetadataLoading}
             pageTitle={`Host${hostId ? ` - ${hostId}` : ""}`}
@@ -144,9 +136,14 @@ const Host: React.FC = () => {
                 loading={hostMetadataLoading}
               />
               {sshAddress && (
-                <Code data-testid="ssh-command" language="shell">
-                  {sshCommand}
-                </Code>
+                <CodeBlock data-testid="ssh-command" language="shell">
+                  <CodeSnippet>{sshCommand}</CodeSnippet>
+                  <CopyButton copyText={sshCommand}>
+                    <Button aria-label="Copy">
+                      <Copy role="presentation" />
+                    </Button>
+                  </CopyButton>
+                </CodeBlock>
               )}
             </PageSider>
             <PageContent>

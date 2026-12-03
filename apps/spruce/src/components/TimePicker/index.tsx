@@ -56,6 +56,7 @@ const TimePicker: React.FC<TimePickerProps> = ({
               <Clock size="medium" />
             </IconButton>
           }
+          // oxlint-disable-next-line jsx-a11y/role-has-required-aria-props -- pre-existing violation, surfaced by the Oxlint migration
           role="combobox"
           tabIndex={-1}
         >
