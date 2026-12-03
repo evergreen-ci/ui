@@ -40,7 +40,10 @@ test.describe("Event log page", () => {
     await expect(page.getByTestId("image-event-log-card")).toHaveCount(
       IMAGE_EVENT_LIMIT,
     );
-    const searchInput = page.getByPlaceholder("Global search by name");
+    const searchInput = page.getByRole("searchbox", {
+      exact: true,
+      name: "Global search by name",
+    });
     await searchInput.fill("bogus");
     await searchInput.press("Enter");
     await expect(page.getByTestId("image-event-log-table-row")).toHaveCount(0);

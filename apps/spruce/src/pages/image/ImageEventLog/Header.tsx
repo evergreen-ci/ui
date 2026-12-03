@@ -1,7 +1,6 @@
-import styled from "@emotion/styled";
-import { Disclaimer, Subtitle } from "@leafygreen-ui/typography";
-import { size } from "@evg-ui/lib/constants/tokens";
+import { Disclaimer, H4 } from "@via-ds/components/typography";
 import { useDateFormat } from "hooks";
+import styles from "./Header.module.css";
 
 interface HeaderProps {
   amiBefore: string;
@@ -17,20 +16,13 @@ export const Header: React.FC<HeaderProps> = ({
   const getDateCopy = useDateFormat();
 
   return (
-    <StyledHeader>
-      <Subtitle data-testid="event-log-timestamp">
+    <div className={styles.header}>
+      <H4 data-testid="event-log-timestamp" elementType="h3">
         {getDateCopy(timestamp)}
-      </Subtitle>
+      </H4>
       <Disclaimer data-testid="event-log-ami">
         AMI changed from {amiBefore} to {amiAfter}
       </Disclaimer>
-    </StyledHeader>
+    </div>
   );
 };
-
-const StyledHeader = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${size.xxs};
-  padding-bottom: ${size.s};
-`;

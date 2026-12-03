@@ -1,0 +1,30 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--via-space-800);
+}
+
+.searchContainer {
+  align-self: flex-start;
+  width: 420px;
+}
+
+.card {
+  width: 100%;
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--via-space-400);
+  width: 100%;
+}
+
+.skeletonBar {
+  height: var(--via-space-400);
+}
+
+.shortSkeletonBar {
+  width: 50%;
+}

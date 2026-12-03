@@ -398,7 +398,9 @@ describe("image event log page", async () => {
     await waitFor(() => {
       expect(screen.queryAllByTestId("image-event-log-card")).toHaveLength(5);
     });
-    const searchBar = screen.getByPlaceholderText("Global search by name");
+    const searchBar = screen.getByRole("searchbox", {
+      name: "Global search by name",
+    });
 
     // Filter for golang.
     await user.type(searchBar, "golang{enter}");
@@ -419,7 +421,9 @@ describe("image event log page", async () => {
     await waitFor(() => {
       expect(screen.queryAllByTestId("image-event-log-card")).toHaveLength(5);
     });
-    const searchBar = screen.getByPlaceholderText("Global search by name");
+    const searchBar = screen.getByRole("searchbox", {
+      name: "Global search by name",
+    });
 
     // Filter for non-existent entry.
     await user.type(searchBar, "blahblah{enter}");
@@ -453,9 +457,9 @@ describe("image event log page", async () => {
       ).toHaveLength(1);
     });
 
-    const globalSearchBar = screen.getByPlaceholderText(
-      "Global search by name",
-    );
+    const globalSearchBar = screen.getByRole("searchbox", {
+      name: "Global search by name",
+    });
     // Filter for non-existent entry.
     await user.type(globalSearchBar, "blahblah{enter}");
     expect(globalSearchBar).toHaveValue("blahblah");

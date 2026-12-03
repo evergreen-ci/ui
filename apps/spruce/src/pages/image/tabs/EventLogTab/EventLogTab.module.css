@@ -1,0 +1,10 @@
+.container {
+  align-items: start;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--via-space-800);
+}
+
+.headerText {
+  color: var(--via-color-neutral-400);
+}
