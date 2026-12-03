@@ -5,7 +5,7 @@ import {
   Button,
   Popover,
   PopoverContext,
-  PopoverFrameWithArrow,
+  PopoverFrame,
   PopoverRoot,
   PopoverRootProps,
   Side,
@@ -129,7 +129,11 @@ const Popconfirm: React.FC<PopconfirmProps> = ({
       )}
       <Popover>
         <LeafyGreenProvider darkMode>
-          <PopoverFrameWithArrow className={cx(styles.frame, className)}>
+          <PopoverFrame
+            className={cx(styles.frame, className)}
+            hasArrow
+            variant="inverse"
+          >
             <div className={styles.contentWrapper} data-testid={dataTestId}>
               {children}
               <PopconfirmActions
@@ -138,7 +142,7 @@ const Popconfirm: React.FC<PopconfirmProps> = ({
                 onConfirm={onConfirm}
               />
             </div>
-          </PopoverFrameWithArrow>
+          </PopoverFrame>
         </LeafyGreenProvider>
       </Popover>
     </PopoverRoot>
