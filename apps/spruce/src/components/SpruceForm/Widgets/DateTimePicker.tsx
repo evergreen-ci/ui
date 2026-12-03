@@ -41,6 +41,7 @@ export const DateTimePicker: React.FC<
     disableAfter,
     disableBefore,
     elementWrapperCSS,
+    elementWrapperClassName,
     showLabel,
   } = options;
   const shouldShowLabel = showLabel ?? !hideLabel;
@@ -72,7 +73,7 @@ export const DateTimePicker: React.FC<
   };
 
   return (
-    <ElementWrapper css={elementWrapperCSS}>
+    <ElementWrapper className={elementWrapperClassName} css={elementWrapperCSS}>
       {shouldShowLabel && (
         <Label disabled={isDisabled} htmlFor={id}>
           {widgetLabel}
@@ -111,7 +112,7 @@ export const TimePicker: React.FC<SpruceWidgetProps> = ({
   readonly,
   value,
 }) => {
-  const { description, elementWrapperCSS } = options;
+  const { description, elementWrapperCSS, elementWrapperClassName } = options;
   const isDisabled = disabled === true || readonly === true;
   const widgetLabel = labelValue(label, hideLabel);
   const currentDateTime = new Date(value || null);
@@ -123,7 +124,7 @@ export const TimePicker: React.FC<SpruceWidgetProps> = ({
   };
 
   return (
-    <ElementWrapper css={elementWrapperCSS}>
+    <ElementWrapper className={elementWrapperClassName} css={elementWrapperCSS}>
       {description && <Description>{description}</Description>}
       {/* TODO: Replace with official component following completion of LG-3931.
        * Additionally, uninstall @leafygreen-ui/form-field. */}
