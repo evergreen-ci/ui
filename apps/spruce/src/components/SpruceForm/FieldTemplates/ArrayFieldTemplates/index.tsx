@@ -68,8 +68,16 @@ export const ArrayFieldItemTemplate: React.FC<ArrayFieldItemTemplateProps> = ({
     <Card className={styles.expandableCard} data-testid="expandable-card">
       <Disclosure defaultExpanded={!isDisabled}>
         <DisclosureHeader className={styles.expandableCardHeader}>
-          <DisclosureTrigger aria-label={title ? undefined : "Item"}>
-            <span data-testid="expandable-card-title">{title}</span>
+          <DisclosureTrigger
+            aria-label={title ? undefined : "Item"}
+            className={styles.expandableCardTrigger}
+          >
+            <span
+              className={styles.expandableCardTitle}
+              data-testid="expandable-card-title"
+            >
+              {title}
+            </span>
           </DisclosureTrigger>
           {hasRemove && !readonly && deleteButton}
         </DisclosureHeader>

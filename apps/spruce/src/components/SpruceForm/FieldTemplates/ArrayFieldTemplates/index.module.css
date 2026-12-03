@@ -59,14 +59,28 @@
   margin-bottom: var(--via-space-200);
 }
 
-.expandableCard {
+.expandableCard.expandableCard {
   margin-bottom: var(--via-space-800);
 }
 
-.expandableCardHeader {
+.expandableCardHeader.expandableCardHeader {
   align-items: center;
   display: flex;
   gap: var(--via-space-400);
+}
+
+.expandableCardHeader > :last-child:not(.expandableCardTrigger) {
+  flex-shrink: 0;
+}
+
+.expandableCardTrigger.expandableCardTrigger {
+  flex: 1;
+  min-width: 0;
+}
+
+.expandableCardTitle {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .placeholder.placeholder {

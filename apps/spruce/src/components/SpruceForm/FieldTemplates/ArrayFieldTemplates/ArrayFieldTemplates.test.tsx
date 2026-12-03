@@ -1,15 +1,16 @@
 import { render, screen, userEvent, within } from "@evg-ui/lib/test_utils";
 import { SpruceForm } from "components/SpruceForm";
+import { SpruceFormProps } from "components/SpruceForm/types";
 
-const schema = {
-  type: "object" as const,
+const schema: SpruceFormProps["schema"] = {
+  type: "object",
   properties: {
     items: {
-      type: "array" as const,
+      type: "array",
       items: {
-        type: "object" as const,
+        type: "object",
         properties: {
-          name: { type: "string" as const, title: "Name" },
+          name: { type: "string", title: "Name" },
         },
       },
     },
