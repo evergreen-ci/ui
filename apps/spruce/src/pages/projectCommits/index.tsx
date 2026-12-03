@@ -1,12 +1,13 @@
 import { useCallback, useState } from "react";
 import { skipToken, useQuery } from "@apollo/client/react";
+import { H2 } from "@via-ds/components/typography";
 import { useParams } from "react-router-dom";
 import { usePageTitle } from "@evg-ui/lib/hooks/usePageTitle";
 import { useProjectHistoryAnalytics } from "analytics";
 import { ProjectBanner } from "components/Banners";
 import { LoadingButton } from "components/Buttons";
 import { ProjectSelect } from "components/ProjectSelect";
-import { PageButtonRow, PageTitle, PageWrapper } from "components/styles";
+import { PageButtonRow, PageWrapper } from "components/styles";
 import { getProjectCommitsRoute, slugs } from "constants/routes";
 import {
   ProjectCommitHistoryQuery,
@@ -29,7 +30,7 @@ const ProjectCommits: React.FC = () => {
 
   const { [slugs.projectIdentifier]: projectIdentifier } =
     useParams() as Record<string, string>;
-  usePageTitle(`${projectIdentifier} Commits`);
+  usePageTitle(`${projectIdentifier} | Commits`);
 
   const { data, dataState, fetchMore, loading } = useQuery<
     ProjectCommitHistoryQuery,
@@ -77,7 +78,7 @@ const ProjectCommits: React.FC = () => {
     <PageWrapper>
       <ProjectBanner projectIdentifier={projectIdentifier} />
       <PageButtonRow className={styles.pageButtonRow}>
-        <PageTitle className={styles.pageTitle}>Project Commits</PageTitle>
+        <H2 className={styles.pageTitle}>Project Commits</H2>
 
         <ProjectSelect
           className={styles.projectSelect}

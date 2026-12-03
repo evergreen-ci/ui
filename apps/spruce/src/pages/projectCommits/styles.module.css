@@ -1,5 +1,4 @@
 .pageButtonRow {
-  align-items: flex-end;
   justify-content: space-between;
   padding-bottom: var(--via-space-400);
 }

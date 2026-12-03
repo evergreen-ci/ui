@@ -1,6 +1,15 @@
-import { Fragment, useState } from "react";
-import { Menu, MenuGroup, MenuItem, MenuSeparator } from "@leafygreen-ui/menu";
-import { Link, To } from "react-router-dom";
+import { Fragment, useCallback, useState } from "react";
+import {
+  Header,
+  Menu,
+  MenuItem,
+  MenuPopover,
+  MenuRoot,
+  MenuSection,
+  MenuSeparator,
+  Text,
+} from "@via-ds/components";
+import { Button } from "@via-ds/components/button";
 import { Icon } from "@evg-ui/lib/components/Icon";
 import styles from "./index.module.css";
 
@@ -13,14 +22,17 @@ export interface MenuItemType {
   description?: string;
   text: string | React.ReactNode;
   href?: string;
-  to?: To;
   onClick?: () => void;
 }
 
 export interface MenuGroupType {
   text: string;
-  menuItems: MenuItemType[];
+  items: MenuItemType[];
 }
+
+const isMenuGroup = (
+  entry: MenuItemType | MenuGroupType,
+): entry is MenuGroupType => "items" in entry;
 
 interface NavDropdownItemType extends MenuItemType {
   closeMenu: () => void;
@@ -29,36 +41,21 @@ interface NavDropdownItemType extends MenuItemType {
 const NavDropdownItem: React.FC<NavDropdownItemType> = ({
   closeMenu,
   "data-testid": itemDataTestId,
+  description,
   href,
   text,
-  to,
   ...rest
-}) => {
-  const isInternalLink = to !== undefined;
-
-  return isInternalLink ? (
-    <MenuItem
-      {...rest}
-      as={Link}
-      data-testid={itemDataTestId}
-      onClick={closeMenu}
-      to={to}
-    >
-      {text}
-    </MenuItem>
-  ) : (
-    <MenuItem
-      {...rest}
-      as="a"
-      data-testid={itemDataTestId}
-      // @ts-expect-error: FIXME. This comment was added by an automated script.
-      href={href}
-      onClick={closeMenu}
-    >
-      {text}
-    </MenuItem>
-  );
-};
+}) => (
+  <MenuItem
+    {...rest}
+    data-testid={itemDataTestId}
+    href={href}
+    onClick={closeMenu}
+  >
+    <Text slot="label">{text}</Text>
+    {description ? <Text slot="description">{description}</Text> : null}
+  </MenuItem>
+);
 
 interface NavDropdownProps {
   dataTestId?: string;
@@ -73,48 +70,54 @@ export const NavDropdown: React.FC<NavDropdownProps> = ({
 }) => {
   const [openMenu, setOpenMenu] = useState(false);
 
+  const handleClose = useCallback(
+    (handleClick: MenuItemType["onClick"]) => () => {
+      handleClick?.();
+      setOpenMenu(false);
+    },
+    [],
+  );
+
   return (
-    <Menu
-      darkMode // This prop shouldn't be required, but otherwise MenuGroup is white
-      justify="start"
-      open={openMenu}
-      setOpen={setOpenMenu}
-      trigger={
-        <span className={styles.navDropdownTitle} data-testid={dataTestId}>
-          {title}
-          <NavDropdownMenuIcon open={openMenu} />
-        </span>
-      }
-    >
-      {menuItems.map((menuItem) => (
-        <Fragment key={`dropdown_${menuItem.text}`}>
-          {"menuItems" in menuItem ? (
-            <>
-              <MenuSeparator />
-              <MenuGroup title={menuItem.text}>
-                {menuItem.menuItems.map((m) => (
-                  <NavDropdownItem
-                    key={`dropdown_${m.text}`}
-                    closeMenu={() => {
-                      m.onClick?.(); // call if exists
-                      setOpenMenu(false);
-                    }}
-                    {...m}
-                  />
-                ))}
-              </MenuGroup>
-            </>
-          ) : (
-            <NavDropdownItem
-              closeMenu={() => {
-                menuItem.onClick?.(); // call if exists
-                setOpenMenu(false);
-              }}
-              {...menuItem}
-            />
-          )}
-        </Fragment>
-      ))}
-    </Menu>
+    <MenuRoot>
+      <Button
+        className={styles.dropdownButton}
+        data-testid={dataTestId}
+        variant="tertiary"
+      >
+        {title}
+        <NavDropdownMenuIcon open={openMenu} />
+      </Button>
+      <MenuPopover>
+        <Menu>
+          {menuItems.map((menuItem) => (
+            <Fragment key={`dropdown_${menuItem.text}`}>
+              {isMenuGroup(menuItem) ? (
+                <>
+                  <MenuSeparator />
+                  <MenuSection>
+                    <Header>
+                      <Text slot="heading">{menuItem.text}</Text>
+                    </Header>
+                    {menuItem.items.map((m) => (
+                      <NavDropdownItem
+                        key={`dropdown_${m.text}`}
+                        closeMenu={handleClose(m.onClick)}
+                        {...m}
+                      />
+                    ))}
+                  </MenuSection>
+                </>
+              ) : (
+                <NavDropdownItem
+                  closeMenu={handleClose(menuItem.onClick)}
+                  {...menuItem}
+                />
+              )}
+            </Fragment>
+          ))}
+        </Menu>
+      </MenuPopover>
+    </MenuRoot>
   );
 };

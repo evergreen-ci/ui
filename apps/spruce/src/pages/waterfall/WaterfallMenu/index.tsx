@@ -94,7 +94,6 @@ export const WaterfallMenu: React.FC<Props> = ({
               onAction={() => {
                 setMenuOpen(false);
               }}
-              textValue="Add notification"
             >
               <NumberedList slot="icon" />
               <Text>Commit history</Text>
