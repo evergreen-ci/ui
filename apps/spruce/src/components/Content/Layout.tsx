@@ -21,6 +21,9 @@ import styles from "./Layout.module.css";
 
 export const Layout: React.FC = () => {
   const { isAuthenticated } = useAuthProviderContext();
+  // Only pages with a Table Details table render the bottom panel. The
+  // provider stays app-wide because it has to wrap the page that registers
+  // the table.
   const spawnMatch = useMatch(`${routes.spawn}/*`);
   const preferencesMatch = useMatch(`${routes.preferences}/*`);
   const taskMatch = useMatch(routes.task);

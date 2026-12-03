@@ -19,6 +19,11 @@ const checkPageSize = async (
   await expect(page).toHaveURL(new RegExp(`limit=${pageSize}`));
 };
 
+const getEventRows = (page: Page) =>
+  page
+    .locator('[data-testid="host-events-table"][data-loading="false"]')
+    .getByTestId("via-table-row");
+
 test.describe("Host events", () => {
   const pathWithEvents = "/host/i-0f81a2d39744003dd";
   const tableRows = "[data-testid=host-events-table]";
@@ -244,7 +249,7 @@ test.describe("Host events", () => {
     page,
   }) => {
     await page.goto(`${pathWithEvents}?limit=10&page=0`);
-    const firstRow = page.getByTestId("host-events-table-row").first();
+    const firstRow = getEventRows(page).first();
     await expect(firstRow).not.toBeEmpty();
     const firstRowText = (await firstRow.textContent()) ?? "";
 
@@ -256,9 +261,7 @@ test.describe("Host events", () => {
     await nextPageButton.click();
 
     await expect(page).toHaveURL(/page=1/);
-    await expect(
-      page.getByTestId("host-events-table-row").first(),
-    ).not.toHaveText(firstRowText);
+    await expect(getEventRows(page).first()).not.toHaveText(firstRowText);
   });
 
   test("host events are displayed in the right timezone", async ({ page }) => {
@@ -267,9 +270,9 @@ test.describe("Host events", () => {
     await selectOption(page, "Timezone", "Hawaii");
     await page.getByRole("button", { name: "Save changes" }).click();
     await page.goto(pathWithEvents);
-    await expect(
-      page.getByTestId("host-events-table-row").first(),
-    ).toContainText("Sep 30, 2017, 9:11:16 AM");
+    await expect(getEventRows(page).first()).toContainText(
+      "Sep 30, 2017, 9:11:16 AM",
+    );
   });
 
   test.describe("host event filters", () => {
@@ -284,7 +287,7 @@ test.describe("Host events", () => {
       });
       await clickCheckbox(agentDeployedCheckbox);
       await expect(agentDeployedCheckbox).toBeChecked();
-      await expect(page.getByTestId("host-events-table-row")).toHaveCount(2);
+      await expect(getEventRows(page)).toHaveCount(2);
       await expect(page.getByTestId("event-type-filter")).toHaveAttribute(
         "data-highlighted",
         "true",
@@ -294,9 +297,7 @@ test.describe("Host events", () => {
       await expect(page.getByTestId("event-type-filter-wrapper")).toBeVisible();
       await clickCheckbox(agentDeployedCheckbox);
       await expect(agentDeployedCheckbox).not.toBeChecked();
-      await expect(page.getByTestId("host-events-table-row")).not.toHaveCount(
-        2,
-      );
+      await expect(getEventRows(page)).not.toHaveCount(2);
       await expect(page.getByTestId("event-type-filter")).toHaveAttribute(
         "data-highlighted",
         "false",
@@ -318,7 +319,7 @@ test.describe("Host events", () => {
       await expect(
         page.getByRole("checkbox", { name: "Agent deploy failed" }),
       ).toBeChecked();
-      await expect(page.getByTestId("host-events-table-row")).toHaveCount(3);
+      await expect(getEventRows(page)).toHaveCount(3);
     });
   });
 });
