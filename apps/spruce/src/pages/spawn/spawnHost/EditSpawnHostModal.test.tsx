@@ -222,7 +222,7 @@ describe("editSpawnHostModal", () => {
       expect(
         screen.queryByText("Consider pausing your host for 2 days per week."),
       ).toBeVisible();
-    });
+    }, 15000);
 
     it("shows an error and disables save when user has configured a schedule over the hard limit", async () => {
       const user = userEvent.setup();

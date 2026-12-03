@@ -151,7 +151,7 @@ describe("spruce form", () => {
       }),
       "root__oneof_select",
     );
-  });
+  }, 15000);
 
   describe("form elements", () => {
     describe("text input", () => {

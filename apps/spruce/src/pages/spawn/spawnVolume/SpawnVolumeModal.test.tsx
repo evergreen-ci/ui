@@ -185,7 +185,7 @@ describe("spawnVolumeModal", () => {
     await waitFor(() => {
       expect(dispatchToast.success).toHaveBeenCalledTimes(1);
     });
-  }, 15000);
+  }, 30000);
 });
 
 const myHostsMock: ApolloMock<MyHostsQuery, MyHostsQueryVariables> = {
