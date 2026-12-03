@@ -42,6 +42,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
   const { sendEvent } = useLogWindowAnalytics();
   const inputRef = useRef<HTMLInputElement>(null);
   const errorId = useId();
+  const suggestionId = useId();
   const [input, setInput] = useState("");
   const [selected, setSelected] = useState(SearchBarActions.Filter);
 
@@ -61,6 +62,10 @@ const SearchBar: React.FC<SearchBarProps> = ({
   }, [input, searchSuggestions]);
 
   const isValid = validator(input);
+  let describedBy = isValid ? undefined : errorId;
+  if (autoCompletePlaceholder) {
+    describedBy = describedBy ? `${describedBy} ${suggestionId}` : suggestionId;
+  }
   const debounceSearch = useDebouncedCallback((value: string) => {
     onChange(value);
   }, 500);
@@ -179,7 +184,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
       </Select>
       <TextInputWithGlyph
         ref={inputRef}
-        aria-describedby={isValid ? undefined : errorId}
+        aria-describedby={describedBy}
         aria-label="Search logs"
         className={styles.input}
         isDisabled={disabled}
@@ -243,6 +248,10 @@ const SearchBar: React.FC<SearchBarProps> = ({
         }
         value={input}
       />
+      <span className={styles.visuallyHidden} id={suggestionId} role="status">
+        {autoCompletePlaceholder &&
+          `Suggestion: ${autoCompletePlaceholder}. Press Tab to complete.`}
+      </span>
     </div>
   );
 };

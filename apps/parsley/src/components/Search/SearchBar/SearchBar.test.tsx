@@ -229,6 +229,9 @@ describe("searchbar", () => {
     await user.type(input, "ap");
     expect(input).toHaveValue("ap");
     expect(screen.getByText("apple")).toBeVisible();
+    expect(input).toHaveAccessibleDescription(
+      "Suggestion: apple. Press Tab to complete.",
+    );
   });
   it("should not show a persistent placeholder when a suggestion is fully typed", async () => {
     const user = userEvent.setup();
@@ -247,22 +250,29 @@ describe("searchbar", () => {
     expect(input).toHaveValue("apple");
     expect(screen.queryByText("apple")).toBeNull();
   });
-  it("tabbing should complete the suggestion", async () => {
+  it("describes the full suggestion until Tab completes it", async () => {
     const user = userEvent.setup();
+    const suggestion = "a search suggestion longer than thirty characters";
     const searchSuggestions = [
       {
-        suggestions: ["apple", "banana"],
+        suggestions: [suggestion],
         title: "Fruits",
       },
     ];
     render(
-      <SearchBar onSubmit={vi.fn()} searchSuggestions={searchSuggestions} />,
+      <SearchBar
+        searchSuggestions={searchSuggestions}
+        validator={(value) => value !== "a search"}
+      />,
     );
 
     const input = getSearchInput();
-    await user.type(input, "ap");
-    expect(input).toHaveValue("ap");
-    await user.type(input, "{tab}");
-    expect(input).toHaveValue("apple");
+    await user.type(input, "a search");
+    expect(input).toHaveAccessibleDescription(
+      `Invalid input Suggestion: ${suggestion}. Press Tab to complete.`,
+    );
+    await user.tab();
+    expect(input).toHaveValue(suggestion);
+    expect(input).not.toHaveAccessibleDescription();
   });
 });
