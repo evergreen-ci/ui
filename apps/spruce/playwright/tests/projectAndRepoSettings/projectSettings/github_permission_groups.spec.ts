@@ -35,14 +35,19 @@ test.describe("GitHub permission groups", () => {
     const invalidGithubPermission = "invalid_github_permission";
     await page
       .getByTestId("permission-group-title-input")
+      .getByRole("textbox")
       .fill("test permission group");
     await expect(page.getByTestId("add-permission-button")).toBeVisible();
     await page.getByTestId("add-permission-button").click();
     await page
       .getByTestId("permission-type-input")
+      .getByRole("textbox")
       .fill(invalidGithubPermission);
-    await page.getByTestId("permission-value-input").click();
-    await page.getByText("Write").click();
+    await page
+      .getByTestId("permission-value-input")
+      .getByRole("button")
+      .click();
+    await page.getByRole("option", { name: "Write" }).click();
     await expectSaveButtonEnabled(page, true);
     await save(page);
     await validateToast(page, "error", "There was an error saving the project");
@@ -60,12 +65,19 @@ test.describe("GitHub permission groups", () => {
 
     await page
       .getByTestId("permission-group-title-input")
+      .getByRole("textbox")
       .fill("test permission group");
     await expect(page.getByTestId("add-permission-button")).toBeVisible();
     await page.getByTestId("add-permission-button").click();
-    await page.getByTestId("permission-type-input").fill("actions");
-    await page.getByTestId("permission-value-input").click();
-    await page.getByText("Read").click();
+    await page
+      .getByTestId("permission-type-input")
+      .getByRole("textbox")
+      .fill("actions");
+    await page
+      .getByTestId("permission-value-input")
+      .getByRole("button")
+      .click();
+    await page.getByRole("option", { name: "Read" }).click();
     await expectSaveButtonEnabled(page, true);
     await save(page);
     await validateToast(page, "success", "Successfully updated project");

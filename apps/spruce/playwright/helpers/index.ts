@@ -1,7 +1,9 @@
 import { Locator, Page, expect } from "@playwright/test";
 
 /**
- * Selects an option from a LeafyGreen select component
+ * Selects an option from a select component (Via Select or LeafyGreen Select).
+ * A Via select trigger's accessible name combines its label with the selected
+ * value, so the trigger is matched on the label as a whole word instead of exactly.
  * @param page - The Playwright page object
  * @param label - The label of the select input
  * @param option - The option text or regex pattern to select
@@ -14,13 +16,18 @@ export const selectOption = async (
   option: string | RegExp,
   options?: { exact: boolean },
 ): Promise<void> => {
-  const button = page.getByRole("button", { name: label, exact: true });
+  const escapedLabel = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const button = page.getByRole("button", {
+    name: new RegExp(`(^|\\s)${escapedLabel}(\\s|$)`),
+  });
   await expect(button).toHaveCount(1);
   await expect(button).toBeEnabled();
   await button.click();
-  const listbox = page.locator('[role="listbox"]');
+  // Via renders options in a popover outside of the field, so look them up from the page.
+  const root = "page" in page ? page.page() : page;
+  const listbox = root.getByRole("listbox");
   await expect(listbox).toHaveCount(1);
-  await listbox.getByText(option, options).click();
+  await listbox.getByRole("option", { name: option, ...options }).click();
 };
 
 /**

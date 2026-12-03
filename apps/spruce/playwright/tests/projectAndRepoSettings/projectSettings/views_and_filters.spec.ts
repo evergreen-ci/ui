@@ -23,12 +23,20 @@ test.describe("Views & filters page", () => {
       page,
     }) => {
       await page.getByRole("button", { name: "Add filter" }).click();
-      await page.getByTestId("parsley-filter-expression").first().fill("*");
+      await page
+        .getByTestId("parsley-filter-expression")
+        .first()
+        .getByRole("textbox")
+        .fill("*");
       await expectSaveButtonEnabled(page, false);
       await expect(
         page.getByText("Value should be a valid regex expression."),
       ).toBeVisible();
-      await page.getByTestId("parsley-filter-expression").first().clear();
+      await page
+        .getByTestId("parsley-filter-expression")
+        .first()
+        .getByRole("textbox")
+        .clear();
       await expectSaveButtonEnabled(page, false);
     });
 
@@ -39,6 +47,7 @@ test.describe("Views & filters page", () => {
       await page
         .getByTestId("parsley-filter-expression")
         .first()
+        .getByRole("textbox")
         .fill("filter_1");
       await expectSaveButtonEnabled(page, false);
       await expect(
@@ -51,6 +60,7 @@ test.describe("Views & filters page", () => {
       await page
         .getByTestId("parsley-filter-expression")
         .first()
+        .getByRole("textbox")
         .fill("my_filter");
       await expectSaveButtonEnabled(page, true);
       await save(page);

@@ -94,7 +94,10 @@ test.describe("Waterfall subscription modal", () => {
     await selectOption(page, "Event", "Any version finishes");
     await selectOption(page, "Notification Method", "JIRA issue");
 
-    await page.getByTestId("jira-comment-input").fill("EVG-2000");
+    await page
+      .getByTestId("jira-comment-input")
+      .getByRole("textbox")
+      .fill("EVG-2000");
 
     const saveButton = page.getByRole("button", { name: "Save" });
     await expect(saveButton).toBeEnabled();
@@ -116,13 +119,22 @@ test.describe("Waterfall subscription modal", () => {
     const saveButton = page.getByRole("button", { name: "Save" });
     await expect(saveButton).toBeDisabled();
 
-    await page.getByTestId("jira-comment-input").fill("EVG-2000");
-    await page.getByTestId("regex-input").fill("*.notValidRegex");
+    await page
+      .getByTestId("jira-comment-input")
+      .getByRole("textbox")
+      .fill("EVG-2000");
+    await page
+      .getByTestId("regex-input")
+      .getByRole("textbox")
+      .fill("*.notValidRegex");
     await expect(page.getByText(errorTextRegex)).toBeVisible();
     await expect(saveButton).toBeDisabled();
 
-    await page.getByTestId("regex-input").clear();
-    await page.getByTestId("regex-input").fill("validRegex");
+    await page.getByTestId("regex-input").getByRole("textbox").clear();
+    await page
+      .getByTestId("regex-input")
+      .getByRole("textbox")
+      .fill("validRegex");
     await saveButton.click();
     await validateToast(page, "success", successText);
   });
@@ -147,7 +159,10 @@ test.describe("Waterfall subscription modal", () => {
 
     await selectOption(page, "Event", "Any version finishes");
     await selectOption(page, "Notification Method", "JIRA issue");
-    await page.getByTestId("jira-comment-input").fill("EVG-2000");
+    await page
+      .getByTestId("jira-comment-input")
+      .getByRole("textbox")
+      .fill("EVG-2000");
     await page.getByRole("button", { name: "Save" }).click();
     await validateToast(page, "error", "Error adding your subscription");
   });
@@ -184,7 +199,7 @@ test.describe("Waterfall subscription modal", () => {
     await expect(page.getByTestId(modalTestId)).toBeVisible();
     await expect(page.getByText("Any build fails")).toBeVisible();
     await expect(
-      page.getByTestId("notification-method-select").getByText("Email"),
-    ).toBeVisible();
+      page.getByTestId("notification-method-select").getByRole("button"),
+    ).toContainText("Email");
   });
 });
