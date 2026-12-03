@@ -1,5 +1,5 @@
 import styled from "@emotion/styled";
-import { Button, Size as ButtonSize } from "@leafygreen-ui/button";
+import { Button } from "@leafygreen-ui/button";
 import { Body } from "@leafygreen-ui/typography";
 import {
   ArrayFieldItemTemplateProps,
@@ -46,9 +46,9 @@ export const ArrayFieldTemplate: React.FC<
       <ButtonWrapper>
         <PlusButton
           data-testid="add-permission-button"
-          disabled={isDisabled}
-          onClick={onAddClick}
-          size={ButtonSize.Small}
+          isDisabled={isDisabled}
+          onPress={() => onAddClick()}
+          size="small"
         >
           Add permission
         </PlusButton>

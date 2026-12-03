@@ -29,18 +29,23 @@ export const SpawnVolumeButton: React.FC<SpawnVolumeButtonProps> = ({
         enabled={reachedMaxVolumeSize}
         justify="middle"
         trigger={
-          <PlusButton
-            data-testid="spawn-volume-btn"
-            disabled={reachedMaxVolumeSize}
-            onClick={() => {
-              setOpenModal(true);
-              spawnAnalytics.sendEvent({
-                name: "Viewed spawn volume modal",
-              });
-            }}
+          <span
+            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The disabled button cannot receive focus for its tooltip.
+            tabIndex={reachedMaxVolumeSize ? 0 : undefined}
           >
-            Spawn a volume
-          </PlusButton>
+            <PlusButton
+              data-testid="spawn-volume-btn"
+              isDisabled={reachedMaxVolumeSize}
+              onPress={() => {
+                setOpenModal(true);
+                spawnAnalytics.sendEvent({
+                  name: "Viewed spawn volume modal",
+                });
+              }}
+            >
+              Spawn a volume
+            </PlusButton>
+          </span>
         }
         triggerEvent="hover"
       >

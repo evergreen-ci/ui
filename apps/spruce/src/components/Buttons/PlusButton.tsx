@@ -1,10 +1,17 @@
 import { forwardRef } from "react";
-import { ButtonProps, Button as LeafyGreenButton } from "@leafygreen-ui/button";
+import { Button, ButtonProps } from "@via-ds/components/button";
 import Plus from "@via-ds/icons/Plus";
 
-export const PlusButton = forwardRef<HTMLDivElement, ButtonProps>(
-  ({ leftGlyph, ...rest }, ref) => (
-    <LeafyGreenButton ref={ref} leftGlyph={<Plus />} {...rest} />
+type PlusButtonProps = Omit<ButtonProps, "children"> & {
+  children?: React.ReactNode;
+};
+
+export const PlusButton = forwardRef<HTMLButtonElement, PlusButtonProps>(
+  ({ children, ...rest }, ref) => (
+    <Button ref={ref} {...rest}>
+      <Plus role="presentation" />
+      {children}
+    </Button>
   ),
 );
 

@@ -104,7 +104,7 @@ export const TagRow: React.FC<TagRowProps> = ({
           <PlusButton
             data-testid="add-tag-button"
             // @ts-expect-error: FIXME. This comment was added by an automated script.
-            onClick={() => dispatch({ type: "newTag" })}
+            onPress={() => dispatch({ type: "newTag" })}
           >
             {buttonText}
           </PlusButton>
