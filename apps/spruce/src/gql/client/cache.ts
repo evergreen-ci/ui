@@ -1,4 +1,5 @@
 import { InMemoryCache } from "@apollo/client";
+import { mergeMergeQueueStats } from "components/PatchesPage/MergeQueueStats/caching";
 import { readTaskReviewed } from "components/TaskReview/caching";
 import { WaterfallOptions } from "gql/generated/types";
 import { mergeTasks, readTasks } from "pages/task/taskTabs/TaskHistory/caching";
@@ -52,6 +53,13 @@ export const cache = new InMemoryCache({
     },
     Project: {
       merge: true,
+      fields: {
+        mergeQueueStats: {
+          merge(...args) {
+            return mergeMergeQueueStats(...args);
+          },
+        },
+      },
     },
     ProjectAlias: {
       keyFields: false,
