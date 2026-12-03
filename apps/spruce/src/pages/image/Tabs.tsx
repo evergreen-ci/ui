@@ -2,8 +2,8 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { ImageTabRoutes } from "constants/routes";
 import useScrollToAnchor from "hooks/useScrollToAnchor";
 import { Header } from "./Header";
-import { BuildInformationTab, EventLogTab } from "./tabs/index";
 import styles from "./Tabs.module.css";
+import { BuildInformationTab, EventLogTab } from "./tabs/index";
 
 type ImageTabsProps = {
   imageId: string;
