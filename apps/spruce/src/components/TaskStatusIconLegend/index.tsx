@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Button, ButtonVariant } from "@via-ds/components/button";
 import { Popover, PopoverFrame, PopoverRoot } from "@via-ds/components/popover";
 import { Body, Text, TextStyle } from "@via-ds/components/typography";
@@ -75,6 +75,7 @@ export const TaskStatusIconLegend: React.FC = () => {
   const { sendEvent } = useWaterfallAnalytics();
 
   const [open, setOpen] = useState(false);
+  const titleId = useId();
 
   const handleOpenChange = (isOpen: boolean) => {
     sendEvent({
@@ -100,9 +101,18 @@ export const TaskStatusIconLegend: React.FC = () => {
           <QuestionMarkWithCircle size="medium" />
         </Button>
         <Popover>
-          <PopoverFrame className={styles.legendPopover}>
+          {/* TODO(UXE-1637): Move role and label to Popover once Via sets the dialog role. */}
+          <PopoverFrame
+            aria-labelledby={titleId}
+            className={styles.legendPopover}
+            role="dialog"
+          >
             <div className={styles.titleContainer}>
-              <Text elementType="div" textStyle={TextStyle.heading6}>
+              <Text
+                elementType="h2"
+                id={titleId}
+                textStyle={TextStyle.heading6}
+              >
                 Icon Legend
               </Text>
               <Button

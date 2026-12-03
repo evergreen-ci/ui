@@ -24,7 +24,12 @@ describe("taskStatusIconLegend", () => {
     await user.click(
       screen.getByRole("button", { name: "Task status icon legend" }),
     );
-    expect(screen.getByText("Icon Legend")).toBeInTheDocument();
+    expect(
+      screen.getByRole("dialog", { name: "Icon Legend" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Icon Legend" }),
+    ).toBeInTheDocument();
     expect(sendEvent).toHaveBeenLastCalledWith({
       name: "Toggled task icon legend",
       open: true,
