@@ -2,10 +2,14 @@ import { gql } from "@apollo/client";
 
 export const MERGE_QUEUE_STATS = gql`
   query MergeQueueStats($projectIdentifier: String!) {
-    mergeQueueStats(projectIdentifier: $projectIdentifier) {
-      failed
-      invalidatedByUpstream
-      succeeded
+    project(projectIdentifier: $projectIdentifier) {
+      id
+      mergeQueueStats {
+        computedAt
+        failed
+        invalidatedByUpstream
+        succeeded
+      }
     }
   }
 `;

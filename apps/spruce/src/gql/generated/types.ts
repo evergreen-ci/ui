@@ -1906,6 +1906,7 @@ export type Manifest = {
 
 export type MergeQueueStats = {
   __typename?: "MergeQueueStats";
+  computedAt: Scalars["Time"]["output"];
   failed: Scalars["Int"]["output"];
   invalidatedByUpstream: Scalars["Int"]["output"];
   succeeded: Scalars["Int"]["output"];
@@ -2822,6 +2823,7 @@ export type Project = {
   identifier: Scalars["String"]["output"];
   isFavorite: Scalars["Boolean"]["output"];
   manualPrTestingEnabled?: Maybe<Scalars["Boolean"]["output"]>;
+  mergeQueueStats: MergeQueueStats;
   notifyOnBuildFailure?: Maybe<Scalars["Boolean"]["output"]>;
   oldestAllowedMergeBase: Scalars["String"]["output"];
   owner: Scalars["String"]["output"];
@@ -2857,6 +2859,12 @@ export type Project = {
 /** Project models single repository on GitHub. */
 export type ProjectCommitsArgs = {
   options: ProjectCommitsOptions;
+};
+
+/** Project models single repository on GitHub. */
+export type ProjectMergeQueueStatsArgs = {
+  endTime?: InputMaybe<Scalars["Time"]["input"]>;
+  startTime?: InputMaybe<Scalars["Time"]["input"]>;
 };
 
 /** Project models single repository on GitHub. */
@@ -3243,7 +3251,6 @@ export type Query = {
   instanceTypes: Array<Scalars["String"]["output"]>;
   isRepo: Scalars["Boolean"]["output"];
   mainlineCommits?: Maybe<MainlineCommits>;
-  mergeQueueStats: MergeQueueStats;
   myHosts: Array<Host>;
   myPublicKeys: Array<PublicKey>;
   myVolumes: Array<Volume>;
@@ -3334,12 +3341,6 @@ export type QueryIsRepoArgs = {
 export type QueryMainlineCommitsArgs = {
   buildVariantOptions?: InputMaybe<BuildVariantOptions>;
   options: MainlineCommitsOptions;
-};
-
-export type QueryMergeQueueStatsArgs = {
-  endTime?: InputMaybe<Scalars["Time"]["input"]>;
-  projectIdentifier: Scalars["String"]["input"];
-  startTime?: InputMaybe<Scalars["Time"]["input"]>;
 };
 
 export type QueryPatchArgs = {
@@ -9483,11 +9484,16 @@ export type MergeQueueStatsQueryVariables = Exact<{
 
 export type MergeQueueStatsQuery = {
   __typename?: "Query";
-  mergeQueueStats: {
-    __typename?: "MergeQueueStats";
-    failed: number;
-    invalidatedByUpstream: number;
-    succeeded: number;
+  project: {
+    __typename?: "Project";
+    id: string;
+    mergeQueueStats: {
+      __typename?: "MergeQueueStats";
+      computedAt: Date;
+      failed: number;
+      invalidatedByUpstream: number;
+      succeeded: number;
+    };
   };
 };
 

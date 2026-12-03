@@ -40,7 +40,8 @@ export const MergeQueueStats: React.FC<MergeQueueStatsProps> = ({
     return null;
   }
 
-  const { failed, invalidatedByUpstream, succeeded } = data.mergeQueueStats;
+  const { failed, invalidatedByUpstream, succeeded } =
+    data.project.mergeQueueStats;
 
   return (
     <div className={styles.container} data-testid="merge-queue-stats">

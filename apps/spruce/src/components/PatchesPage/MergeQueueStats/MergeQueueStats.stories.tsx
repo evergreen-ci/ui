@@ -26,11 +26,16 @@ const statsMock: ApolloMock<
   },
   result: {
     data: {
-      mergeQueueStats: {
-        __typename: "MergeQueueStats",
-        failed: 3,
-        invalidatedByUpstream: 2,
-        succeeded: 12,
+      project: {
+        __typename: "Project",
+        id: "evergreen",
+        mergeQueueStats: {
+          __typename: "MergeQueueStats",
+          computedAt: new Date("2026-12-03T10:00:00Z"),
+          failed: 3,
+          invalidatedByUpstream: 2,
+          succeeded: 12,
+        },
       },
     },
   },
