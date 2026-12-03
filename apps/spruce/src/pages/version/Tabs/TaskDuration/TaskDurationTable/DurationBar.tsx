@@ -1,10 +1,9 @@
-import styled from "@emotion/styled";
-import { Description } from "@leafygreen-ui/typography";
-import { size } from "@evg-ui/lib/constants/tokens";
+import { Description } from "@via-ds/components/typography";
 import {
   mapTaskStatusToUmbrellaStatus,
   mapTaskToBarchartColor,
 } from "constants/task";
+import styles from "./TaskDurationTable.module.css";
 
 interface DurationBarProps {
   label: React.ReactNode;
@@ -24,29 +23,15 @@ export const DurationBar: React.FC<DurationBarProps> = ({
     // @ts-expect-error: FIXME. This comment was added by an automated script.
     mapTaskToBarchartColor[mapTaskStatusToUmbrellaStatus[status]];
   return (
-    <Duration>
-      <Bar color={barColor} width={barWidth} />
-      <DurationLabel title={`${timeTaken / 1000}s`}>{label}</DurationLabel>
-    </Duration>
+    <div className={styles.duration}>
+      <div
+        className={styles.bar}
+        style={{ backgroundColor: barColor, width: barWidth }}
+      />
+      <Description title={`${timeTaken / 1000}s`}>{label}</Description>
+    </div>
   );
 };
 
 const calculateBarWidth = (value: number, max: number) =>
   max ? `${(value / max) * 100}%` : "0%";
-
-const Duration = styled.div`
-  width: 100%;
-  padding: ${size.s} 0;
-`;
-
-const Bar = styled.div<{ width: string; color: string }>`
-  width: ${({ width }) => width};
-  background-color: ${({ color }) => color};
-  border-radius: ${size.m};
-  height: 6px;
-`;
-
-const DurationLabel = styled(Description)`
-  flex-shrink: 0;
-  font-size: 12px;
-`;
