@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
-
 import SearchableDropdown, { SearchableDropdownProps } from ".";
 
 export default {
