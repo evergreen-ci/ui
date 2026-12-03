@@ -40,12 +40,19 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ breadcrumbs }) => (
   </ViaBreadcrumbs>
 );
 
+const TRIM_THRESHOLD = 35;
+const TRIMMED_LENGTH = 30;
+
 const BreadcrumbLabel: React.FC<{ text: string }> = ({ text }) => {
-  const shouldTrimMessage = text.length > 30;
+  const shouldTrimMessage = text.length > TRIM_THRESHOLD;
   return (
     <TooltipRoot delay={0} isDisabled={!shouldTrimMessage} side={Side.Bottom}>
       <TooltipTrigger>
-        <span>{trimStringFromMiddle(text, 30)}</span>
+        <span>
+          {shouldTrimMessage
+            ? trimStringFromMiddle(text, TRIMMED_LENGTH)
+            : text}
+        </span>
       </TooltipTrigger>
       <Tooltip data-testid="breadcrumb-tooltip">
         <span className={styles.tooltipText}>{text}</span>

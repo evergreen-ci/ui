@@ -53,6 +53,14 @@ describe("breadcrumbs", () => {
     await user.hover(screen.getByText(shortMessage));
     expect(screen.queryByTestId("breadcrumb-tooltip")).not.toBeInTheDocument();
   });
+  it("should not trim text that is only slightly over the trimmed length", async () => {
+    const user = userEvent.setup();
+    const message = "a".repeat(35);
+    render(<Breadcrumbs breadcrumbs={[{ text: message }]} />);
+    expect(screen.getByText(message)).toBeInTheDocument();
+    await user.hover(screen.getByText(message));
+    expect(screen.queryByTestId("breadcrumb-tooltip")).not.toBeInTheDocument();
+  });
   it("clicking on a breadcrumb with a link and event handler should call the event", async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
