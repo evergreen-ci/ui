@@ -219,12 +219,8 @@ export const loggerConfig = {
     buffer: buffer.schema,
   },
   uiSchema: {
-    defaultLevel: {
-      "ui:allowDeselect": false,
-    },
-    thresholdLevel: {
-      "ui:allowDeselect": false,
-    },
+    defaultLevel: {},
+    thresholdLevel: {},
     redactKeys: {
       "ui:widget": widgets.ChipInputWidget,
       "ui:fieldCss": fullWidthCss,
@@ -255,8 +251,6 @@ export const triggers = {
     },
   },
   uiSchema: {
-    generateTaskDistro: {
-      "ui:allowDeselect": false,
-    },
+    generateTaskDistro: {},
   },
 };

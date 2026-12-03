@@ -172,7 +172,6 @@ export const getNotificationSchema = (
   uiSchema: {
     notificationSelect: {
       "ui:data-testid": "notification-method-select",
-      "ui:allowDeselect": false,
     },
     jiraCommentInput: {
       "ui:placeholder": "ABC-123",
