@@ -11,12 +11,17 @@ const makeResult = (
   project: {
     __typename: "Project",
     id: "evergreen",
-    mergeQueueStats: {
-      __typename: "MergeQueueStats",
+    mergeQueueDailyStats: {
+      __typename: "MergeQueueDailyStats",
       computedAt: new Date(computedAt),
-      failed: 0,
-      invalidatedByUpstream: 0,
-      succeeded,
+      days: [
+        {
+          __typename: "MergeQueueDayStats",
+          failed: 0,
+          invalidatedByUpstream: 0,
+          succeeded,
+        },
+      ],
     },
   },
 });
@@ -26,10 +31,10 @@ const writeAndRead = (result: MergeQueueStatsQuery) => {
   return cache.readQuery<MergeQueueStatsQuery>({
     query: MERGE_QUEUE_STATS,
     variables,
-  })?.project.mergeQueueStats.succeeded;
+  })?.project.mergeQueueDailyStats.days[0].succeeded;
 };
 
-describe("mergeMergeQueueStats", () => {
+describe("mergeMergeQueueDailyStats", () => {
   beforeEach(async () => {
     await cache.reset();
   });

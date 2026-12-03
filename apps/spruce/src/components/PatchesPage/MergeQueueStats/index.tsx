@@ -44,8 +44,12 @@ export const MergeQueueStats: React.FC<MergeQueueStatsProps> = ({
     return null;
   }
 
-  const { failed, invalidatedByUpstream, succeeded } =
-    data.project.mergeQueueStats;
+  const { days } = data.project.mergeQueueDailyStats;
+  const lastDay = days[days.length - 1];
+  if (!lastDay) {
+    return null;
+  }
+  const { failed, invalidatedByUpstream, succeeded } = lastDay;
 
   return (
     <div className={styles.container} data-testid="merge-queue-stats">
@@ -55,28 +59,22 @@ export const MergeQueueStats: React.FC<MergeQueueStatsProps> = ({
       <Badge variant={BadgeVariant.Status}>
         {invalidatedByUpstream} Invalidated by upstream
       </Badge>
-      {projectIdentifier && (
-        <>
-          <Button
-            data-testid="merge-queue-trend-button"
-            onPress={() => setIsTrendOpen(true)}
-            size="small"
-          >
-            Last 7 days
-          </Button>
-          <DisplayModal
-            data-testid="merge-queue-trend-modal"
-            isOpen={isTrendOpen}
-            onOpenChange={setIsTrendOpen}
-            size="large"
-            title="Merge queue, last 7 days"
-          >
-            {isTrendOpen && (
-              <TrendChart projectIdentifier={projectIdentifier} />
-            )}
-          </DisplayModal>
-        </>
-      )}
+      <Button
+        data-testid="merge-queue-trend-button"
+        onPress={() => setIsTrendOpen(true)}
+        size="small"
+      >
+        Last 7 days
+      </Button>
+      <DisplayModal
+        data-testid="merge-queue-trend-modal"
+        isOpen={isTrendOpen}
+        onOpenChange={setIsTrendOpen}
+        size="large"
+        title="Merge queue, last 7 days"
+      >
+        {isTrendOpen && <TrendChart days={days} />}
+      </DisplayModal>
     </div>
   );
 };

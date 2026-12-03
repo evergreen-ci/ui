@@ -4,11 +4,13 @@ export const MERGE_QUEUE_STATS = gql`
   query MergeQueueStats($projectIdentifier: String!) {
     project(projectIdentifier: $projectIdentifier) {
       id
-      mergeQueueStats {
+      mergeQueueDailyStats {
         computedAt
-        failed
-        invalidatedByUpstream
-        succeeded
+        days {
+          failed
+          invalidatedByUpstream
+          succeeded
+        }
       }
     }
   }

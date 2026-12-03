@@ -1,15 +1,14 @@
 import { FieldMergeFunction } from "@apollo/client";
 import { MergeQueueStatsQuery } from "gql/generated/types";
 
-type MergeQueueStats = MergeQueueStatsQuery["project"]["mergeQueueStats"];
+type MergeQueueDailyStats =
+  MergeQueueStatsQuery["project"]["mergeQueueDailyStats"];
 
 // Each app server caches merge queue stats separately, so polls can return
 // older stats than the ones already shown. Keep whichever was computed last.
-export const mergeMergeQueueStats: FieldMergeFunction<MergeQueueStats> = (
-  existing,
-  incoming,
-  { mergeObjects, readField },
-) => {
+export const mergeMergeQueueDailyStats: FieldMergeFunction<
+  MergeQueueDailyStats
+> = (existing, incoming, { mergeObjects, readField }) => {
   if (!existing) {
     return incoming;
   }

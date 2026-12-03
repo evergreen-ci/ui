@@ -77,12 +77,20 @@ const statsMock: ApolloMock<
       project: {
         __typename: "Project",
         id: "evergreen",
-        mergeQueueStats: {
-          __typename: "MergeQueueStats",
+        mergeQueueDailyStats: {
+          __typename: "MergeQueueDailyStats",
           computedAt: new Date("2026-12-03T10:00:00Z"),
-          failed: 3,
-          invalidatedByUpstream: 2,
-          succeeded: 12,
+          days: [
+            ...Array.from({ length: 6 }, () => ({
+              succeeded: 4,
+              failed: 0,
+              invalidatedByUpstream: 0,
+            })),
+            { succeeded: 12, failed: 3, invalidatedByUpstream: 2 },
+          ].map((day) => ({
+            __typename: "MergeQueueDayStats" as const,
+            ...day,
+          })),
         },
       },
     },

@@ -1904,20 +1904,18 @@ export type Manifest = {
   revision: Scalars["String"]["output"];
 };
 
+export type MergeQueueDailyStats = {
+  __typename?: "MergeQueueDailyStats";
+  computedAt: Scalars["Time"]["output"];
+  days: Array<MergeQueueDayStats>;
+};
+
 export type MergeQueueDayStats = {
   __typename?: "MergeQueueDayStats";
   endTime: Scalars["Time"]["output"];
   failed: Scalars["Int"]["output"];
   invalidatedByUpstream: Scalars["Int"]["output"];
   startTime: Scalars["Time"]["output"];
-  succeeded: Scalars["Int"]["output"];
-};
-
-export type MergeQueueStats = {
-  __typename?: "MergeQueueStats";
-  computedAt: Scalars["Time"]["output"];
-  failed: Scalars["Int"]["output"];
-  invalidatedByUpstream: Scalars["Int"]["output"];
   succeeded: Scalars["Int"]["output"];
 };
 
@@ -2832,8 +2830,7 @@ export type Project = {
   identifier: Scalars["String"]["output"];
   isFavorite: Scalars["Boolean"]["output"];
   manualPrTestingEnabled?: Maybe<Scalars["Boolean"]["output"]>;
-  mergeQueueDailyStats: Array<MergeQueueDayStats>;
-  mergeQueueStats: MergeQueueStats;
+  mergeQueueDailyStats: MergeQueueDailyStats;
   notifyOnBuildFailure?: Maybe<Scalars["Boolean"]["output"]>;
   oldestAllowedMergeBase: Scalars["String"]["output"];
   owner: Scalars["String"]["output"];
@@ -2869,17 +2866,6 @@ export type Project = {
 /** Project models single repository on GitHub. */
 export type ProjectCommitsArgs = {
   options: ProjectCommitsOptions;
-};
-
-/** Project models single repository on GitHub. */
-export type ProjectMergeQueueDailyStatsArgs = {
-  days?: Scalars["Int"]["input"];
-};
-
-/** Project models single repository on GitHub. */
-export type ProjectMergeQueueStatsArgs = {
-  endTime?: InputMaybe<Scalars["Time"]["input"]>;
-  startTime?: InputMaybe<Scalars["Time"]["input"]>;
 };
 
 /** Project models single repository on GitHub. */
@@ -9493,24 +9479,6 @@ export type MainlineCommitsForHistoryQuery = {
   } | null;
 };
 
-export type MergeQueueStatsTrendQueryVariables = Exact<{
-  projectIdentifier: Scalars["String"]["input"];
-}>;
-
-export type MergeQueueStatsTrendQuery = {
-  __typename?: "Query";
-  project: {
-    __typename?: "Project";
-    id: string;
-    mergeQueueDailyStats: Array<{
-      __typename?: "MergeQueueDayStats";
-      failed: number;
-      invalidatedByUpstream: number;
-      succeeded: number;
-    }>;
-  };
-};
-
 export type MergeQueueStatsQueryVariables = Exact<{
   projectIdentifier: Scalars["String"]["input"];
 }>;
@@ -9520,12 +9488,15 @@ export type MergeQueueStatsQuery = {
   project: {
     __typename?: "Project";
     id: string;
-    mergeQueueStats: {
-      __typename?: "MergeQueueStats";
+    mergeQueueDailyStats: {
+      __typename?: "MergeQueueDailyStats";
       computedAt: Date;
-      failed: number;
-      invalidatedByUpstream: number;
-      succeeded: number;
+      days: Array<{
+        __typename?: "MergeQueueDayStats";
+        failed: number;
+        invalidatedByUpstream: number;
+        succeeded: number;
+      }>;
     };
   };
 };
