@@ -7,6 +7,7 @@ import {
   stubGetClientRects,
   userEvent,
   waitFor,
+  within,
 } from "@evg-ui/lib/test_utils";
 import { ApolloMock } from "@evg-ui/lib/test_utils/types";
 import {
@@ -51,8 +52,16 @@ describe("deactivateStepbackTask", () => {
     render(<Component />);
     await user.click(screen.getByTestId("deactivate-stepback-button"));
     expect(screen.getByTestId("deactivate-stepback-modal")).toBeInTheDocument();
-    expect(screen.getByTestId("deactivate-variant-name-input")).toHaveValue("");
-    expect(screen.getByTestId("deactivate-task-name-input")).toHaveValue("");
+    expect(
+      within(screen.getByTestId("deactivate-variant-name-input")).getByRole(
+        "textbox",
+      ),
+    ).toHaveValue("");
+    expect(
+      within(screen.getByTestId("deactivate-task-name-input")).getByRole(
+        "textbox",
+      ),
+    ).toHaveValue("");
     const confirmButton = screen.getByRole("button", {
       name: "Confirm",
     });
@@ -67,11 +76,15 @@ describe("deactivateStepbackTask", () => {
     expect(screen.getByTestId("deactivate-stepback-modal")).toBeInTheDocument();
 
     await user.type(
-      screen.getByTestId("deactivate-variant-name-input"),
+      within(screen.getByTestId("deactivate-variant-name-input")).getByRole(
+        "textbox",
+      ),
       "ubuntu1604",
     );
     await user.type(
-      screen.getByTestId("deactivate-task-name-input"),
+      within(screen.getByTestId("deactivate-task-name-input")).getByRole(
+        "textbox",
+      ),
       "js-test",
     );
     const confirmButton = screen.getByRole("button", {

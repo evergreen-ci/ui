@@ -9,9 +9,9 @@ test.describe("provider section", () => {
     });
 
     test("successfully updates static provider fields", async ({ page }) => {
-      await expect(page.getByTestId("provider-select")).toContainText(
-        "Static IP/VM",
-      );
+      await expect(
+        page.getByTestId("provider-select").getByRole("button"),
+      ).toContainText("Static IP/VM");
       await expect(page.getByTestId("static-provider-settings")).toBeVisible();
 
       const userDataInput = page.getByRole("textbox", {
@@ -70,7 +70,9 @@ test.describe("provider section", () => {
     });
 
     test("successfully updates docker provider fields", async ({ page }) => {
-      await expect(page.getByTestId("provider-select")).toContainText("Docker");
+      await expect(
+        page.getByTestId("provider-select").getByRole("button"),
+      ).toContainText("Docker");
       await expect(page.getByTestId("docker-provider-settings")).toBeVisible();
 
       await selectOption(page, "Image Build Method", "Pull");
@@ -140,15 +142,15 @@ test.describe("provider section", () => {
     });
 
     test("successfully updates ec2 fleet provider fields", async ({ page }) => {
-      await expect(page.getByTestId("provider-select")).toContainText(
-        "EC2 Fleet",
-      );
+      await expect(
+        page.getByTestId("provider-select").getByRole("button"),
+      ).toContainText("EC2 Fleet");
       await expect(
         page.getByTestId("ec2-fleet-provider-settings"),
       ).toBeVisible();
-      await expect(page.getByTestId("region-select")).toContainText(
-        "us-east-1",
-      );
+      await expect(
+        page.getByTestId("region-select").getByRole("button"),
+      ).toContainText("us-east-1");
 
       await selectOption(page, "Region", "us-west-1");
       await page.getByLabel("SSH Key Name").clear();

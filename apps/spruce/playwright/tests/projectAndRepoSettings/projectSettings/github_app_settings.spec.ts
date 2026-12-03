@@ -38,8 +38,14 @@ test.describe("GitHub app settings", () => {
     const confirmButton = modal.getByRole("button", { name: "Replace" });
     await expect(confirmButton).toBeDisabled();
 
-    await page.getByTestId("replace-app-id-input").fill("99999");
-    await page.getByTestId("replace-private-key-input").fill("new-private-key");
+    await page
+      .getByTestId("replace-app-id-input")
+      .getByRole("textbox")
+      .fill("99999");
+    await page
+      .getByTestId("replace-private-key-input")
+      .getByRole("textbox")
+      .fill("new-private-key");
 
     await expect(confirmButton).toBeEnabled();
 
@@ -57,18 +63,19 @@ test.describe("GitHub app settings", () => {
     await expect(page.getByTestId("permission-group-input")).toHaveCount(8);
     const permissionGroupInput0 = page
       .getByTestId("permission-group-input")
-      .nth(0);
+      .nth(0)
+      .getByRole("button");
     const permissionGroupInput4 = page
       .getByTestId("permission-group-input")
-      .nth(4);
+      .nth(4)
+      .getByRole("button");
 
     await permissionGroupInput0.click();
-    const options = page.locator('[role="listbox"]');
-    await expect(options).toHaveCount(1);
-    await options.getByText(permissionGroups.readPRs).click();
+    await page.getByRole("option", { name: permissionGroups.readPRs }).click();
     await permissionGroupInput4.click();
-    await expect(options).toHaveCount(1);
-    await options.getByText(permissionGroups.writeIssues).click();
+    await page
+      .getByRole("option", { name: permissionGroups.writeIssues })
+      .click();
     await expectSaveButtonEnabled(page, true);
     await save(page);
     await validateToast(page, "success", "Successfully updated project");
@@ -80,11 +87,9 @@ test.describe("GitHub app settings", () => {
     );
 
     await permissionGroupInput0.click();
-    await expect(options).toHaveCount(1);
-    await options.getByText(permissionGroups.all).click();
+    await page.getByRole("option", { name: permissionGroups.all }).click();
     await permissionGroupInput4.click();
-    await expect(options).toHaveCount(1);
-    await options.getByText(permissionGroups.all).click();
+    await page.getByRole("option", { name: permissionGroups.all }).click();
     await expectSaveButtonEnabled(page, true);
     await save(page);
     await validateToast(page, "success", "Successfully updated project");

@@ -216,9 +216,7 @@ const aliasesUiSchema = {
       "ui:description":
         "If you want tests to include the parent project's changes, add the parent project as a module.",
     },
-    status: {
-      "ui:allowDeselect": false,
-    },
+    status: {},
     taskSpecifiers: {
       "ui:addButtonText": "Add task regex pair",
       "ui:orderable": false,
