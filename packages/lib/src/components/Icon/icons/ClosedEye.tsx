@@ -1,7 +1,4 @@
-import { palette } from "@leafygreen-ui/palette";
 import { createGlyphComponent } from "@via-ds/icons";
-
-const { black } = palette;
 
 export const ClosedEye = createGlyphComponent(
   "ClosedEye",
@@ -28,5 +25,5 @@ export const ClosedEye = createGlyphComponent(
       strokeLinejoin="round"
     />
   </>,
-  { defaultFill: black },
+  { defaultFill: "var(--via-color-neutral-900)" },
 );

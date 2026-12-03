@@ -1,7 +1,4 @@
-import { palette } from "@leafygreen-ui/palette";
 import { createGlyphComponent } from "@via-ds/icons";
-
-const { red } = palette;
 
 export const KnownFailure = createGlyphComponent(
   "KnownFailure",
@@ -11,5 +8,5 @@ export const KnownFailure = createGlyphComponent(
     fill="none"
     stroke="currentColor"
   />,
-  { defaultFill: red.base, label: "Known Failure Icon" },
+  { defaultFill: "var(--via-color-red-400)", label: "Known Failure Icon" },
 );
