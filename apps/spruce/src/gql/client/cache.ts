@@ -27,9 +27,6 @@ export const cache = new InMemoryCache({
   typePolicies: {
     Query: {
       fields: {
-        hasVersion: {
-          keyArgs: ["$patchId"],
-        },
         waterfall: {
           keyArgs: ["options", WATERFALL_FILTER_FIELDS],
           read(...args) {

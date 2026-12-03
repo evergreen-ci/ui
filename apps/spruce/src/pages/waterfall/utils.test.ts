@@ -5,6 +5,7 @@ import {
   groupBuildVariants,
   groupInactiveVersions,
   normalizeWaterfallFilters,
+  summarizeSelection,
 } from "./utils";
 
 describe("normalizeWaterfallFilters", () => {
@@ -172,5 +173,33 @@ describe("groupBuildVariants", () => {
         ],
       },
     ]);
+  });
+});
+
+describe("summarizeSelection", () => {
+  const labels = { failed: "Failed", success: "Succeeded" };
+
+  it("returns an empty string when nothing is selected", () => {
+    expect(summarizeSelection([], labels)).toBe("");
+  });
+
+  it("formats a single value using its label", () => {
+    expect(summarizeSelection(["failed"], labels)).toBe("Failed");
+  });
+
+  it("joins multiple values into a conjunction list", () => {
+    expect(summarizeSelection(["failed", "success"], labels)).toBe(
+      "Failed and Succeeded",
+    );
+  });
+
+  it("falls back to the raw value when there is no label", () => {
+    expect(summarizeSelection(["failed", "mystery"], labels)).toBe(
+      "Failed and mystery",
+    );
+  });
+
+  it("does not resolve inherited object properties as labels", () => {
+    expect(summarizeSelection(["toString"], labels)).toBe("toString");
   });
 });

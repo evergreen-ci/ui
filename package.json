@@ -3,13 +3,13 @@
   "repository": "https://github.com/evergreen-ci/ui",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@11.7.0",
   "scripts": {
     "check-types": "pnpm -r check-types",
-    "clean": "rm -rf node_modules apps/*/node_modules packages/*/node_modules",
     "codegen": "pnpm -r codegen",
-    "eslint:strict": "pnpm -r eslint:strict",
-    "eslint:fix": "pnpm -r eslint:fix",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "lint": "pnpm -r lint",
+    "lint:fix": "pnpm -r lint:fix",
     "prepare": "husky",
     "storybook": "pnpm --filter spruce --filter parsley --filter @evg-ui/* --parallel run storybook --no-open & sleep 5 && storybook dev",
     "test": "vitest --typecheck=false"
@@ -20,7 +20,22 @@
     "@types/wicg-file-system-access": "^2023.10.7",
     "husky": "9.1.7",
     "lint-staged": "16.4.0",
+    "oxfmt": "0.80.0",
+    "oxlint": "1.95.0",
+    "oxlint-tsgolint": "7.0.2009",
     "storybook": "^10.6.2",
     "vitest": "^4.1.11"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.21.0",
+      "onFail": "download"
+    },
+    "runtime": {
+      "name": "node",
+      "version": "^22.18.0",
+      "onFail": "download"
+    }
   }
 }

@@ -1,6 +1,5 @@
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
 import { getUserMock } from "gql/mocks/getUser";
-
 import DateSeparator from ".";
 
 export default {

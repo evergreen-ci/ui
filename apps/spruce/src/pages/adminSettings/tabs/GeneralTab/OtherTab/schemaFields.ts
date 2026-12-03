@@ -363,187 +363,226 @@ export const getSingleTaskDistroSchema = () => ({
   },
 });
 
+const lifecycleFields = {
+  schema: {
+    expirationDays: {
+      type: "number" as const,
+      title: "Expiration Days",
+      readOnly: true,
+    },
+    transitionToIADays: {
+      type: "number" as const,
+      title: "Transition to IA Days",
+      readOnly: true,
+    },
+    transitionToGlacierDays: {
+      type: "number" as const,
+      title: "Transition to Glacier Days",
+      readOnly: true,
+    },
+    lifecycleLastSyncedAt: {
+      type: "string" as const,
+      title: "Lifecycle Last Synced At",
+      readOnly: true,
+    },
+    lifecycleSyncError: {
+      type: "string" as const,
+      title: "Lifecycle Sync Error",
+      readOnly: true,
+    },
+  },
+  uiSchema: {
+    expirationDays: { "ui:readonly": true },
+    transitionToIADays: { "ui:readonly": true },
+    transitionToGlacierDays: { "ui:readonly": true },
+    lifecycleLastSyncedAt: { "ui:readonly": true },
+    lifecycleSyncError: { "ui:readonly": true },
+  },
+};
+
 export const bucketConfig = {
   schema: {
-    defaultLogBucket: {
-      type: "string" as const,
-      title: "Default Log Bucket",
+    logBucket: {
+      type: "object" as const,
+      title: "Log Bucket",
+      properties: {
+        name: {
+          type: "string" as const,
+          title: "Default Log Bucket",
+        },
+        ...lifecycleFields.schema,
+      },
     },
-    logBucketExpirationDays: {
-      type: "number" as const,
-      title: "Log Bucket Expiration Days",
-      readOnly: true,
-    },
-    logBucketTransitionToIADays: {
-      type: "number" as const,
-      title: "Log Bucket Transition to IA Days",
-      readOnly: true,
-    },
-    logBucketTransitionToGlacierDays: {
-      type: "number" as const,
-      title: "Log Bucket Transition to Glacier Days",
-      readOnly: true,
-    },
-    logBucketLifecycleLastSyncedAt: {
-      type: "string" as const,
-      title: "Log Bucket Lifecycle Last Synced At",
-      readOnly: true,
-    },
-    logBucketLifecycleSyncError: {
-      type: "string" as const,
-      title: "Log Bucket Lifecycle Sync Error",
-      readOnly: true,
-    },
-    logBucketLongRetentionName: {
-      type: "string" as const,
+    longRetention: {
+      type: "object" as const,
       title: "Long Retention Log Bucket",
-    },
-    logBucketLongRetentionExpirationDays: {
-      type: "number" as const,
-      title: "Long Retention Log Bucket Expiration Days",
-      readOnly: true,
-    },
-    logBucketLongRetentionTransitionToIADays: {
-      type: "number" as const,
-      title: "Long Retention Log Bucket Transition to IA Days",
-      readOnly: true,
-    },
-    logBucketLongRetentionTransitionToGlacierDays: {
-      type: "number" as const,
-      title: "Long Retention Log Bucket Transition to Glacier Days",
-      readOnly: true,
-    },
-    logBucketLongRetentionLifecycleLastSyncedAt: {
-      type: "string" as const,
-      title: "Long Retention Log Bucket Lifecycle Last Synced At",
-      readOnly: true,
-    },
-    logBucketLongRetentionLifecycleSyncError: {
-      type: "string" as const,
-      title: "Long Retention Log Bucket Lifecycle Sync Error",
-      readOnly: true,
-    },
-    longRetentionProjects: {
-      type: "array" as const,
-      title: "Projects Requiring Long Retention",
-      items: {
-        type: "string" as const,
+      properties: {
+        name: {
+          type: "string" as const,
+          title: "Long Retention Log Bucket",
+        },
+        ...lifecycleFields.schema,
+        projects: {
+          type: "array" as const,
+          title: "Projects Requiring Long Retention",
+          items: {
+            type: "string" as const,
+          },
+        },
       },
     },
-    testResultsBucketName: {
-      type: "string" as const,
-      title: "Test Results Bucket Name",
-    },
-    testResultsBucketTestResultsPrefix: {
-      type: "string" as const,
-      title: "Test Results Bucket Prefix",
-    },
-    testResultsBucketRoleARN: {
-      type: "string" as const,
-      title: "Test Results Bucket Role ARN",
-    },
-    testResultsBucketType: {
-      type: "string" as const,
-      title: "Test Results Bucket Type",
-    },
-    sourceCacheBucketName: {
-      type: "string" as const,
-      title: "Source Cache Bucket Name",
-    },
-    sourceCacheBucketRoleARN: {
-      type: "string" as const,
-      title: "Source Cache Bucket Role ARN",
-    },
-    sourceCacheOptOutProjects: {
-      type: "array" as const,
-      title: "Source Cache Opt-Out Projects",
-      items: {
-        type: "string" as const,
-      },
-    },
-    credentialsKey: {
-      type: "string" as const,
-      title: "S3 Key",
-    },
-    credentialsSecret: {
-      type: "string" as const,
-      title: "S3 Secret",
-    },
-    failedTasksLogBucketName: {
-      type: "string" as const,
+    failedTasks: {
+      type: "object" as const,
       title: "Failed Tasks Log Bucket",
+      properties: {
+        name: {
+          type: "string" as const,
+          title: "Failed Tasks Log Bucket",
+        },
+        ...lifecycleFields.schema,
+        retryFailedLogMoveLookbackDays: {
+          type: "number" as const,
+          title: "Retry Failed Log Move Lookback Days",
+        },
+        retryFailedLogMoveMaxJobsPerRun: {
+          type: "number" as const,
+          title: "Retry Failed Log Move Max Jobs Per Run",
+        },
+      },
     },
-    failedTasksLogBucketExpirationDays: {
-      type: "number" as const,
-      title: "Failed Tasks Log Bucket Expiration Days",
-      readOnly: true,
+    testResults: {
+      type: "object" as const,
+      title: "Test Results Bucket",
+      properties: {
+        name: {
+          type: "string" as const,
+          title: "Test Results Bucket Name",
+        },
+        prefix: {
+          type: "string" as const,
+          title: "Test Results Bucket Prefix",
+        },
+        roleARN: {
+          type: "string" as const,
+          title: "Test Results Bucket Role ARN",
+        },
+        type: {
+          type: "string" as const,
+          title: "Test Results Bucket Type",
+        },
+      },
     },
-    failedTasksLogBucketTransitionToIADays: {
-      type: "number" as const,
-      title: "Failed Tasks Log Bucket Transition to IA Days",
-      readOnly: true,
+    githubFileCache: {
+      type: "object" as const,
+      title: "GitHub File Cache Bucket",
+      properties: {
+        name: {
+          type: "string" as const,
+          title: "GitHub File Cache Bucket Name",
+        },
+        roleARN: {
+          type: "string" as const,
+          title: "GitHub File Cache Bucket Role ARN",
+        },
+      },
     },
-    failedTasksLogBucketTransitionToGlacierDays: {
-      type: "number" as const,
-      title: "Failed Tasks Log Bucket Transition to Glacier Days",
-      readOnly: true,
+    sourceCache: {
+      type: "object" as const,
+      title: "Source Cache Bucket",
+      properties: {
+        name: {
+          type: "string" as const,
+          title: "Source Cache Bucket Name",
+        },
+        roleARN: {
+          type: "string" as const,
+          title: "Source Cache Bucket Role ARN",
+        },
+        optOutProjects: {
+          type: "array" as const,
+          title: "Source Cache Opt-Out Projects",
+          items: {
+            type: "string" as const,
+          },
+        },
+      },
     },
-    failedTasksLogBucketLifecycleLastSyncedAt: {
-      type: "string" as const,
-      title: "Failed Tasks Log Bucket Lifecycle Last Synced At",
-      readOnly: true,
-    },
-    failedTasksLogBucketLifecycleSyncError: {
-      type: "string" as const,
-      title: "Failed Tasks Log Bucket Lifecycle Sync Error",
-      readOnly: true,
-    },
-    retryFailedLogMoveLookbackDays: {
-      type: "number" as const,
-      title: "Retry Failed Log Move Lookback Days",
-    },
-    retryFailedLogMoveMaxJobsPerRun: {
-      type: "number" as const,
-      title: "Retry Failed Log Move Max Jobs Per Run",
+    credentials: {
+      type: "object" as const,
+      title: "Credentials",
+      properties: {
+        key: {
+          type: "string" as const,
+          title: "S3 Key",
+        },
+        secret: {
+          type: "string" as const,
+          title: "S3 Secret",
+        },
+      },
     },
   },
   uiSchema: {
     "ui:ObjectFieldTemplate": CardFieldTemplate,
     "ui:data-testid": "bucket-config",
     "ui:objectFieldCss": objectGridCss,
-    logBucketExpirationDays: { "ui:readonly": true },
-    logBucketTransitionToIADays: { "ui:readonly": true },
-    logBucketTransitionToGlacierDays: { "ui:readonly": true },
-    logBucketLifecycleLastSyncedAt: { "ui:readonly": true },
-    logBucketLifecycleSyncError: { "ui:readonly": true },
-    logBucketLongRetentionExpirationDays: { "ui:readonly": true },
-    logBucketLongRetentionTransitionToIADays: { "ui:readonly": true },
-    logBucketLongRetentionTransitionToGlacierDays: { "ui:readonly": true },
-    logBucketLongRetentionLifecycleLastSyncedAt: { "ui:readonly": true },
-    logBucketLongRetentionLifecycleSyncError: { "ui:readonly": true },
-    longRetentionProjects: {
-      "ui:widget": widgets.ChipInputWidget,
-      "ui:fieldCss": fullWidthCss,
+    logBucket: {
+      "ui:data-testid": "log-bucket",
+      "ui:fieldCss": nestedObjectGridCss,
+      ...lifecycleFields.uiSchema,
     },
-    sourceCacheBucketName: {
-      "ui:description":
-        "The S3 bucket that stores cached git source for projects with the source cache enabled.",
+    longRetention: {
+      "ui:data-testid": "long-retention-bucket",
+      "ui:fieldCss": nestedObjectGridCss,
+      ...lifecycleFields.uiSchema,
+      projects: {
+        "ui:widget": widgets.ChipInputWidget,
+        "ui:fieldCss": fullWidthCss,
+      },
     },
-    sourceCacheBucketRoleARN: {
-      "ui:description":
-        "The IAM role ARN granting scoped access to the source cache bucket.",
+    failedTasks: {
+      "ui:data-testid": "failed-tasks-log-bucket",
+      "ui:fieldCss": nestedObjectGridCss,
+      ...lifecycleFields.uiSchema,
     },
-    sourceCacheOptOutProjects: {
-      "ui:widget": widgets.ChipInputWidget,
-      "ui:fieldCss": fullWidthCss,
-      "ui:description":
-        "Project IDs that never use the git source cache, even when the source cache is enabled for all projects.",
+    testResults: {
+      "ui:data-testid": "test-results-bucket",
+      "ui:fieldCss": nestedObjectGridCss,
     },
-    failedTasksLogBucketExpirationDays: { "ui:readonly": true },
-    failedTasksLogBucketTransitionToIADays: { "ui:readonly": true },
-    failedTasksLogBucketTransitionToGlacierDays: { "ui:readonly": true },
-    failedTasksLogBucketLifecycleLastSyncedAt: { "ui:readonly": true },
-    failedTasksLogBucketLifecycleSyncError: { "ui:readonly": true },
+    githubFileCache: {
+      "ui:data-testid": "github-file-cache-bucket",
+      "ui:fieldCss": nestedObjectGridCss,
+      name: {
+        "ui:description":
+          "The S3 bucket that caches GitHub files fetched when loading project configuration.",
+      },
+      roleARN: {
+        "ui:description":
+          "The IAM role ARN granting scoped access to the GitHub file cache bucket.",
+      },
+    },
+    sourceCache: {
+      "ui:data-testid": "source-cache-bucket",
+      "ui:fieldCss": nestedObjectGridCss,
+      name: {
+        "ui:description":
+          "The S3 bucket that stores cached git source for projects with the source cache enabled.",
+      },
+      roleARN: {
+        "ui:description":
+          "The IAM role ARN granting scoped access to the source cache bucket.",
+      },
+      optOutProjects: {
+        "ui:widget": widgets.ChipInputWidget,
+        "ui:fieldCss": fullWidthCss,
+        "ui:description":
+          "Project IDs that never use the git source cache, even when the source cache is enabled for all projects.",
+      },
+    },
+    credentials: {
+      "ui:data-testid": "bucket-credentials",
+      "ui:fieldCss": nestedObjectGridCss,
+    },
   },
 };
 
@@ -928,5 +967,27 @@ export const githubCheckRunConfigurations = {
     "ui:ObjectFieldTemplate": CardFieldTemplate,
     "ui:data-testid": "github-check-run-configurations",
     "ui:objectFieldCss": objectGridCss,
+  },
+};
+
+export const githubRecoveryApp = {
+  schema: {
+    appId: {
+      type: ["number", "null"],
+      title: "App ID",
+    },
+    privateKey: {
+      type: "string" as const,
+      title: "Private Key",
+    },
+  },
+  uiSchema: {
+    "ui:ObjectFieldTemplate": CardFieldTemplate,
+    "ui:data-testid": "github-recovery-app",
+    "ui:objectFieldCss": objectGridCss,
+    privateKey: {
+      "ui:widget": "textarea",
+      "ui:fieldCss": fullWidthCss,
+    },
   },
 };

@@ -1,6 +1,4 @@
 import { InMemoryCache } from "@apollo/client";
-import { getTestUtils as getTableUtils } from "@leafygreen-ui/table/testing";
-import { getTestUtils } from "@leafygreen-ui/toggle/testing";
 import {
   MockedProvider,
   renderWithRouterMatch as render,
@@ -44,6 +42,11 @@ cache.writeQuery({
   data: versionTasks.data,
 });
 
+const getRows = () =>
+  within(screen.getByTestId("tasks-table")).queryAllByTestId("via-table-row");
+
+const getToggle = (taskId?: string) => screen.getByTestId(`reviewed-${taskId}`);
+
 describe("VersionTasksTable", () => {
   beforeAll(() => {
     stubGetClientRects();
@@ -59,7 +62,7 @@ describe("VersionTasksTable", () => {
         <VersionTasksTable {...sharedProps} />
       </MockedProvider>,
     );
-    expect(screen.queryAllByTestId("tasks-table-row")).toHaveLength(4);
+    expect(getRows()).toHaveLength(4);
   });
 
   it("opens nested row on click", async () => {
@@ -70,9 +73,7 @@ describe("VersionTasksTable", () => {
       </MockedProvider>,
     );
     expect(screen.queryByText("e2e_spruce_0")).toBeNull();
-    const expandRowButton = within(
-      screen.getAllByTestId("tasks-table-row")[3],
-    ).getByRole("button");
+    const expandRowButton = within(getRows()[3]).getByRole("button");
     await user.click(expandRowButton);
     expect(screen.queryByText("e2e_spruce_0")).toBeVisible();
   });
@@ -101,12 +102,12 @@ describe("VersionTasksTable", () => {
       </MockedProvider>,
     );
 
-    const displayTaskRow = screen.getAllByTestId("tasks-table-row")[1];
+    const displayTaskRow = getRows()[1];
     await user.click(within(displayTaskRow).getByRole("button"));
     expect(screen.getAllByText("e2e_spruce_0")).toHaveLength(2);
 
     await user.click(within(displayTaskRow).getByRole("button"));
-    expect(screen.getAllByTestId("tasks-table-row")).toHaveLength(2);
+    expect(getRows()).toHaveLength(2);
 
     rerender(
       <MockedProvider cache={cache}>
@@ -114,7 +115,7 @@ describe("VersionTasksTable", () => {
       </MockedProvider>,
     );
     expect(screen.queryByText("e2e_spruce_0")).not.toBeInTheDocument();
-    expect(screen.getAllByTestId("tasks-table-row")).toHaveLength(1);
+    expect(getRows()).toHaveLength(1);
     consoleError.mockRestore();
     expect(duplicateKeyWarnings).toHaveLength(0);
   });
@@ -125,9 +126,9 @@ describe("VersionTasksTable", () => {
         <VersionTasksTable {...sharedProps} />
       </MockedProvider>,
     );
-    const variantLink = within(
-      screen.getAllByTestId("tasks-table-row")[0],
-    ).getByRole("link", { name: tasks[0].buildVariantDisplayName ?? "" });
+    const variantLink = within(getRows()[0]).getByRole("link", {
+      name: tasks[0].buildVariantDisplayName ?? "",
+    });
     expect(variantLink).toHaveAttribute(
       "href",
       getVariantHistoryRoute(
@@ -149,7 +150,7 @@ describe("VersionTasksTable", () => {
       tab: TaskTab.History,
     });
 
-    const firstRow = screen.getAllByTestId("tasks-table-row")[0];
+    const firstRow = getRows()[0];
     const lastRunStatusCell = within(
       firstRow.querySelector('[data-column="last-run-status"]') as HTMLElement,
     );
@@ -167,7 +168,7 @@ describe("VersionTasksTable", () => {
         <VersionTasksTable {...sharedProps} />
       </MockedProvider>,
     );
-    const secondRow = screen.getAllByTestId("tasks-table-row")[1];
+    const secondRow = getRows()[1];
     const lastRunStatusCell = within(
       secondRow.querySelector('[data-column="last-run-status"]') as HTMLElement,
     );
@@ -185,7 +186,7 @@ describe("VersionTasksTable", () => {
         />
       </MockedProvider>,
     );
-    expect(screen.queryAllByTestId("tasks-table-row")).toHaveLength(4);
+    expect(getRows()).toHaveLength(4);
     await user.click(screen.getByTestId("clear-all-filters"));
     expect(clearQueryParams).toHaveBeenCalledTimes(1);
   });
@@ -200,18 +201,13 @@ describe("VersionTasksTable", () => {
       );
       expect(screen.queryAllByLabelText("Mark as reviewed")).toHaveLength(4);
 
-      const { getInput, getInputValue, isDisabled } = getTestUtils(
-        `lg-reviewed-${tasks[0].id}`,
-      );
-      expect(isDisabled()).toBe(false);
-      expect(getInputValue()).toBe(false);
+      expect(getToggle(tasks[0].id)).toBeEnabled();
+      expect(getToggle(tasks[0].id)).not.toBeChecked();
 
       // Click once to mark as reviewed.
-      await user.click(getInput());
+      await user.click(getToggle(tasks[0].id));
       await waitFor(() => {
-        expect(getTestUtils(`lg-reviewed-${tasks[0].id}`).getInputValue()).toBe(
-          true,
-        );
+        expect(getToggle(tasks[0].id)).toBeChecked();
       });
       expect(db.setItem).toHaveBeenCalledExactlyOnceWith(
         [tasks[0].id, tasks[0].execution],
@@ -219,11 +215,9 @@ describe("VersionTasksTable", () => {
       );
 
       // Click again to mark as unreviewed.
-      await user.click(getTestUtils(`lg-reviewed-${tasks[0].id}`).getInput());
+      await user.click(getToggle(tasks[0].id));
       await waitFor(() => {
-        expect(getTestUtils(`lg-reviewed-${tasks[0].id}`).getInputValue()).toBe(
-          false,
-        );
+        expect(getToggle(tasks[0].id)).not.toBeChecked();
       });
       await waitFor(() => {
         expect(db.setItem).toHaveBeenCalledTimes(2);
@@ -241,9 +235,7 @@ describe("VersionTasksTable", () => {
         </MockedProvider>,
       );
 
-      expect(getTestUtils(`lg-reviewed-${tasks[1].id}`).isDisabled()).toBe(
-        true,
-      );
+      expect(getToggle(tasks[1].id)).toBeDisabled();
     });
 
     it("toggling a display task marks unsuccessful children", async () => {
@@ -255,42 +247,30 @@ describe("VersionTasksTable", () => {
       );
       expect(screen.queryAllByLabelText("Mark as reviewed")).toHaveLength(4);
 
-      let displayTask = getTestUtils(`lg-reviewed-${tasks[3].id}`);
-      expect(displayTask.isDisabled()).toBe(false);
-      expect(displayTask.getInputValue()).toBe(false);
+      expect(getToggle(tasks[3].id)).toBeEnabled();
+      expect(getToggle(tasks[3].id)).not.toBeChecked();
 
-      await user.click(displayTask.getInput());
+      await user.click(getToggle(tasks[3].id));
       expect(db.setItem).not.toHaveBeenCalled();
       expect(db.setItems).toHaveBeenCalledOnce();
 
-      const { getRowByIndex } = getTableUtils();
-      const expandButton = getRowByIndex(3)?.getExpandButton();
-      await user.click(expandButton!);
-
-      expect(getTestUtils(`lg-reviewed-${tasks[3].id}`).getInputValue()).toBe(
-        true,
+      await user.click(
+        within(getRows()[3]).getByRole("button", { name: "Expand row" }),
       );
 
-      const executionTask0 = getTestUtils(
-        `lg-reviewed-${tasks[3]?.executionTasksFull?.[0]?.id}`,
-      );
-      const executionTask1 = getTestUtils(
-        `lg-reviewed-${tasks[3]?.executionTasksFull?.[1]?.id}`,
-      );
-      const executionTask2 = getTestUtils(
-        `lg-reviewed-${tasks[3]?.executionTasksFull?.[2]?.id}`,
-      );
-      const executionTask3 = getTestUtils(
-        `lg-reviewed-${tasks[3]?.executionTasksFull?.[3]?.id}`,
-      );
-      expect(executionTask0.getInputValue()).toBe(true);
-      expect(executionTask1.getInputValue()).toBe(true);
-      expect(executionTask2.getInputValue()).toBe(true);
-      expect(executionTask3.getInputValue()).toBe(false);
+      expect(getToggle(tasks[3].id)).toBeChecked();
 
-      await user.click(executionTask0.getInput());
+      const executionTaskIds = (tasks[3].executionTasksFull ?? []).map(
+        ({ id }) => id,
+      );
+      expect(getToggle(executionTaskIds[0])).toBeChecked();
+      expect(getToggle(executionTaskIds[1])).toBeChecked();
+      expect(getToggle(executionTaskIds[2])).toBeChecked();
+      expect(getToggle(executionTaskIds[3])).not.toBeChecked();
+
+      await user.click(getToggle(executionTaskIds[0]));
       await waitFor(() => {
-        expect(executionTask0.getInputValue()).toBe(false);
+        expect(getToggle(executionTaskIds[0])).not.toBeChecked();
       });
       expect(db.setItem).toHaveBeenNthCalledWith(
         1,
@@ -306,16 +286,15 @@ describe("VersionTasksTable", () => {
         false,
       );
 
-      displayTask = getTestUtils(`lg-reviewed-${tasks[3].id}`);
-      expect(displayTask.getInputValue()).toBe(false);
+      expect(getToggle(tasks[3].id)).not.toBeChecked();
 
-      await user.click(executionTask1.getInput());
-      await user.click(executionTask2.getInput());
+      await user.click(getToggle(executionTaskIds[1]));
+      await user.click(getToggle(executionTaskIds[2]));
       await waitFor(() => {
-        expect(executionTask1.getInputValue()).toBe(false);
+        expect(getToggle(executionTaskIds[1])).not.toBeChecked();
       });
-      expect(executionTask2.getInputValue()).toBe(false);
-      expect(displayTask.getInputValue()).toBe(false);
+      expect(getToggle(executionTaskIds[2])).not.toBeChecked();
+      expect(getToggle(tasks[3].id)).not.toBeChecked();
     });
   });
 });
@@ -324,9 +303,14 @@ const sharedProps = {
   clearQueryParams: () => {},
   filteredCount: tasks.length,
   isPatch: false,
+  isRowSelected: () => false,
   limit: 10,
   loading: false,
+  onFilterChange: () => {},
+  onToggleAll: () => {},
+  onToggleRows: () => {},
   page: 0,
+  selectedCount: 0,
   tasks,
   totalCount: tasks.length,
   versionId,
