@@ -1,4 +1,4 @@
-import { Body } from "@via-ds/components";
+import { Body } from "@via-ds/components/typography";
 import { StyledRouterLink } from "@evg-ui/lib/components/styles";
 import { getTriggerRoute } from "constants/routes";
 import { VersionTriggerInfoFragment } from "gql/generated/types";
