@@ -1,0 +1,31 @@
+.container {
+  display: flex;
+  align-items: start;
+}
+
+.mode {
+  flex: 0 0 120px;
+}
+
+.mode button {
+  block-size: var(--via-size-control-height-md);
+  margin-block-start: 0;
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.input div:has(> input) {
+  border-inline-start: 0;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.placeholder {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--via-space-400);
+}
+
+.warning {
+  color: var(--via-color-icon-error);
+}

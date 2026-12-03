@@ -14,6 +14,9 @@ import { useLogContext } from "context/LogContext";
 import { logContextWrapper } from "context/LogContext/test_utils";
 import Search from ".";
 
+const getSearchInput = () =>
+  screen.getByRole("textbox", { name: "Search logs" });
+
 /**
  * `renderSearch` renders the Search component while exposing some stateful hooks to interact with it.
  * @param route - the initial route to render the component at
@@ -32,7 +35,7 @@ const renderSearch = (route?: string) => {
       LogRenderingTypes.Default,
     );
   });
-  expect(screen.getByTestId("searchbar-input")).not.toBeDisabled();
+  expect(getSearchInput()).not.toBeDisabled();
 
   return {
     hook,
@@ -46,13 +49,13 @@ describe("Search", () => {
   });
   it("renders", () => {
     renderSearch();
-    expect(screen.getByTestId("searchbar-input")).toBeInTheDocument();
+    expect(getSearchInput()).toBeInTheDocument();
   });
   it("applying a search should update the search state", async () => {
     const user = userEvent.setup();
     const { hook } = renderSearch();
-    expect(screen.getByTestId("searchbar-input")).not.toBeDisabled();
-    await user.type(screen.getByTestId("searchbar-input"), "test");
+    expect(getSearchInput()).not.toBeDisabled();
+    await user.type(getSearchInput(), "test");
     await waitFor(() => {
       expect(hook.current.searchState.hasSearch).toBe(true);
     });
@@ -62,8 +65,8 @@ describe("Search", () => {
     const user = userEvent.setup();
     const { utils } = renderSearch();
     expect(utils.router.state.location.search).toBe("");
-    await user.type(screen.getByTestId("searchbar-input"), "test");
-    await user.type(screen.getByTestId("searchbar-input"), "{Meta>}{enter}");
+    await user.type(getSearchInput(), "test");
+    await user.type(getSearchInput(), "{Meta>}{enter}");
     expect(utils.router.state.location.search).toBe(
       `?${QueryParams.Filters}=100test`,
     );
@@ -74,8 +77,8 @@ describe("Search", () => {
     expect(utils.router.state.location.search).toBe("");
     await user.click(screen.getByText("Filter"));
     await user.click(screen.getByText("Highlight"));
-    await user.type(screen.getByTestId("searchbar-input"), "test");
-    await user.type(screen.getByTestId("searchbar-input"), "{Meta>}{enter}");
+    await user.type(getSearchInput(), "test");
+    await user.type(getSearchInput(), "{Meta>}{enter}");
     expect(utils.router.state.location.search).toBe(
       `?${[QueryParams.Highlights]}=test`,
     );
@@ -88,12 +91,8 @@ describe("Search", () => {
     });
     expect(utils.router.state.location.search).toBe("");
     await user.click(screen.getByText("Filter"));
-    await user.type(screen.getByTestId("searchbar-input"), "test");
-    await user.type(
-      screen.getByTestId("searchbar-input"),
-      "{Meta>}{enter}",
-      {},
-    );
+    await user.type(getSearchInput(), "test");
+    await user.type(getSearchInput(), "{Meta>}{enter}");
     expect(utils.router.state.location.search).toBe(
       `?${QueryParams.Filters}=100test&${QueryParams.Highlights}=test`,
     );
@@ -106,8 +105,8 @@ describe("Search", () => {
     });
     expect(utils.router.state.location.search).toBe("?search=test");
     await user.click(screen.getByText("Filter"));
-    await user.type(screen.getByTestId("searchbar-input"), "test");
-    await user.type(screen.getByTestId("searchbar-input"), "{Meta>}{enter}");
+    await user.type(getSearchInput(), "test");
+    await user.type(getSearchInput(), "{Meta>}{enter}");
     expect(utils.router.state.location.search).toBe(
       `?${QueryParams.Filters}=100test&${QueryParams.Highlights}=test&search=test`,
     );
@@ -115,14 +114,10 @@ describe("Search", () => {
   it("should persist search history", async () => {
     const user = userEvent.setup();
     renderSearch();
-    await user.type(screen.getByTestId("searchbar-input"), "test");
-    await user.type(screen.getByTestId("searchbar-input"), "{Meta>}{enter}");
-    await user.type(screen.getByTestId("searchbar-input"), "test2");
-    await user.type(
-      screen.getByTestId("searchbar-input"),
-      "{Meta>}{enter}",
-      {},
-    );
+    await user.type(getSearchInput(), "test");
+    await user.type(getSearchInput(), "{Meta>}{enter}");
+    await user.type(getSearchInput(), "test2");
+    await user.type(getSearchInput(), "{Meta>}{enter}");
     await user.click(screen.getByTestId("search-suggestion-button"));
     expect(screen.getByText("test2")).toBeInTheDocument();
     expect(screen.getByText("test")).toBeInTheDocument();
@@ -130,10 +125,10 @@ describe("Search", () => {
   it("selecting a search suggestion should update the search state", async () => {
     const user = userEvent.setup();
     const { hook } = renderSearch();
-    await user.type(screen.getByTestId("searchbar-input"), "first_search");
-    await user.type(screen.getByTestId("searchbar-input"), "{Meta>}{enter}");
-    await user.type(screen.getByTestId("searchbar-input"), "second_search");
-    await user.type(screen.getByTestId("searchbar-input"), "{Meta>}{enter}");
+    await user.type(getSearchInput(), "first_search");
+    await user.type(getSearchInput(), "{Meta>}{enter}");
+    await user.type(getSearchInput(), "second_search");
+    await user.type(getSearchInput(), "{Meta>}{enter}");
     await user.click(screen.getByTestId("search-suggestion-button"));
     expect(screen.getByText("first_search")).toBeInTheDocument();
     await user.click(screen.getByText("first_search"));

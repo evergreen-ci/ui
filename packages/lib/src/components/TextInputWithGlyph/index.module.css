@@ -1,37 +1,50 @@
-.textInputWrapper {
-  position: relative;
-  width: 100%;
+.field {
+  inline-size: 100%;
+  min-inline-size: 0;
 }
 
-/* Doubled selector outranks LeafyGreen's runtime-injected Emotion styles.
-   Remove when this component migrates to Via. */
-.textInputWrapper.textInputWrapper input {
-  padding-right: var(--via-space-600);
+.field:has(.persistentPlaceholder) div:has(> input) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  column-gap: 0;
+}
+
+.field:has(.persistentPlaceholder) span:has(> [slot="leading"]) {
+  grid-area: 1 / 1;
+  margin-inline-end: var(--via-space-100);
+}
+
+.field:has(.persistentPlaceholder) input,
+.persistentPlaceholder {
+  grid-area: 1 / 2;
+  min-inline-size: 0;
+}
+
+.field:has(.persistentPlaceholder) div:has(> input) > button {
+  grid-area: 1 / 3;
+  margin-inline-start: var(--via-space-100);
+}
+
+.field span:has(> .persistentPlaceholder) {
+  display: contents;
 }
 
 .persistentPlaceholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: absolute;
-  bottom: 0;
-  left: 16px;
-  height: 36px; /* textInputHeight */
-  color: var(--via-color-neutral-500);
+  color: var(--via-color-text-placeholder);
+  font: var(--via-typography-body);
   opacity: 0.5;
+  overflow: hidden;
   pointer-events: none;
   white-space: nowrap;
-  overflow: hidden;
-  z-index: 2;
 }
 
-.iconWrapper {
+.trailing {
+  display: inline-flex;
   align-items: center;
-  display: flex;
-  bottom: 0;
-  height: 36px; /* textInputHeight */
-  position: absolute;
-  right: var(--via-space-100);
-  width: var(--via-space-800);
-  justify-content: center;
+  gap: var(--via-space-050);
+}
+
+.persistentPlaceholder ~ .trailing {
+  grid-area: 1 / 4;
+  margin-inline-start: var(--via-space-100);
 }

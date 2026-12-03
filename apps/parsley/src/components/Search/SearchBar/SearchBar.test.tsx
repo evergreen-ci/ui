@@ -1,7 +1,9 @@
-import { getTestUtils } from "@leafygreen-ui/text-input/testing";
 import { render, screen, userEvent, waitFor } from "@evg-ui/lib/test_utils";
 import { DIRECTION } from "context/LogContext/types";
 import SearchBar from ".";
+
+const getSearchInput = () =>
+  screen.getByRole<HTMLInputElement>("textbox", { name: "Search logs" });
 
 describe("searchbar", () => {
   afterEach(() => {
@@ -10,19 +12,18 @@ describe("searchbar", () => {
 
   it("disables properly", () => {
     render(<SearchBar disabled />);
-    const { isDisabled } = getTestUtils();
     expect(screen.getByTestId("searchbar-select")).toHaveAttribute(
       "aria-disabled",
       "true",
     );
-    expect(isDisabled()).toBe(true);
+    expect(getSearchInput()).toBeDisabled();
   });
   it("should be able to paginate forwards by pressing Enter and keep focus", async () => {
     const user = userEvent.setup();
     const paginate = vi.fn();
     render(<SearchBar paginate={paginate} />);
 
-    const input = screen.getByTestId("searchbar-input");
+    const input = getSearchInput();
     await user.type(input, "test");
     expect(input).toHaveValue("test");
     await user.type(input, "{enter}");
@@ -35,7 +36,7 @@ describe("searchbar", () => {
     const paginate = vi.fn();
     render(<SearchBar paginate={paginate} />);
 
-    const input = screen.getByTestId("searchbar-input");
+    const input = getSearchInput();
     await user.type(input, "test");
     expect(input).toHaveValue("test");
     await user.type(input, "{Shift>}{enter}");
@@ -48,7 +49,7 @@ describe("searchbar", () => {
     const onSubmit = vi.fn();
     render(<SearchBar onSubmit={onSubmit} />);
 
-    const input = screen.getByTestId("searchbar-input");
+    const input = getSearchInput();
     await user.type(input, "test");
     expect(input).toHaveValue("test");
     await user.type(input, "{Control>}{enter}");
@@ -61,27 +62,24 @@ describe("searchbar", () => {
     const onSubmit = vi.fn();
     render(<SearchBar onSubmit={onSubmit} />);
 
-    const input = screen.getByTestId("searchbar-input");
+    const input = getSearchInput();
     await user.type(input, "test");
     expect(input).toHaveValue("test");
     await user.click(screen.getByTestId("searchbar-submit"));
     expect(onSubmit).toHaveBeenCalledTimes(1);
     expect(onSubmit).toHaveBeenCalledWith("filter", "test");
   });
-  it("shows a warning icon if input is invalid", async () => {
+  it("marks invalid input and describes the error", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
     render(<SearchBar onSubmit={onSubmit} validator={(i) => i.length > 5} />);
 
-    const input = screen.getByTestId("searchbar-input");
+    const input = getSearchInput();
     await user.type(input, "test");
     expect(input).toHaveValue("test");
-    const { isError } = getTestUtils();
-    expect(isError()).toBe(true);
-    expect(screen.queryByTestId("searchbar-submit")).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    );
+    expect(input).toBeInvalid();
+    expect(input).toHaveAccessibleDescription("Invalid input");
+    expect(screen.getByTestId("searchbar-submit")).toBeDisabled();
     expect(onSubmit).not.toHaveBeenCalled();
   });
   it("invalid inputs should not submit", async () => {
@@ -89,7 +87,7 @@ describe("searchbar", () => {
     const onSubmit = vi.fn();
     render(<SearchBar onSubmit={onSubmit} validator={(i) => i.length > 5} />);
 
-    const input = screen.getByTestId("searchbar-input");
+    const input = getSearchInput();
     await user.type(input, "test");
     await user.type(input, "{Control>}{enter}");
     expect(input).toHaveValue("test");
@@ -100,7 +98,7 @@ describe("searchbar", () => {
     const onSubmit = vi.fn();
     render(<SearchBar onSubmit={onSubmit} />);
 
-    const input = screen.getByTestId("searchbar-input");
+    const input = getSearchInput();
     await user.type(input, "test");
     expect(input).toHaveValue("test");
     await user.type(input, "{Control>}{enter}");
@@ -119,7 +117,7 @@ describe("searchbar", () => {
     const onSubmit = vi.fn();
     render(<SearchBar onSubmit={onSubmit} validator={() => true} />);
 
-    const input = screen.getByTestId("searchbar-input");
+    const input = getSearchInput();
     await user.click(screen.getByTestId("searchbar-select"));
     await user.click(screen.getByTestId("filter-option"));
     await user.type(input, "test");
@@ -133,7 +131,7 @@ describe("searchbar", () => {
     const onChange = vi.fn();
     render(<SearchBar onChange={onChange} />);
 
-    const input = screen.getByTestId("searchbar-input");
+    const input = getSearchInput();
     await user.type(input, "test");
     expect(input).toHaveValue("test");
     vi.advanceTimersByTime(1000);
@@ -146,7 +144,7 @@ describe("searchbar", () => {
     const onChange = vi.fn();
     render(<SearchBar onChange={onChange} validator={(i) => i.length > 4} />);
 
-    const input = screen.getByTestId("searchbar-input");
+    const input = getSearchInput();
     await user.type(input, "test");
     expect(input).toHaveValue("test");
     vi.advanceTimersByTime(1000);
@@ -161,7 +159,7 @@ describe("searchbar", () => {
     const user = userEvent.setup();
     render(<SearchBar onSubmit={vi.fn()} />);
 
-    const input = screen.getByTestId("searchbar-input") as HTMLInputElement;
+    const input = getSearchInput();
     const inputText = "input text";
     await user.type(input, inputText);
     await user.click(document.body as HTMLElement);
@@ -176,7 +174,7 @@ describe("searchbar", () => {
     const user = userEvent.setup();
     render(<SearchBar onSubmit={vi.fn()} />);
 
-    const input = screen.getByTestId("searchbar-input") as HTMLInputElement;
+    const input = getSearchInput();
     const inputText = "input text";
     await user.type(input, inputText);
     await user.click(document.body as HTMLElement);
@@ -207,7 +205,7 @@ describe("searchbar", () => {
     });
     await user.click(screen.getByText("apple"));
 
-    const input = screen.getByTestId("searchbar-input") as HTMLInputElement;
+    const input = getSearchInput();
     expect(input).toHaveValue("apple");
     expect(input).toHaveFocus();
     vi.advanceTimersByTime(1000);
@@ -227,7 +225,7 @@ describe("searchbar", () => {
       <SearchBar onSubmit={vi.fn()} searchSuggestions={searchSuggestions} />,
     );
 
-    const input = screen.getByTestId("searchbar-input") as HTMLInputElement;
+    const input = getSearchInput();
     await user.type(input, "ap");
     expect(input).toHaveValue("ap");
     expect(screen.getByText("apple")).toBeVisible();
@@ -244,7 +242,7 @@ describe("searchbar", () => {
       <SearchBar onSubmit={vi.fn()} searchSuggestions={searchSuggestions} />,
     );
 
-    const input = screen.getByTestId("searchbar-input") as HTMLInputElement;
+    const input = getSearchInput();
     await user.type(input, "apple");
     expect(input).toHaveValue("apple");
     expect(screen.queryByText("apple")).toBeNull();
@@ -261,7 +259,7 @@ describe("searchbar", () => {
       <SearchBar onSubmit={vi.fn()} searchSuggestions={searchSuggestions} />,
     );
 
-    const input = screen.getByTestId("searchbar-input") as HTMLInputElement;
+    const input = getSearchInput();
     await user.type(input, "ap");
     expect(input).toHaveValue("ap");
     await user.type(input, "{tab}");
