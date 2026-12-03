@@ -50,7 +50,7 @@ export const BasedOnVersion: React.FC<BasedOnVersionProps> = ({
           </span>
         )}
         <InlineDefinition>
-          {/* TODO(UXE-1563): Drop once Via InlineDefinition stops passing trigger props to Text nested in a Link term. */}
+          {/* TODO(UXE-1638): Drop once Via InlineDefinition stops passing trigger props to Text nested in a Link term. */}
           <ViaTextContext.Provider value={null}>
             <RevisionLink
               onClick={onClick}
