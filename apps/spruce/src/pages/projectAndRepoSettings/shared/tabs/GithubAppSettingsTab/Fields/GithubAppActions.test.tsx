@@ -6,6 +6,7 @@ import {
   screen,
   userEvent,
   waitFor,
+  within,
 } from "@evg-ui/lib/test_utils";
 import { ApolloMock } from "@evg-ui/lib/test_utils/types";
 import {
@@ -87,9 +88,14 @@ describe("githubAppActions", () => {
       expect(replaceButton).toHaveAttribute("aria-disabled", "true");
 
       // Fill in new credentials
-      await user.type(screen.getByTestId("replace-app-id-input"), "99999");
       await user.type(
-        screen.getByTestId("replace-private-key-input"),
+        within(screen.getByTestId("replace-app-id-input")).getByRole("textbox"),
+        "99999",
+      );
+      await user.type(
+        within(screen.getByTestId("replace-private-key-input")).getByRole(
+          "textbox",
+        ),
         "new-private-key",
       );
       expect(replaceButton).not.toHaveAttribute("aria-disabled", "true");

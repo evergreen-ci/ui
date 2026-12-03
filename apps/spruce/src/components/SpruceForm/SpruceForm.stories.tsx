@@ -2,6 +2,7 @@ import { useState } from "react";
 import { action } from "storybook/actions";
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
 import widgets from "components/SpruceForm/Widgets";
+import { SpruceFormProps } from "./types";
 import { SpruceForm, SpruceFormContainer } from ".";
 
 export default {
@@ -70,6 +71,17 @@ export const DateTimePicker: CustomStoryObj<typeof SpruceForm> = {
       schema={dateTimeSchema.schema}
       title="Periodic Builds"
       uiSchema={dateTimeSchema.uiSchema}
+    />
+  ),
+};
+
+export const TextAndBooleanWidgets: CustomStoryObj<typeof SpruceForm> = {
+  render: () => (
+    <BaseForm
+      data={textAndBooleanDef.formData}
+      schema={textAndBooleanDef.schema}
+      title="Text and boolean widgets"
+      uiSchema={textAndBooleanDef.uiSchema}
     />
   ),
 };
@@ -315,6 +327,90 @@ const expandableCardDef = {
       "ui:addButtonText": "Add Subscription",
       "ui:useExpandableCard": true,
       items: { "ui:label": false, "ui:title": "Subscription" },
+    },
+  },
+};
+
+const textAndBooleanDef: {
+  formData: Record<string, unknown>;
+  schema: SpruceFormProps["schema"];
+  uiSchema: SpruceFormProps["uiSchema"];
+} = {
+  formData: {
+    textLong:
+      "a-very-long-notification-target-email-address-that-has-no-break-opportunities@subdomain.example.mongodb.com",
+    textarea: "First line\nSecond line",
+    checkboxChecked: true,
+    toggleOn: true,
+    select: "two",
+    selectSmall: "one",
+    copyable: "mongodb+srv://cluster0.example.mongodb.net/evergreen",
+  },
+  schema: {
+    type: "object",
+    properties: {
+      text: { type: "string", title: "Text" },
+      textLong: { type: "string", title: "Text with a long unbroken value" },
+      textWarning: { type: "string", title: "Text with warnings" },
+      textReadonly: {
+        type: "string",
+        title: "Read-only text",
+        default: "Fixed",
+      },
+      textarea: { type: "string", title: "Text area" },
+      textareaRows: { type: "string", title: "Text area with 6 rows" },
+      checkbox: { type: "boolean", title: "Checkbox with description" },
+      checkboxChecked: { type: "boolean", title: "Bold checkbox with tooltip" },
+      checkboxWarning: { type: "boolean", title: "Checkbox with warnings" },
+      checkboxReadonly: { type: "boolean", title: "Read-only checkbox" },
+      toggle: { type: "boolean", title: "Toggle" },
+      toggleOn: { type: "boolean", title: "Toggle with description" },
+      select: {
+        type: "string",
+        title: "Select",
+        oneOf: [
+          { type: "string", title: "One", enum: ["one"] },
+          { type: "string", title: "Two", enum: ["two"] },
+          { type: "string", title: "Three (disabled)", enum: ["three"] },
+        ],
+      },
+      selectSmall: {
+        type: "string",
+        title: "Select with xsmall size",
+        oneOf: [
+          { type: "string", title: "One", enum: ["one"] },
+          { type: "string", title: "Two", enum: ["two"] },
+        ],
+      },
+      copyable: { type: "string", title: "Copyable" },
+    },
+  },
+  uiSchema: {
+    text: { "ui:description": "Helper text", "ui:placeholder": "Placeholder" },
+    textWarning: { "ui:warnings": ["This value looks unusual"] },
+    textReadonly: { "ui:readonly": true },
+    textarea: { "ui:widget": widgets.TextareaWidget },
+    textareaRows: {
+      "ui:widget": widgets.TextareaWidget,
+      "ui:rows": 6,
+    },
+    checkbox: { "ui:description": "Extra detail about this option" },
+    checkboxChecked: {
+      "ui:bold": true,
+      "ui:tooltipDescription": "Tooltip text for the checkbox",
+    },
+    checkboxWarning: { "ui:warnings": ["Heads up about this option"] },
+    checkboxReadonly: { "ui:readonly": true },
+    toggle: { "ui:widget": widgets.ToggleWidget },
+    toggleOn: {
+      "ui:widget": widgets.ToggleWidget,
+      "ui:description": "Extra detail about this setting",
+    },
+    select: { "ui:enumDisabled": ["three"] },
+    selectSmall: { "ui:sizeVariant": "xsmall" },
+    copyable: {
+      "ui:widget": widgets.CopyableWidget,
+      "ui:description": "Copy this connection string",
     },
   },
 };
