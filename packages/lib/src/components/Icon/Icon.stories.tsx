@@ -1,7 +1,7 @@
 import tokens from "@via-ds/tokens";
 import { CustomMeta, CustomStoryObj } from "test_utils/types";
 import styles from "./Icon.stories.module.css";
-import Icon, { IconProps, localGlyphs, sizeMap, viaGlyphs } from ".";
+import { Icon, IconProps, localGlyphs, sizeMap, viaGlyphs } from ".";
 
 const glyphNames = [
   ...Object.keys(viaGlyphs),

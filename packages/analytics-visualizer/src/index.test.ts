@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as fs from "fs";
 import { generateHTML } from "./generator.ts";
-import analyticsVisualizer from "./index.ts";
 import { scanAnalyticsDirectory } from "./parser.ts";
+import analyticsVisualizer from "./index.ts";
 
 vi.mock("./parser.ts", () => ({
   scanAnalyticsDirectory: vi.fn(),

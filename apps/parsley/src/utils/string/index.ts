@@ -6,6 +6,12 @@ interface FormattedLines {
   wasTransformed: boolean;
 }
 
+const escapeJiraBlockMacros = (text: string) =>
+  text.replace(
+    /\{(\/?)((?:noformat)|(?:code))(?=[\s}:])/gi,
+    (_, slash, macro) => `{${slash}${macro[0]}\u200B${macro.slice(1)}`,
+  );
+
 const formatSelectedLines = (
   indices: number[],
   getLine: (lineNumber: number) => string | undefined,
@@ -67,9 +73,10 @@ export const getJiraFormat = (
     getLine,
     ansiToJiraColorMarkup,
   );
+  const safeText = escapeJiraBlockMacros(text);
 
   // Jira does not render color macros inside a noformat block.
-  return wasTransformed ? text : `{noformat}\n${text}{noformat}`;
+  return wasTransformed ? safeText : `{noformat}\n${safeText}{noformat}`;
 };
 
 /**

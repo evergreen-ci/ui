@@ -3,7 +3,7 @@ import styled from "@emotion/styled";
 import { FormSkeleton } from "@leafygreen-ui/skeleton-loader";
 import List from "@via-ds/icons/List";
 import { Link, Navigate, useParams } from "react-router-dom";
-import Icon from "@evg-ui/lib/components/Icon";
+import { Icon } from "@evg-ui/lib/components/Icon";
 import { StyledRouterLink } from "@evg-ui/lib/components/styles";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { ProjectBanner } from "components/Banners";
