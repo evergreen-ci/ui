@@ -1,7 +1,7 @@
 import { useQuery } from "@apollo/client/react";
 import styled from "@emotion/styled";
-import { Code } from "@leafygreen-ui/code";
 import { Body, InlineCode } from "@leafygreen-ui/typography";
+import { CodeBlock, CodeSnippet } from "@via-ds/components";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { SettingsCard } from "components/SettingsCard";
 import {
@@ -25,9 +25,9 @@ export const VerifyCard = () => {
         On the command line, type <InlineCode>evergreen get-update</InlineCode>.
         It should display:
       </StyledBody>
-      <Code copyButtonAppearance="none" language="shell">
-        {verificationCode}
-      </Code>
+      <CodeBlock language="shell">
+        <CodeSnippet>{verificationCode}</CodeSnippet>
+      </CodeBlock>
     </SettingsCard>
   );
 };

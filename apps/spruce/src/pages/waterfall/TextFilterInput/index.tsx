@@ -9,7 +9,7 @@ import {
   TooltipRoot,
   TooltipTrigger,
 } from "@via-ds/components/tooltip";
-import Icon, { IconProps } from "@evg-ui/lib/components/Icon";
+import { Icon, IconProps } from "@evg-ui/lib/components/Icon";
 import TextInput from "components/TextInputWithValidation";
 import styles from "./index.module.css";
 

@@ -61,5 +61,3 @@ export {
   WinterLogo,
   SpringLogo,
 } from "./icons";
-
-export default Icon;
