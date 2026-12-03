@@ -1,10 +1,9 @@
-import { palette } from "@leafygreen-ui/palette";
-import { ListSkeleton } from "@leafygreen-ui/skeleton-loader";
+import { Skeleton } from "@via-ds/components/skeleton";
+import { Body } from "@via-ds/components/typography";
 import { Chart } from "react-google-charts";
 import styles from "./index.module.css";
 import { GanttChartData } from "./types";
 
-const { black, green } = palette;
 const CHART_ROW_HEIGHT_IN_PIXELS = 42;
 const MINIMUM_CHART_HEIGHT_IN_PIXELS = 400;
 const DEFAULT_LABEL_MAX_WIDTH = 300;
@@ -18,7 +17,13 @@ interface Props {
 
 const GanttChart: React.FC<Props> = ({ data, loading = false, onRowClick }) => {
   if (loading) {
-    return <ListSkeleton />;
+    return (
+      <Skeleton isLoading>
+        <Body>Loading timing data</Body>
+        <Body>Loading timing data</Body>
+        <Body>Loading timing data</Body>
+      </Skeleton>
+    );
   }
 
   if (!data || data.length === 1) {
@@ -79,9 +84,9 @@ const GanttChart: React.FC<Props> = ({ data, loading = false, onRowClick }) => {
           },
           palette: [
             {
-              dark: green.dark1,
-              light: green.dark1,
-              color: black,
+              dark: "var(--via-color-green-500)",
+              light: "var(--via-color-green-500)",
+              color: "var(--via-color-neutral-900)",
             },
           ],
         },
