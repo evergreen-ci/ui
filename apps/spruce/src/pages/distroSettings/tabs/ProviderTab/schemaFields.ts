@@ -141,9 +141,7 @@ const buildType = {
       },
     ],
   },
-  uiSchema: {
-    "ui:allowDeselect": false,
-  },
+  uiSchema: {},
 };
 
 const registryUsername = {
