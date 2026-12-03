@@ -1,10 +1,9 @@
 import { Component, useRef } from "react";
-import { Button } from "@leafygreen-ui/button";
-import { Popover } from "@leafygreen-ui/popover";
-import { Body } from "@leafygreen-ui/typography";
+import { Button } from "@via-ds/components/button";
+import { Popover, PopoverFrame, PopoverRoot } from "@via-ds/components/popover";
+import { Body } from "@via-ds/components/typography";
 import CaretDown from "@via-ds/icons/CaretDown";
 import { size } from "@evg-ui/lib/constants/tokens";
-import { useOnClickOutside } from "@evg-ui/lib/hooks";
 import { useDimensions } from "hooks/useDimensions";
 import styles from "./index.module.css";
 
@@ -32,32 +31,36 @@ const Dropdown: React.FC<DropdownProps> = ({
   setIsOpen,
   useHorizontalPadding = true,
 }) => {
-  const listMenuRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   const menuSize = useDimensions(menuButtonRef);
   const menuWidth = menuSize?.width ?? 0;
 
-  const handleClickOutside = () => {
-    setIsOpen(false);
-    onClose();
+  const handleOpenChange = (open: boolean) => {
+    setIsOpen(open);
+    if (!open) {
+      onClose();
+    }
   };
-
-  // Handle onClickOutside
-  useOnClickOutside([listMenuRef, menuButtonRef], handleClickOutside);
 
   return (
     <div className={styles.container} id={id}>
-      <Button
-        ref={menuButtonRef}
-        className={styles.button}
-        data-testid={dataTestId}
-        disabled={disabled}
-        onClick={() => setIsOpen(!isOpen)}
-        rightGlyph={<CaretDown />}
+      <PopoverRoot
+        align="start"
+        isDismissable
+        isNonModal
+        isOpen={isOpen}
+        onOpenChange={handleOpenChange}
+        side="bottom"
+        triggerType="dialog"
       >
-        <div className={styles.buttonContent}>
-          <div className={styles.labelWrapper}>
+        <Button
+          ref={menuButtonRef}
+          className={styles.button}
+          data-testid={dataTestId}
+          isDisabled={disabled}
+        >
+          <span className={styles.labelWrapper}>
             {buttonRenderer ? (
               buttonRenderer()
             ) : (
@@ -68,23 +71,25 @@ const Dropdown: React.FC<DropdownProps> = ({
                 {buttonText}
               </Body>
             )}
-          </div>
-        </div>
-      </Button>
-      <Popover
-        active={isOpen}
-        adjustOnMutation
-        className={styles.menu}
-        data-testid={`${dataTestId}-options`}
-        onClick={(e) => e.stopPropagation()}
-        refEl={menuButtonRef}
-        style={{
-          width: menuWidth,
-          padding: useHorizontalPadding ? size.xs : `${size.xs} 0`,
-        }}
-      >
-        <div ref={listMenuRef}>{children}</div>
-      </Popover>
+          </span>
+          <CaretDown role="presentation" />
+        </Button>
+        <Popover>
+          <PopoverFrame style={{ width: menuWidth }}>
+            {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- Stops option clicks from reaching handlers outside the menu through the React tree. */}
+            <div
+              className={styles.menu}
+              data-testid={`${dataTestId}-options`}
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                padding: useHorizontalPadding ? size.xs : `${size.xs} 0`,
+              }}
+            >
+              {children}
+            </div>
+          </PopoverFrame>
+        </Popover>
+      </PopoverRoot>
     </div>
   );
 };
