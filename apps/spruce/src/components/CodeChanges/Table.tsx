@@ -1,8 +1,9 @@
-import { StyledLink, WordBreak } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components/typography";
+import { WordBreak } from "@evg-ui/lib/components/styles";
 import {
-  BaseTable,
-  LGColumnDef,
-  useLeafyGreenTable,
+  ViaBaseTable,
+  ViaColumnDef,
+  useTable,
 } from "@evg-ui/lib/components/Table";
 import { useVersionAnalytics } from "analytics";
 import { getFileDiffRoute } from "constants/routes";
@@ -22,7 +23,7 @@ export const Table: React.FC<TableProps> = ({
   patchId,
 }) => {
   const { sendEvent } = useVersionAnalytics(patchId);
-  const table = useLeafyGreenTable<FileDiffsFragment>({
+  const table = useTable<FileDiffsFragment>({
     columns: getColumns({ patchId, moduleIndex, disableDiffLinks, sendEvent }),
     data: fileDiffs ?? [],
     enableColumnFilters: false,
@@ -30,9 +31,8 @@ export const Table: React.FC<TableProps> = ({
   });
 
   return (
-    <BaseTable
+    <ViaBaseTable
       data-testid="code-changes-table"
-      data-testid-row="code-changes-table-row"
       shouldAlternateRowColor
       table={table}
     />
@@ -49,7 +49,7 @@ const getColumns = ({
   moduleIndex: number;
   disableDiffLinks: boolean;
   sendEvent: ReturnType<typeof useVersionAnalytics>["sendEvent"];
-}): LGColumnDef<FileDiffsFragment>[] => [
+}): ViaColumnDef<FileDiffsFragment>[] => [
   {
     accessorKey: "fileName",
     header: "File Name",
@@ -69,10 +69,10 @@ const getColumns = ({
       }
       const fileDiffRoute = getFileDiffRoute(patchId, fileName, moduleIndex);
       return (
-        <StyledLink
+        <Link
           data-testid="file-link"
           href={fileDiffRoute}
-          onClick={() =>
+          onPress={() =>
             sendEvent({
               name: "Clicked code changes diff link",
               "diff.format": "html",
@@ -81,7 +81,7 @@ const getColumns = ({
           }
         >
           <WordBreak>{getValue() as string}</WordBreak>
-        </StyledLink>
+        </Link>
       );
     },
   },
