@@ -1,11 +1,18 @@
 .container {
-  display: flex;
-  align-items: center;
   margin-bottom: var(--via-space-600);
+
+  li:not([data-current]) [data-viaid="via-link"] {
+    color: var(--via-color-text-link);
+
+    &:hover {
+      color: light-dark(var(--via-color-blue-500), var(--via-color-blue-200));
+    }
+  }
 }
 
-/* Doubled selector outranks LeafyGreen's runtime-injected Emotion styles.
-   Remove when this component migrates to Via. */
-.paddedIcon.paddedIcon {
-  margin: 0 var(--via-space-100);
+.tooltipText {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 8;
 }

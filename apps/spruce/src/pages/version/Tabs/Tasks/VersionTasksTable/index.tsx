@@ -1,16 +1,15 @@
 import { useMemo, useState } from "react";
 import {
-  BaseTable,
   ColumnFiltersState,
-  LeafyGreenTable,
   OnChangeFn,
   RowSelectionState,
   SortingState,
   TableControl,
   TablePlaceholder,
   TableWrapper,
+  ViaBaseTable,
   onChangeHandler,
-  useLeafyGreenTable,
+  useTable,
 } from "@evg-ui/lib/components/Table";
 import { useQueryParams } from "@evg-ui/lib/hooks";
 import { getLocalStorageBoolean } from "@evg-ui/lib/utils/localStorage";
@@ -197,38 +196,37 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
     onToggleRows(changedRows.map(({ taskId }) => taskId));
   };
 
-  const table: LeafyGreenTable<TaskTableInfo> =
-    useLeafyGreenTable<TaskTableInfo>({
-      columns,
-      data: tasks ?? [],
-      defaultColumn: {
-        enableMultiSort: true,
-        // Handle bug in sorting order (https://github.com/TanStack/table/issues/4289)
-        sortDescFirst: false,
-      },
-      getRowId: (originalRow, _index, parentRow) =>
-        getTaskRowId(originalRow.id, parentRow?.id),
-      initialState: {
-        columnVisibility: { reviewed: taskReviewEnabled },
-      },
-      isMultiSortEvent: () => true, // Override default requirement for shift-click to multisort.
-      state: {
-        columnFilters,
-        rowSelection,
-        sorting,
-      },
-      maxMultiSortColCount: 2,
-      manualFiltering: true,
-      manualPagination: true,
-      manualSorting: true,
-      onColumnFiltersChange: onChangeHandler<ColumnFiltersState>(
-        setColumnFilters,
-        (updatedState) => updateFilters(updatedState),
-      ),
-      onRowSelectionChange: updateSelection,
-      onSortingChange: onChangeHandler<SortingState>(setSorting, updateSorting),
-      getSubRows: (row) => row.executionTasksFull || [],
-    });
+  const table = useTable<TaskTableInfo>({
+    columns,
+    data: tasks ?? [],
+    defaultColumn: {
+      enableMultiSort: true,
+      // Handle bug in sorting order (https://github.com/TanStack/table/issues/4289)
+      sortDescFirst: false,
+    },
+    getRowId: (originalRow, _index, parentRow) =>
+      getTaskRowId(originalRow.id, parentRow?.id),
+    initialState: {
+      columnVisibility: { reviewed: taskReviewEnabled },
+    },
+    isMultiSortEvent: () => true, // Override default requirement for shift-click to multisort.
+    state: {
+      columnFilters,
+      rowSelection,
+      sorting,
+    },
+    maxMultiSortColCount: 2,
+    manualFiltering: true,
+    manualPagination: true,
+    manualSorting: true,
+    onColumnFiltersChange: onChangeHandler<ColumnFiltersState>(
+      setColumnFilters,
+      (updatedState) => updateFilters(updatedState),
+    ),
+    onRowSelectionChange: updateSelection,
+    onSortingChange: onChangeHandler<SortingState>(setSorting, updateSorting),
+    getSubRows: (row) => row.executionTasksFull || [],
+  });
 
   return (
     <TableWrapper
@@ -252,10 +250,9 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
       }
       shouldShowBottomTableControl={limit > 10}
     >
-      <BaseTable
+      <ViaBaseTable
         data-loading={loading}
         data-testid="tasks-table"
-        data-testid-row="tasks-table-row"
         emptyComponent={<TablePlaceholder message="No tasks found." />}
         loading={loading}
         loadingRows={limit}
