@@ -10,7 +10,6 @@ import {
   ViaColumnDef,
   useTable,
 } from "@evg-ui/lib/components/Table";
-import { cx } from "@evg-ui/lib/utils/css";
 import { PlusButton } from "components/Buttons";
 import styles from "./FieldTemplates.module.css";
 
@@ -43,16 +42,14 @@ export const ArrayFieldTemplate: React.FC<
         }
         table={table}
       />
-      <div className={styles.buttonWrapper}>
-        <PlusButton
-          data-testid="add-permission-button"
-          disabled={isDisabled}
-          onClick={onAddClick}
-          size={ButtonSize.Small}
-        >
-          Add permission
-        </PlusButton>
-      </div>
+      <PlusButton
+        data-testid="add-permission-button"
+        disabled={isDisabled}
+        onClick={onAddClick}
+        size={ButtonSize.Small}
+      >
+        Add permission
+      </PlusButton>
     </>
   );
 };
@@ -61,12 +58,10 @@ const columns: ViaColumnDef<ArrayItem>[] = [
   {
     id: "fields",
     header: () => (
-      <>
-        <span className={styles.headerLabel}>Permission Type</span>
-        <span className={cx(styles.headerLabel, styles.columnOffset)}>
-          Permission Value
-        </span>
-      </>
+      <div className={styles.headerLabels}>
+        <span>Permission Type</span>
+        <span>Permission Value</span>
+      </div>
     ),
     cell: ({ row }) => row.original as ArrayItem,
   },

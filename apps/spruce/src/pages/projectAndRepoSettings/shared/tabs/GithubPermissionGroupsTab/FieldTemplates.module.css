@@ -1,10 +1,5 @@
 .emptyMessage {
-  margin-left: var(--via-space-800);
-  margin-top: var(--via-space-200);
-}
-
-.buttonWrapper {
-  margin-top: var(--via-space-400);
+  margin: var(--via-space-200) 0 var(--via-space-400) var(--via-space-800);
 }
 
 .arrayItem {
@@ -13,12 +8,15 @@
   gap: var(--via-space-200);
 }
 
-.headerLabel {
+.headerLabels {
+  display: flex;
+  gap: var(--via-space-800);
+  padding-right: var(--via-space-1200);
   width: 100%;
 }
 
-.columnOffset {
-  margin-left: var(--via-space-800);
+.headerLabels > span {
+  flex: 1;
 }
 
 /* TODO(UXE-1623): Remove once Via cell content fills the cell. */
