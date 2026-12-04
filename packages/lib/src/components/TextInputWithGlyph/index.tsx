@@ -1,30 +1,47 @@
-import { forwardRef } from "react";
-import { TextInput, TextInputProps } from "@leafygreen-ui/text-input";
+import { ReactNode, forwardRef } from "react";
+import { TextField, TextFieldProps } from "@via-ds/components/text-field";
 import { cx } from "../../utils/css";
 import styles from "./index.module.css";
 
 export type TextInputWithGlyphProps = {
-  icon?: React.ReactElement;
-  persistentPlaceholder?: React.ReactNode;
-} & TextInputProps;
+  className?: string;
+  leading?: ReactNode;
+  persistentPlaceholder?: ReactNode;
+  trailing?: ReactNode;
+} & Omit<TextFieldProps, "children" | "className">;
 
 export const TextInputWithGlyph = forwardRef<
   HTMLInputElement,
   TextInputWithGlyphProps
 >((props, ref) => {
-  const { className, icon, persistentPlaceholder, ...rest } = props;
+  const { className, leading, persistentPlaceholder, trailing, ...rest } =
+    props;
   return (
-    <div className={cx(styles.textInputWrapper, className)}>
-      {persistentPlaceholder && (
-        <div
-          className={cx(styles.persistentPlaceholder, "persistent-placeholder")}
-        >
-          {persistentPlaceholder}
-        </div>
+    <TextField
+      ref={ref}
+      className={cx(
+        styles.field,
+        persistentPlaceholder ? styles.withPlaceholder : undefined,
+        className,
       )}
-      <TextInput ref={ref} {...rest} />
-      {icon && <div className={styles.iconWrapper}>{icon}</div>}
-    </div>
+      {...rest}
+    >
+      {leading && (
+        <span className={styles.leading} slot="leading">
+          {leading}
+        </span>
+      )}
+      {persistentPlaceholder && (
+        <span aria-hidden="true" className={styles.persistentPlaceholder}>
+          {persistentPlaceholder}
+        </span>
+      )}
+      {trailing && (
+        <span className={styles.trailing} slot="trailing">
+          {trailing}
+        </span>
+      )}
+    </TextField>
   );
 });
 
