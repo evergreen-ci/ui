@@ -57,7 +57,7 @@ describe("image event log page", async () => {
     });
 
     // Expect correct timestamps on the page.
-    const timestampElements = screen.queryAllByTestId("event-log-timestamp");
+    const timestampElements = screen.queryAllByRole("heading", { level: 3 });
     expect(timestampElements).toHaveLength(5);
     const expectedTimestamps = [
       "Aug 7, 2024, 9:57:00 PM UTC",
@@ -82,7 +82,7 @@ describe("image event log page", async () => {
     });
 
     // Expect correct AMI text on the page.
-    const amiElements = screen.queryAllByTestId("event-log-ami");
+    const amiElements = screen.queryAllByText(/^AMI changed from/);
     expect(amiElements).toHaveLength(5);
     const expectedAmiTexts = [
       "AMI changed from ami-03e245926032896f9 to ami-03bfb241d1718c8a2",
@@ -394,7 +394,9 @@ describe("image event log page", async () => {
     await waitFor(() => {
       expect(screen.queryAllByTestId("image-event-log-card")).toHaveLength(5);
     });
-    const searchBar = screen.getByPlaceholderText("Global search by name");
+    const searchBar = screen.getByRole("searchbox", {
+      name: "Global search by name",
+    });
 
     // Filter for golang.
     await user.type(searchBar, "golang{enter}");
@@ -413,7 +415,9 @@ describe("image event log page", async () => {
     await waitFor(() => {
       expect(screen.queryAllByTestId("image-event-log-card")).toHaveLength(5);
     });
-    const searchBar = screen.getByPlaceholderText("Global search by name");
+    const searchBar = screen.getByRole("searchbox", {
+      name: "Global search by name",
+    });
 
     // Filter for non-existent entry.
     await user.type(searchBar, "blahblah{enter}");
@@ -443,9 +447,9 @@ describe("image event log page", async () => {
       expect(within(card0).queryAllByTestId("via-table-row")).toHaveLength(1);
     });
 
-    const globalSearchBar = screen.getByPlaceholderText(
-      "Global search by name",
-    );
+    const globalSearchBar = screen.getByRole("searchbox", {
+      name: "Global search by name",
+    });
     // Filter for non-existent entry.
     await user.type(globalSearchBar, "blahblah{enter}");
     expect(globalSearchBar).toHaveValue("blahblah");
