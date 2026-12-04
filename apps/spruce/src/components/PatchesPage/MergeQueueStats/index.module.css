@@ -1,0 +1,11 @@
+.container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--via-space-200);
+  margin-bottom: var(--via-space-400);
+}
+
+.trendSkeleton {
+  height: 320px;
+}
