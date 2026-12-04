@@ -183,7 +183,6 @@ const getHostUptimeSchema = ({
     details: {
       "ui:elementWrapperCSS": detailsWrapperCSS,
       timeZone: {
-        "ui:allowDeselect": false,
         "ui:sizeVariant": "xsmall",
       },
       uptimeHours: {
@@ -445,7 +444,6 @@ export const getPublicKeySchema = ({
     publicKeyNameDropdown: {
       "ui:elementWrapperCSS": dropdownWrapperCSS,
       "ui:data-testid": "key-select",
-      "ui:allowDeselect": false,
       "ui:disabled": myPublicKeys?.length === 0,
       "ui:description":
         canEditSshKeys && myPublicKeys?.length === 0

@@ -115,9 +115,7 @@ export const slack = {
         inputType: "password",
       },
     },
-    level: {
-      "ui:allowDeselect": false,
-    },
+    level: {},
     fieldsSet: {
       "ui:widget": widgets.ChipInputWidget,
       "ui:description":
