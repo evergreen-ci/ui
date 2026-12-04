@@ -1,17 +1,21 @@
 import { useState } from "react";
 import { skipToken, useQuery } from "@apollo/client/react";
-import { Badge, BadgeVariant, Body, Button } from "@via-ds/components";
+import {
+  Badge,
+  BadgeVariant,
+  Body,
+  Button,
+  Disclaimer,
+} from "@via-ds/components";
 import { useErrorToast } from "@evg-ui/lib/hooks";
 import { DisplayModal } from "components/DisplayModal";
-import { DEFAULT_POLL_INTERVAL } from "constants/index";
 import {
   MergeQueueStatsQuery,
   MergeQueueStatsQueryVariables,
 } from "gql/generated/types";
 import { MERGE_QUEUE_STATS } from "gql/queries";
-import { usePolling } from "hooks";
 import styles from "./index.module.css";
-import { TrendChart } from "./TrendChart";
+import { MergeQueueTrend } from "./MergeQueueTrend";
 
 interface MergeQueueStatsProps {
   projectIdentifier?: string;
@@ -21,32 +25,22 @@ export const MergeQueueStats: React.FC<MergeQueueStatsProps> = ({
   projectIdentifier,
 }) => {
   const [isTrendOpen, setIsTrendOpen] = useState(false);
-  const { data, error, refetch, startPolling, stopPolling } = useQuery<
+  const { data, error } = useQuery<
     MergeQueueStatsQuery,
     MergeQueueStatsQueryVariables
   >(
     MERGE_QUEUE_STATS,
     projectIdentifier
       ? {
-          variables: { projectIdentifier },
-          pollInterval: DEFAULT_POLL_INTERVAL,
+          variables: { projectIdentifier, days: 1 },
+          fetchPolicy: "cache-and-network",
         }
       : skipToken,
   );
   useErrorToast(error, "Error while fetching merge queue stats");
-  usePolling<MergeQueueStatsQuery, MergeQueueStatsQueryVariables>({
-    startPolling,
-    stopPolling,
-    refetch,
-  });
 
-  if (!data) {
-    return null;
-  }
-
-  const { days } = data.project.mergeQueueDailyStats;
-  const lastDay = days[days.length - 1];
-  if (!lastDay) {
+  const lastDay = data?.project.mergeQueueStats.at(-1);
+  if (!projectIdentifier || !lastDay) {
     return null;
   }
   const { failed, invalidatedByUpstream, succeeded } = lastDay;
@@ -66,6 +60,7 @@ export const MergeQueueStats: React.FC<MergeQueueStatsProps> = ({
       >
         Last 7 days
       </Button>
+      <Disclaimer>Refresh for new stats</Disclaimer>
       <DisplayModal
         data-testid="merge-queue-trend-modal"
         isOpen={isTrendOpen}
@@ -73,7 +68,9 @@ export const MergeQueueStats: React.FC<MergeQueueStatsProps> = ({
         size="large"
         title="Merge queue, last 7 days"
       >
-        {isTrendOpen && <TrendChart days={days} />}
+        {isTrendOpen && (
+          <MergeQueueTrend projectIdentifier={projectIdentifier} />
+        )}
       </DisplayModal>
     </div>
   );

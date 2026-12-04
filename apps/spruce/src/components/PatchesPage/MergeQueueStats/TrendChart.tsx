@@ -5,7 +5,7 @@ import { MergeQueueStatsQuery } from "gql/generated/types";
 const { gray, green, red } = palette;
 
 type MergeQueueDayStats =
-  MergeQueueStatsQuery["project"]["mergeQueueDailyStats"]["days"][number];
+  MergeQueueStatsQuery["project"]["mergeQueueStats"][number];
 
 export const getPeriodLabel = (daysAgo: number) => {
   if (daysAgo === 0) {

@@ -16,38 +16,29 @@ export default {
   decorators: [(Story: () => React.JSX.Element) => WithToastContext(Story)],
 } satisfies CustomMeta<typeof MergeQueueStats>;
 
-const statsMock: ApolloMock<
-  MergeQueueStatsQuery,
-  MergeQueueStatsQueryVariables
-> = {
+const lastDay = { succeeded: 12, failed: 3, invalidatedByUpstream: 2 };
+
+const makeStatsMock = (
+  days: number,
+  stats: (typeof lastDay)[],
+): ApolloMock<MergeQueueStatsQuery, MergeQueueStatsQueryVariables> => ({
   request: {
     query: MERGE_QUEUE_STATS,
-    variables: { projectIdentifier: "evergreen" },
+    variables: { projectIdentifier: "evergreen", days },
   },
   result: {
     data: {
       project: {
         __typename: "Project",
         id: "evergreen",
-        mergeQueueDailyStats: {
-          __typename: "MergeQueueDailyStats",
-          computedAt: new Date("2026-12-03T10:00:00Z"),
-          days: [
-            ...Array.from({ length: 6 }, () => ({
-              succeeded: 4,
-              failed: 0,
-              invalidatedByUpstream: 0,
-            })),
-            { succeeded: 12, failed: 3, invalidatedByUpstream: 2 },
-          ].map((day) => ({
-            __typename: "MergeQueueDayStats" as const,
-            ...day,
-          })),
-        },
+        mergeQueueStats: stats.map((s) => ({
+          __typename: "MergeQueueStats" as const,
+          ...s,
+        })),
       },
     },
   },
-};
+});
 
 export const Default: CustomStoryObj<typeof MergeQueueStats> = {
   render: (args) => <MergeQueueStats {...args} />,
@@ -56,7 +47,17 @@ export const Default: CustomStoryObj<typeof MergeQueueStats> = {
   },
   parameters: {
     apolloClient: {
-      mocks: [statsMock],
+      mocks: [
+        makeStatsMock(1, [lastDay]),
+        makeStatsMock(7, [
+          ...Array.from({ length: 6 }, () => ({
+            succeeded: 4,
+            failed: 0,
+            invalidatedByUpstream: 0,
+          })),
+          lastDay,
+        ]),
+      ],
     },
   },
 };
