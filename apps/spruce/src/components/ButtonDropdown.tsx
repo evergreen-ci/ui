@@ -37,6 +37,7 @@ export const ButtonDropdown: React.FC<Props> = ({
       data-testid={dataTestId}
       isDisabled={disabled}
       isPending={loading}
+      size="small"
     >
       <Ellipsis />
     </Button>
