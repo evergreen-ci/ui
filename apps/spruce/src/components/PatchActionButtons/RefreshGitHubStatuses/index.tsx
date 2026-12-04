@@ -34,7 +34,6 @@ export const RefreshGitHubStatuses: React.FC<Props> = ({
 
   return (
     <MenuItem
-      data-testid="refresh-github-statuses"
       description="Equivalent to evergreen refresh"
       disabled={disabled}
       onClick={() => {

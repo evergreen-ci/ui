@@ -20,7 +20,6 @@ interface BulkOperationResult {
 }
 
 interface ScheduleTasksProps {
-  clearSelection: () => void;
   selectTasks: (taskIds: string[]) => void;
   setModalOpen: (open: boolean) => void;
   setTaskErrors: (taskErrors: TaskError[]) => void;
@@ -29,7 +28,6 @@ interface ScheduleTasksProps {
 }
 
 export const ScheduleTasks: React.FC<ScheduleTasksProps> = ({
-  clearSelection,
   selectTasks,
   setModalOpen,
   setTaskErrors,
@@ -63,7 +61,7 @@ export const ScheduleTasks: React.FC<ScheduleTasksProps> = ({
         </div>,
       );
     } else {
-      clearSelection();
+      selectTasks([]);
     }
   };
 

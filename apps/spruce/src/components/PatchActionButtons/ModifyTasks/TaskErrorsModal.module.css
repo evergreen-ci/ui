@@ -1,7 +1,5 @@
 .taskLink {
-  display: inline-block;
-  max-width: 500px;
-  
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

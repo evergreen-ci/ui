@@ -62,7 +62,6 @@ interface RenderOptions {
 }
 
 const renderScheduleTasks = ({ mocks = [], taskSelection }: RenderOptions) => {
-  const clearSelection = vi.fn();
   const selectTasks = vi.fn();
   const setModalOpen = vi.fn();
   const setTaskErrors = vi.fn();
@@ -73,7 +72,6 @@ const renderScheduleTasks = ({ mocks = [], taskSelection }: RenderOptions) => {
         <MenuPopover>
           <Menu aria-label="Modify tasks">
             <ScheduleTasks
-              clearSelection={clearSelection}
               selectTasks={selectTasks}
               setModalOpen={setModalOpen}
               setTaskErrors={setTaskErrors}
@@ -86,13 +84,13 @@ const renderScheduleTasks = ({ mocks = [], taskSelection }: RenderOptions) => {
     </MockedProvider>,
   );
   render(<Component />);
-  return { clearSelection, dispatchToast, selectTasks, setTaskErrors };
+  return { dispatchToast, selectTasks, setTaskErrors };
 };
 
 describe("scheduleTasks", () => {
   it("does nothing when there is no selection", async () => {
     const user = userEvent.setup();
-    const { clearSelection, dispatchToast } = renderScheduleTasks({
+    const { dispatchToast, selectTasks } = renderScheduleTasks({
       taskSelection: null,
     });
 
@@ -102,7 +100,7 @@ describe("scheduleTasks", () => {
     expect(dispatchToast.success).not.toHaveBeenCalled();
     expect(dispatchToast.warning).not.toHaveBeenCalled();
     expect(dispatchToast.error).not.toHaveBeenCalled();
-    expect(clearSelection).not.toHaveBeenCalled();
+    expect(selectTasks).not.toHaveBeenCalled();
   });
 
   describe("when tasks are selected individually", () => {
@@ -113,7 +111,7 @@ describe("scheduleTasks", () => {
 
     it("schedules the selected tasks and clears the selection", async () => {
       const user = userEvent.setup();
-      const { clearSelection, dispatchToast } = renderScheduleTasks({
+      const { dispatchToast, selectTasks } = renderScheduleTasks({
         mocks: [
           scheduleTasksByIdsMock(["task-1", "task-2"], {
             modifiedTasks: [makeTask("task-1"), makeTask("task-2")],
@@ -132,7 +130,7 @@ describe("scheduleTasks", () => {
         expect(dispatchToast.success).toHaveBeenCalledWith("Scheduled 2 tasks");
       });
       expect(dispatchToast.warning).not.toHaveBeenCalled();
-      expect(clearSelection).toHaveBeenCalledTimes(1);
+      expect(selectTasks).toHaveBeenCalledExactlyOnceWith([]);
     });
 
     it("warns about tasks that could not be scheduled and reselects them", async () => {
@@ -202,7 +200,7 @@ describe("scheduleTasks", () => {
     };
     it("schedules by filter, excluding deselected tasks, and clears the selection", async () => {
       const user = userEvent.setup();
-      const { clearSelection, dispatchToast } = renderScheduleTasks({
+      const { dispatchToast, selectTasks } = renderScheduleTasks({
         mocks: [
           scheduleTasksByFilterMock(
             {
@@ -229,7 +227,7 @@ describe("scheduleTasks", () => {
       await waitFor(() => {
         expect(dispatchToast.success).toHaveBeenCalledWith("Scheduled 2 tasks");
       });
-      expect(clearSelection).toHaveBeenCalledTimes(1);
+      expect(selectTasks).toHaveBeenCalledExactlyOnceWith([]);
     });
   });
 });

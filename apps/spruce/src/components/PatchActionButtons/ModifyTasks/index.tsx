@@ -12,7 +12,7 @@ interface ModifyTasksProps {
 }
 
 export const ModifyTasks: React.FC<ModifyTasksProps> = ({ versionId }) => {
-  const { clearSelection, selectTasks, selectedCount, taskSelection } =
+  const { selectTasks, selectedCount, taskSelection } =
     useTaskSelectionContext();
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -31,7 +31,6 @@ export const ModifyTasks: React.FC<ModifyTasksProps> = ({ versionId }) => {
         <MenuPopover>
           <Menu aria-label="Modify tasks">
             <ScheduleTasks
-              clearSelection={clearSelection}
               selectTasks={selectTasks}
               setModalOpen={setModalOpen}
               setTaskErrors={setTaskErrors}

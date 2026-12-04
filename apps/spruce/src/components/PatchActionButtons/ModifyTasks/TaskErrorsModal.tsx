@@ -1,9 +1,9 @@
 import { Link } from "@via-ds/components/typography";
 import pluralize from "pluralize";
 import {
-  BaseTable,
-  LGColumnDef,
-  useLeafyGreenTable,
+  ViaBaseTable,
+  ViaColumnDef,
+  useTable,
 } from "@evg-ui/lib/components/Table";
 import { DisplayModal } from "components/DisplayModal";
 import { getTaskRoute } from "constants/routes";
@@ -21,7 +21,7 @@ export const TaskErrorsModal: React.FC<TaskErrorsModalProps> = ({
   setOpen,
   taskErrors,
 }) => {
-  const table = useLeafyGreenTable<TaskError>({
+  const table = useTable<TaskError>({
     columns,
     data: taskErrors,
     enableColumnFilters: false,
@@ -35,12 +35,12 @@ export const TaskErrorsModal: React.FC<TaskErrorsModalProps> = ({
       size="large"
       title={`${taskErrors.length} ${pluralize("task", taskErrors.length)} could not be modified`}
     >
-      <BaseTable shouldAlternateRowColor table={table} />
+      <ViaBaseTable shouldAlternateRowColor shouldTruncate table={table} />
     </DisplayModal>
   );
 };
 
-const columns: LGColumnDef<TaskError>[] = [
+const columns: ViaColumnDef<TaskError>[] = [
   {
     accessorKey: "taskId",
     header: "Task ID",
@@ -56,6 +56,5 @@ const columns: LGColumnDef<TaskError>[] = [
   {
     accessorKey: "reason",
     header: "Reason",
-    size: 600,
   },
 ];
