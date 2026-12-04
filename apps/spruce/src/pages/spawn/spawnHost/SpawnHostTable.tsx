@@ -1,15 +1,8 @@
-import { useEffect, useState } from "react";
 import styled from "@emotion/styled";
 import { Badge } from "@leafygreen-ui/badge";
-import { useAppLayout } from "@via-ds/components/app-layout";
-import {
-  TABLE_DETAILS_PANEL_KEY,
-  type TableDetailsRenderProps,
-  TableSlot,
-  useTableDetails,
-} from "@via-ds/components/table";
+import { TableSlot } from "@via-ds/components/table";
 import { ToggleButton } from "@via-ds/components/toggle-button";
-import Note from "@via-ds/icons/Note";
+import InfoWithCircle from "@via-ds/icons/InfoWithCircle";
 import { formatDistanceToNow } from "date-fns";
 import { WordBreak } from "@evg-ui/lib/components/styles";
 import {
@@ -20,7 +13,8 @@ import {
 import { size } from "@evg-ui/lib/constants/tokens";
 import { useQueryParam } from "@evg-ui/lib/hooks";
 import HostStatusBadge from "components/HostStatusBadge";
-import { DetailsPanel, DoesNotExpire } from "components/Spawn";
+import { DoesNotExpire } from "components/Spawn";
+import { useTableDetailsPanel } from "components/TableDetailsPanel";
 import { HostStatus } from "types/host";
 import { MyHost, QueryParams } from "types/spawn";
 import SpawnHostCard from "./SpawnHostCard";
@@ -32,18 +26,6 @@ interface SpawnHostTableProps {
 
 export const SpawnHostTable: React.FC<SpawnHostTableProps> = ({ hosts }) => {
   const [selectedHost] = useQueryParam(QueryParams.Host, "");
-  const { setSelectedBottomPanelKey } = useAppLayout();
-
-  const [initialOpenRowIds] = useState(() =>
-    hosts.some(({ id }) => id === selectedHost) ? [selectedHost] : [],
-  );
-
-  useEffect(() => {
-    if (initialOpenRowIds.length) {
-      setSelectedBottomPanelKey(TABLE_DETAILS_PANEL_KEY);
-    }
-  }, [initialOpenRowIds, setSelectedBottomPanelKey]);
-
   const table = useTable<MyHost>({
     columns,
     data: hosts,
@@ -55,13 +37,14 @@ export const SpawnHostTable: React.FC<SpawnHostTableProps> = ({ hosts }) => {
       sortDescFirst: false,
     },
     getRowId: ({ id }) => id,
+    allowsMultipleOpenRows: false,
   });
 
-  useTableDetails(table, {
+  useTableDetailsPanel(table, {
     id: "spawn-hosts",
-    defaultOpenRowIds: initialOpenRowIds,
-    getRowLabel: ({ original }) => getHostName(original),
-    render: renderHostDetails,
+    getTitle: ({ id }) => id,
+    renderContent: renderHostCard,
+    initialOpenRowId: selectedHost,
   });
 
   return (
@@ -73,16 +56,9 @@ export const SpawnHostTable: React.FC<SpawnHostTableProps> = ({ hosts }) => {
   );
 };
 
-const renderHostDetails = (details: TableDetailsRenderProps<MyHost>) => (
-  <DetailsPanel
-    {...details}
-    getName={getHostName}
-    noun="host"
-    renderRow={(host) => <SpawnHostCard host={host} />}
-  />
-);
-
 const getHostName = ({ displayName, id }: MyHost) => displayName || id;
+
+const renderHostCard = (host: MyHost) => <SpawnHostCard host={host} />;
 
 const columns: ViaColumnDef<MyHost>[] = [
   {
@@ -139,7 +115,7 @@ const columns: ViaColumnDef<MyHost>[] = [
     header: "Details",
     cell: () => (
       <ToggleButton slot={TableSlot.PanelToggle}>
-        <Note slot="icon" />
+        <InfoWithCircle slot="icon" />
       </ToggleButton>
     ),
   },

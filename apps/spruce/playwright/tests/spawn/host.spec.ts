@@ -106,7 +106,7 @@ test.describe("Spawn Host page", () => {
     await expect(page.getByTestId("spawn-host-card")).toHaveCount(0);
   });
 
-  test("Closing the details panel should close every open host", async ({
+  test("Closing the details panel should close the open host", async ({
     page,
   }) => {
     const detailsButton = page
@@ -132,54 +132,29 @@ test.describe("Spawn Host page", () => {
       .filter({ hasText: "i-092593689871a50dc" })
       .getByRole("button", { name: "View details" })
       .click();
-    await page.getByText("Event Log").click();
+    await page.getByRole("link", { name: "View event log" }).click();
     await expect(page).toHaveURL("/host/i-092593689871a50dc");
   });
 
-  test("Switching the details panel to tabs should show one host at a time", async ({
+  test("Opening another host's details should replace the open host", async ({
     page,
   }) => {
     const table = page.getByTestId("spawn-host-table");
-    await table
-      .getByRole("button", { name: "View details for i-092593689871a50dc" })
-      .click();
-    await table
-      .getByRole("button", { name: "View details for i-04ade558e1e26b0ad" })
-      .click();
-    await expect(page.getByTestId("spawn-host-card")).toHaveCount(2);
-
-    await page.getByRole("button", { name: "Tabs layout" }).click();
+    const firstButton = table.getByRole("button", {
+      name: "View details for i-092593689871a50dc",
+    });
+    await firstButton.click();
     const card = page.getByTestId("spawn-host-card");
     await expect(card).toHaveCount(1);
-    await expect(card).toContainText("i-092593689871a50dc");
 
-    await page.getByRole("tab", { name: "i-04ade558e1e26b0ad" }).click();
-    await expect(card).toHaveCount(1);
-    await expect(card).toContainText("i-04ade558e1e26b0ad");
-  });
-
-  test("Switching the details panel to an accordion should expand one host at a time", async ({
-    page,
-  }) => {
-    const table = page.getByTestId("spawn-host-table");
-    await table
-      .getByRole("button", { name: "View details for i-092593689871a50dc" })
-      .click();
     await table
       .getByRole("button", { name: "View details for i-04ade558e1e26b0ad" })
       .click();
-
-    await page.getByRole("button", { name: "Accordion layout" }).click();
-    const visibleCards = page.getByTestId("spawn-host-card").filter({
-      visible: true,
-    });
-    await expect(visibleCards).toHaveCount(0);
-
-    await page
-      .getByRole("button", { name: "i-04ade558e1e26b0ad", exact: true })
-      .click();
-    await expect(visibleCards).toHaveCount(1);
-    await expect(visibleCards).toContainText("i-04ade558e1e26b0ad");
+    await expect(card).toHaveCount(1);
+    await expect(
+      page.getByRole("link", { name: "View event log" }),
+    ).toHaveAttribute("href", "/host/i-04ade558e1e26b0ad");
+    await expect(firstButton).toHaveAttribute("aria-pressed", "false");
   });
 
   test.describe("Spawn host card sorting", () => {
