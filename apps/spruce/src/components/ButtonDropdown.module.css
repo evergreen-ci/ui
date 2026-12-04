@@ -1,3 +1,9 @@
+/* Via has no 28px button, which is what the adjacent LeafyGreen Small buttons
+   are. Remove with the rest of this override when those move to Via. */
+.trigger {
+  --via-size-control-height-md: 28px;
+}
+
 .menu {
   max-inline-size: 240px;
 }
