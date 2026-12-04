@@ -6,6 +6,7 @@ import {
   stubGetClientRects,
   userEvent,
   waitFor,
+  within,
 } from "@evg-ui/lib/test_utils";
 import { ApolloMock } from "@evg-ui/lib/test_utils/types";
 import {
@@ -51,7 +52,7 @@ describe("addIssueModal", () => {
       checkModalVisibility();
     });
 
-    expect(screen.queryByTestId("issue-url")).toHaveValue("");
+    expect(getInput("issue-url")).toHaveValue("");
     expect(
       screen.getByRole("button", {
         name: "Add issue",
@@ -74,9 +75,9 @@ describe("addIssueModal", () => {
       checkModalVisibility();
     });
 
-    expect(screen.getByTestId("issue-url")).toHaveValue("");
+    expect(getInput("issue-url")).toHaveValue("");
     await user.type(
-      screen.getByTestId("issue-url"),
+      getInput("issue-url"),
       "https://jira.mongodb.org/browse/EVG-123",
     );
     expect(
@@ -101,9 +102,9 @@ describe("addIssueModal", () => {
       checkModalVisibility();
     });
 
-    expect(screen.getByTestId("issue-url")).toHaveValue("");
+    expect(getInput("issue-url")).toHaveValue("");
     await user.type(
-      screen.getByTestId("issue-url"),
+      getInput("issue-url"),
       "https://jira.mongodb.org/browse/EVG-123",
     );
 
@@ -111,15 +112,15 @@ describe("addIssueModal", () => {
       name: "Add issue",
     });
 
-    await user.type(screen.getByTestId("confidence-level"), "not a number");
+    await user.type(getInput("confidence-level"), "not a number");
     expect(confirmButton).toHaveAttribute("aria-disabled", "true");
 
-    await user.clear(screen.getByTestId("confidence-level"));
-    await user.type(screen.getByTestId("confidence-level"), "110");
+    await user.clear(getInput("confidence-level"));
+    await user.type(getInput("confidence-level"), "110");
     expect(confirmButton).toHaveAttribute("aria-disabled", "true");
 
-    await user.clear(screen.getByTestId("confidence-level"));
-    await user.type(screen.getByTestId("confidence-level"), "80");
+    await user.clear(getInput("confidence-level"));
+    await user.type(getInput("confidence-level"), "80");
     expect(confirmButton).not.toHaveAttribute("aria-disabled", "true");
   }, 15000);
 
@@ -140,10 +141,10 @@ describe("addIssueModal", () => {
     });
 
     await user.type(
-      screen.getByTestId("issue-url"),
+      getInput("issue-url"),
       "https://jira.mongodb.org/browse/EVG-123",
     );
-    await user.type(screen.getByTestId("confidence-level"), "12");
+    await user.type(getInput("confidence-level"), "12");
 
     const confirmButton = screen.getByRole("button", {
       name: "Add issue",
@@ -157,10 +158,13 @@ describe("addIssueModal", () => {
   }, 15000);
 });
 
+const getInput = (testId: string) =>
+  within(screen.getByTestId(testId)).getByRole("textbox");
+
 const checkModalVisibility = () => {
   expect(screen.getByTestId("add-issue-modal")).toBeVisible();
-  expect(screen.getByTestId("issue-url")).toBeVisible();
-  expect(screen.getByTestId("confidence-level")).toBeVisible();
+  expect(getInput("issue-url")).toBeVisible();
+  expect(getInput("confidence-level")).toBeVisible();
 };
 
 const addAnnotationMock: ApolloMock<

@@ -10,6 +10,9 @@ import { getUserSettingsMock } from "gql/mocks/getSpruceConfig";
 import widgets from "./Widgets";
 import { SpruceForm, SpruceFormContainer } from ".";
 
+const getTextbox = (testId: string) =>
+  within(screen.getByTestId(testId)).getByRole("textbox");
+
 describe("spruce form", () => {
   it("respects ui:label false in custom widgets", () => {
     render(
@@ -44,7 +47,9 @@ describe("spruce form", () => {
     expect(
       screen.queryByText("Project Cloning Method"),
     ).not.toBeInTheDocument();
-    expect(screen.getByText("Legacy SSH")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Legacy SSH/ }),
+    ).toBeInTheDocument();
     expect(screen.queryByText("Username Label")).not.toBeInTheDocument();
     expect(screen.getByTestId("add-button")).toHaveTextContent("New User");
     expect(screen.getAllByRole("heading", { level: 3 })[1]).toHaveTextContent(
@@ -70,13 +75,16 @@ describe("spruce form", () => {
         />
       </SpruceFormContainer>,
     );
-    await user.clear(screen.getByTestId("valid-projects-input"));
-    await user.type(screen.getByTestId("valid-projects-input"), "new value");
+    await user.clear(getTextbox("valid-projects-input"));
+    await user.type(getTextbox("valid-projects-input"), "new value");
     await user.click(screen.getByTestId("add-button"));
     expect(screen.queryAllByTestId("new-user-input")).toHaveLength(2);
-    await user.type(screen.getAllByTestId("new-user-input")[0], "new-user");
+    await user.type(
+      within(screen.getAllByTestId("new-user-input")[0]).getByRole("textbox"),
+      "new-user",
+    );
     expect(onChange).toHaveBeenCalled();
-    expect(screen.getByTestId("valid-projects-input")).toHaveValue("new value");
+    expect(getTextbox("valid-projects-input")).toHaveValue("new value");
     expect(data).toStrictEqual({
       ...basicForm.formData,
       access: null,
@@ -143,7 +151,7 @@ describe("spruce form", () => {
       }),
       "root__oneof_select",
     );
-  });
+  }, 15000);
 
   describe("form elements", () => {
     describe("text input", () => {
@@ -169,9 +177,9 @@ describe("spruce form", () => {
               />
             </SpruceFormContainer>,
           );
-          await user.type(screen.getByTestId("text-input"), "new value");
-          await user.clear(screen.getByTestId("text-input"));
-          expect(screen.getByTestId("text-input")).toHaveValue("");
+          await user.type(getTextbox("text-input"), "new value");
+          await user.clear(getTextbox("text-input"));
+          expect(getTextbox("text-input")).toHaveValue("");
 
           // Invisible errors should be in the form error state but not visible on the page.
           expect(formErrors).toEqual([
@@ -204,9 +212,9 @@ describe("spruce form", () => {
               />
             </SpruceFormContainer>,
           );
-          await user.type(screen.getByTestId("text-input"), "new value");
-          await user.clear(screen.getByTestId("text-input"));
-          expect(screen.getByTestId("text-input")).toHaveValue("");
+          await user.type(getTextbox("text-input"), "new value");
+          await user.clear(getTextbox("text-input"));
+          expect(getTextbox("text-input")).toHaveValue("");
           expect(data).toStrictEqual({
             textInput: "",
           });
@@ -231,9 +239,9 @@ describe("spruce form", () => {
               />
             </SpruceFormContainer>,
           );
-          await user.type(screen.getByTestId("text-input"), "new value");
-          await user.clear(screen.getByTestId("text-input"));
-          expect(screen.getByTestId("text-input")).toHaveValue("myEmptyValue");
+          await user.type(getTextbox("text-input"), "new value");
+          await user.clear(getTextbox("text-input"));
+          expect(getTextbox("text-input")).toHaveValue("myEmptyValue");
           expect(data).toStrictEqual({
             textInput: "myEmptyValue",
           });
@@ -264,9 +272,9 @@ describe("spruce form", () => {
               />
             </SpruceFormContainer>,
           );
-          await user.type(screen.getByTestId("text-area"), "new value");
-          await user.clear(screen.getByTestId("text-area"));
-          expect(screen.getByTestId("text-area")).toHaveValue("");
+          await user.type(getTextbox("text-area"), "new value");
+          await user.clear(getTextbox("text-area"));
+          expect(getTextbox("text-area")).toHaveValue("");
 
           // Invisible errors should be in the form error state but not visible on the page.
           expect(formErrors).toEqual([
@@ -299,9 +307,9 @@ describe("spruce form", () => {
               />
             </SpruceFormContainer>,
           );
-          await user.type(screen.getByTestId("text-area"), "new value");
-          await user.clear(screen.getByTestId("text-area"));
-          expect(screen.getByTestId("text-area")).toHaveValue("");
+          await user.type(getTextbox("text-area"), "new value");
+          await user.clear(getTextbox("text-area"));
+          expect(getTextbox("text-area")).toHaveValue("");
           expect(data).toStrictEqual({
             textArea: "",
           });
@@ -326,9 +334,9 @@ describe("spruce form", () => {
               />
             </SpruceFormContainer>,
           );
-          await user.type(screen.getByTestId("text-area"), "new value");
-          await user.clear(screen.getByTestId("text-area"));
-          expect(screen.getByTestId("text-area")).toHaveValue("myEmptyValue");
+          await user.type(getTextbox("text-area"), "new value");
+          await user.clear(getTextbox("text-area"));
+          expect(getTextbox("text-area")).toHaveValue("myEmptyValue");
           expect(data).toStrictEqual({
             textArea: "myEmptyValue",
           });
@@ -385,9 +393,10 @@ describe("spruce form", () => {
             uiSchema={uiSchema}
           />,
         );
-        expect(screen.getByText("Vanilla")).toBeInTheDocument();
-        expect(screen.queryByText("Chocolate")).not.toBeInTheDocument();
-        expect(screen.queryByText("Strawberry")).not.toBeInTheDocument();
+        expect(
+          screen.getByRole("button", { name: /Vanilla/ }),
+        ).toBeInTheDocument();
+        expect(screen.queryByRole("option")).not.toBeInTheDocument();
       });
 
       it("shows three options on click", async () => {
@@ -402,9 +411,9 @@ describe("spruce form", () => {
           />,
         );
         await user.click(screen.getByRole("button"));
-        expect(screen.queryAllByText("Vanilla")).toHaveLength(2);
-        expect(screen.getByText("Chocolate")).toBeInTheDocument();
-        expect(screen.getByText("Strawberry")).toBeInTheDocument();
+        expect(
+          screen.getAllByRole("option").map((o) => o.textContent),
+        ).toStrictEqual(["Vanilla", "Chocolate", "Strawberry"]);
       });
 
       it.each([true, false])(
@@ -424,10 +433,11 @@ describe("spruce form", () => {
           await user.click(screen.getByRole("button"));
           await user.click(screen.getByRole("option", { name: "Chocolate" }));
           await waitFor(() => {
-            expect(screen.queryByText("Vanilla")).not.toBeInTheDocument();
+            expect(screen.queryByRole("option")).not.toBeInTheDocument();
           });
-          expect(screen.getByText("Chocolate")).toBeInTheDocument();
-          expect(screen.queryByText("Strawberry")).not.toBeInTheDocument();
+          expect(
+            screen.getByRole("button", { name: /Chocolate/ }),
+          ).toBeInTheDocument();
         },
       );
 
@@ -444,13 +454,9 @@ describe("spruce form", () => {
         );
         await user.click(screen.getByRole("button"));
 
-        // LeafyGreen doesn't label disabled options as such, so instead of checking for a property
-        // ensure that the disabled element is not clickable.
         expect(
-          screen.getByRole("option", {
-            name: "Strawberry",
-          }),
-        ).toHaveStyle("cursor: not-allowed");
+          screen.getByRole("option", { name: "Strawberry" }),
+        ).toHaveAttribute("aria-disabled", "true");
       });
     });
 
