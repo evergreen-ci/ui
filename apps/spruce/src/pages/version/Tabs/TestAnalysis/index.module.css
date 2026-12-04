@@ -1,0 +1,20 @@
+.container {
+  margin-inline: var(--via-space-100) var(--via-space-1600);
+}
+
+.title {
+  margin-bottom: var(--via-space-200);
+}
+
+.loading {
+  display: grid;
+  gap: var(--via-space-300);
+}
+
+.loading > :nth-child(3n + 2) {
+  width: 75%;
+}
+
+.loading > :nth-child(3n + 3) {
+  width: 50%;
+}
