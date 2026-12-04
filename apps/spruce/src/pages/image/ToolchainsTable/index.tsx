@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useQuery } from "@apollo/client/react";
 import {
-  BaseTable,
   ColumnFiltersState,
-  LGColumnDef,
   PaginationState,
+  ViaBaseTable,
+  ViaColumnDef,
   onChangeHandler,
-  useLeafyGreenTable,
+  useTable,
 } from "@evg-ui/lib/components/Table";
 import { DEFAULT_PAGE_SIZE } from "@evg-ui/lib/constants/pagination";
 import { useErrorToast } from "@evg-ui/lib/hooks";
@@ -36,6 +36,7 @@ export const ToolchainsTable: React.FC<ToolchainsTableProps> = ({
     data: imageData,
     error,
     loading,
+    previousData,
   } = useQuery<ImageToolchainsQuery, ImageToolchainsQueryVariables>(
     IMAGE_TOOLCHAINS,
     {
@@ -55,11 +56,12 @@ export const ToolchainsTable: React.FC<ToolchainsTableProps> = ({
 
   const toolchains = imageData?.image?.toolchains?.data ?? [];
 
+  const { toolchains: toolchainCounts } =
+    (imageData ?? previousData)?.image ?? {};
   const numTotalItems =
-    imageData?.image?.toolchains?.filteredCount ??
-    imageData?.image?.toolchains?.totalCount;
+    toolchainCounts?.filteredCount ?? toolchainCounts?.totalCount;
 
-  const table = useLeafyGreenTable<Toolchain>({
+  const table = useTable<Toolchain>({
     columns,
     data: toolchains,
     defaultColumn: {
@@ -90,8 +92,9 @@ export const ToolchainsTable: React.FC<ToolchainsTableProps> = ({
   });
 
   return (
-    <BaseTable
-      data-testid-row="toolchains-table-row"
+    <ViaBaseTable
+      data-loading={loading}
+      data-testid="toolchains-table"
       loading={loading}
       loadingRows={pagination.pageSize}
       numTotalItems={numTotalItems}
@@ -102,7 +105,7 @@ export const ToolchainsTable: React.FC<ToolchainsTableProps> = ({
   );
 };
 
-const columns: LGColumnDef<Toolchain>[] = [
+const columns: ViaColumnDef<Toolchain>[] = [
   {
     header: "Name",
     accessorKey: "name",
