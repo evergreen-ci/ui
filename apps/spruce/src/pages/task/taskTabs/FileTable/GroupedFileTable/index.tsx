@@ -3,14 +3,10 @@ import styled from "@emotion/styled";
 import { Button, Size as ButtonSize } from "@leafygreen-ui/button";
 import { Align, Justify, Tooltip } from "@leafygreen-ui/tooltip";
 import { Subtitle } from "@leafygreen-ui/typography";
-import {
-  TableSlot,
-  UseTableDetailsOptions,
-  useTableDetails,
-} from "@via-ds/components/table";
+import { TableSlot } from "@via-ds/components/table";
 import { ToggleButton } from "@via-ds/components/toggle-button";
 import { Size } from "@via-ds/components/types";
-import Note from "@via-ds/icons/Note";
+import InfoWithCircle from "@via-ds/icons/InfoWithCircle";
 import { StyledLink } from "@evg-ui/lib/components/styles";
 import {
   ViaBaseTable,
@@ -19,6 +15,7 @@ import {
 } from "@evg-ui/lib/components/Table";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { useTaskAnalytics } from "analytics";
+import { useTableDetailsPanel } from "components/TableDetailsPanel";
 import {
   AssociatedLinks,
   processFilesWithAssociatedLinks,
@@ -104,7 +101,7 @@ const getColumns = (
                 size={Size.Small}
                 slot={TableSlot.PanelToggle}
               >
-                <Note slot="icon" />
+                <InfoWithCircle slot="icon" />
               </ToggleButton>
             ),
         } satisfies ViaColumnDef<FileTableRow>,
@@ -112,25 +109,23 @@ const getColumns = (
     : []),
 ];
 
-const getTableDetailsOptions = (
+const getAssociatedLinksRenderer = (
   taskAnalytics: ReturnType<typeof useTaskAnalytics>,
-  taskName?: string,
-): UseTableDetailsOptions<FileTableRow> => ({
-  id: `task-files-${taskName}`,
-  getRowLabel: (row) => row.original.name,
-  render: (details) => (
-    <AssociatedLinks
-      {...details}
-      onLinkPress={(fileName, linkName) =>
-        taskAnalytics.sendEvent({
-          name: "Clicked task file associated link",
-          "file.name": fileName,
-          "link.name": linkName,
-        })
-      }
-    />
-  ),
-});
+) =>
+  function renderAssociatedLinks(file: FileTableRow) {
+    return (
+      <AssociatedLinks
+        file={file}
+        onLinkPress={(linkName) =>
+          taskAnalytics.sendEvent({
+            name: "Clicked task file associated link",
+            "file.name": file.name,
+            "link.name": linkName,
+          })
+        }
+      />
+    );
+  };
 
 interface GroupedFileTableProps {
   files: GroupedFilesFile[];
@@ -164,9 +159,14 @@ const GroupedFileTable: React.FC<GroupedFileTableProps> = ({
       enableColumnFilter: false,
     },
     getRowId: ({ link, name }) => `${name}-${link}`,
+    allowsMultipleOpenRows: false,
   });
 
-  useTableDetails(table, getTableDetailsOptions(taskAnalytics, taskName));
+  useTableDetailsPanel(table, {
+    id: `task-files-${taskName}`,
+    getTitle: ({ name }) => name,
+    renderContent: getAssociatedLinksRenderer(taskAnalytics),
+  });
 
   return (
     <Container>

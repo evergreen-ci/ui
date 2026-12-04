@@ -51,17 +51,18 @@ test.describe("files table", () => {
       name: "View details for sample file",
     });
     await toggle.click();
-    const panel = page.getByTestId("associated-links-container");
-    await expect(panel).toBeVisible();
-    await expect(panel.getByText("sample file")).toBeVisible();
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    const links = page.getByTestId("associated-links-container");
+    await expect(links).toBeVisible();
     await expect(
-      panel.getByTestId("associated-link").getByText("Documentation"),
+      links.getByTestId("associated-link").getByText("Documentation"),
     ).toBeVisible();
     await expect(
-      panel.getByTestId("associated-link").getByText("Test Results"),
+      links.getByTestId("associated-link").getByText("Test Results"),
     ).toBeVisible();
 
-    await toggle.click();
-    await expect(panel).toBeHidden();
+    await page.getByRole("button", { name: "Close details" }).click();
+    await expect(links).toBeHidden();
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
   });
 });

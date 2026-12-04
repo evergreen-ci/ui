@@ -1,3 +1,5 @@
+import { AppLayoutProvider } from "@via-ds/components/app-layout";
+import { TableDetailsProvider } from "@via-ds/components/table";
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
 import GroupedFileTable from ".";
 
@@ -43,6 +45,15 @@ const maliciousFiles = [
 
 export default {
   component: GroupedFileTable,
+  decorators: [
+    (Story: () => React.JSX.Element) => (
+      <AppLayoutProvider>
+        <TableDetailsProvider placement="bottom">
+          <Story />
+        </TableDetailsProvider>
+      </AppLayoutProvider>
+    ),
+  ],
 } satisfies CustomMeta<typeof GroupedFileTable>;
 
 export const DefaultTable: CustomStoryObj<typeof GroupedFileTable> = {
