@@ -1,6 +1,16 @@
 import { useState } from "react";
-import { Menu, MenuItem } from "@leafygreen-ui/menu";
-import { Link, To } from "react-router-dom";
+import { Button, ButtonVariant } from "@via-ds/components/button";
+import {
+  Menu,
+  MenuItem,
+  MenuPopover,
+  MenuRoot,
+  MenuSection,
+  MenuSeparator,
+} from "@via-ds/components/menu";
+import { Header } from "@via-ds/components/structure";
+import { Text } from "@via-ds/components/typography";
+import { To, createPath } from "react-router-dom";
 import { Icon } from "@evg-ui/lib/components/Icon";
 import styles from "./index.module.css";
 
@@ -10,50 +20,51 @@ const NavDropdownMenuIcon: React.FC<{ open: boolean }> = ({ open }) => (
 
 export interface MenuItemType {
   "data-testid"?: string;
+  description?: string;
   text: string | React.ReactNode;
   href?: string;
   to?: To;
   onClick?: () => void;
 }
 
-interface NavDropdownItemType extends MenuItemType {
-  closeMenu: () => void;
+export interface MenuGroupType {
+  text: string;
+  menuItems: MenuItemType[];
 }
 
-const NavDropdownItem: React.FC<NavDropdownItemType> = ({
-  closeMenu,
-  "data-testid": itemDataTestId,
-  href,
-  text,
-  to,
-}) => {
-  const isInternalLink = to !== undefined;
+const getItemHref = ({ href, to }: MenuItemType) => {
+  if (to === undefined) {
+    return href;
+  }
+  return typeof to === "string" ? to : createPath(to);
+};
 
-  return isInternalLink ? (
+const renderMenuItem = (menuItem: MenuItemType) => {
+  const id = menuItem["data-testid"] ?? `dropdown_${menuItem.text}`;
+  return (
     <MenuItem
-      as={Link}
-      data-testid={itemDataTestId}
-      onClick={closeMenu}
-      to={to}
+      key={id}
+      data-testid={menuItem["data-testid"]}
+      href={getItemHref(menuItem)}
+      id={id}
+      onAction={menuItem.onClick}
+      textValue={typeof menuItem.text === "string" ? menuItem.text : undefined}
     >
-      {text}
-    </MenuItem>
-  ) : (
-    <MenuItem
-      as="a"
-      data-testid={itemDataTestId}
-      // @ts-expect-error: FIXME. This comment was added by an automated script.
-      href={href}
-      onClick={closeMenu}
-    >
-      {text}
+      {menuItem.description ? (
+        <>
+          <Text slot="label">{menuItem.text}</Text>
+          <Text slot="description">{menuItem.description}</Text>
+        </>
+      ) : (
+        menuItem.text
+      )}
     </MenuItem>
   );
 };
 
 interface NavDropdownProps {
   dataTestId?: string;
-  menuItems: MenuItemType[];
+  menuItems: (MenuItemType | MenuGroupType)[];
   title: string;
 }
 
@@ -65,27 +76,35 @@ export const NavDropdown: React.FC<NavDropdownProps> = ({
   const [openMenu, setOpenMenu] = useState(false);
 
   return (
-    <Menu
-      justify="start"
-      open={openMenu}
-      setOpen={setOpenMenu}
-      trigger={
-        <span className={styles.navDropdownTitle} data-testid={dataTestId}>
-          {title}
-          <NavDropdownMenuIcon open={openMenu} />
-        </span>
-      }
-    >
-      {menuItems.map((menuItem) => (
-        <NavDropdownItem
-          key={`dropdown_${menuItem.text}`}
-          closeMenu={() => {
-            menuItem.onClick?.(); // call if exists
-            setOpenMenu(false);
-          }}
-          {...menuItem}
-        />
-      ))}
-    </Menu>
+    <MenuRoot isOpen={openMenu} onOpenChange={setOpenMenu}>
+      <Button
+        className={styles.navDropdownTitle}
+        data-testid={dataTestId}
+        variant={ButtonVariant.Tertiary}
+      >
+        {title}
+        <NavDropdownMenuIcon open={openMenu} />
+      </Button>
+      <MenuPopover>
+        <Menu aria-label={title}>
+          {menuItems.flatMap((menuItem) =>
+            "menuItems" in menuItem
+              ? [
+                  <MenuSeparator key={`separator_${menuItem.text}`} />,
+                  <MenuSection
+                    key={`section_${menuItem.text}`}
+                    id={`section_${menuItem.text}`}
+                  >
+                    <Header>
+                      <Text slot="heading">{menuItem.text}</Text>
+                    </Header>
+                    {menuItem.menuItems.map(renderMenuItem)}
+                  </MenuSection>,
+                ]
+              : [renderMenuItem(menuItem)],
+          )}
+        </Menu>
+      </MenuPopover>
+    </MenuRoot>
   );
 };

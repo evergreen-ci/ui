@@ -2,6 +2,7 @@ import {
   renderWithRouterMatch as render,
   screen,
   userEvent,
+  waitFor,
 } from "@evg-ui/lib/test_utils";
 import { NavDropdown } from ".";
 
@@ -43,6 +44,21 @@ describe("navDropdown", () => {
       "href",
       "/item2",
     );
+    expect(screen.getByTestId("item-1")).toHaveAttribute("href", "/item1");
+  });
+  it("closes the menu after an item is selected", async () => {
+    const user = userEvent.setup();
+    render(
+      <NavDropdown
+        menuItems={[{ text: "Log out", onClick: vi.fn() }]}
+        title="Dropdown"
+      />,
+    );
+    await user.click(screen.getByText("Dropdown"));
+    await user.click(screen.getByText("Log out"));
+    await waitFor(() => {
+      expect(screen.queryByText("Log out")).not.toBeInTheDocument();
+    });
   });
   it("clicking on a link triggers a callback", async () => {
     const user = userEvent.setup();
@@ -64,5 +80,34 @@ describe("navDropdown", () => {
     expect(screen.getByText("Item 1")).toBeInTheDocument();
     await user.click(screen.getByText("Item 1"));
     expect(mockCallback).toHaveBeenCalledWith();
+  });
+  it("renders groups with a heading and item descriptions", async () => {
+    const user = userEvent.setup();
+    render(
+      <NavDropdown
+        menuItems={[
+          { text: "Top", to: "/top" },
+          {
+            text: "Project Pages",
+            menuItems: [
+              {
+                "data-testid": "grouped-item",
+                description: "Recent commits",
+                text: "Commit History",
+                to: "/commits",
+              },
+            ],
+          },
+        ]}
+        title="Dropdown"
+      />,
+    );
+    await user.click(screen.getByText("Dropdown"));
+    expect(screen.getByText("Project Pages")).toBeInTheDocument();
+    expect(screen.getByText("Recent commits")).toBeInTheDocument();
+    expect(screen.getByTestId("grouped-item")).toHaveAttribute(
+      "href",
+      "/commits",
+    );
   });
 });
