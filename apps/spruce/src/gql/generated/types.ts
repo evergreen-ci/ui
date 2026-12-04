@@ -2032,6 +2032,8 @@ export type Mutation = {
   unquarantineTest: TestResult;
   unquarantineVariant: VariantQuarantineStatus;
   unscheduleTask: Task;
+  unscheduleTasksByFilter: BulkTaskOperationResult;
+  unscheduleTasksByIds: BulkTaskOperationResult;
   unscheduleVersionTasks?: Maybe<Scalars["String"]["output"]>;
   updateBetaFeatures?: Maybe<UpdateBetaFeaturesPayload>;
   updateHostStatus: Scalars["Int"]["output"];
@@ -2319,6 +2321,17 @@ export type MutationUnquarantineVariantArgs = {
 
 export type MutationUnscheduleTaskArgs = {
   taskId: Scalars["String"]["input"];
+};
+
+export type MutationUnscheduleTasksByFilterArgs = {
+  abort: Scalars["Boolean"]["input"];
+  filter: TaskFilterOptions;
+  versionId: Scalars["String"]["input"];
+};
+
+export type MutationUnscheduleTasksByIdsArgs = {
+  abort: Scalars["Boolean"]["input"];
+  taskIds: Array<Scalars["String"]["input"]>;
 };
 
 export type MutationUnscheduleVersionTasksArgs = {
@@ -2623,6 +2636,7 @@ export type PatchTriggerAlias = {
   childProjectIdentifier: Scalars["String"]["output"];
   downstreamRevision?: Maybe<Scalars["String"]["output"]>;
   parentAsModule?: Maybe<Scalars["String"]["output"]>;
+  requiredLabels?: Maybe<Array<Scalars["String"]["output"]>>;
   status?: Maybe<Scalars["String"]["output"]>;
   taskSpecifiers?: Maybe<Array<TaskSpecifier>>;
   variantsTasks: Array<VariantTask>;
@@ -2633,6 +2647,7 @@ export type PatchTriggerAliasInput = {
   childProjectIdentifier: Scalars["String"]["input"];
   downstreamRevision?: InputMaybe<Scalars["String"]["input"]>;
   parentAsModule?: InputMaybe<Scalars["String"]["input"]>;
+  requiredLabels?: InputMaybe<Array<Scalars["String"]["input"]>>;
   status?: InputMaybe<Scalars["String"]["input"]>;
   taskSpecifiers: Array<TaskSpecifierInput>;
 };
