@@ -1,9 +1,10 @@
-import { Combobox, ComboboxOption } from "@leafygreen-ui/combobox";
+import { Combobox, ComboboxItem } from "@via-ds/components/combobox";
 import { taskStatusToCopy } from "@evg-ui/lib/constants/task";
 import { useQueryParam } from "@evg-ui/lib/hooks";
 import { SortedTaskStatus } from "@evg-ui/lib/types/task";
 import { useWaterfallAnalytics } from "analytics";
 import { WaterfallFilterOptions } from "../types";
+import { summarizeSelection } from "../utils";
 
 export const StatusFilter = () => {
   const { sendEvent } = useWaterfallAnalytics();
@@ -12,28 +13,37 @@ export const StatusFilter = () => {
     [],
   );
 
-  const handleChange = (value: string[]) => {
+  const handleChange = (keys: React.Key[]) => {
+    const value = keys.map(String);
     setStatuses(value);
     sendEvent({ name: "Filtered by task status", statuses: value });
   };
 
+  // Via keeps the input placeholder while focused or open, so mirror the
+  // selection summary there too or "All" shows next to an active filter.
+  const summarize = () => summarizeSelection(statuses, taskStatusToCopy);
+
   return (
-    <Combobox
+    <Combobox<object, "multiple">
       data-testid="status-filter"
-      initialValue={statuses}
+      formatSelectionCount={summarize}
       label="Task Status"
-      multiselect
+      menuTriggerAriaLabel="Task Status"
       onChange={handleChange}
-      overflow="scroll-x"
-      placeholder="All"
+      placeholder={statuses.length ? summarize() : "All"}
+      selectionMode="multiple"
+      showChips={false}
+      value={statuses}
     >
       {SortedTaskStatus.map((ts) => (
-        <ComboboxOption
+        <ComboboxItem
           key={`${ts}-option`}
           data-testid={`${ts}-option`}
-          displayName={taskStatusToCopy[ts]}
-          value={ts}
-        />
+          id={ts}
+          textValue={taskStatusToCopy[ts]}
+        >
+          {taskStatusToCopy[ts]}
+        </ComboboxItem>
       ))}
     </Combobox>
   );

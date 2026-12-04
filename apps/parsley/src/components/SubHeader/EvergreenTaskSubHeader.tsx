@@ -3,7 +3,7 @@ import { Badge, Variant } from "@leafygreen-ui/badge";
 import { InlineCode } from "@leafygreen-ui/typography";
 import TaskStatusBadge from "@evg-ui/lib/components/Badge/TaskStatusBadge";
 import TestStatusBadge from "@evg-ui/lib/components/Badge/TestStatusBadge";
-import Icon from "@evg-ui/lib/components/Icon";
+import { Icon } from "@evg-ui/lib/components/Icon";
 import { StyledLink } from "@evg-ui/lib/components/styles";
 import { usePageTitle } from "@evg-ui/lib/hooks/usePageTitle";
 import { TaskStatus } from "@evg-ui/lib/types/task";

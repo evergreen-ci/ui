@@ -18,7 +18,7 @@ ui/
 │   └── parsley/          # Log viewer (port 5173)
 ├── packages/
 │   ├── lib/              # Shared components, hooks, utilities
-│   ├── eslint-config/    # Shared ESLint configuration
+│   ├── lint-config/      # Shared Oxlint and ESLint configuration
 │   ├── deploy-utils/     # Deployment CLI utilities
 │   ├── vite-utils/       # Shared Vite configuration
 │   ├── storybook-addon/  # Custom Storybook addon
@@ -54,8 +54,9 @@ pnpm clean                # Remove all node_modules
 pnpm codegen              # Generate GraphQL types (all workspaces)
 pnpm test                 # Run unit tests (all workspaces)
 pnpm check-types          # TypeScript type check (all workspaces)
-pnpm eslint:strict        # Strict linting (all workspaces)
-pnpm eslint:fix           # Auto-fix lint errors
+pnpm lint                 # Lint (all workspaces)
+pnpm lint:fix             # Auto-fix lint errors
+pnpm format               # Format with Oxfmt
 pnpm storybook            # Run combined Storybook
 ```
 
@@ -269,7 +270,8 @@ Commits may fail due to lint or TypeScript errors. To fix:
 
 **Lint errors:**
 ```bash
-pnpm eslint:fix           # Auto-fix what can be fixed
+pnpm lint:fix             # Auto-fix what can be fixed
+pnpm format               # Fix formatting
 ```
 Then manually fix any remaining errors shown in the output.
 

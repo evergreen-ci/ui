@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Button } from "@leafygreen-ui/button";
 import { TextInput } from "@leafygreen-ui/text-input";
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
-
 import { toSentenceCase } from "@evg-ui/lib/utils/string";
 import { FilterChipType } from "./FilterChip";
 import styles from "./FilterChips.stories.module.css";

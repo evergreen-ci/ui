@@ -23,7 +23,6 @@ export const PROJECT_GENERAL_SETTINGS = gql`
     stepbackDisabled
     stepbackPushTriggers
     versionControlEnabled
-    virtualTasksEnabled
     waterfallDisabled
   }
 `;
@@ -48,7 +47,6 @@ export const REPO_GENERAL_SETTINGS = gql`
     stepbackDisabled
     stepbackPushTriggers
     versionControlEnabled
-    virtualTasksEnabled
     waterfallDisabled
   }
 `;

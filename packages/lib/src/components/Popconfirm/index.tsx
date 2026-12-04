@@ -4,7 +4,8 @@ import {
   Button,
   Popover,
   PopoverContext,
-  PopoverFrameWithArrow,
+  PopoverFrame,
+  PopoverFrameVariant,
   PopoverRoot,
   PopoverRootProps,
   Side,
@@ -127,13 +128,12 @@ const Popconfirm: React.FC<PopconfirmProps> = ({
         />
       )}
       <Popover>
-        <PopoverFrameWithArrow className={cx(styles.frame, className)}>
-          <div
-            className={styles.contentWrapper}
-            data-testid={dataTestId}
-            onClick={(e) => e.stopPropagation()}
-            role="presentation"
-          >
+        <PopoverFrame
+          className={cx(styles.frame, className)}
+          hasArrow
+          variant={PopoverFrameVariant.Inverse}
+        >
+          <div className={styles.contentWrapper} data-testid={dataTestId}>
             {children}
             <PopconfirmActions
               confirmDisabled={confirmDisabled}
@@ -141,7 +141,7 @@ const Popconfirm: React.FC<PopconfirmProps> = ({
               onConfirm={onConfirm}
             />
           </div>
-        </PopoverFrameWithArrow>
+        </PopoverFrame>
       </Popover>
     </PopoverRoot>
   );

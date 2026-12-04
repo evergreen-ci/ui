@@ -5,7 +5,6 @@ import { palette } from "@leafygreen-ui/palette";
 import { SplitButton } from "@leafygreen-ui/split-button";
 import { Tooltip } from "@leafygreen-ui/tooltip";
 import Copy from "@via-ds/icons/Copy";
-import { transitionDuration } from "@evg-ui/lib/constants/tokens";
 import { useQueryParam } from "@evg-ui/lib/hooks";
 import { leaveBreadcrumb } from "@evg-ui/lib/utils/errorReporting";
 import {
@@ -114,8 +113,8 @@ const Button: React.FC<{ bookmarks: number[] }> = ({ bookmarks }) => {
 
           & > div > svg {
             transition:
-              color ${transitionDuration.default}ms ease-in-out,
-              background-image ${transitionDuration.default}ms ease-in-out;
+              color var(--via-duration-default) ease-in-out,
+              background-image var(--via-duration-default) ease-in-out;
 
             ${copied && copiedStyling}
           }

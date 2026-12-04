@@ -44,13 +44,13 @@ export const useUnscheduleVersionTasks = (
   return { loading, unschedule };
 };
 
-interface props {
+interface Props {
   onConfirm: (abort: boolean) => void;
   open: boolean;
   refEl: React.RefObject<HTMLElement | null>;
   setOpen: (open: boolean) => void;
 }
-export const UnscheduleTasksPopconfirm: React.FC<props> = ({
+export const UnscheduleTasksPopconfirm: React.FC<Props> = ({
   onConfirm,
   open,
   refEl,

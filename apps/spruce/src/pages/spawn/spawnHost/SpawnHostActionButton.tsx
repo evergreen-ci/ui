@@ -4,7 +4,7 @@ import { Button, Size } from "@leafygreen-ui/button";
 import { Checkbox, Disclaimer } from "@via-ds/components";
 import Refresh from "@via-ds/icons/Refresh";
 import Trash from "@via-ds/icons/Trash";
-import Icon from "@evg-ui/lib/components/Icon";
+import { Icon } from "@evg-ui/lib/components/Icon";
 import Popconfirm from "@evg-ui/lib/components/Popconfirm";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useErrorToast } from "@evg-ui/lib/hooks";

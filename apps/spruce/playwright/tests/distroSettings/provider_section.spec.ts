@@ -210,9 +210,12 @@ test.describe("provider section", () => {
       ).toBeVisible();
 
       await page
-        .getByTestId("expandable-card-title")
-        .filter({ hasText: "us-west-1" })
-        .locator("..")
+        .getByTestId("expandable-card")
+        .filter({
+          has: page
+            .getByTestId("expandable-card-title")
+            .filter({ hasText: "us-west-1" }),
+        })
         .getByTestId("delete-item-button")
         .first()
         .click();

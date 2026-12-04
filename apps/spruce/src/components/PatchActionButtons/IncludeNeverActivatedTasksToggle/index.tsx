@@ -43,6 +43,7 @@ export const IncludeNeverActivatedTasksToggle: React.FC<
         <Text slot="heading">Settings</Text>
       </Header>
       <MenuItem
+        className={styles.item}
         data-testid="include-never-activated-tasks"
         onAction={handleAction}
         shouldCloseOnSelect={false}

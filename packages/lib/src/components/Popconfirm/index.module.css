@@ -3,6 +3,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--via-space-200);
+  padding-inline: var(--via-space-050);
 
   overflow-wrap: break-word;
   word-wrap: break-word;

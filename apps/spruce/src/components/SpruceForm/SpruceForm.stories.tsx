@@ -2,7 +2,6 @@ import { useState } from "react";
 import { action } from "storybook/actions";
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
 import widgets from "components/SpruceForm/Widgets";
-
 import { SpruceForm, SpruceFormContainer } from ".";
 
 export default {
@@ -49,6 +48,17 @@ export const Example4: CustomStoryObj<typeof SpruceForm> = {
       schema={example4Def.schema}
       title="UI Options"
       uiSchema={example4Def.uiSchema}
+    />
+  ),
+};
+
+export const ExpandableCards: CustomStoryObj<typeof SpruceForm> = {
+  render: () => (
+    <BaseForm
+      data={expandableCardDef.formData}
+      schema={expandableCardDef.schema}
+      title="Subscriptions"
+      uiSchema={expandableCardDef.uiSchema}
     />
   ),
 };
@@ -273,6 +283,38 @@ const dateTimeSchema = {
   uiSchema: {
     nextRunTime: {
       "ui:widget": "date-time",
+    },
+  },
+};
+
+const expandableCardDef = {
+  formData: {
+    subscriptions: [
+      { event: "Any version finishes", target: "evergreen@mongodb.com" },
+      { event: "Any task fails", target: "#evergreen-alerts" },
+    ],
+  },
+  schema: {
+    type: "object" as const,
+    properties: {
+      subscriptions: {
+        type: "array" as const,
+        title: "Subscriptions",
+        items: {
+          type: "object" as const,
+          properties: {
+            event: { type: "string" as const, title: "Event" },
+            target: { type: "string" as const, title: "Target" },
+          },
+        },
+      },
+    },
+  },
+  uiSchema: {
+    subscriptions: {
+      "ui:addButtonText": "Add Subscription",
+      "ui:useExpandableCard": true,
+      items: { "ui:label": false, "ui:title": "Subscription" },
     },
   },
 };
