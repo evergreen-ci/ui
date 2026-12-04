@@ -17,10 +17,8 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <div className={styles.header}>
-      <H4 data-testid="event-log-timestamp" elementType="h3">
-        {getDateCopy(timestamp)}
-      </H4>
-      <Disclaimer data-testid="event-log-ami">
+      <H4 elementType="h3">{getDateCopy(timestamp)}</H4>
+      <Disclaimer>
         AMI changed from {amiBefore} to {amiAfter}
       </Disclaimer>
     </div>

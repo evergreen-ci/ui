@@ -57,7 +57,7 @@ describe("image event log page", async () => {
     });
 
     // Expect correct timestamps on the page.
-    const timestampElements = screen.queryAllByTestId("event-log-timestamp");
+    const timestampElements = screen.queryAllByRole("heading", { level: 3 });
     expect(timestampElements).toHaveLength(5);
     const expectedTimestamps = [
       "Aug 7, 2024, 9:57:00 PM UTC",
@@ -82,7 +82,7 @@ describe("image event log page", async () => {
     });
 
     // Expect correct AMI text on the page.
-    const amiElements = screen.queryAllByTestId("event-log-ami");
+    const amiElements = screen.queryAllByText(/^AMI changed from/);
     expect(amiElements).toHaveLength(5);
     const expectedAmiTexts = [
       "AMI changed from ami-03e245926032896f9 to ami-03bfb241d1718c8a2",
