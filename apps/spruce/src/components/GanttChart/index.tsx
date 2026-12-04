@@ -1,6 +1,6 @@
 import { palette } from "@leafygreen-ui/palette";
 import { ListSkeleton } from "@leafygreen-ui/skeleton-loader";
-import Chart from "react-google-charts";
+import { Chart } from "react-google-charts";
 import styles from "./index.module.css";
 import { GanttChartData } from "./types";
 

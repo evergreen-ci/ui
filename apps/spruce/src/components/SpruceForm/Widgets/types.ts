@@ -13,6 +13,7 @@ export interface SpruceWidgetProps extends WidgetProps {
     "data-testid-banner": string;
     description: string;
     descriptionNode: React.ReactElement;
+    elementWrapperClassName: string;
     elementWrapperCSS: SerializedStyles;
     emptyValue: string | null;
     errors: string[];

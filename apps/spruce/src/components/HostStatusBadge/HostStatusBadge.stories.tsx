@@ -1,5 +1,4 @@
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
-
 import { HostStatus } from "types/host";
 import styles from "./HostStatusBadge.stories.module.css";
 import HostStatusBadge from ".";

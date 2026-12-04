@@ -1,12 +1,10 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
-  BaseTable,
-  LeafyGreenTable,
-  RowSorting,
   SortingState,
   TablePlaceholder,
+  ViaBaseTable,
   onChangeHandler,
-  useLeafyGreenTable,
+  useTable,
 } from "@evg-ui/lib/components/Table";
 import { useQueryParam } from "@evg-ui/lib/hooks";
 import { getLocalStorageBoolean } from "@evg-ui/lib/utils/localStorage";
@@ -22,8 +20,6 @@ import {
 } from "gql/generated/types";
 import { useTableSort } from "hooks";
 import { parseSortString } from "utils/queryString";
-
-const { getDefaultOptions: getDefaultSorting } = RowSorting;
 
 interface Props {
   execution: number;
@@ -73,31 +69,32 @@ const ExecutionTasksTable: React.FC<Props> = ({
       }),
   });
 
-  const table: LeafyGreenTable<TaskTableInfo> =
-    useLeafyGreenTable<TaskTableInfo>({
-      columns,
-      data: executionTasksFull ?? [],
-      defaultColumn: {
-        enableColumnFilter: false,
-        enableMultiSort: true,
-      },
-      initialState: {
-        columnVisibility: { reviewed: taskReviewEnabled },
-        sorting: initialSorting,
-      },
-      isMultiSortEvent: () => true, // Override default requirement for shift-click to multisort.
-      maxMultiSortColCount: 2,
-      onSortingChange: onChangeHandler<SortingState>(
-        // @ts-expect-error: FIXME. This comment was added by an automated script.
-        (s) => getDefaultSorting(table).onSortingChange(s),
-        tableSortHandler,
-      ),
-    });
+  const [sorting, setSorting] = useState<SortingState>(initialSorting);
+
+  const table = useTable<TaskTableInfo>({
+    columns,
+    data: executionTasksFull ?? [],
+    defaultColumn: {
+      enableColumnFilter: false,
+      enableMultiSort: true,
+    },
+    initialState: {
+      columnVisibility: { reviewed: taskReviewEnabled },
+    },
+    isMultiSortEvent: () => true, // Override default requirement for shift-click to multisort.
+    maxMultiSortColCount: 2,
+    state: {
+      sorting,
+    },
+    onSortingChange: onChangeHandler<SortingState>(
+      setSorting,
+      tableSortHandler,
+    ),
+  });
 
   return (
-    <BaseTable
+    <ViaBaseTable
       data-testid="execution-tasks-table"
-      data-testid-row="execution-tasks-table-row"
       emptyComponent={<TablePlaceholder message="No execution tasks found." />}
       shouldAlternateRowColor
       table={table}

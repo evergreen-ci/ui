@@ -8,18 +8,16 @@
   },
   "scripts": {
     "check-types": "tsc -p tsconfig.node.json",
-    "eslint:fix": "pnpm eslint:strict --fix",
-    "eslint:staged": "STRICT=1 eslint",
-    "eslint:strict": "STRICT=1 eslint --max-warnings=0 ."
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix"
   },
   "dependencies": {
     "vite": "8.3.3"
   },
   "devDependencies": {
-    "@evg-ui/eslint-config": "workspace:*",
+    "@evg-ui/lint-config": "workspace:*",
     "@evg-ui/lint-staged": "workspace:*",
     "@types/node": "^22.19.15",
-    "eslint": "^9.39.1",
     "typescript": "npm:@typescript/typescript6@~6.0.2",
     "typescript-7": "npm:typescript@~7.0.2"
   }
