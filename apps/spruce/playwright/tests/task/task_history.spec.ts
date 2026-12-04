@@ -1,4 +1,4 @@
-import { palette } from "@leafygreen-ui/palette";
+import tokens from "@via-ds/tokens";
 import { SEEN_TASK_HISTORY_ONBOARDING_TUTORIAL } from "constants/cookies";
 import { expect, test } from "../../fixtures";
 import {
@@ -7,15 +7,7 @@ import {
   validateToast,
 } from "../../helpers";
 
-const { green, gray, blue } = palette;
-
-// Helper function to convert hex to RGB
-const hexToRGB = (hex: string) => {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return `rgb(${r}, ${g}, ${b})`;
-};
+const { blue, green, neutral } = tokens.color;
 
 test.describe("task history", () => {
   const spruceTaskHistoryLink =
@@ -96,8 +88,8 @@ test.describe("task history", () => {
   });
 
   test.describe("restarting tasks", () => {
-    const successColor = hexToRGB(green.dark1);
-    const willRunColor = hexToRGB(gray.dark1);
+    const successColor = green["500"].$value;
+    const willRunColor = neutral["500"].$value;
 
     test("restarting the task that is currently being viewed should reflect changes on UI and update the URL", async ({
       page,
@@ -147,7 +139,7 @@ test.describe("task history", () => {
   });
 
   test.describe("scheduling tasks", () => {
-    const willRunColor = hexToRGB(gray.dark1);
+    const willRunColor = neutral["500"].$value;
 
     test("scheduling a task in a group of 1 inactive task", async ({
       page,
@@ -762,7 +754,7 @@ test.describe("task history", () => {
   });
 
   test.describe("hover and click interactions", () => {
-    const selectedColor = hexToRGB(blue.base);
+    const selectedColor = blue["400"].$value;
 
     test("hovering on commit cards highlight the corresponding task box", async ({
       page,
