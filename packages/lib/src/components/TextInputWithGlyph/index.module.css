@@ -3,29 +3,35 @@
   min-inline-size: 0;
 }
 
-.field:has(.persistentPlaceholder) div:has(> input) {
+.leading {
+  display: inline-flex;
+  align-items: center;
+}
+
+.withPlaceholder div:has(> input) {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-rows: minmax(0, 1fr);
   column-gap: 0;
 }
 
-.field:has(.persistentPlaceholder) span:has(> [slot="leading"]) {
+.withPlaceholder span:has(> .leading) {
   grid-area: 1 / 1;
   margin-inline-end: var(--via-space-100);
 }
 
-.field:has(.persistentPlaceholder) input,
+.withPlaceholder input,
 .persistentPlaceholder {
   grid-area: 1 / 2;
   min-inline-size: 0;
 }
 
-.field:has(.persistentPlaceholder) div:has(> input) > button {
+.withPlaceholder div:has(> input) > button {
   grid-area: 1 / 3;
   margin-inline-start: var(--via-space-100);
 }
 
-.field span:has(> .persistentPlaceholder) {
+.withPlaceholder span:has(> .persistentPlaceholder) {
   display: contents;
 }
 

@@ -14,9 +14,6 @@ import { useLogContext } from "context/LogContext";
 import { logContextWrapper } from "context/LogContext/test_utils";
 import Search from ".";
 
-const getSearchInput = () =>
-  screen.getByRole("textbox", { name: "Search logs" });
-
 /**
  * `renderSearch` renders the Search component while exposing some stateful hooks to interact with it.
  * @param route - the initial route to render the component at
@@ -35,10 +32,12 @@ const renderSearch = (route?: string) => {
       LogRenderingTypes.Default,
     );
   });
-  expect(getSearchInput()).not.toBeDisabled();
+  const searchInput = screen.getByRole("textbox", { name: "Search logs" });
+  expect(searchInput).not.toBeDisabled();
 
   return {
     hook,
+    searchInput,
     utils,
   };
 };
@@ -48,14 +47,13 @@ describe("Search", () => {
     stubGetClientRects();
   });
   it("renders", () => {
-    renderSearch();
-    expect(getSearchInput()).toBeInTheDocument();
+    const { searchInput } = renderSearch();
+    expect(searchInput).toBeInTheDocument();
   });
   it("applying a search should update the search state", async () => {
     const user = userEvent.setup();
-    const { hook } = renderSearch();
-    expect(getSearchInput()).not.toBeDisabled();
-    await user.type(getSearchInput(), "test");
+    const { hook, searchInput } = renderSearch();
+    await user.type(searchInput, "test");
     await waitFor(() => {
       expect(hook.current.searchState.hasSearch).toBe(true);
     });
@@ -63,72 +61,72 @@ describe("Search", () => {
   });
   it("adding a filter should update the url", async () => {
     const user = userEvent.setup();
-    const { utils } = renderSearch();
+    const { searchInput, utils } = renderSearch();
     expect(utils.router.state.location.search).toBe("");
-    await user.type(getSearchInput(), "test");
-    await user.type(getSearchInput(), "{Meta>}{enter}");
+    await user.type(searchInput, "test");
+    await user.type(searchInput, "{Meta>}{enter}");
     expect(utils.router.state.location.search).toBe(
       `?${QueryParams.Filters}=100test`,
     );
   });
   it("adding a highlight should update the url", async () => {
     const user = userEvent.setup();
-    const { utils } = renderSearch();
+    const { searchInput, utils } = renderSearch();
     expect(utils.router.state.location.search).toBe("");
     await user.click(screen.getByText("Filter"));
     await user.click(screen.getByText("Highlight"));
-    await user.type(getSearchInput(), "test");
-    await user.type(getSearchInput(), "{Meta>}{enter}");
+    await user.type(searchInput, "test");
+    await user.type(searchInput, "{Meta>}{enter}");
     expect(utils.router.state.location.search).toBe(
       `?${[QueryParams.Highlights]}=test`,
     );
   });
   it("adding a filter when highlight filters is enabled should apply both", async () => {
     const user = userEvent.setup();
-    const { hook, utils } = renderSearch();
+    const { hook, searchInput, utils } = renderSearch();
     act(() => {
       hook.current.preferences.setHighlightFilters(true);
     });
     expect(utils.router.state.location.search).toBe("");
     await user.click(screen.getByText("Filter"));
-    await user.type(getSearchInput(), "test");
-    await user.type(getSearchInput(), "{Meta>}{enter}");
+    await user.type(searchInput, "test");
+    await user.type(searchInput, "{Meta>}{enter}");
     expect(utils.router.state.location.search).toBe(
       `?${QueryParams.Filters}=100test&${QueryParams.Highlights}=test`,
     );
   });
   it("should not effect any other query params", async () => {
     const user = userEvent.setup();
-    const { hook, utils } = renderSearch("/?search=test");
+    const { hook, searchInput, utils } = renderSearch("/?search=test");
     act(() => {
       hook.current.preferences.setHighlightFilters(true);
     });
     expect(utils.router.state.location.search).toBe("?search=test");
     await user.click(screen.getByText("Filter"));
-    await user.type(getSearchInput(), "test");
-    await user.type(getSearchInput(), "{Meta>}{enter}");
+    await user.type(searchInput, "test");
+    await user.type(searchInput, "{Meta>}{enter}");
     expect(utils.router.state.location.search).toBe(
       `?${QueryParams.Filters}=100test&${QueryParams.Highlights}=test&search=test`,
     );
   });
   it("should persist search history", async () => {
     const user = userEvent.setup();
-    renderSearch();
-    await user.type(getSearchInput(), "test");
-    await user.type(getSearchInput(), "{Meta>}{enter}");
-    await user.type(getSearchInput(), "test2");
-    await user.type(getSearchInput(), "{Meta>}{enter}");
+    const { searchInput } = renderSearch();
+    await user.type(searchInput, "test");
+    await user.type(searchInput, "{Meta>}{enter}");
+    await user.type(searchInput, "test2");
+    await user.type(searchInput, "{Meta>}{enter}");
     await user.click(screen.getByTestId("search-suggestion-button"));
     expect(screen.getByText("test2")).toBeInTheDocument();
     expect(screen.getByText("test")).toBeInTheDocument();
   });
   it("selecting a search suggestion should update the search state", async () => {
     const user = userEvent.setup();
-    const { hook } = renderSearch();
-    await user.type(getSearchInput(), "first_search");
-    await user.type(getSearchInput(), "{Meta>}{enter}");
-    await user.type(getSearchInput(), "second_search");
-    await user.type(getSearchInput(), "{Meta>}{enter}");
+    const { hook, searchInput } = renderSearch();
+    await user.type(searchInput, "first_search");
+    await user.type(searchInput, "{Meta>}{enter}");
+    await user.type(searchInput, "second_search");
+    await user.type(searchInput, "{Meta>}{enter}");
     await user.click(screen.getByTestId("search-suggestion-button"));
     expect(screen.getByText("first_search")).toBeInTheDocument();
     await user.click(screen.getByText("first_search"));

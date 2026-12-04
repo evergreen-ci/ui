@@ -17,8 +17,20 @@ export const TextInputWithGlyph = forwardRef<
   const { className, leading, persistentPlaceholder, trailing, ...rest } =
     props;
   return (
-    <TextField ref={ref} className={cx(styles.field, className)} {...rest}>
-      {leading && <span slot="leading">{leading}</span>}
+    <TextField
+      ref={ref}
+      className={cx(
+        styles.field,
+        persistentPlaceholder ? styles.withPlaceholder : undefined,
+        className,
+      )}
+      {...rest}
+    >
+      {leading && (
+        <span className={styles.leading} slot="leading">
+          {leading}
+        </span>
+      )}
       {persistentPlaceholder && (
         <span aria-hidden="true" className={styles.persistentPlaceholder}>
           {persistentPlaceholder}

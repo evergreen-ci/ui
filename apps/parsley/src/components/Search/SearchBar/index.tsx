@@ -2,6 +2,11 @@ import { KeyboardEvent, useId, useMemo, useRef, useState } from "react";
 import { Option, Select } from "@leafygreen-ui/select";
 import { InlineKeyCode } from "@leafygreen-ui/typography";
 import { Button } from "@via-ds/components/button";
+import {
+  Tooltip,
+  TooltipRoot,
+  TooltipTrigger,
+} from "@via-ds/components/tooltip";
 import Plus from "@via-ds/icons/Plus";
 import Warning from "@via-ds/icons/Warning";
 import { TextInputWithGlyph } from "@evg-ui/lib/components/TextInputWithGlyph";
@@ -224,7 +229,14 @@ const SearchBar: React.FC<SearchBarProps> = ({
           <>
             {!isValid && (
               <>
-                <Warning aria-hidden="true" className={styles.warning} />
+                <TooltipRoot align="center">
+                  <TooltipTrigger>
+                    <span className={styles.warning}>
+                      <Warning aria-hidden="true" />
+                    </span>
+                  </TooltipTrigger>
+                  <Tooltip>{validatorMessage}</Tooltip>
+                </TooltipRoot>
                 <span hidden id={errorId}>
                   {validatorMessage}
                 </span>

@@ -36,5 +36,6 @@
 }
 
 .warning {
+  display: inline-flex;
   color: var(--via-color-icon-error);
 }
