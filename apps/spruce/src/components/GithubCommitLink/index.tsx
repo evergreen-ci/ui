@@ -1,5 +1,4 @@
-import { palette } from "@leafygreen-ui/palette";
-import { Link } from "@leafygreen-ui/typography";
+import { Link } from "@via-ds/components/typography";
 import { Icon } from "@evg-ui/lib/components/Icon";
 import { RevisionLink } from "components/RevisionLink";
 import {
@@ -27,16 +26,16 @@ export const GithubCommitLink: React.FC<GithubCommitLinkProps> = ({
 }) => (
   <Link
     data-testid={dataTestId}
-    hideExternalIcon
     href={
       prNumber
         ? getGithubPRUrl(owner, repo, prNumber, revision)
         : getGithubCommitUrl(owner, repo, revision)
     }
-    onClick={onClick}
+    linkStyle="internal"
+    onPress={onClick}
   >
     <span className={styles.icon}>
-      <Icon fill={palette.black} glyph="GitHub" />
+      <Icon fill="var(--via-color-neutral-900)" glyph="GitHub" />
     </span>
     {owner}/{repo}@<wbr />
     <RevisionLink revision={revision} />
