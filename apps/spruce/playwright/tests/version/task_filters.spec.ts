@@ -18,7 +18,9 @@ test.describe("Tasks filters", () => {
   }) => {
     await page.goto(pathURLWithFilters);
     await waitForTaskTable(page);
-    await expect(page.getByTestId("tasks-table-row").first()).toBeVisible();
+    await expect(
+      page.getByTestId("tasks-table").getByTestId("via-table-row").first(),
+    ).toBeVisible();
 
     await page.getByTestId("clear-all-filters").click();
     await expect(page).toHaveURL(`${defaultPath}`);

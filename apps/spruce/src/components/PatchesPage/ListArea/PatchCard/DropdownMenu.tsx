@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ButtonDropdown } from "components/ButtonDropdown";
+import { ButtonDropdown } from "components/LegacyButtonDropdown";
 import { LinkToReconfigurePage } from "components/LinkToReconfigurePage";
 import {
   RestartPatch,

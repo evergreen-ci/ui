@@ -1,8 +1,9 @@
-import { palette } from "@leafygreen-ui/palette";
 import { render, screen } from "@evg-ui/lib/test_utils";
 import { TaskDurationDifference } from "./TaskDurationDifference";
 
-const { gray, green, red } = palette;
+const gray = "var(--via-color-neutral-500)";
+const green = "var(--via-color-green-600)";
+const red = "var(--via-color-red-600)";
 const baseTask = {
   id: "base_task",
   displayStatus: "success",
@@ -19,24 +20,24 @@ const props: React.ComponentProps<typeof TaskDurationDifference> = {
 
 describe("TaskDurationDifference", () => {
   it.each([
-    { current: 120000, base: 100000, label: "+20s", color: red.dark2 },
-    { current: 80000, base: 100000, label: "−20s", color: green.dark2 },
-    { current: 100000, base: 100000, label: "0s", color: gray.dark1 },
-    { current: 109000, base: 100000, label: "+9s", color: gray.dark1 },
-    { current: 91000, base: 100000, label: "−9s", color: gray.dark1 },
-    { current: 110000, base: 100000, label: "+10s", color: gray.dark1 },
-    { current: 90000, base: 100000, label: "−10s", color: gray.dark1 },
-    { current: 110001, base: 100000, label: "+10s", color: red.dark2 },
-    { current: 89999, base: 100000, label: "−10s", color: green.dark2 },
-    { current: 15000, base: 10000, label: "+5s", color: gray.dark1 },
-    { current: 5000, base: 10000, label: "−5s", color: gray.dark1 },
-    { current: 15001, base: 10000, label: "+5s", color: red.dark2 },
-    { current: 4999, base: 10000, label: "−5s", color: green.dark2 },
-    { current: 2000, base: 1000, label: "+1s", color: gray.dark1 },
-    { current: 0, base: 0, label: "0s", color: gray.dark1 },
-    { current: 1000, base: 0, label: "+1s", color: gray.dark1 },
-    { current: 6000, base: 0, label: "+6s", color: red.dark2 },
-    { current: 0, base: 6000, label: "−6s", color: green.dark2 },
+    { current: 120000, base: 100000, label: "+20s", color: red },
+    { current: 80000, base: 100000, label: "−20s", color: green },
+    { current: 100000, base: 100000, label: "0s", color: gray },
+    { current: 109000, base: 100000, label: "+9s", color: gray },
+    { current: 91000, base: 100000, label: "−9s", color: gray },
+    { current: 110000, base: 100000, label: "+10s", color: gray },
+    { current: 90000, base: 100000, label: "−10s", color: gray },
+    { current: 110001, base: 100000, label: "+10s", color: red },
+    { current: 89999, base: 100000, label: "−10s", color: green },
+    { current: 15000, base: 10000, label: "+5s", color: gray },
+    { current: 5000, base: 10000, label: "−5s", color: gray },
+    { current: 15001, base: 10000, label: "+5s", color: red },
+    { current: 4999, base: 10000, label: "−5s", color: green },
+    { current: 2000, base: 1000, label: "+1s", color: gray },
+    { current: 0, base: 0, label: "0s", color: gray },
+    { current: 1000, base: 0, label: "+1s", color: gray },
+    { current: 6000, base: 0, label: "+6s", color: red },
+    { current: 0, base: 6000, label: "−6s", color: green },
   ])(
     "renders $label with the appropriate color for $current ms against $base ms",
     ({ base, color, current, label }) => {

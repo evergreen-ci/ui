@@ -4,7 +4,7 @@ export const addFilter = async (page: Page, filter: string) => {
   await expect(page.getByTestId("searchbar-select")).toBeEnabled();
   await page.getByTestId("searchbar-select").click();
   await page.getByTestId("filter-option").click();
-  const searchbarInput = page.getByTestId("searchbar-input");
+  const searchbarInput = page.getByRole("textbox", { name: "Search logs" });
   await expect(searchbarInput).toBeEnabled();
   await searchbarInput.focus();
   await searchbarInput.fill(filter);
@@ -15,7 +15,7 @@ export const addHighlight = async (page: Page, highlight: string) => {
   await expect(page.getByTestId("searchbar-select")).toBeEnabled();
   await page.getByTestId("searchbar-select").click();
   await page.getByTestId("highlight-option").click();
-  const searchbarInput = page.getByTestId("searchbar-input");
+  const searchbarInput = page.getByRole("textbox", { name: "Search logs" });
   await expect(searchbarInput).toBeEnabled();
   await searchbarInput.focus();
   await searchbarInput.fill(highlight);
@@ -26,7 +26,7 @@ export const addBookmark = async (page: Page, search: string) => {
   await expect(page.getByTestId("searchbar-select")).toBeEnabled();
   await page.getByTestId("searchbar-select").click();
   await page.getByTestId("bookmark-option").click();
-  const searchbarInput = page.getByTestId("searchbar-input");
+  const searchbarInput = page.getByRole("textbox", { name: "Search logs" });
   await expect(searchbarInput).toBeEnabled();
   await searchbarInput.focus();
   await searchbarInput.fill(search);
@@ -34,7 +34,7 @@ export const addBookmark = async (page: Page, search: string) => {
 };
 
 export const addSearch = async (page: Page, search: string) => {
-  const searchbarInput = page.getByTestId("searchbar-input");
+  const searchbarInput = page.getByRole("textbox", { name: "Search logs" });
   await expect(searchbarInput).toBeEnabled();
   await searchbarInput.focus();
   await searchbarInput.fill(search);
