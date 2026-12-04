@@ -34,6 +34,7 @@ export const PackagesTable: React.FC<PackagesTableProps> = ({ imageId }) => {
     data: packagesData,
     error,
     loading,
+    previousData,
   } = useQuery<ImagePackagesQuery, ImagePackagesQueryVariables>(
     IMAGE_PACKAGES,
     {
@@ -52,9 +53,9 @@ export const PackagesTable: React.FC<PackagesTableProps> = ({ imageId }) => {
 
   const packages = packagesData?.image?.packages.data ?? [];
 
-  const numPackages =
-    packagesData?.image?.packages.filteredCount ??
-    packagesData?.image?.packages.totalCount;
+  const { packages: packageCounts } =
+    (packagesData ?? previousData)?.image ?? {};
+  const numPackages = packageCounts?.filteredCount ?? packageCounts?.totalCount;
 
   const table = useTable<Package>({
     columns,

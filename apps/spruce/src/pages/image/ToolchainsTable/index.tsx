@@ -36,6 +36,7 @@ export const ToolchainsTable: React.FC<ToolchainsTableProps> = ({
     data: imageData,
     error,
     loading,
+    previousData,
   } = useQuery<ImageToolchainsQuery, ImageToolchainsQueryVariables>(
     IMAGE_TOOLCHAINS,
     {
@@ -55,9 +56,10 @@ export const ToolchainsTable: React.FC<ToolchainsTableProps> = ({
 
   const toolchains = imageData?.image?.toolchains?.data ?? [];
 
+  const { toolchains: toolchainCounts } =
+    (imageData ?? previousData)?.image ?? {};
   const numTotalItems =
-    imageData?.image?.toolchains?.filteredCount ??
-    imageData?.image?.toolchains?.totalCount;
+    toolchainCounts?.filteredCount ?? toolchainCounts?.totalCount;
 
   const table = useTable<Toolchain>({
     columns,

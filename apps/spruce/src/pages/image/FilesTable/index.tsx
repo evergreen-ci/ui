@@ -35,6 +35,7 @@ export const FilesTable: React.FC<FilesTableProps> = ({ imageId }) => {
     data: imageData,
     error,
     loading,
+    previousData,
   } = useQuery<ImageFilesQuery, ImageFilesQueryVariables>(IMAGE_FILES, {
     variables: {
       imageId,
@@ -51,9 +52,8 @@ export const FilesTable: React.FC<FilesTableProps> = ({ imageId }) => {
 
   const files = imageData?.image?.files?.data ?? [];
 
-  const numTotalItems =
-    imageData?.image?.files?.filteredCount ??
-    imageData?.image?.files?.totalCount;
+  const { files: fileCounts } = (imageData ?? previousData)?.image ?? {};
+  const numTotalItems = fileCounts?.filteredCount ?? fileCounts?.totalCount;
 
   const table = useTable<ImageFile>({
     columns,

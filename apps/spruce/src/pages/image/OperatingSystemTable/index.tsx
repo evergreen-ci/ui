@@ -37,6 +37,7 @@ export const OperatingSystemTable: React.FC<OperatingSystemTableProps> = ({
     data: osData,
     error,
     loading,
+    previousData,
   } = useQuery<ImageOperatingSystemQuery, ImageOperatingSystemQueryVariables>(
     IMAGE_OPERATING_SYSTEM,
     {
@@ -58,9 +59,9 @@ export const OperatingSystemTable: React.FC<OperatingSystemTableProps> = ({
 
   const operatingSystemInfo = osData?.image?.operatingSystem.data ?? [];
 
+  const { operatingSystem } = (osData ?? previousData)?.image ?? {};
   const numTotalItems =
-    osData?.image?.operatingSystem.filteredCount ??
-    osData?.image?.operatingSystem.totalCount;
+    operatingSystem?.filteredCount ?? operatingSystem?.totalCount;
 
   const table = useTable<OsInfo>({
     columns,

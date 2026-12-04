@@ -147,6 +147,38 @@ describe("files table", () => {
     });
     expect(screen.getByText("11–11 of 11 items")).toBeInTheDocument();
   });
+
+  it("keeps the item total while the next page loads", async () => {
+    const user = userEvent.setup();
+    const { Component } = RenderFakeToastContext(
+      <FilesTable imageId="ubuntu2204" />,
+    );
+    render(<Component />, {
+      wrapper: ({ children }) => (
+        <MockedProvider
+          mocks={[
+            imageFilesMock,
+            { ...imageFilesNextPageMock, delay: Infinity },
+          ]}
+        >
+          {children}
+        </MockedProvider>
+      ),
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId("files-table")).toHaveAttribute(
+        "data-loading",
+        "false",
+      );
+    });
+
+    await user.click(screen.getByRole("button", { name: "Next page" }));
+    expect(screen.getByTestId("files-table")).toHaveAttribute(
+      "data-loading",
+      "true",
+    );
+    expect(screen.getByText("11–11 of 11 items")).toBeInTheDocument();
+  });
 });
 
 const imageFilesMock: ApolloMock<ImageFilesQuery, ImageFilesQueryVariables> = {
