@@ -6,7 +6,10 @@ import {
   userEvent,
   waitFor,
 } from "@evg-ui/lib/test_utils";
+import { TaskStatus } from "@evg-ui/lib/types/task";
+import { finishedTaskStatuses } from "constants/task";
 import { UNSCHEDULE_VERSION_TASKS } from "gql/mutations";
+import { BUILD_VARIANTS_WITH_CHILDREN } from "gql/queries";
 import { DropdownMenu } from "./DropdownMenu";
 
 const unscheduleMock = {
@@ -18,9 +21,48 @@ const unscheduleMock = {
   result: { data: { unscheduleVersionTasks: "patch_id" } },
 };
 
+const buildVariantsMock = {
+  request: {
+    query: BUILD_VARIANTS_WITH_CHILDREN,
+    variables: {
+      id: "patch_id",
+      statuses: [...finishedTaskStatuses, TaskStatus.Aborted],
+    },
+  },
+  result: {
+    data: {
+      version: {
+        __typename: "Version",
+        id: "patch_id",
+        buildVariants: [
+          {
+            __typename: "GroupedBuildVariant",
+            displayName: "Ubuntu",
+            tasks: [
+              {
+                __typename: "Task",
+                id: "task_1",
+                baseStatus: "success",
+                displayName: "compile",
+                displayStatus: "failed",
+                execution: 0,
+              },
+            ],
+            variant: "ubuntu",
+          },
+        ],
+        childVersions: null,
+        generatedTaskCounts: [],
+      },
+    },
+  },
+};
+
 const renderMenu = () => {
   const { Component } = RenderFakeToastContext(
-    <MockedProvider mocks={[unscheduleMock]}>
+    <MockedProvider
+      mocks={[unscheduleMock, buildVariantsMock, buildVariantsMock]}
+    >
       <DropdownMenu
         hasVersion
         isMergeQueuePatch={false}
@@ -103,5 +145,37 @@ describe("patch card dropdown menu", () => {
     await waitFor(() => {
       expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     });
+  });
+
+  it("clears the restart selection when the modal is cancelled and reopened", async () => {
+    const user = userEvent.setup();
+    renderMenu();
+
+    const openRestartModal = async () => {
+      await user.click(screen.getByTestId("patch-card-dropdown"));
+      await user.click(await screen.findByTestId("restart-version"));
+      await screen.findByTestId("variant-checkbox-select-all");
+      await waitFor(() => {
+        expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+      });
+    };
+
+    await openRestartModal();
+    await user.click(screen.getByText("Ubuntu"));
+    const restartButton = () => screen.getByRole("button", { name: "Restart" });
+    await waitFor(() => {
+      expect(restartButton()).toHaveAttribute("aria-disabled", "false");
+    });
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("version-restart-modal")).not.toBeVisible();
+    });
+
+    await openRestartModal();
+    expect(restartButton()).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByTestId("task-status-badge")).toHaveTextContent(
+      "0 of 1 Selected",
+    );
   });
 });
