@@ -39,7 +39,7 @@ describe("PreferenceToggles", () => {
       render(<PreferenceToggles />);
 
       const pollingToggle = screen.getByLabelText("Background polling");
-      expect(pollingToggle).toHaveAttribute("aria-checked", "true");
+      expect(pollingToggle).toBeChecked();
       expect(
         screen.getByText(
           /allow background polling for active tabs in the current browser/i,
@@ -57,7 +57,7 @@ describe("PreferenceToggles", () => {
       render(<PreferenceToggles />);
 
       const pollingToggle = screen.getByLabelText("Background polling");
-      expect(pollingToggle).toHaveAttribute("aria-checked", "false");
+      expect(pollingToggle).not.toBeChecked();
     });
 
     it("toggles polling from enabled to disabled", async () => {
@@ -66,12 +66,12 @@ describe("PreferenceToggles", () => {
       render(<PreferenceToggles />);
 
       const pollingToggle = screen.getByLabelText("Background polling");
-      expect(pollingToggle).toHaveAttribute("aria-checked", "true");
+      expect(pollingToggle).toBeChecked();
 
       await user.click(pollingToggle);
 
       await waitFor(() => {
-        expect(pollingToggle).toHaveAttribute("aria-checked", "false");
+        expect(pollingToggle).not.toBeChecked();
       });
 
       expect(mockedSetItem).toHaveBeenCalledWith(DISABLE_QUERY_POLLING, "true");
@@ -88,12 +88,12 @@ describe("PreferenceToggles", () => {
       render(<PreferenceToggles />);
 
       const pollingToggle = screen.getByLabelText("Background polling");
-      expect(pollingToggle).toHaveAttribute("aria-checked", "false");
+      expect(pollingToggle).not.toBeChecked();
 
       await user.click(pollingToggle);
 
       await waitFor(() => {
-        expect(pollingToggle).toHaveAttribute("aria-checked", "true");
+        expect(pollingToggle).toBeChecked();
       });
 
       expect(mockedSetItem).toHaveBeenCalledWith(
@@ -146,7 +146,7 @@ describe("PreferenceToggles", () => {
       render(<PreferenceToggles />);
 
       const taskReviewToggle = screen.getByLabelText("Task review");
-      expect(taskReviewToggle).toHaveAttribute("aria-checked", "true");
+      expect(taskReviewToggle).toBeChecked();
       expect(
         screen.getByText(
           /enable individual task review tracking for unsuccessful tasks/i,
@@ -164,7 +164,7 @@ describe("PreferenceToggles", () => {
       render(<PreferenceToggles />);
 
       const taskReviewToggle = screen.getByLabelText("Task review");
-      expect(taskReviewToggle).toHaveAttribute("aria-checked", "false");
+      expect(taskReviewToggle).not.toBeChecked();
     });
 
     it("toggles task review from enabled to disabled", async () => {
@@ -173,12 +173,12 @@ describe("PreferenceToggles", () => {
       render(<PreferenceToggles />);
 
       const taskReviewToggle = screen.getByLabelText("Task review");
-      expect(taskReviewToggle).toHaveAttribute("aria-checked", "true");
+      expect(taskReviewToggle).toBeChecked();
 
       await user.click(taskReviewToggle);
 
       await waitFor(() => {
-        expect(taskReviewToggle).toHaveAttribute("aria-checked", "false");
+        expect(taskReviewToggle).not.toBeChecked();
       });
 
       expect(mockedSetItem).toHaveBeenCalledWith(DISABLE_TASK_REVIEW, "true");
@@ -195,12 +195,12 @@ describe("PreferenceToggles", () => {
       render(<PreferenceToggles />);
 
       const taskReviewToggle = screen.getByLabelText("Task review");
-      expect(taskReviewToggle).toHaveAttribute("aria-checked", "false");
+      expect(taskReviewToggle).not.toBeChecked();
 
       await user.click(taskReviewToggle);
 
       await waitFor(() => {
-        expect(taskReviewToggle).toHaveAttribute("aria-checked", "true");
+        expect(taskReviewToggle).toBeChecked();
       });
 
       expect(mockedSetItem).toHaveBeenCalledWith(DISABLE_TASK_REVIEW, "false");
@@ -264,23 +264,23 @@ describe("PreferenceToggles", () => {
       // Toggle polling off
       await user.click(pollingToggle);
       await waitFor(() => {
-        expect(pollingToggle).toHaveAttribute("aria-checked", "false");
+        expect(pollingToggle).not.toBeChecked();
       });
-      expect(taskReviewToggle).toHaveAttribute("aria-checked", "true");
+      expect(taskReviewToggle).toBeChecked();
 
       // Toggle task review off
       await user.click(taskReviewToggle);
       await waitFor(() => {
-        expect(taskReviewToggle).toHaveAttribute("aria-checked", "false");
+        expect(taskReviewToggle).not.toBeChecked();
       });
-      expect(pollingToggle).toHaveAttribute("aria-checked", "false");
+      expect(pollingToggle).not.toBeChecked();
 
       // Toggle polling back on
       await user.click(pollingToggle);
       await waitFor(() => {
-        expect(pollingToggle).toHaveAttribute("aria-checked", "true");
+        expect(pollingToggle).toBeChecked();
       });
-      expect(taskReviewToggle).toHaveAttribute("aria-checked", "false");
+      expect(taskReviewToggle).not.toBeChecked();
     });
   });
 });

@@ -116,8 +116,14 @@ test.describe("Configure Patch Page", () => {
           .getByRole("tab", { name: "Parameters", exact: true })
           .click();
         await page.getByTestId("add-tag-button").click();
-        await page.getByTestId("user-tag-key-field").fill("testKey");
-        await page.getByTestId("user-tag-value-field").fill("testValue");
+        await page
+          .getByTestId("user-tag-key-field")
+          .getByRole("textbox")
+          .fill("testKey");
+        await page
+          .getByTestId("user-tag-value-field")
+          .getByRole("textbox")
+          .fill("testValue");
         await page.getByTestId("user-tag-edit-icon").click();
         await expect(page.getByTestId("user-tag-row")).toHaveCount(1);
       });
