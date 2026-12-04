@@ -18,9 +18,11 @@ test.describe("Test Analysis", () => {
   });
 
   test("clicking on a test should show the test details", async ({ page }) => {
-    await page.getByText("JustAFakeTestInALonelyWorld").click();
+    await page
+      .getByRole("button", { name: /^JustAFakeTestInALonelyWorld/ })
+      .click();
     await expect(
-      page.getByTestId("failed-test-grouped-table").first(),
+      page.getByTestId("failed-test-grouped-table").filter({ visible: true }),
     ).toBeVisible();
   });
 
@@ -43,11 +45,12 @@ test.describe("Test Analysis", () => {
   test("filtering by task status should only show matching tests", async ({
     page,
   }) => {
-    await page.getByLabel("Failure Type").click();
-    await expect(
-      page.getByTestId("task-status-known-issue-option"),
-    ).toBeVisible();
-    await page.getByTestId("task-status-known-issue-option").click();
+    const failureType = page.getByRole("combobox", { name: "Failure Type" });
+    await failureType.click();
+    await failureType.press("ArrowDown");
+    await page
+      .getByRole("option", { name: "Known Issue", exact: true })
+      .click();
 
     await expect(
       page.getByText("0 tests failed across more than one task"),
@@ -63,19 +66,18 @@ test.describe("Test Analysis", () => {
       .getByLabel("Search Test Failures")
       .fill("JustAFakeTestInALonelyWorld");
     await page.getByLabel("Search Test Failures").press("Enter");
-    await page.getByLabel("Failure Type").click();
-    await expect(
-      page.getByTestId("task-status-known-issue-option"),
-    ).toBeVisible();
-    await page.getByTestId("task-status-known-issue-option").click();
+    const failureType = page.getByRole("combobox", { name: "Failure Type" });
+    await failureType.click();
+    await failureType.press("ArrowDown");
+    await page
+      .getByRole("option", { name: "Known Issue", exact: true })
+      .click();
     await page.keyboard.press("Escape");
 
     await expect(
       page.getByText("0 tests failed across more than one task"),
     ).toBeVisible();
-    await expect(page.getByTestId("clear-filter-button")).not.toHaveAttribute(
-      "disabled",
-    );
+    await expect(page.getByTestId("clear-filter-button")).toBeEnabled();
     await page.getByTestId("clear-filter-button").click();
     await expect(page.getByLabel("Search Test Failures")).toHaveValue("");
     await expect(

@@ -1,10 +1,15 @@
 import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { ConfirmationModal } from "@leafygreen-ui/confirmation-modal";
-import { IconButton } from "@leafygreen-ui/icon-button";
+import {
+  Button,
+  Content,
+  Dialog,
+  DialogRoot,
+  Footer,
+  Header,
+  Text,
+} from "@via-ds/components";
 import Edit from "@via-ds/icons/Edit";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { SpruceForm } from "components/SpruceForm";
 import {
@@ -13,6 +18,7 @@ import {
 } from "gql/generated/types";
 import { UPDATE_PATCH_DESCRIPTION } from "gql/mutations";
 import { getFormSchema } from "./getFormSchema";
+import styles from "./index.module.css";
 
 interface NameChangeModalProps {
   originalPatchName: string;
@@ -44,45 +50,48 @@ export const NameChangeModal: React.FC<NameChangeModalProps> = ({
   const { newPatchName = "" } = formState;
 
   return (
-    <>
-      <StyledIconButton
-        aria-label="name-change-modal-trigger"
+    <DialogRoot isOpen={isOpen} onOpenChange={setIsOpen}>
+      <Button
+        aria-label="Edit patch name"
+        className={styles.trigger}
         data-testid="name-change-modal-trigger"
-        onClick={() => setIsOpen(true)}
+        variant="tertiary"
       >
-        <Edit size="medium" />
-      </StyledIconButton>
-      <ConfirmationModal
-        cancelButtonProps={{
-          onClick: () => setIsOpen(false),
-        }}
-        confirmButtonProps={{
-          children: "Confirm",
-          disabled:
-            newPatchName === originalPatchName || hasFormError || loading,
-          onClick: () =>
-            updateDescription({
-              variables: { patchId, description: newPatchName },
-            }),
-        }}
-        open={isOpen}
-        title="Update Patch Name"
-      >
-        <SpruceForm
-          formData={formState}
-          onChange={({ errors, formData }) => {
-            setHasFormError(!!errors.length);
-            setFormState(formData);
-          }}
-          schema={schema}
-          uiSchema={uiSchema}
-        />
-      </ConfirmationModal>
-    </>
+        <Edit slot="icon" />
+      </Button>
+      <Dialog>
+        <Header>
+          <Text slot="title">Update Patch Name</Text>
+        </Header>
+        <Content>
+          <SpruceForm
+            formData={formState}
+            onChange={({ errors, formData }) => {
+              setHasFormError(!!errors.length);
+              setFormState(formData);
+            }}
+            schema={schema}
+            uiSchema={uiSchema}
+          />
+        </Content>
+        <Footer>
+          <Button slot="cancel">Cancel</Button>
+          <Button
+            isDisabled={
+              newPatchName === originalPatchName || hasFormError || loading
+            }
+            onPress={() =>
+              updateDescription({
+                variables: { patchId, description: newPatchName },
+              })
+            }
+            slot="action"
+            variant="primary"
+          >
+            Confirm
+          </Button>
+        </Footer>
+      </Dialog>
+    </DialogRoot>
   );
 };
-
-const StyledIconButton = styled(IconButton)`
-  vertical-align: top;
-  margin-left: ${size.xxs};
-`;
