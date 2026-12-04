@@ -7,11 +7,11 @@ import {
   usePopconfirmAnchor,
 } from "components/ButtonDropdown";
 import { LinkToReconfigurePage } from "components/LinkToReconfigurePage";
+import { SetPatchVisibility } from "components/PatchActionButtons";
 import {
-  SetPatchVisibility,
   UnscheduleTasksPopover,
   useUnscheduleVersionTasks,
-} from "components/PatchActionButtons";
+} from "components/PatchActionPopovers";
 import { ScheduleTasksModal } from "components/ScheduleTasksModal";
 import { VersionRestartModal } from "components/VersionRestartModal";
 

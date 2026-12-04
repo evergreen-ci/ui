@@ -7,17 +7,19 @@ import {
 import { LinkToReconfigurePage } from "components/LinkToReconfigurePage";
 import {
   AddNotification,
-  DisableTasksPopover,
   IncludeNeverActivatedTasksToggle,
   RefreshGitHubStatuses,
   RestartPatch,
   ScheduleTasks,
+} from "components/PatchActionButtons";
+import {
+  DisableTasksPopover,
   ScheduleUndispatchedBaseTasksPopover,
   UnscheduleTasksPopover,
   useDisableVersionTasks,
   useScheduleUndispatchedBaseTasks,
   useUnscheduleVersionTasks,
-} from "components/PatchActionButtons";
+} from "components/PatchActionPopovers";
 import SetPriority from "components/SetPriority";
 import { PageButtonRow } from "components/styles";
 import { Requester } from "constants/requesters";
