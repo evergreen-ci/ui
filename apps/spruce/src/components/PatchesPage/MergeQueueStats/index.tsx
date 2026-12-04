@@ -1,6 +1,13 @@
 import { useState } from "react";
 import { skipToken, useQuery } from "@apollo/client/react";
-import { Badge, BadgeVariant, Body, Button } from "@via-ds/components";
+import {
+  Badge,
+  BadgeVariant,
+  Body,
+  Button,
+  Skeleton,
+  SkeletonWrapper,
+} from "@via-ds/components";
 import { useErrorToast } from "@evg-ui/lib/hooks";
 import { DisplayModal } from "components/DisplayModal";
 import { DEFAULT_POLL_INTERVAL } from "constants/index";
@@ -21,7 +28,7 @@ export const MergeQueueStats: React.FC<MergeQueueStatsProps> = ({
   projectIdentifier,
 }) => {
   const [isTrendOpen, setIsTrendOpen] = useState(false);
-  const { data, error, refetch, startPolling, stopPolling } = useQuery<
+  const { data, error, loading, refetch, startPolling, stopPolling } = useQuery<
     MergeQueueStatsQuery,
     MergeQueueStatsQueryVariables
   >(
@@ -42,26 +49,34 @@ export const MergeQueueStats: React.FC<MergeQueueStatsProps> = ({
   });
 
   const lastDay = data?.project.mergeQueueStats.at(-1);
-  if (!projectIdentifier || !lastDay) {
+  if (!projectIdentifier || (!lastDay && !loading)) {
     return null;
   }
-  const { failed, invalidatedByUpstream, succeeded } = lastDay;
+  const {
+    failed = 0,
+    invalidatedByUpstream = 0,
+    succeeded = 0,
+  } = lastDay ?? {};
 
   return (
     <div className={styles.container} data-testid="merge-queue-stats">
-      <Body>Last 24 hours</Body>
-      <Badge variant={BadgeVariant.Success}>{succeeded} Succeeded</Badge>
-      <Badge variant={BadgeVariant.Error}>{failed} Failed</Badge>
-      <Badge variant={BadgeVariant.Status}>
-        {invalidatedByUpstream} Invalidated by upstream
-      </Badge>
-      <Button
-        data-testid="merge-queue-trend-button"
-        onPress={() => setIsTrendOpen(true)}
-        size="small"
-      >
-        Last 7 days
-      </Button>
+      <Skeleton isLoading={!lastDay}>
+        <Body>Last 24 hours</Body>
+        <Badge variant={BadgeVariant.Success}>{succeeded} Succeeded</Badge>
+        <Badge variant={BadgeVariant.Error}>{failed} Failed</Badge>
+        <Badge variant={BadgeVariant.Status}>
+          {invalidatedByUpstream} Invalidated by upstream
+        </Badge>
+        <SkeletonWrapper>
+          <Button
+            data-testid="merge-queue-trend-button"
+            onPress={() => setIsTrendOpen(true)}
+            size="small"
+          >
+            Last 7 days
+          </Button>
+        </SkeletonWrapper>
+      </Skeleton>
       <DisplayModal
         data-testid="merge-queue-trend-modal"
         isOpen={isTrendOpen}

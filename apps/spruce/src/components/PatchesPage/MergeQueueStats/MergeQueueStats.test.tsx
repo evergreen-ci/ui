@@ -30,10 +30,10 @@ describe("MergeQueueStats", () => {
       </MockedProvider>,
     );
     render(<Component />);
+    expect(screen.getByTestId("merge-queue-stats")).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.getByTestId("merge-queue-stats")).toBeInTheDocument();
+      expect(screen.getByText("12 Succeeded")).toBeInTheDocument();
     });
-    expect(screen.getByText("12 Succeeded")).toBeInTheDocument();
     expect(screen.getByText("3 Failed")).toBeInTheDocument();
     expect(screen.getByText("2 Invalidated by upstream")).toBeInTheDocument();
     expect(dispatchToast.error).not.toHaveBeenCalled();
@@ -48,9 +48,7 @@ describe("MergeQueueStats", () => {
     );
     render(<Component />);
     await waitFor(() => {
-      expect(
-        screen.getByTestId("merge-queue-trend-button"),
-      ).toBeInTheDocument();
+      expect(screen.getByText("12 Succeeded")).toBeInTheDocument();
     });
     await user.click(screen.getByTestId("merge-queue-trend-button"));
     expect(screen.getByText("Merge queue, last 7 days")).toBeInTheDocument();
