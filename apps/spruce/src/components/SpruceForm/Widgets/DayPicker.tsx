@@ -14,14 +14,15 @@ export const DayPickerWidget: React.FC<SpruceWidgetProps> = ({
   readonly,
   value,
 }) => {
-  const { description, elementWrapperCSS, showLabel } = options;
+  const { description, elementWrapperCSS, elementWrapperClassName, showLabel } =
+    options;
   const shouldShowLabel = showLabel ?? !hideLabel;
   const widgetLabel = labelValue(label, !shouldShowLabel);
 
   const isDisabled = disabled || readonly;
 
   return (
-    <ElementWrapper css={elementWrapperCSS}>
+    <ElementWrapper className={elementWrapperClassName} css={elementWrapperCSS}>
       {shouldShowLabel && (
         <div>
           <Label disabled={isDisabled} htmlFor={id}>

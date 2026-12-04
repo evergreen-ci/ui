@@ -3,7 +3,7 @@ import { useMutation } from "@apollo/client/react";
 import { Button, Size as ButtonSize } from "@leafygreen-ui/button";
 import { Align, Side, TextField } from "@via-ds/components";
 import pluralize from "pluralize";
-import Icon from "@evg-ui/lib/components/Icon";
+import { Icon } from "@evg-ui/lib/components/Icon";
 import Popconfirm from "@evg-ui/lib/components/Popconfirm";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { cx } from "@evg-ui/lib/utils/css";

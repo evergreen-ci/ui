@@ -1,11 +1,11 @@
 import { useMemo } from "react";
 import { WordBreak } from "@evg-ui/lib/components/styles";
 import {
-  BaseTable,
-  LGColumnDef,
+  ViaBaseTable,
+  ViaColumnDef,
   filterFns,
   getFilteredRowModel,
-  useLeafyGreenTable,
+  useTable,
 } from "@evg-ui/lib/components/Table";
 import { TablePlaceholder } from "@evg-ui/lib/components/Table/TablePlaceholder";
 import { PublicKey } from "gql/generated/types";
@@ -20,12 +20,12 @@ export const PublicKeysTable: React.FC<PublicKeysTableProps> = ({
   loading,
   myPublicKeys,
 }) => {
-  const columns: LGColumnDef<PublicKey>[] = useMemo(
+  const columns: ViaColumnDef<PublicKey>[] = useMemo(
     () => getColumns(myPublicKeys),
     [myPublicKeys],
   );
 
-  const table = useLeafyGreenTable<PublicKey>({
+  const table = useTable<PublicKey>({
     columns,
     data: myPublicKeys,
     defaultColumn: {
@@ -37,7 +37,7 @@ export const PublicKeysTable: React.FC<PublicKeysTableProps> = ({
   });
 
   return (
-    <BaseTable
+    <ViaBaseTable
       emptyComponent={<TablePlaceholder glyph="Key" message="No keys saved." />}
       loading={loading}
       shouldAlternateRowColor
@@ -46,7 +46,7 @@ export const PublicKeysTable: React.FC<PublicKeysTableProps> = ({
   );
 };
 
-const getColumns = (myPublicKeys: PublicKey[]): LGColumnDef<PublicKey>[] => [
+const getColumns = (myPublicKeys: PublicKey[]): ViaColumnDef<PublicKey>[] => [
   {
     header: "Name",
     accessorKey: "name",

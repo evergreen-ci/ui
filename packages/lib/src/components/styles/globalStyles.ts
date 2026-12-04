@@ -1,5 +1,3 @@
-import { BaseFontSize, fontFamilies } from "@leafygreen-ui/tokens";
-
 export const resetStyles = `
   /* Reset styles, usage recommended by LeafyGreen. */
   *,
@@ -10,7 +8,7 @@ export const resetStyles = `
 `;
 
 export const bodyStyles = `
-  font-family: ${fontFamilies.default};
-  font-size: ${BaseFontSize.Body1}px;
+  font-family: var(--via-font-family-body);
+  font-size: var(--via-font-size-base);
   margin: 0;
 `;

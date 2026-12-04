@@ -1,16 +1,12 @@
 import { useMemo } from "react";
 import { useQuery } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { IconButton } from "@leafygreen-ui/icon-button";
-import { Align, Justify, Tooltip } from "@leafygreen-ui/tooltip";
-import InfoWithCircle from "@via-ds/icons/InfoWithCircle";
+import { InfoSprinkle } from "@via-ds/components/info-sprinkle";
 import { StyledLink, StyledRouterLink } from "@evg-ui/lib/components/styles";
 import {
-  BaseTable,
-  LGColumnDef,
-  useLeafyGreenTable,
+  ViaBaseTable,
+  ViaColumnDef,
+  useTable,
 } from "@evg-ui/lib/components/Table";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { useErrorToast } from "@evg-ui/lib/hooks";
 import { Unpacked } from "@evg-ui/lib/types/utils";
 import { amazonEC2InstanceTypeDocumentationUrl } from "constants/externalResources";
@@ -22,6 +18,7 @@ import {
   Provider,
 } from "gql/generated/types";
 import { IMAGE_DISTROS } from "gql/queries";
+import styles from "./index.module.css";
 import { getBaseDistroName, getSizeRank } from "./utils";
 
 type Distro = Unpacked<NonNullable<ImageDistrosQuery["image"]>["distros"]>;
@@ -52,7 +49,7 @@ export const DistrosTable: React.FC<DistrosTableProps> = ({ imageId }) => {
     });
   }, [imageData]);
 
-  const table = useLeafyGreenTable<Distro>({
+  const table = useTable<Distro>({
     columns,
     data: distros,
     defaultColumn: {
@@ -61,8 +58,9 @@ export const DistrosTable: React.FC<DistrosTableProps> = ({ imageId }) => {
   });
 
   return (
-    <BaseTable
-      data-testid-row="distro-table-row"
+    <ViaBaseTable
+      data-loading={loading}
+      data-testid="distro-table"
       loading={loading}
       shouldAlternateRowColor
       table={table}
@@ -70,7 +68,7 @@ export const DistrosTable: React.FC<DistrosTableProps> = ({ imageId }) => {
   );
 };
 
-const columns: LGColumnDef<Distro>[] = [
+const columns: ViaColumnDef<Distro>[] = [
   {
     header: "Name",
     accessorKey: "name",
@@ -86,32 +84,25 @@ const columns: LGColumnDef<Distro>[] = [
   },
   {
     header: () => (
-      <HeaderCell>
+      <div className={styles.headerCell}>
         <span>Instance Type</span>
-        <Tooltip
-          align={Align.Top}
-          justify={Justify.Middle}
-          trigger={
-            <IconButton aria-label="Information about instance type">
-              <InfoWithCircle
-                data-testid="instance-type-information"
-                size="medium"
-              />
-            </IconButton>
-          }
-          triggerEvent="click"
+        <InfoSprinkle
+          aria-label="Information about instance type"
+          data-testid="instance-type-information"
         >
-          Amazon instance type definitions can be found{" "}
-          <StyledLink
-            hideExternalIcon={false}
-            href={amazonEC2InstanceTypeDocumentationUrl}
-            target="_blank"
-          >
-            here
-          </StyledLink>
-          .
-        </Tooltip>
-      </HeaderCell>
+          <span>
+            Amazon instance type definitions can be found{" "}
+            <StyledLink
+              hideExternalIcon={false}
+              href={amazonEC2InstanceTypeDocumentationUrl}
+              target="_blank"
+            >
+              here
+            </StyledLink>
+            .
+          </span>
+        </InfoSprinkle>
+      </div>
     ),
     accessorKey: "providerSettingsList",
     cell: ({
@@ -160,9 +151,3 @@ const columns: LGColumnDef<Distro>[] = [
     ),
   },
 ];
-
-const HeaderCell = styled.div`
-  display: flex;
-  align-items: center;
-  gap: ${size.xxs};
-`;
