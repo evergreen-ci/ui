@@ -229,7 +229,7 @@ describe("searchbar", () => {
     await user.type(input, "ap");
     expect(input).toHaveValue("ap");
     expect(screen.getByText("apple")).toBeVisible();
-    expect(input).toHaveAccessibleDescription(
+    expect(screen.getByRole("status")).toHaveTextContent(
       "Suggestion: apple. Press Tab to complete.",
     );
   });
@@ -250,7 +250,7 @@ describe("searchbar", () => {
     expect(input).toHaveValue("apple");
     expect(screen.queryByText("apple")).toBeNull();
   });
-  it("describes the full suggestion until Tab completes it", async () => {
+  it("announces the full suggestion until Tab completes it", async () => {
     const user = userEvent.setup();
     const suggestion = "a search suggestion longer than thirty characters";
     const searchSuggestions = [
@@ -268,11 +268,14 @@ describe("searchbar", () => {
 
     const input = getSearchInput();
     await user.type(input, "a search");
-    expect(input).toHaveAccessibleDescription(
-      `Invalid input Suggestion: ${suggestion}. Press Tab to complete.`,
+    const status = screen.getByRole("status");
+    expect(status).toHaveTextContent(
+      `Suggestion: ${suggestion}. Press Tab to complete.`,
     );
+    expect(input).toHaveAccessibleDescription("Invalid input");
     await user.tab();
     expect(input).toHaveValue(suggestion);
+    expect(status).toBeEmptyDOMElement();
     expect(input).not.toHaveAccessibleDescription();
   });
 });
