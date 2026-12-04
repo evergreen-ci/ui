@@ -2035,6 +2035,8 @@ export type Mutation = {
   unquarantineTest: TestResult;
   unquarantineVariant: VariantQuarantineStatus;
   unscheduleTask: Task;
+  unscheduleTasksByFilter: BulkTaskOperationResult;
+  unscheduleTasksByIds: BulkTaskOperationResult;
   unscheduleVersionTasks?: Maybe<Scalars["String"]["output"]>;
   updateBetaFeatures?: Maybe<UpdateBetaFeaturesPayload>;
   updateHostStatus: Scalars["Int"]["output"];
@@ -2322,6 +2324,17 @@ export type MutationUnquarantineVariantArgs = {
 
 export type MutationUnscheduleTaskArgs = {
   taskId: Scalars["String"]["input"];
+};
+
+export type MutationUnscheduleTasksByFilterArgs = {
+  abort: Scalars["Boolean"]["input"];
+  filter: TaskFilterOptions;
+  versionId: Scalars["String"]["input"];
+};
+
+export type MutationUnscheduleTasksByIdsArgs = {
+  abort: Scalars["Boolean"]["input"];
+  taskIds: Array<Scalars["String"]["input"]>;
 };
 
 export type MutationUnscheduleVersionTasksArgs = {
