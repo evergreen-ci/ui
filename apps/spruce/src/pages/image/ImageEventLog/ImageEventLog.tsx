@@ -3,7 +3,6 @@ import { Card } from "@via-ds/components/card";
 import { SearchField } from "@via-ds/components/search-field";
 import { Skeleton, SkeletonWrapper } from "@via-ds/components/skeleton";
 import { H4 } from "@via-ds/components/typography";
-import { cx } from "@evg-ui/lib/utils/css";
 import { useImageAnalytics } from "analytics";
 import { LoadingButton } from "components/Buttons";
 import { useEvents } from "components/Settings/EventLog/useEvents";
@@ -11,8 +10,6 @@ import { ImageEvent } from "gql/generated/types";
 import { Header } from "./Header";
 import styles from "./ImageEventLog.module.css";
 import { ImageEventLogTable } from "./ImageEventLogTable";
-
-const skeletonBarIsShort = [false, false, true];
 
 type ImageEventLogProps = {
   events: ImageEvent[];
@@ -55,17 +52,15 @@ export const ImageEventLog: React.FC<ImageEventLogProps> = ({
       {initialLoading && (
         <div className={styles.skeleton}>
           <Skeleton isLoading>
-            {skeletonBarIsShort.map((isShort, index) => (
-              // eslint-disable-next-line react/no-array-index-key
-              <SkeletonWrapper key={index}>
-                <div
-                  className={cx(
-                    styles.skeletonBar,
-                    isShort && styles.shortSkeletonBar,
-                  )}
-                />
-              </SkeletonWrapper>
-            ))}
+            <SkeletonWrapper>
+              <div className={styles.skeletonLine} />
+            </SkeletonWrapper>
+            <SkeletonWrapper>
+              <div className={styles.skeletonLine} />
+            </SkeletonWrapper>
+            <SkeletonWrapper>
+              <div className={styles.skeletonLine} />
+            </SkeletonWrapper>
           </Skeleton>
         </div>
       )}
