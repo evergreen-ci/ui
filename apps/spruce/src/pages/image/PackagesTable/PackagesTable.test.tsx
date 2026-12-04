@@ -34,13 +34,17 @@ describe("packages table", () => {
     );
     render(<Component />, { wrapper });
     await waitFor(() => {
-      expect(screen.queryAllByTestId("packages-table-row")).toHaveLength(10);
+      expect(screen.getByTestId("packages-table")).toHaveAttribute(
+        "data-loading",
+        "false",
+      );
+      expect(screen.queryAllByTestId("via-table-row")).toHaveLength(10);
     });
     const expectedNames = (
       imagePackagesPageOneMock.result?.data?.image?.packages.data || []
     ).map(({ name }) => name);
 
-    const rows = screen.getAllByTestId("packages-table-row");
+    const rows = screen.getAllByTestId("via-table-row");
     expectedNames.forEach((expectedName, i) => {
       expect(within(rows[i]).getAllByRole("cell")[0]).toHaveTextContent(
         expectedName,
@@ -54,9 +58,13 @@ describe("packages table", () => {
     );
     render(<Component />, { wrapper });
     await waitFor(() => {
-      expect(screen.queryAllByTestId("packages-table-row")).toHaveLength(10);
+      expect(screen.getByTestId("packages-table")).toHaveAttribute(
+        "data-loading",
+        "false",
+      );
+      expect(screen.queryAllByTestId("via-table-row")).toHaveLength(10);
     });
-    const rows = screen.getAllByTestId("packages-table-row");
+    const rows = screen.getAllByTestId("via-table-row");
     for (let i = 0; i < 10; i++) {
       expect(within(rows[i]).getAllByRole("cell")[1]).toHaveTextContent(
         "pip 22.0.2 from (python 3.10)",
@@ -70,13 +78,17 @@ describe("packages table", () => {
     );
     render(<Component />, { wrapper });
     await waitFor(() => {
-      expect(screen.queryAllByTestId("packages-table-row")).toHaveLength(10);
+      expect(screen.getByTestId("packages-table")).toHaveAttribute(
+        "data-loading",
+        "false",
+      );
+      expect(screen.queryAllByTestId("via-table-row")).toHaveLength(10);
     });
     const expectedVersions = (
       imagePackagesPageOneMock.result?.data?.image?.packages.data || []
     ).map(({ version }) => version);
 
-    const rows = screen.getAllByTestId("packages-table-row");
+    const rows = screen.getAllByTestId("via-table-row");
     expectedVersions.forEach((expectedVersion, i) => {
       expect(within(rows[i]).getAllByRole("cell")[2]).toHaveTextContent(
         expectedVersion,
@@ -91,14 +103,22 @@ describe("packages table", () => {
     );
     render(<Component />, { wrapper });
     await waitFor(() => {
-      expect(screen.queryAllByTestId("packages-table-row")).toHaveLength(10);
+      expect(screen.getByTestId("packages-table")).toHaveAttribute(
+        "data-loading",
+        "false",
+      );
+      expect(screen.queryAllByTestId("via-table-row")).toHaveLength(10);
     });
     await user.click(screen.getByTestId("package-name-filter"));
     await user.type(screen.getByPlaceholderText("Name regex"), "bcrypt{enter}");
     await waitFor(() => {
-      expect(screen.queryAllByTestId("packages-table-row")).toHaveLength(1);
+      expect(screen.getByTestId("packages-table")).toHaveAttribute(
+        "data-loading",
+        "false",
+      );
+      expect(screen.queryAllByTestId("via-table-row")).toHaveLength(1);
     });
-    expect(screen.getByText("1 - 1 of 1 item")).toBeInTheDocument();
+    expect(screen.getByText("1–1 of 1 item")).toBeInTheDocument();
   });
 
   it("supports pagination", async () => {
@@ -108,14 +128,22 @@ describe("packages table", () => {
     );
     render(<Component />, { wrapper });
     await waitFor(() => {
-      expect(screen.queryAllByTestId("packages-table-row")).toHaveLength(10);
+      expect(screen.getByTestId("packages-table")).toHaveAttribute(
+        "data-loading",
+        "false",
+      );
+      expect(screen.queryAllByTestId("via-table-row")).toHaveLength(10);
     });
     const nextPageButton = screen.getByRole("button", { name: "Next page" });
     await user.click(nextPageButton);
     await waitFor(() => {
-      expect(screen.queryAllByTestId("packages-table-row")).toHaveLength(5);
+      expect(screen.getByTestId("packages-table")).toHaveAttribute(
+        "data-loading",
+        "false",
+      );
+      expect(screen.queryAllByTestId("via-table-row")).toHaveLength(5);
     });
-    expect(screen.getByText("11 - 15 of 15 items")).toBeInTheDocument();
+    expect(screen.getByText("11–15 of 15 items")).toBeInTheDocument();
   });
 });
 
