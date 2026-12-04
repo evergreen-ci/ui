@@ -12,5 +12,3 @@ export const users = {
   privileged: { username: "privileged", password: "password" },
   regular: { username: "regular", password: "password" },
 };
-
-export const toastTestId = "lg-toast";
