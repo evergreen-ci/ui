@@ -262,9 +262,9 @@ export const getFormSchema = (
       "ui:addButtonText": "Add metadata link",
       "ui:orderable": false,
       "ui:useExpandableCard": true,
-      items: {
+      items: (itemData?: { displayTitle?: string }) => ({
         "ui:label": false,
-        "ui:title": "New Metadata Link",
+        "ui:title": itemData?.displayTitle || "New Metadata Link",
         "ui:data-testid": "metadata-link",
         requesters: {
           "ui:widget": widgets.MultiSelectWidget,
@@ -279,7 +279,7 @@ export const getFormSchema = (
           "ui:description":
             "Include {version_id} in the URL template and it will be replaced by an actual version ID.",
         },
-      },
+      }),
     },
   },
 });

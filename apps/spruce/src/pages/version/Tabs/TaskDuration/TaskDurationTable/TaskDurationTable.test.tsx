@@ -44,19 +44,22 @@ const renderTable = (
     },
   );
 
+const getRows = () =>
+  within(screen.getByTestId("task-duration-table")).queryAllByTestId(
+    "via-table-row",
+  );
+
 describe("TaskDurationTable", () => {
   it("renders all rows", () => {
     renderTable();
-    expect(screen.queryAllByTestId("task-duration-table-row")).toHaveLength(2);
+    expect(getRows()).toHaveLength(2);
   });
 
   it("opens nested row on click", async () => {
     const user = userEvent.setup();
     renderTable();
     expect(screen.queryByText("check_codegen_execution_task")).toBeNull();
-    const expandRowButton = within(
-      screen.getAllByTestId("task-duration-table-row")[0],
-    ).getByRole("button");
+    const expandRowButton = within(getRows()[0]).getByRole("button");
     await user.click(expandRowButton);
     expect(screen.queryByText("check_codegen_execution_task")).toBeVisible();
     expect(
@@ -82,9 +85,7 @@ describe("TaskDurationTable", () => {
     expect(
       screen.queryByRole("button", { name: "Sort by Base Task Duration" }),
     ).not.toBeInTheDocument();
-    const [taskWithBase, taskWithoutBase] = screen.getAllByTestId(
-      "task-duration-table-row",
-    );
+    const [taskWithBase, taskWithoutBase] = getRows();
     expect(within(taskWithBase).getByText("6s")).toBeVisible();
     expect(
       within(taskWithBase).getByLabelText("2s shorter than the base task"),
@@ -102,6 +103,7 @@ describe("TaskDurationTable", () => {
       getTaskRoute("base_check_codegen", { execution: 2 }),
     );
     expect(within(taskWithoutBase).getByText("Unavailable")).toBeVisible();
+    await user.click(document.body);
     await user.hover(within(taskWithoutBase).getByText("Unavailable"));
     expect(await screen.findByRole("tooltip")).toHaveTextContent(
       "No matching task was found for this comparison.",
@@ -207,7 +209,7 @@ describe("TaskDurationTable", () => {
         },
       ];
       renderTable({ tasks: fixture });
-      const row = screen.getByTestId("task-duration-table-row");
+      const row = getRows()[0];
       expect(within(row).getByText(expectedDuration)).toBeVisible();
       if (expectedDuration === "0s") {
         expect(
@@ -222,6 +224,7 @@ describe("TaskDurationTable", () => {
         expect(
           within(row).queryByRole("link", { name: /View base task/ }),
         ).toBeNull();
+        await user.click(document.body);
         await user.hover(within(row).getByText("Unavailable"));
         expect(await screen.findByRole("tooltip")).toHaveTextContent(
           finishTime
