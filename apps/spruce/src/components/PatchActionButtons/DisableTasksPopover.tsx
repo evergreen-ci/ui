@@ -43,7 +43,7 @@ interface Props {
   refEl: React.RefObject<HTMLElement | null>;
   setOpen: (open: boolean) => void;
 }
-export const DisableTasksPopconfirm: React.FC<Props> = ({
+export const DisableTasksPopover: React.FC<Props> = ({
   onConfirm,
   open,
   refEl,

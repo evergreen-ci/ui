@@ -9,7 +9,7 @@ import {
 import { LinkToReconfigurePage } from "components/LinkToReconfigurePage";
 import {
   SetPatchVisibility,
-  UnscheduleTasksPopconfirm,
+  UnscheduleTasksPopover,
   useUnscheduleVersionTasks,
 } from "components/PatchActionButtons";
 import { ScheduleTasksModal } from "components/ScheduleTasksModal";
@@ -129,7 +129,7 @@ export const DropdownMenu: React.FC<Props> = ({
         />
       )}
       {unschedulePopconfirmOpen && (
-        <UnscheduleTasksPopconfirm
+        <UnscheduleTasksPopover
           onConfirm={(abort) => {
             unschedule(abort);
             setUnschedulePopconfirmOpen(false);

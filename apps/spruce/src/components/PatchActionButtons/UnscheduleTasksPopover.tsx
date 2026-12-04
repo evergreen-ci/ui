@@ -50,7 +50,7 @@ interface Props {
   refEl: React.RefObject<HTMLElement | null>;
   setOpen: (open: boolean) => void;
 }
-export const UnscheduleTasksPopconfirm: React.FC<Props> = ({
+export const UnscheduleTasksPopover: React.FC<Props> = ({
   onConfirm,
   open,
   refEl,

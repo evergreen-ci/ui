@@ -1,16 +1,19 @@
 export {
-  UnscheduleTasksPopconfirm,
+  UnscheduleTasksPopover,
   useUnscheduleVersionTasks,
-} from "./UnscheduleTasks";
+} from "./UnscheduleTasksPopover";
 export { RestartPatch } from "./RestartPatch";
 export { RestartFailedTasks } from "./RestartFailedTasks";
 export { AddNotification } from "./AddNotification";
-export { DisableTasksPopconfirm, useDisableVersionTasks } from "./DisableTasks";
+export {
+  DisableTasksPopover,
+  useDisableVersionTasks,
+} from "./DisableTasksPopover";
 export { ScheduleTasks } from "./ScheduleTasks";
 export {
-  ScheduleUndispatchedBaseTasksPopconfirm,
+  ScheduleUndispatchedBaseTasksPopover,
   useScheduleUndispatchedBaseTasks,
-} from "./ScheduleUndispatchedBaseTasks";
+} from "./ScheduleUndispatchedBaseTasksPopover";
 export { SetPatchVisibility } from "./SetPatchVisibility";
 export { IncludeNeverActivatedTasksToggle } from "./IncludeNeverActivatedTasksToggle";
 export { RefreshGitHubStatuses } from "./RefreshGitHubStatuses";
