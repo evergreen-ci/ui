@@ -197,7 +197,9 @@ test.describe("Waterfall subscription modal", () => {
     await page.getByTestId("waterfall-menu").click();
     await page.getByTestId("add-notification").click();
     await expect(page.getByTestId(modalTestId)).toBeVisible();
-    await expect(page.getByText("Any build fails")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /Any build fails/ }),
+    ).toBeVisible();
     await expect(
       page.getByTestId("notification-method-select").getByRole("button"),
     ).toContainText("Email");
