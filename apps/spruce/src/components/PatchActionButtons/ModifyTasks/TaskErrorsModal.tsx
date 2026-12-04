@@ -1,3 +1,4 @@
+import { Link } from "@via-ds/components/typography";
 import pluralize from "pluralize";
 import {
   BaseTable,
@@ -5,9 +6,9 @@ import {
   useLeafyGreenTable,
 } from "@evg-ui/lib/components/Table";
 import { DisplayModal } from "components/DisplayModal";
-import { ShortenedRouterLink } from "components/styles";
 import { getTaskRoute } from "constants/routes";
 import { TaskError } from "gql/generated/types";
+import styles from "./TaskErrorsModal.module.css";
 
 interface TaskErrorsModalProps {
   open: boolean;
@@ -46,15 +47,15 @@ const columns: LGColumnDef<TaskError>[] = [
     cell: ({ getValue }) => {
       const taskId = getValue() as string;
       return (
-        <ShortenedRouterLink baseWidth={500} to={getTaskRoute(taskId)}>
+        <Link className={styles.taskLink} href={getTaskRoute(taskId)}>
           {taskId}
-        </ShortenedRouterLink>
+        </Link>
       );
     },
   },
   {
     accessorKey: "reason",
     header: "Reason",
-    size: 400,
+    size: 600,
   },
 ];

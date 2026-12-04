@@ -12,7 +12,7 @@ import {
 } from "gql/generated/types";
 import { SCHEDULE_TASKS_BY_FILTER, SCHEDULE_TASKS_BY_IDS } from "gql/mutations";
 import { SelectedMode, SelectionState } from "pages/version/TaskSelection";
-import styles from "./index.module.css";
+import styles from "./styles.module.css";
 
 interface BulkOperationResult {
   modifiedTasks: unknown[];
@@ -62,6 +62,8 @@ export const ScheduleTasks: React.FC<ScheduleTasksProps> = ({
           </Button>
         </div>,
       );
+    } else {
+      clearSelection();
     }
   };
 
@@ -91,7 +93,7 @@ export const ScheduleTasks: React.FC<ScheduleTasksProps> = ({
     }
     if (taskSelection.mode === SelectedMode.Include) {
       scheduleTasksByIds({
-        variables: { taskIds: [...taskSelection.taskIds] },
+        variables: { taskIds: Array.from(taskSelection.taskIds) },
       });
     } else {
       scheduleTasksByFilter({
@@ -104,16 +106,10 @@ export const ScheduleTasks: React.FC<ScheduleTasksProps> = ({
         },
       });
     }
-    clearSelection();
   };
 
   return (
-    <MenuItem
-      data-testid="schedule-selected-tasks"
-      id="schedule-selected-tasks"
-      onAction={scheduleTasks}
-      textValue="Schedule tasks"
-    >
+    <MenuItem onAction={scheduleTasks} textValue="Schedule tasks">
       <Text>Schedule tasks</Text>
     </MenuItem>
   );

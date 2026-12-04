@@ -97,12 +97,12 @@ describe("scheduleTasks", () => {
     });
 
     await user.click(screen.getByRole("button", { name: "Open" }));
-    await user.click(screen.getByTestId("schedule-selected-tasks"));
+    await user.click(screen.getByRole("menuitem", { name: "Schedule tasks" }));
 
-    expect(clearSelection).not.toHaveBeenCalled();
     expect(dispatchToast.success).not.toHaveBeenCalled();
     expect(dispatchToast.warning).not.toHaveBeenCalled();
     expect(dispatchToast.error).not.toHaveBeenCalled();
+    expect(clearSelection).not.toHaveBeenCalled();
   });
 
   describe("when tasks are selected individually", () => {
@@ -124,13 +124,15 @@ describe("scheduleTasks", () => {
       });
 
       await user.click(screen.getByRole("button", { name: "Open" }));
-      await user.click(screen.getByTestId("schedule-selected-tasks"));
+      await user.click(
+        screen.getByRole("menuitem", { name: "Schedule tasks" }),
+      );
 
-      expect(clearSelection).toHaveBeenCalledTimes(1);
       await waitFor(() => {
         expect(dispatchToast.success).toHaveBeenCalledWith("Scheduled 2 tasks");
       });
       expect(dispatchToast.warning).not.toHaveBeenCalled();
+      expect(clearSelection).toHaveBeenCalledTimes(1);
     });
 
     it("warns about tasks that could not be scheduled and reselects them", async () => {
@@ -148,7 +150,9 @@ describe("scheduleTasks", () => {
       );
 
       await user.click(screen.getByRole("button", { name: "Open" }));
-      await user.click(screen.getByTestId("schedule-selected-tasks"));
+      await user.click(
+        screen.getByRole("menuitem", { name: "Schedule tasks" }),
+      );
 
       await waitFor(() => {
         expect(dispatchToast.warning).toHaveBeenCalledTimes(1);
@@ -176,7 +180,9 @@ describe("scheduleTasks", () => {
       });
 
       await user.click(screen.getByRole("button", { name: "Open" }));
-      await user.click(screen.getByTestId("schedule-selected-tasks"));
+      await user.click(
+        screen.getByRole("menuitem", { name: "Schedule tasks" }),
+      );
 
       await waitFor(() => {
         expect(dispatchToast.error).toHaveBeenCalledWith(
@@ -217,12 +223,13 @@ describe("scheduleTasks", () => {
       });
 
       await user.click(screen.getByRole("button", { name: "Open" }));
-      await user.click(screen.getByTestId("schedule-selected-tasks"));
-
-      expect(clearSelection).toHaveBeenCalledTimes(1);
+      await user.click(
+        screen.getByRole("menuitem", { name: "Schedule tasks" }),
+      );
       await waitFor(() => {
         expect(dispatchToast.success).toHaveBeenCalledWith("Scheduled 2 tasks");
       });
+      expect(clearSelection).toHaveBeenCalledTimes(1);
     });
   });
 });

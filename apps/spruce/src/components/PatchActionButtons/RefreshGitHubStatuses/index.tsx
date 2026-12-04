@@ -35,7 +35,7 @@ export const RefreshGitHubStatuses: React.FC<Props> = ({
   return (
     <MenuItem
       data-testid="refresh-github-statuses"
-      description="Re-send this version's statuses to GitHub."
+      description="Equivalent to evergreen refresh"
       disabled={disabled}
       onClick={() => {
         sendEvent({ name: "Clicked refresh GitHub statuses button" });
