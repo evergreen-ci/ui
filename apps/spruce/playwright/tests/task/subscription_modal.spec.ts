@@ -35,7 +35,10 @@ test.describe("Task Subscription Modal", () => {
     await selectOption(page, "Event", "This task finishes");
     await selectOption(page, "Notification Method", "JIRA issue");
 
-    await page.getByTestId("jira-comment-input").fill("EVG-2000");
+    await page
+      .getByTestId("jira-comment-input")
+      .getByRole("textbox")
+      .fill("EVG-2000");
     await page.getByRole("button", { name: "Save" }).click();
     await validateToast(page, "success", "Your subscription has been added");
   });
@@ -49,56 +52,95 @@ test.describe("Task Subscription Modal", () => {
     test("has an invalid percentage", async ({ page }) => {
       await selectOption(page, "Event", "changes by some percentage");
       await selectOption(page, "Notification Method", "JIRA issue");
-      await page.getByTestId("percent-change-input").clear();
-      await page.getByTestId("percent-change-input").fill("-100");
-      await page.getByTestId("jira-comment-input").fill("EVG-2000");
+      await page
+        .getByTestId("percent-change-input")
+        .getByRole("textbox")
+        .clear();
+      await page
+        .getByTestId("percent-change-input")
+        .getByRole("textbox")
+        .fill("-100");
+      await page
+        .getByTestId("jira-comment-input")
+        .getByRole("textbox")
+        .fill("EVG-2000");
       await expect(page.getByText("Value should be >= 0")).toBeVisible();
       await expectSaveButtonEnabled(page, false);
-      await page.getByTestId("percent-change-input").clear();
-      await page.getByTestId("percent-change-input").fill("100");
+      await page
+        .getByTestId("percent-change-input")
+        .getByRole("textbox")
+        .clear();
+      await page
+        .getByTestId("percent-change-input")
+        .getByRole("textbox")
+        .fill("100");
       await expectSaveButtonEnabled(page, true);
-      await page.getByTestId("jira-comment-input").clear();
+      await page.getByTestId("jira-comment-input").getByRole("textbox").clear();
     });
 
     test("has an invalid duration value", async ({ page }) => {
       await selectOption(page, "Event", "exceeds some duration");
       await selectOption(page, "Notification Method", "JIRA issue");
-      await page.getByTestId("duration-secs-input").clear();
-      await page.getByTestId("duration-secs-input").fill("-100");
-      await page.getByTestId("jira-comment-input").fill("EVG-2000");
+      await page
+        .getByTestId("duration-secs-input")
+        .getByRole("textbox")
+        .clear();
+      await page
+        .getByTestId("duration-secs-input")
+        .getByRole("textbox")
+        .fill("-100");
+      await page
+        .getByTestId("jira-comment-input")
+        .getByRole("textbox")
+        .fill("EVG-2000");
       await expect(page.getByText("Value should be >= 0")).toBeVisible();
       await expectSaveButtonEnabled(page, false);
-      await page.getByTestId("duration-secs-input").clear();
-      await page.getByTestId("duration-secs-input").fill("100");
+      await page
+        .getByTestId("duration-secs-input")
+        .getByRole("textbox")
+        .clear();
+      await page
+        .getByTestId("duration-secs-input")
+        .getByRole("textbox")
+        .fill("100");
       await expectSaveButtonEnabled(page, true);
-      await page.getByTestId("jira-comment-input").clear();
+      await page.getByTestId("jira-comment-input").getByRole("textbox").clear();
     });
 
     test("has an invalid jira ticket", async ({ page }) => {
       await selectOption(page, "Notification Method", "JIRA issue");
-      await page.getByTestId("jira-comment-input").fill("E");
+      await page
+        .getByTestId("jira-comment-input")
+        .getByRole("textbox")
+        .fill("E");
       await expectSaveButtonEnabled(page, false);
-      await page.getByTestId("jira-comment-input").fill("EVG-100");
+      await page
+        .getByTestId("jira-comment-input")
+        .getByRole("textbox")
+        .fill("EVG-100");
       await expectSaveButtonEnabled(page, true);
-      await page.getByTestId("jira-comment-input").clear();
+      await page.getByTestId("jira-comment-input").getByRole("textbox").clear();
     });
 
     test("has an invalid email", async ({ page }) => {
       await selectOption(page, "Notification Method", "Email");
-      await page.getByTestId("email-input").clear();
-      await page.getByTestId("email-input").fill("arst");
+      await page.getByTestId("email-input").getByRole("textbox").clear();
+      await page.getByTestId("email-input").getByRole("textbox").fill("arst");
       await expectSaveButtonEnabled(page, false);
-      await page.getByTestId("email-input").fill("rat@rast.com");
+      await page
+        .getByTestId("email-input")
+        .getByRole("textbox")
+        .fill("rat@rast.com");
       await expectSaveButtonEnabled(page, true);
     });
 
     test("has an invalid slack username", async ({ page }) => {
       await selectOption(page, "Notification Method", "Slack message");
-      await page.getByTestId("slack-input").clear();
-      await page.getByTestId("slack-input").fill("sa rt");
+      await page.getByTestId("slack-input").getByRole("textbox").clear();
+      await page.getByTestId("slack-input").getByRole("textbox").fill("sa rt");
       await expectSaveButtonEnabled(page, false);
-      await page.getByTestId("slack-input").clear();
-      await page.getByTestId("slack-input").fill("@sart");
+      await page.getByTestId("slack-input").getByRole("textbox").clear();
+      await page.getByTestId("slack-input").getByRole("textbox").fill("@sart");
       await expectSaveButtonEnabled(page, true);
     });
   });
@@ -121,7 +163,10 @@ test.describe("Task Subscription Modal", () => {
     await expect(page.getByTestId(MODAL_DATA_CY)).toBeVisible();
     await selectOption(page, "Event", "This task finishes");
     await selectOption(page, "Notification Method", "JIRA issue");
-    await page.getByTestId("jira-comment-input").fill("EVG-2000");
+    await page
+      .getByTestId("jira-comment-input")
+      .getByRole("textbox")
+      .fill("EVG-2000");
     await page.getByRole("button", { name: "Save" }).click();
     await validateToast(page, "error", "Error adding your subscription");
   });
@@ -155,10 +200,12 @@ test.describe("Task Subscription Modal", () => {
 
     await openSubscriptionModal(page);
     await expect(page.getByTestId(MODAL_DATA_CY)).toBeVisible();
-    await expect(page.getByText("This task succeeds")).toBeVisible();
     await expect(
-      page.getByTestId("notification-method-select").getByText("Email"),
+      page.getByRole("button", { name: /This task succeeds/ }),
     ).toBeVisible();
+    await expect(
+      page.getByTestId("notification-method-select").getByRole("button"),
+    ).toContainText("Email");
 
     await context.clearCookies();
   });

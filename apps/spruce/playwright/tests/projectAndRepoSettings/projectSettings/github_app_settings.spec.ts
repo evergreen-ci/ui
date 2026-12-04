@@ -1,3 +1,4 @@
+import { Locator } from "@playwright/test";
 import { expect, test } from "../../../fixtures";
 import { validateToast } from "../../../helpers";
 import {
@@ -38,8 +39,14 @@ test.describe("GitHub app settings", () => {
     const confirmButton = modal.getByRole("button", { name: "Replace" });
     await expect(confirmButton).toBeDisabled();
 
-    await page.getByTestId("replace-app-id-input").fill("99999");
-    await page.getByTestId("replace-private-key-input").fill("new-private-key");
+    await page
+      .getByTestId("replace-app-id-input")
+      .getByRole("textbox")
+      .fill("99999");
+    await page
+      .getByTestId("replace-private-key-input")
+      .getByRole("textbox")
+      .fill("new-private-key");
 
     await expect(confirmButton).toBeEnabled();
 
@@ -55,20 +62,30 @@ test.describe("GitHub app settings", () => {
     page,
   }) => {
     await expect(page.getByTestId("permission-group-input")).toHaveCount(8);
+    // Via keeps the previous popover mounted while it closes, so wait for it
+    // to go before the next option lookup.
+    const choosePermissionGroup = async (trigger: Locator, name: string) => {
+      await trigger.click();
+      await page.getByRole("option", { name }).click();
+      await expect(page.getByRole("listbox")).toHaveCount(0);
+    };
     const permissionGroupInput0 = page
       .getByTestId("permission-group-input")
-      .nth(0);
+      .nth(0)
+      .getByRole("button");
     const permissionGroupInput4 = page
       .getByTestId("permission-group-input")
-      .nth(4);
+      .nth(4)
+      .getByRole("button");
 
-    await permissionGroupInput0.click();
-    const options = page.locator('[role="listbox"]');
-    await expect(options).toHaveCount(1);
-    await options.getByText(permissionGroups.readPRs).click();
-    await permissionGroupInput4.click();
-    await expect(options).toHaveCount(1);
-    await options.getByText(permissionGroups.writeIssues).click();
+    await choosePermissionGroup(
+      permissionGroupInput0,
+      permissionGroups.readPRs,
+    );
+    await choosePermissionGroup(
+      permissionGroupInput4,
+      permissionGroups.writeIssues,
+    );
     await expectSaveButtonEnabled(page, true);
     await save(page);
     await validateToast(page, "success", "Successfully updated project");
@@ -79,12 +96,8 @@ test.describe("GitHub app settings", () => {
       permissionGroups.writeIssues,
     );
 
-    await permissionGroupInput0.click();
-    await expect(options).toHaveCount(1);
-    await options.getByText(permissionGroups.all).click();
-    await permissionGroupInput4.click();
-    await expect(options).toHaveCount(1);
-    await options.getByText(permissionGroups.all).click();
+    await choosePermissionGroup(permissionGroupInput0, permissionGroups.all);
+    await choosePermissionGroup(permissionGroupInput4, permissionGroups.all);
     await expectSaveButtonEnabled(page, true);
     await save(page);
     await validateToast(page, "success", "Successfully updated project");

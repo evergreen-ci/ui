@@ -25,10 +25,12 @@ test.describe("Plugins", () => {
     await mostRecentMetadataLink.getByTestId("requesters-input").click();
     await mostRecentMetadataLink
       .getByTestId("display-name-input")
+      .getByRole("textbox")
 
       .fill(metadataLink.displayName);
     await mostRecentMetadataLink
       .getByTestId("url-template-input")
+      .getByRole("textbox")
       .fill(metadataLink.url);
   };
 
