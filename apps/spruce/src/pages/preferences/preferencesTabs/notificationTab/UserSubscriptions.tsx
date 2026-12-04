@@ -6,7 +6,7 @@ import { Pagination } from "@leafygreen-ui/pagination";
 import { palette } from "@leafygreen-ui/palette";
 import { TableSlot, useTableDetails } from "@via-ds/components/table";
 import { ToggleButton } from "@via-ds/components/toggle-button";
-import Note from "@via-ds/icons/Note";
+import InfoWithCircle from "@via-ds/icons/InfoWithCircle";
 import Trash from "@via-ds/icons/Trash";
 import {
   ColumnFiltersState,
@@ -109,6 +109,7 @@ const SubscriptionsTable: React.FC<{
     },
     getFacetedUniqueValues: getFacetedUniqueValues(),
     getFilteredRowModel: getFilteredRowModel(),
+    allowsMultipleOpenRows: false,
     getRowId: ({ id }) => id,
     hasSelectableRows: true,
     onColumnFiltersChange: setColumnFilters,
@@ -270,7 +271,7 @@ const getColumns = (jiraHost: string): ViaColumnDef<GeneralSubscription>[] => [
       (Object.keys(triggerData ?? {}).length > 0 ||
         regexSelectors.length > 0) && (
         <ToggleButton slot={TableSlot.PanelToggle}>
-          <Note slot="icon" />
+          <InfoWithCircle slot="icon" />
         </ToggleButton>
       ),
   },

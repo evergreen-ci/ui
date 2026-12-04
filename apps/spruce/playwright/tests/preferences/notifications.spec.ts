@@ -54,7 +54,7 @@ test.describe("preferences/notifications", () => {
       await expect(page.getByTestId("trigger-data")).toHaveCount(0);
 
       await rows.nth(2).getByRole("button", detailsToggle).click();
-      await expect(page.getByTestId("regex-selectors")).toBeVisible();
+      await expect(page.getByTestId("regex-selectors")).toHaveCount(0);
       await expect(page.getByTestId("trigger-data")).toBeVisible();
     });
 
