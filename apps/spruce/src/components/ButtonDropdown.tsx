@@ -34,6 +34,7 @@ export const ButtonDropdown: React.FC<Props> = ({
     <Button
       ref={triggerRef}
       aria-label="More actions"
+      className={styles.trigger}
       data-testid={dataTestId}
       isDisabled={disabled}
       isPending={loading}

@@ -1,6 +1,9 @@
-.sectionHeader {
-  color: var(--via-color-neutral-100);
-  font-weight: bold;
-  text-transform: uppercase;
-  padding: 0 var(--via-space-300);
+.checkbox {
+  pointer-events: none;
+}
+
+/* TODO(UXE-1621): Via's MenuItem counts the Checkbox's nested slot="icon" as an item icon and adds an empty icon column. Remove this override and bump @via-ds/components once the fix ships. */
+.item.item {
+  --icon-col-width: 0px;
+  column-gap: 0;
 }
