@@ -78,8 +78,16 @@ test.describe("Merge Queue project settings when GitHub webhooks are enabled", (
     await page
       .getByRole("button", { name: "Add merge queue patch definition" })
       .click();
-    await page.getByTestId("variant-tags-input").first().fill("vtag");
-    await page.getByTestId("task-tags-input").first().fill("ttag");
+    await page
+      .getByTestId("variant-tags-input")
+      .first()
+      .getByRole("textbox")
+      .fill("vtag");
+    await page
+      .getByTestId("task-tags-input")
+      .first()
+      .getByRole("textbox")
+      .fill("ttag");
 
     await expect(page.getByTestId("error-banner")).toBeHidden();
     await save(page);

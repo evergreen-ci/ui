@@ -16,22 +16,32 @@ test.describe("Virtual Workstation page", () => {
 
     const addCommandButton = page.getByRole("button", { name: "Add Command" });
     await addCommandButton.click();
-    await page.getByTestId("command-input").fill("command 1");
-    await page.getByTestId("directory-input").fill("mongodb.user.directory");
+    await page
+      .getByTestId("command-input")
+      .getByRole("textbox")
+      .fill("command 1");
+    await page
+      .getByTestId("directory-input")
+      .getByRole("textbox")
+      .fill("mongodb.user.directory");
 
     await addCommandButton.click();
-    await page.getByTestId("command-input").nth(1).fill("command 2");
+    await page
+      .getByTestId("command-input")
+      .nth(1)
+      .getByRole("textbox")
+      .fill("command 2");
     await save(page);
     await validateToast(page, "success", "Successfully updated repo", true);
 
     await page.getByTestId("array-down-button").click();
     await save(page);
     await validateToast(page, "success", "Successfully updated repo");
-    await expect(page.getByTestId("command-input").first()).toHaveValue(
-      "command 2",
-    );
-    await expect(page.getByTestId("command-input").nth(1)).toHaveValue(
-      "command 1",
-    );
+    await expect(
+      page.getByTestId("command-input").first().getByRole("textbox"),
+    ).toHaveValue("command 2");
+    await expect(
+      page.getByTestId("command-input").nth(1).getByRole("textbox"),
+    ).toHaveValue("command 1");
   });
 });

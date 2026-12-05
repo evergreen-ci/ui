@@ -40,8 +40,16 @@ test.describe("A repo that has GitHub webhooks enabled", () => {
     await expect(errorBanner).toBeHidden();
     await expectSaveButtonEnabled(page, false);
 
-    await page.getByTestId("variant-tags-input").first().fill("vtag");
-    await page.getByTestId("task-tags-input").first().fill("ttag");
+    await page
+      .getByTestId("variant-tags-input")
+      .first()
+      .getByRole("textbox")
+      .fill("vtag");
+    await page
+      .getByTestId("task-tags-input")
+      .first()
+      .getByRole("textbox")
+      .fill("ttag");
     await expectSaveButtonEnabled(page, true);
 
     await save(page);
@@ -57,11 +65,15 @@ test.describe("A repo that has GitHub webhooks enabled", () => {
     const patchDefAccordion = page.getByText("Repo Patch Definition 1");
     await patchDefAccordion.click();
 
-    const variantTagsInput = page.getByTestId("variant-tags-input");
+    const variantTagsInput = page
+      .getByTestId("variant-tags-input")
+      .getByRole("textbox");
     await expect(variantTagsInput).toHaveValue("vtag");
     await expect(variantTagsInput).toBeDisabled();
 
-    const taskTagsInput = page.getByTestId("task-tags-input");
+    const taskTagsInput = page
+      .getByTestId("task-tags-input")
+      .getByRole("textbox");
     await expect(taskTagsInput).toHaveValue("ttag");
     await expect(taskTagsInput).toBeDisabled();
 

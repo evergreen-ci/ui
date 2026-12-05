@@ -1,8 +1,6 @@
-import { useEffect, useRef } from "react";
-import { Banner } from "@leafygreen-ui/banner";
-import { Checkbox } from "@leafygreen-ui/checkbox";
+import { useEffect, useId, useRef } from "react";
+import { Banner as LeafyGreenBanner } from "@leafygreen-ui/banner";
 import { Combobox, ComboboxOption } from "@leafygreen-ui/combobox";
-import { Copyable } from "@leafygreen-ui/copyable";
 import { DatePicker } from "@leafygreen-ui/date-picker";
 import { RadioBox, RadioBoxGroup } from "@leafygreen-ui/radio-box-group";
 import { Radio, RadioGroup } from "@leafygreen-ui/radio-group";
@@ -11,20 +9,30 @@ import {
   SegmentedControlOption,
   SegmentedControlProps,
 } from "@leafygreen-ui/segmented-control";
-import { Option, Select, Size as SelectSize } from "@leafygreen-ui/select";
-import { TextArea } from "@leafygreen-ui/text-area";
-import { TextInput, State as TextInputState } from "@leafygreen-ui/text-input";
-import { Toggle } from "@leafygreen-ui/toggle";
-import { Tooltip } from "@leafygreen-ui/tooltip";
 import { Description, Label } from "@leafygreen-ui/typography";
 import { labelValue } from "@rjsf/utils";
+import { Banner } from "@via-ds/components/banner";
+import { Checkbox } from "@via-ds/components/checkbox";
+import { Copyable } from "@via-ds/components/copyable";
+import { Select, SelectItem } from "@via-ds/components/select";
+import { Switch } from "@via-ds/components/switch";
+import { TextArea } from "@via-ds/components/text-area";
+import { TextField } from "@via-ds/components/text-field";
+import {
+  Tooltip,
+  TooltipRoot,
+  TooltipTrigger,
+} from "@via-ds/components/tooltip";
+import {
+  Description as ViaDescription,
+  Label as ViaLabel,
+} from "@via-ds/components/typography";
 import InfoWithCircle from "@via-ds/icons/InfoWithCircle";
-import { OneOf } from "@evg-ui/lib/types/utils";
 import { cx } from "@evg-ui/lib/utils/css";
 import ElementWrapper from "../ElementWrapper";
 import styles from "./LeafyGreenWidgets.module.css";
 import { EnumSpruceWidgetProps, SpruceWidgetProps } from "./types";
-import { isNullish, processErrors } from "./utils";
+import { processErrors } from "./utils";
 
 export const LeafyGreenTextInput: React.FC<
   { options: { optional?: boolean } } & SpruceWidgetProps
@@ -37,7 +45,6 @@ export const LeafyGreenTextInput: React.FC<
   placeholder,
   rawErrors,
   readonly,
-  schema,
   value,
 }) => {
   const {
@@ -56,35 +63,27 @@ export const LeafyGreenTextInput: React.FC<
   const emptyValue = options.emptyValue ?? "";
   const widgetLabel = labelValue(label, hideLabel, "") ?? "";
 
-  const inputProps = {
-    ...(!isNullish(schema.maximum) && { max: schema.maximum }),
-    ...(!isNullish(schema.minimum) && { min: schema.minimum }),
-    errorMessage: hasError ? errors.join(", ") : null,
-    state: hasError ? TextInputState.Error : TextInputState.None,
-  };
   return (
     <ElementWrapper
       className={elementWrapperClassName}
       css={elementWrapperCSS}
       limitMaxWidth
     >
-      <TextInput
+      <TextField
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
         autoComplete="off"
-        className={styles.textInput}
         data-testid={dataTestId}
         description={description}
-        disabled={disabled || readonly}
-        label={widgetLabel}
-        onChange={({ target }) =>
-          target.value === "" ? onChange(emptyValue) : onChange(target.value)
-        }
-        optional={optional}
+        errorMessage={hasError ? errors.join(", ") : undefined}
+        isDisabled={disabled || readonly}
+        isInvalid={hasError}
+        isOptional={optional}
+        label={widgetLabel || undefined}
+        onChange={(v) => (v === "" ? onChange(emptyValue) : onChange(v))}
         placeholder={placeholder || undefined}
         type={inputType as "email" | "number" | "password" | "tel" | "text"}
         value={value === null || value === undefined ? "" : `${value}`}
-        {...inputProps}
       />
       {!!warnings?.length && (
         <p className={styles.warningText} data-testid="input-warning">
@@ -122,22 +121,19 @@ export const LeafyGreenCheckBox: React.FC<SpruceWidgetProps> = ({
       <>
         {customLabel || label}
         {tooltipDescription && (
-          <Tooltip
-            justify="middle"
-            trigger={
+          <TooltipRoot align="center" side="top">
+            <TooltipTrigger>
               <span className={styles.iconContainer}>
                 <InfoWithCircle size="small" />
               </span>
-            }
-            triggerEvent="hover"
-          >
-            {tooltipDescription}
-          </Tooltip>
+            </TooltipTrigger>
+            <Tooltip>{tooltipDescription}</Tooltip>
+          </TooltipRoot>
         )}
       </>,
       hideLabel,
       false,
-    ) ?? false;
+    ) || undefined;
   return (
     <ElementWrapper
       className={elementWrapperClassName}
@@ -145,14 +141,20 @@ export const LeafyGreenCheckBox: React.FC<SpruceWidgetProps> = ({
       limitMaxWidth
     >
       <Checkbox
-        bold={bold || false}
-        checked={value}
+        aria-label={hideLabel ? label : undefined}
+        className={bold ? styles.boldCheckbox : undefined}
         data-testid={dataTestId}
-        description={description}
-        disabled={disabled || readonly}
-        label={checkboxLabel}
-        onChange={(e) => onChange(e.target.checked)}
-      />
+        isDisabled={disabled || readonly}
+        isSelected={!!value}
+        onChange={onChange}
+      >
+        {checkboxLabel}
+      </Checkbox>
+      {description && (
+        <ViaDescription className={styles.checkboxDescription}>
+          {description}
+        </ViaDescription>
+      )}
       {hasError ? (
         <Banner
           className={styles.banner}
@@ -181,11 +183,22 @@ export const LeafyGreenCopyable: React.FC<SpruceWidgetProps> = ({
   options,
   value,
 }) => {
+  const labelId = useId();
   const { description } = options;
   const widgetLabel = labelValue(label, hideLabel);
   return (
     <ElementWrapper limitMaxWidth>
-      <Copyable description={description} label={widgetLabel}>
+      {widgetLabel && (
+        <ViaLabel className={styles.copyableLabel} id={labelId}>
+          {widgetLabel}
+        </ViaLabel>
+      )}
+      {description && (
+        <ViaDescription className={styles.copyableDescription}>
+          {description}
+        </ViaDescription>
+      )}
+      <Copyable aria-labelledby={widgetLabel ? labelId : undefined}>
         {value}
       </Copyable>
     </ElementWrapper>
@@ -213,38 +226,32 @@ export const LeafyGreenToggle: React.FC<SpruceWidgetProps> = ({
   const widgetLabel = labelValue(customLabel || label, hideLabel);
   return (
     <ElementWrapper className={elementWrapperClassName} css={elementWrapperCSS}>
-      <div className={styles.toggleWrapper}>
-        <Toggle
-          {...(widgetLabel
-            ? { "aria-labelledby": `${id}-label` }
-            : { "aria-label": label })}
-          checked={value}
-          data-testid={dataTestId}
-          disabled={disabled || readonly}
-          id={id}
-          onChange={(checked) => onChange(checked)}
-          size="xsmall"
-        />
-        {widgetLabel && (
-          <Label htmlFor={id} id={`${id}-label`}>
-            {widgetLabel}
-          </Label>
-        )}
-      </div>
-      {descriptionNode ||
-        (description && (
-          <Description className={styles.toggleDescription}>
-            {description}
-          </Description>
-        ))}
+      <Switch
+        aria-label={widgetLabel ? undefined : label}
+        data-testid={dataTestId}
+        description={descriptionNode ?? description}
+        id={id}
+        isDisabled={disabled || readonly}
+        isSelected={!!value}
+        onChange={onChange}
+        size="small"
+      >
+        {widgetLabel}
+      </Switch>
     </ElementWrapper>
   );
+};
+
+const selectSizes: Record<string, "small" | "medium" | "large"> = {
+  xsmall: "small",
+  small: "small",
+  default: "medium",
+  large: "large",
 };
 
 export const LeafyGreenSelect: React.FC<
   {
     options: {
-      allowDeselect?: boolean;
       optionsLabelMap?: Record<string, React.ReactNode>;
     };
   } & EnumSpruceWidgetProps
@@ -260,7 +267,6 @@ export const LeafyGreenSelect: React.FC<
   value,
 }) => {
   const {
-    allowDeselect,
     ariaLabelledBy,
     "data-testid": dataTestId,
     description,
@@ -275,10 +281,6 @@ export const LeafyGreenSelect: React.FC<
   const widgetLabel = labelValue(label, hideLabel, "") ?? "";
 
   const isDisabled = disabled || readonly;
-  const labelProps: OneOf<{ label: string }, { "aria-labelledby": string }> =
-    ariaLabelledBy
-      ? { "aria-labelledby": ariaLabelledBy }
-      : { label: widgetLabel };
 
   return (
     <ElementWrapper
@@ -287,30 +289,34 @@ export const LeafyGreenSelect: React.FC<
       limitMaxWidth
     >
       <Select
-        allowDeselect={allowDeselect !== false}
-        description={description}
-        disabled={isDisabled}
-        value={value}
-        {...labelProps}
+        aria-labelledby={ariaLabelledBy}
         data-testid={dataTestId}
-        errorMessage={hasError ? rawErrors?.join(", ") : ""}
+        description={description}
+        errorMessage={hasError ? rawErrors?.join(", ") : undefined}
         id={dataTestId}
+        isDisabled={isDisabled}
+        isInvalid={hasError && !disabled}
+        label={ariaLabelledBy ? undefined : widgetLabel || undefined}
         name={dataTestId}
-        onChange={(v: string) => onChange(v)}
+        onChange={(key) => onChange(key === null ? undefined : String(key))}
         placeholder={placeholder}
-        size={sizeVariant as SelectSize}
-        state={hasError && !disabled ? "error" : "none"}
+        selectionMode="single"
+        size={sizeVariant ? selectSizes[sizeVariant] : undefined}
+        value={value ?? null}
       >
-        {enumOptions.map((o) => {
-          // LG Select doesn't handle disabled options well. So we need to ensure the selected option is not disabled
-          const optionDisabled =
-            (value !== o.value && enumDisabled?.includes(o.value)) ?? false;
-          return (
-            <Option key={o.value} disabled={optionDisabled} value={o.value}>
-              {optionsLabelMap ? optionsLabelMap[o.value] : o.label}
-            </Option>
-          );
-        })}
+        {enumOptions.map((o) => (
+          <SelectItem
+            key={o.value}
+            id={o.value}
+            isDisabled={
+              // The selected option stays enabled so the current value can't become unselectable.
+              value !== o.value && (enumDisabled?.includes(o.value) ?? false)
+            }
+            textValue={o.label}
+          >
+            {optionsLabelMap ? optionsLabelMap[o.value] : o.label}
+          </SelectItem>
+        ))}
       </Select>
     </ElementWrapper>
   );
@@ -433,22 +439,22 @@ export const LeafyGreenRadioBox: React.FC<
         </div>
       )}
       {!!errors && (
-        <Banner
+        <LeafyGreenBanner
           className={styles.banner}
           data-testid="error-banner"
           variant="danger"
         >
           {errors.join(", ")}
-        </Banner>
+        </LeafyGreenBanner>
       )}
       {!!warnings && (
-        <Banner
+        <LeafyGreenBanner
           className={styles.banner}
           data-testid="warning-banner"
           variant="warning"
         >
           {warnings.join(", ")}
-        </Banner>
+        </LeafyGreenBanner>
       )}
       <RadioBoxGroup
         className={styles.radioBoxGroup}
@@ -499,7 +505,7 @@ export const LeafyGreenTextArea: React.FC<SpruceWidgetProps> = ({
 
   const { errors, hasError } = processErrors(rawErrors ?? []);
   const widgetLabel = labelValue(label, hideLabel);
-  const el = useRef<HTMLTextAreaElement>();
+  const el = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     if (focusOnMount) {
@@ -512,23 +518,26 @@ export const LeafyGreenTextArea: React.FC<SpruceWidgetProps> = ({
     }
   }, [focusOnMount]);
 
+  // Via's TextArea doesn't accept `rows`, so set it on the underlying element.
+  useEffect(() => {
+    if (rows && el.current) {
+      el.current.rows = rows;
+    }
+  }, [rows]);
+
   return (
     <ElementWrapper className={elementWrapperClassName} css={elementWrapperCSS}>
       <TextArea
-        // @ts-expect-error: FIXME. This comment was added by an automated script.
         ref={el}
         data-testid={dataTestId}
         description={description}
-        disabled={disabled || readonly}
-        errorMessage={hasError ? errors.join(", ") : null}
-        label={widgetLabel}
-        onChange={({ target }) =>
-          target.value === "" ? onChange(emptyValue) : onChange(target.value)
-        }
+        errorMessage={hasError ? errors.join(", ") : undefined}
+        isDisabled={disabled || readonly}
+        isInvalid={hasError}
+        label={widgetLabel || undefined}
+        onChange={(v) => (v === "" ? onChange(emptyValue) : onChange(v))}
         placeholder={placeholder || undefined}
-        rows={rows}
-        state={hasError ? "error" : "none"}
-        value={value}
+        value={value ?? ""}
       />
     </ElementWrapper>
   );
