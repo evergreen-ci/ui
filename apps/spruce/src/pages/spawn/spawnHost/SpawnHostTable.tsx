@@ -1,19 +1,20 @@
-import { useMemo, useState } from "react";
 import styled from "@emotion/styled";
 import { Badge } from "@leafygreen-ui/badge";
+import { TableSlot } from "@via-ds/components/table";
+import { ToggleButton } from "@via-ds/components/toggle-button";
+import InfoWithCircle from "@via-ds/icons/InfoWithCircle";
 import { formatDistanceToNow } from "date-fns";
 import { WordBreak } from "@evg-ui/lib/components/styles";
 import {
-  BaseTable,
-  ExpandedState,
-  LGColumnDef,
-  LeafyGreenTableRow,
-  useLeafyGreenTable,
+  ViaBaseTable,
+  ViaColumnDef,
+  useTable,
 } from "@evg-ui/lib/components/Table";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { useQueryParam } from "@evg-ui/lib/hooks";
 import HostStatusBadge from "components/HostStatusBadge";
 import { DoesNotExpire } from "components/Spawn";
+import { useTableDetailsPanel } from "components/TableDetailsPanel";
 import { HostStatus } from "types/host";
 import { MyHost, QueryParams } from "types/spawn";
 import SpawnHostCard from "./SpawnHostCard";
@@ -25,62 +26,54 @@ interface SpawnHostTableProps {
 
 export const SpawnHostTable: React.FC<SpawnHostTableProps> = ({ hosts }) => {
   const [selectedHost] = useQueryParam(QueryParams.Host, "");
-
-  const hostData = useMemo(
-    () =>
-      hosts.map((h) => ({
-        ...h,
-        renderExpandedContent,
-      })),
-    [hosts],
-  );
-
-  const initialExpanded = Object.fromEntries(
-    hostData.map(({ id }, i) => [i, id === selectedHost]),
-  );
-  // Remove and use initialState instead when LG-5035 is complete.
-  const [expanded, setExpanded] = useState<ExpandedState>(initialExpanded);
-
-  const table = useLeafyGreenTable<MyHost>({
+  const table = useTable<MyHost>({
     columns,
-    data: hostData,
+    data: hosts,
     defaultColumn: {
       enableColumnFilter: false,
       enableSorting: false,
-      size: "auto" as unknown as number,
       // Handle bug in sorting order
       // https://github.com/TanStack/table/issues/4289
       sortDescFirst: false,
     },
-    onExpandedChange: setExpanded,
-    state: {
-      expanded,
-    },
+    getRowId: ({ id }) => id,
+    allowsMultipleOpenRows: false,
   });
 
-  return <BaseTable shouldAlternateRowColor table={table} />;
+  useTableDetailsPanel(table, {
+    id: "spawn-hosts",
+    getTitle: ({ id }) => id,
+    renderContent: renderHostCard,
+    initialOpenRowId: selectedHost,
+  });
+
+  return (
+    <ViaBaseTable
+      data-testid="spawn-host-table"
+      shouldAlternateRowColor
+      table={table}
+    />
+  );
 };
 
-const renderExpandedContent = (row: LeafyGreenTableRow<MyHost>) => (
-  <SpawnHostCard host={row.original} />
-);
+const getHostName = ({ displayName, id }: MyHost) => displayName || id;
 
-const columns: LGColumnDef<MyHost>[] = [
+const renderHostCard = (host: MyHost) => <SpawnHostCard host={host} />;
+
+const columns: ViaColumnDef<MyHost>[] = [
   {
     header: "Host",
     accessorKey: "id",
     enableSorting: true,
-    cell: ({ getValue, row }) => {
-      const id = getValue() as string;
-      return row.original.distro?.isVirtualWorkStation ? (
+    cell: ({ row }) =>
+      row.original.distro?.isVirtualWorkStation ? (
         <FlexContainer>
-          <NoWrap>{row.original.displayName || id}</NoWrap>
+          <NoWrap>{getHostName(row.original)}</NoWrap>
           <Badge>Workstation</Badge>
         </FlexContainer>
       ) : (
-        <WordBreak>{row.original.displayName || id}</WordBreak>
-      );
-    },
+        <WordBreak>{getHostName(row.original)}</WordBreak>
+      ),
   },
   {
     header: "Distro",
@@ -116,6 +109,15 @@ const columns: LGColumnDef<MyHost>[] = [
   {
     header: "Actions",
     cell: ({ row }) => <SpawnHostTableActions host={row.original} />,
+  },
+  {
+    id: "details",
+    header: "Details",
+    cell: () => (
+      <ToggleButton slot={TableSlot.PanelToggle}>
+        <InfoWithCircle slot="icon" />
+      </ToggleButton>
+    ),
   },
 ];
 
