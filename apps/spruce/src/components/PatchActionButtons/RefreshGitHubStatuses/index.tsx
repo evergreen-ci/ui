@@ -1,6 +1,5 @@
 import { useMutation } from "@apollo/client/react";
-import { Button, Size as ButtonSize } from "@leafygreen-ui/button";
-import { Icon } from "@evg-ui/lib/components/Icon";
+import { MenuItem } from "@leafygreen-ui/menu";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useVersionAnalytics } from "analytics";
 import {
@@ -10,10 +9,14 @@ import {
 import { REFRESH_GITHUB_STATUSES } from "gql/mutations";
 
 interface Props {
+  disabled: boolean;
   versionId: string;
 }
 
-export const RefreshGitHubStatuses: React.FC<Props> = ({ versionId }) => {
+export const RefreshGitHubStatuses: React.FC<Props> = ({
+  disabled,
+  versionId,
+}) => {
   const dispatchToast = useToastContext();
   const { sendEvent } = useVersionAnalytics(versionId);
 
@@ -30,15 +33,15 @@ export const RefreshGitHubStatuses: React.FC<Props> = ({ versionId }) => {
   });
 
   return (
-    <Button
-      leftGlyph={<Icon glyph="GitHub" />}
+    <MenuItem
+      description="Equivalent to evergreen refresh"
+      disabled={disabled}
       onClick={() => {
         sendEvent({ name: "Clicked refresh GitHub statuses button" });
         refreshGitHubStatuses({ variables: { versionId } });
       }}
-      size={ButtonSize.Small}
     >
-      Refresh statuses
-    </Button>
+      Refresh GitHub statuses
+    </MenuItem>
   );
 };

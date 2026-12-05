@@ -4,6 +4,7 @@ import {
   AddNotification,
   DisableTasks,
   IncludeNeverActivatedTasksToggle,
+  ModifyTasks,
   RefreshGitHubStatuses,
   RestartPatch,
   ScheduleTasks,
@@ -12,6 +13,7 @@ import {
 } from "components/PatchActionButtons";
 import SetPriority from "components/SetPriority/LegacySetPriority";
 import { PageButtonRow } from "components/styles";
+import { showSelectableTaskRows } from "constants/featureFlags";
 import { Requester } from "constants/requesters";
 
 interface ActionButtonProps {
@@ -49,6 +51,11 @@ export const ActionButtons: React.FC<ActionButtonProps> = ({
       versionId={versionId}
     />,
     <SetPriority key="priority" {...priorityProps} />,
+    <RefreshGitHubStatuses
+      key="refresh-github-statuses"
+      disabled={!canRefreshGitHubStatuses}
+      versionId={versionId}
+    />,
     <IncludeNeverActivatedTasksToggle
       key="include-never-activated-tasks"
       versionId={versionId}
@@ -57,9 +64,7 @@ export const ActionButtons: React.FC<ActionButtonProps> = ({
 
   return (
     <PageButtonRow>
-      {canRefreshGitHubStatuses && (
-        <RefreshGitHubStatuses versionId={versionId} />
-      )}
+      {showSelectableTaskRows && <ModifyTasks versionId={versionId} />}
       <ScheduleTasks isButton versionId={versionId} />
       <RestartPatch
         disabled={isMergeQueuePatch}
