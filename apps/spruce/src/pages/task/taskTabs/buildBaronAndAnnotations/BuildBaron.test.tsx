@@ -295,8 +295,10 @@ const fileJiraTicketMock: ApolloMock<
   request: {
     query: FILE_JIRA_TICKET,
     variables: {
-      taskId,
-      execution,
+      opts: {
+        taskId,
+        execution,
+      },
     },
   },
   result: {
