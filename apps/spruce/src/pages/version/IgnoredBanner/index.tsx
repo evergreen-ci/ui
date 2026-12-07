@@ -1,17 +1,27 @@
-import { Banner, BannerVariant, Text } from "@via-ds/components";
-import { StyledLink } from "@evg-ui/lib/components/styles";
-import bannerStyles from "components/Banners/styles.module.css";
+import {
+  Banner,
+  BannerVariant,
+  Link,
+  LinkStyle,
+  Text,
+} from "@via-ds/components";
 import { ignoredFilesDocumentationUrl } from "constants/externalResources";
 import styles from "./index.module.css";
 
 export const IgnoredBanner: React.FC = () => (
   <div className={styles.bannerContainer} data-testid="ignored-banner">
-    <Banner className={bannerStyles.legacyLinks} variant={BannerVariant.Info}>
+    <Banner variant={BannerVariant.Info}>
       <Text>
         This revision will not be automatically scheduled, because only{" "}
-        <StyledLink href={ignoredFilesDocumentationUrl} target="_blank">
+        <Link
+          href={ignoredFilesDocumentationUrl}
+          isStandalone={false}
+          linkStyle={LinkStyle.Internal}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
           ignored files
-        </StyledLink>{" "}
+        </Link>{" "}
         are changed. It may still be scheduled manually, or on failure stepback.
       </Text>
     </Banner>

@@ -27,7 +27,7 @@
   }
 }
 
-/* TODO(UXE-1516): Remove once StyledLink and StyledRouterLink migrate to Via Link. */
+/* TODO(UXE-1516): Remove once jiraLinkify renders Via Link. */
 .legacyLinks a,
 .legacyLinks a:hover,
 .legacyLinks a:focus-visible {
