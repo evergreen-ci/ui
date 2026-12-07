@@ -7,6 +7,10 @@ vi.mock("react-google-charts", () => ({
   ),
 }));
 
+vi.mock("hooks/useDimensions", () => ({
+  useDimensions: () => ({ width: 800, height: 320 }),
+}));
+
 describe("TrendChart", () => {
   it("charts each period oldest first", () => {
     render(
@@ -20,7 +24,7 @@ describe("TrendChart", () => {
     );
     const rows = JSON.parse(screen.getByTestId("trend-chart").textContent!);
     expect(rows).toStrictEqual([
-      ["Period", "Succeeded", "Failed", "Invalidated by upstream"],
+      ["Period", "Succeeded", "Failed", "Aborted"],
       ["2 days ago", 4, 0, 0],
       ["1 day ago", 5, 1, 0],
       ["Last 24h", 6, 1, 2],

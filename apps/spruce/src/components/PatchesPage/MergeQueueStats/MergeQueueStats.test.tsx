@@ -22,6 +22,10 @@ vi.mock("react-google-charts", () => ({
   ),
 }));
 
+vi.mock("hooks/useDimensions", () => ({
+  useDimensions: () => ({ width: 800, height: 320 }),
+}));
+
 describe("MergeQueueStats", () => {
   it("renders the last 24 hours of stats without fetching the trend", async () => {
     const { Component, dispatchToast } = RenderFakeToastContext(
@@ -35,7 +39,7 @@ describe("MergeQueueStats", () => {
       expect(screen.getByText("12 Succeeded")).toBeInTheDocument();
     });
     expect(screen.getByText("3 Failed")).toBeInTheDocument();
-    expect(screen.getByText("2 Invalidated by upstream")).toBeInTheDocument();
+    expect(screen.getByText("2 Aborted")).toBeInTheDocument();
     expect(dispatchToast.error).not.toHaveBeenCalled();
   });
 
