@@ -72,8 +72,8 @@ export const TrunkMergeQueueModal: React.FC<Props> = ({
     >
       {isRepo && (
         <Body>
-          This applies to every branch project that defaults to the repo
-          setting.
+          Branch projects that default to the repo setting inherit this without
+          their own checklist.
         </Body>
       )}
       <CheckboxGroup

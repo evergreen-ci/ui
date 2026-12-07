@@ -45,4 +45,31 @@ describe("TrunkMergeQueueModal", () => {
     await user.click(confirmButton);
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
+
+  it("resets the checklist after cancelling", async () => {
+    const user = userEvent.setup();
+    const modal = (open: boolean) => (
+      <TrunkMergeQueueModal
+        id="spruce"
+        isRepo={false}
+        onCancel={() => {}}
+        onConfirm={() => {}}
+        open={open}
+      />
+    );
+    const { rerender } = render(modal(true));
+
+    const checkboxes = screen.getAllByRole("checkbox");
+    await user.click(checkboxes[0]);
+    await user.click(checkboxes[1]);
+    await user.click(checkboxes[2]);
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    rerender(modal(false));
+    rerender(modal(true));
+
+    expect(screen.getByRole("button", { name: "Enable" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+  });
 });

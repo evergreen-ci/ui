@@ -10,7 +10,10 @@ import { ProjectSettingsTabRoutes } from "constants/routes";
 import { HeaderButtons } from "./HeaderButtons";
 import { ProjectType } from "./tabs/utils";
 
-const { saveSettings } = vi.hoisted(() => ({ saveSettings: vi.fn() }));
+const { initial, saveSettings } = vi.hoisted(() => ({
+  initial: { trunkEnabled: false },
+  saveSettings: vi.fn(),
+}));
 
 vi.mock("@apollo/client/react", () => ({
   useMutation: () => [saveSettings],
@@ -43,7 +46,7 @@ vi.mock("./Context", () => ({
       initialData: {
         projectRef: {
           id: "project_id",
-          commitQueue: { enabled: true, trunkEnabled: false },
+          commitQueue: { enabled: true, ...initial },
         },
       },
     }),
@@ -56,8 +59,12 @@ describe("HeaderButtons Trunk merge queue", () => {
     stubGetClientRects();
   });
 
-  it("does not save enabling Trunk until the checklist is confirmed", async () => {
-    const user = userEvent.setup();
+  afterEach(() => {
+    initial.trunkEnabled = false;
+    saveSettings.mockReset();
+  });
+
+  const renderButtons = () => {
     const { Component } = RenderFakeToastContext(
       <MemoryRouter>
         <HeaderButtons
@@ -68,6 +75,11 @@ describe("HeaderButtons Trunk merge queue", () => {
       </MemoryRouter>,
     );
     render(<Component />);
+  };
+
+  it("does not save enabling Trunk until the checklist is confirmed", async () => {
+    const user = userEvent.setup();
+    renderButtons();
 
     await user.click(
       screen.getByRole("button", { name: "Save changes on page" }),
@@ -91,5 +103,19 @@ describe("HeaderButtons Trunk merge queue", () => {
         section: "MERGE_QUEUE",
       },
     });
+  });
+
+  it("saves without the checklist when Trunk was already enabled", async () => {
+    initial.trunkEnabled = true;
+    const user = userEvent.setup();
+    renderButtons();
+
+    await user.click(
+      screen.getByRole("button", { name: "Save changes on page" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+
+    expect(saveSettings).toHaveBeenCalledTimes(1);
+    expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
   });
 });
