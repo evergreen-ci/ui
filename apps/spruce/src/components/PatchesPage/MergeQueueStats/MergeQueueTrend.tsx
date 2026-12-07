@@ -32,7 +32,7 @@ export const MergeQueueTrend: React.FC<MergeQueueTrendProps> = ({
     return (
       <Skeleton isLoading>
         <SkeletonWrapper>
-          <div className={styles.trendSkeleton} />
+          <div className={styles.trendChart} />
         </SkeletonWrapper>
       </Skeleton>
     );

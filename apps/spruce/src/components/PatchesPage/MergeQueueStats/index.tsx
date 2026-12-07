@@ -28,7 +28,7 @@ export const MergeQueueStats: React.FC<MergeQueueStatsProps> = ({
   projectIdentifier,
 }) => {
   const [isTrendOpen, setIsTrendOpen] = useState(false);
-  const { data, error, loading, refetch, startPolling, stopPolling } = useQuery<
+  const { data, error, refetch, startPolling, stopPolling } = useQuery<
     MergeQueueStatsQuery,
     MergeQueueStatsQueryVariables
   >(
@@ -48,10 +48,10 @@ export const MergeQueueStats: React.FC<MergeQueueStatsProps> = ({
     refetch,
   });
 
-  const lastDay = data?.project.mergeQueueStats.at(-1);
-  if (!projectIdentifier || (!lastDay && !loading)) {
+  if (!projectIdentifier || (error && !data)) {
     return null;
   }
+  const lastDay = data?.project.mergeQueueStats.at(-1);
   const {
     failed = 0,
     invalidatedByUpstream = 0,
@@ -60,7 +60,7 @@ export const MergeQueueStats: React.FC<MergeQueueStatsProps> = ({
 
   return (
     <div className={styles.container} data-testid="merge-queue-stats">
-      <Skeleton isLoading={!lastDay}>
+      <Skeleton isLoading={!data && !error}>
         <Body>Last 24 hours</Body>
         <Badge variant={BadgeVariant.Success}>{succeeded} Succeeded</Badge>
         <Badge variant={BadgeVariant.Error}>{failed} Failed</Badge>

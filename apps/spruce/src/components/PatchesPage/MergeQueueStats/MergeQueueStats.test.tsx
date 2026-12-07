@@ -17,7 +17,7 @@ import { lastDayMock, projectIdentifier, trendMock } from "./testData";
 import { MergeQueueStats } from ".";
 
 vi.mock("react-google-charts", () => ({
-  default: ({ data }: { data: unknown[][] }) => (
+  Chart: ({ data }: { data: unknown[][] }) => (
     <pre data-testid="trend-chart">{JSON.stringify(data)}</pre>
   ),
 }));

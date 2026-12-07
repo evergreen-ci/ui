@@ -3,9 +3,10 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--via-space-200);
+  min-height: 120px;
   margin-bottom: var(--via-space-400);
 }
 
-.trendSkeleton {
+.trendChart {
   height: 320px;
 }
