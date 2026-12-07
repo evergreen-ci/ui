@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Banner, BannerVariant, Text } from "@via-ds/components";
 import Cookies from "js-cookie";
-import { cx } from "@evg-ui/lib/utils/css";
 import { useSpruceConfig } from "hooks";
 import { jiraLinkify } from "utils/string";
 import styles from "./styles.module.css";
@@ -27,7 +26,7 @@ export const SiteBanner: React.FC<SiteBannerProps> = ({ text, theme }) => {
   const variant = mapThemeToVariant[theme?.toLowerCase()] ?? BannerVariant.Info;
   return showBanner ? (
     <Banner
-      className={cx(styles.alignedDismiss, styles.legacyLinks)}
+      className={styles.legacyLinks}
       data-testid={`sitewide-banner-${variant}`}
       onClose={hideBanner}
       variant={variant}
