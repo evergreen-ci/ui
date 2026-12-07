@@ -22,11 +22,6 @@ const MockToastProvider: React.FC<{ children: React.ReactNode }> = ({
       hide: () => action(`Toast Hide`)(),
       info: (message: React.ReactNode, closable: boolean = true) =>
         action(`Toast Info`)({ closable, message }),
-      progress: (
-        message: React.ReactNode,
-        progress: number = 0.5,
-        closable: boolean = true,
-      ) => action(`Toast Info`)({ closable, message, progress }),
       success: (message: React.ReactNode, closable: boolean = true) =>
         action(`Toast Success`)({ closable, message }),
       warning: (message: React.ReactNode, closable: boolean = true) =>
