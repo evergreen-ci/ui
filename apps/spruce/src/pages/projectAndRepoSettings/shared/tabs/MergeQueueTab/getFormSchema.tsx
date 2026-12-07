@@ -130,7 +130,6 @@ export const getFormSchema = (
           ),
         },
         trunkEnabled: {
-          "ui:data-testid": "mq-trunk-enabled-radio-box",
           "ui:description": TrunkEnabledDescription,
           "ui:widget": widgets.RadioBoxWidget,
         },

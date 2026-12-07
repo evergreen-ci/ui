@@ -365,7 +365,6 @@ const projectSettingsMock: ApolloMock<
           gitTagAuthorizedTeams: ["team"],
           commitQueue: {
             enabled: true,
-            trunkEnabled: false,
             __typename: "CommitQueueParams",
           },
           githubDynamicTokenPermissionGroups: [],

@@ -66,7 +66,6 @@ export const TrunkMergeQueueModal: React.FC<Props> = ({
           onConfirm();
         },
       }}
-      data-testid="trunk-merge-queue-modal"
       open={open}
       title="Enable Trunk Merge Queue?"
       variant="danger"

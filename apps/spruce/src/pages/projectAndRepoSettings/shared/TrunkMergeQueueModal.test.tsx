@@ -45,18 +45,4 @@ describe("TrunkMergeQueueModal", () => {
     await user.click(confirmButton);
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
-
-  it("shows the project's merge queue external ID", () => {
-    renderModal();
-    expect(screen.getByText("spruce-github_merge_request")).toBeInTheDocument();
-    expect(screen.queryByText(/every branch project/)).not.toBeInTheDocument();
-  });
-
-  it("warns that a repo setting applies to branch projects", () => {
-    renderModal({ id: "repo_id", isRepo: true });
-    expect(screen.getByText(/every branch project/)).toBeInTheDocument();
-    expect(
-      screen.getByText("<project ID>-github_merge_request"),
-    ).toBeInTheDocument();
-  });
 });

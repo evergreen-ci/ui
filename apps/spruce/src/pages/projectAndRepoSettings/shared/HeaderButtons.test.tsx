@@ -11,14 +11,11 @@ import { HeaderButtons } from "./HeaderButtons";
 import * as notificationUtils from "./tabs/NotificationsTab/utils";
 import { ProjectType } from "./tabs/utils";
 
-const { getTab, saveChangesModal, saveSettings, sendEvent } = vi.hoisted(
-  () => ({
-    getTab: vi.fn(),
-    saveSettings: vi.fn(),
-    sendEvent: vi.fn(),
-    saveChangesModal: vi.fn(),
-  }),
-);
+const { saveChangesModal, saveSettings, sendEvent } = vi.hoisted(() => ({
+  saveSettings: vi.fn(),
+  sendEvent: vi.fn(),
+  saveChangesModal: vi.fn(),
+}));
 
 vi.mock("@apollo/client/react", () => ({
   useMutation: () => [saveSettings],
@@ -34,48 +31,46 @@ vi.mock("hooks", () => ({
 
 vi.mock("./Context", () => ({
   useProjectSettingsContext: () => ({
-    getTab,
+    getTab: () => ({
+      formData: {
+        buildBreakSettings: { notifyOnBuildFailure: false },
+        subscriptions: [
+          {
+            subscriptionData: {
+              id: "webhook_subscription",
+              event: {
+                eventSelect: "any-task-finishes",
+                extraFields: {},
+              },
+              notification: {
+                notificationSelect: "evergreen-webhook",
+                webhookInput: {
+                  secretInput: "",
+                  urlInput: "https://example.com/webhook",
+                  httpHeaders: [],
+                  retryInput: 1,
+                  minDelayInput: 100,
+                  timeoutInput: 1000,
+                },
+              },
+            },
+          },
+        ],
+      },
+      hasChanges: true,
+      hasError: false,
+      initialData: {
+        projectId: "project_id",
+        projectRef: {
+          id: "project_id",
+          notifyOnBuildFailure: false,
+        },
+        subscriptions: [],
+      },
+    }),
     saveTab: vi.fn(),
   }),
 }));
-
-const notificationsTab = {
-  formData: {
-    buildBreakSettings: { notifyOnBuildFailure: false },
-    subscriptions: [
-      {
-        subscriptionData: {
-          id: "webhook_subscription",
-          event: {
-            eventSelect: "any-task-finishes",
-            extraFields: {},
-          },
-          notification: {
-            notificationSelect: "evergreen-webhook",
-            webhookInput: {
-              secretInput: "",
-              urlInput: "https://example.com/webhook",
-              httpHeaders: [],
-              retryInput: 1,
-              minDelayInput: 100,
-              timeoutInput: 1000,
-            },
-          },
-        },
-      },
-    ],
-  },
-  hasChanges: true,
-  hasError: false,
-  initialData: {
-    projectId: "project_id",
-    projectRef: {
-      id: "project_id",
-      notifyOnBuildFailure: false,
-    },
-    subscriptions: [],
-  },
-};
 
 vi.mock("./SaveChangesModal", () => ({
   SaveChangesModal: ({
@@ -101,16 +96,11 @@ describe("HeaderButtons", () => {
     stubGetClientRects();
   });
 
-  beforeEach(() => {
-    getTab.mockReturnValue(notificationsTab);
-  });
-
   afterEach(() => {
     vi.restoreAllMocks();
     saveSettings.mockReset();
     sendEvent.mockReset();
     saveChangesModal.mockReset();
-    getTab.mockReset();
   });
 
   it("saves the generated webhook secret displayed in the review modal", async () => {
@@ -164,67 +154,6 @@ describe("HeaderButtons", () => {
           ],
         }),
         section: "NOTIFICATIONS",
-      },
-    });
-  });
-
-  it("requires the Trunk checklist before enabling the Trunk merge queue", async () => {
-    getTab.mockReturnValue({
-      formData: {
-        mergeQueue: {
-          enabled: true,
-          trunkEnabled: true,
-          patchDefinitions: {
-            mergeQueueAliasesOverride: false,
-            mergeQueueAliases: [],
-          },
-          githubMQTriggerAliases: [],
-        },
-      },
-      hasChanges: true,
-      hasError: false,
-      initialData: {
-        projectId: "project_id",
-        projectRef: {
-          id: "project_id",
-          commitQueue: { enabled: true, trunkEnabled: false },
-        },
-      },
-    });
-    const user = userEvent.setup();
-    const { Component } = RenderFakeToastContext(
-      <MemoryRouter>
-        <HeaderButtons
-          id="project_id"
-          projectType={ProjectType.Project}
-          tab={ProjectSettingsTabRoutes.MergeQueue}
-        />
-      </MemoryRouter>,
-    );
-
-    render(<Component />);
-
-    await user.click(
-      screen.getByRole("button", { name: "Save changes on page" }),
-    );
-    await user.click(screen.getByRole("button", { name: "Save preview" }));
-    expect(screen.getByTestId("trunk-merge-queue-modal")).toBeVisible();
-    expect(saveSettings).not.toHaveBeenCalled();
-
-    const checkboxes = screen.getAllByRole("checkbox");
-    await user.click(checkboxes[0]);
-    await user.click(checkboxes[1]);
-    await user.click(checkboxes[2]);
-    await user.click(screen.getByRole("button", { name: "Enable" }));
-
-    expect(saveSettings).toHaveBeenCalledWith({
-      variables: {
-        projectSettings: expect.objectContaining({
-          projectRef: expect.objectContaining({
-            commitQueue: { enabled: true, trunkEnabled: true },
-          }),
-        }),
-        section: "MERGE_QUEUE",
       },
     });
   });

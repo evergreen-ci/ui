@@ -76,7 +76,6 @@ const projectBase: ProjectSettingsQuery["projectSettings"] = {
     gitTagAuthorizedTeams: [],
     commitQueue: {
       enabled: null,
-      trunkEnabled: null,
     },
     perfEnabled: true,
     testSelection: {
