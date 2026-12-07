@@ -3,6 +3,7 @@
 }
 
 .title {
+  color: var(--via-color-green-600);
   margin-bottom: var(--via-space-200);
 }
 
