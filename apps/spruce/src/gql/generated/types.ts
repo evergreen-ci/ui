@@ -1923,6 +1923,15 @@ export type Manifest = {
   revision: Scalars["String"]["output"];
 };
 
+export type MergeQueueStats = {
+  __typename?: "MergeQueueStats";
+  endTime: Scalars["Time"]["output"];
+  failed: Scalars["Int"]["output"];
+  invalidatedByUpstream: Scalars["Int"]["output"];
+  startTime: Scalars["Time"]["output"];
+  succeeded: Scalars["Int"]["output"];
+};
+
 export enum MetStatus {
   Met = "MET",
   Pending = "PENDING",
@@ -2862,6 +2871,7 @@ export type Project = {
   identifier: Scalars["String"]["output"];
   isFavorite: Scalars["Boolean"]["output"];
   manualPrTestingEnabled?: Maybe<Scalars["Boolean"]["output"]>;
+  mergeQueueStats: Array<MergeQueueStats>;
   notifyOnBuildFailure?: Maybe<Scalars["Boolean"]["output"]>;
   oldestAllowedMergeBase: Scalars["String"]["output"];
   owner: Scalars["String"]["output"];
@@ -2896,6 +2906,11 @@ export type Project = {
 /** Project models single repository on GitHub. */
 export type ProjectCommitsArgs = {
   options: ProjectCommitsOptions;
+};
+
+/** Project models single repository on GitHub. */
+export type ProjectMergeQueueStatsArgs = {
+  days?: Scalars["Int"]["input"];
 };
 
 /** Project models single repository on GitHub. */
@@ -9500,6 +9515,25 @@ export type MainlineCommitsForHistoryQuery = {
       } | null;
     }>;
   } | null;
+};
+
+export type MergeQueueStatsQueryVariables = Exact<{
+  projectIdentifier: Scalars["String"]["input"];
+  days: Scalars["Int"]["input"];
+}>;
+
+export type MergeQueueStatsQuery = {
+  __typename?: "Query";
+  project: {
+    __typename?: "Project";
+    id: string;
+    mergeQueueStats: Array<{
+      __typename?: "MergeQueueStats";
+      failed: number;
+      invalidatedByUpstream: number;
+      succeeded: number;
+    }>;
+  };
 };
 
 export type MyHostsQueryVariables = Exact<{ [key: string]: never }>;

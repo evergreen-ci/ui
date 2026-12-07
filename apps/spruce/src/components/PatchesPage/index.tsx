@@ -20,6 +20,7 @@ interface Props {
   pageTitle: string;
   pageType: "project" | "user";
   patches?: PatchesPagePatchesFragment;
+  summaryComp?: React.ReactNode;
 }
 
 export const PatchesPage: React.FC<Props> = ({
@@ -28,6 +29,7 @@ export const PatchesPage: React.FC<Props> = ({
   pageTitle,
   pageType,
   patches,
+  summaryComp,
 }) => {
   usePageTitle(pageTitle);
   const userPatchesAnalytics = useUserPatchesAnalytics();
@@ -78,14 +80,16 @@ export const PatchesPage: React.FC<Props> = ({
 
   return (
     <PageWrapper>
-      <Text
-        className={styles.pageTitle}
-        data-testid="patches-page-title"
-        elementType="h2"
-        textStyle={TextStyle.heading2}
-      >
-        {pageTitle}
-      </Text>
+      <div className={styles.titleRow}>
+        <Text
+          data-testid="patches-page-title"
+          elementType="h2"
+          textStyle={TextStyle.heading2}
+        >
+          {pageTitle}
+        </Text>
+        {summaryComp}
+      </div>
       <div className={styles.filterRow}>
         <div className={styles.filters}>
           <SearchField
