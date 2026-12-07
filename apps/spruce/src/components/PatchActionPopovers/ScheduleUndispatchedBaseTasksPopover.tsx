@@ -41,7 +41,7 @@ interface Props {
   setOpen: (open: boolean) => void;
 }
 
-export const ScheduleUndispatchedBaseTasksPopconfirm: React.FC<Props> = ({
+export const ScheduleUndispatchedBaseTasksPopover: React.FC<Props> = ({
   onConfirm,
   open,
   refEl,

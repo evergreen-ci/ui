@@ -1,17 +1,17 @@
 import { useState } from "react";
-import { Align, Justify, Tooltip } from "@leafygreen-ui/tooltip";
 import { useVersionAnalytics } from "analytics";
 import {
   ButtonDropdown,
+  DisabledItemTooltip,
   DropdownItem,
   usePopconfirmAnchor,
 } from "components/ButtonDropdown";
 import { LinkToReconfigurePage } from "components/LinkToReconfigurePage";
+import { SetPatchVisibility } from "components/PatchActionButtons";
 import {
-  SetPatchVisibility,
-  UnscheduleTasksPopconfirm,
+  UnscheduleTasksPopover,
   useUnscheduleVersionTasks,
-} from "components/PatchActionButtons";
+} from "components/PatchActionPopovers";
 import { ScheduleTasksModal } from "components/ScheduleTasksModal";
 import { VersionRestartModal } from "components/VersionRestartModal";
 
@@ -91,14 +91,12 @@ export const DropdownMenu: React.FC<Props> = ({
         setRestartModalOpen(true);
       }}
     >
-      <Tooltip
-        align={Align.Left}
-        enabled={restartDisabled}
-        justify={Justify.End}
-        trigger={<span>Restart</span>}
+      <DisabledItemTooltip
+        isDisabled={restartDisabled}
+        message={restartMessage}
       >
-        {restartMessage}
-      </Tooltip>
+        Restart
+      </DisabledItemTooltip>
     </DropdownItem>,
     <SetPatchVisibility
       key="hide"
@@ -129,7 +127,7 @@ export const DropdownMenu: React.FC<Props> = ({
         />
       )}
       {unschedulePopconfirmOpen && (
-        <UnscheduleTasksPopconfirm
+        <UnscheduleTasksPopover
           onConfirm={(abort) => {
             unschedule(abort);
             setUnschedulePopconfirmOpen(false);

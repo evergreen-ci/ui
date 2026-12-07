@@ -7,17 +7,19 @@ import {
 import { LinkToReconfigurePage } from "components/LinkToReconfigurePage";
 import {
   AddNotification,
-  DisableTasksPopconfirm,
   IncludeNeverActivatedTasksToggle,
   RefreshGitHubStatuses,
   RestartPatch,
   ScheduleTasks,
-  ScheduleUndispatchedBaseTasksPopconfirm,
-  UnscheduleTasksPopconfirm,
+} from "components/PatchActionButtons";
+import {
+  DisableTasksPopover,
+  ScheduleUndispatchedBaseTasksPopover,
+  UnscheduleTasksPopover,
   useDisableVersionTasks,
   useScheduleUndispatchedBaseTasks,
   useUnscheduleVersionTasks,
-} from "components/PatchActionButtons";
+} from "components/PatchActionPopovers";
 import SetPriority from "components/SetPriority";
 import { PageButtonRow } from "components/styles";
 import { Requester } from "constants/requesters";
@@ -153,7 +155,7 @@ export const ActionButtons: React.FC<ActionButtonProps> = ({
         }}
       />
       {popconfirm === "unschedule" && (
-        <UnscheduleTasksPopconfirm
+        <UnscheduleTasksPopover
           onConfirm={(abort) => {
             unschedule(abort);
             closeMenu();
@@ -164,7 +166,7 @@ export const ActionButtons: React.FC<ActionButtonProps> = ({
         />
       )}
       {popconfirm === "disable" && (
-        <DisableTasksPopconfirm
+        <DisableTasksPopover
           onConfirm={() => {
             disable();
             closeMenu();
@@ -175,7 +177,7 @@ export const ActionButtons: React.FC<ActionButtonProps> = ({
         />
       )}
       {popconfirm === "scheduleBaseTasks" && (
-        <ScheduleUndispatchedBaseTasksPopconfirm
+        <ScheduleUndispatchedBaseTasksPopover
           onConfirm={() => {
             scheduleBaseTasks();
             closeMenu();
