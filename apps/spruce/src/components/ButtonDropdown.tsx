@@ -5,6 +5,9 @@ import {
   MenuItem,
   MenuPopover,
   MenuRoot,
+  Tooltip,
+  TooltipRoot,
+  TooltipTrigger,
 } from "@via-ds/components";
 import Ellipsis from "@via-ds/icons/Ellipsis";
 import styles from "./ButtonDropdown.module.css";
@@ -50,6 +53,21 @@ export const ButtonDropdown: React.FC<Props> = ({
 );
 
 export const DropdownItem = MenuItem;
+
+// Via's Menu CSS recolors the direct children of an item, which would leave the
+// tooltip text unreadable, so the tooltip carries its own color override.
+export const DisabledItemTooltip: React.FC<{
+  children: React.ReactNode;
+  isDisabled: boolean;
+  message: React.ReactNode;
+}> = ({ children, isDisabled, message }) => (
+  <TooltipRoot isDisabled={!isDisabled} side="left">
+    <TooltipTrigger>
+      <span>{children}</span>
+    </TooltipTrigger>
+    <Tooltip className={styles.disabledItemTooltip}>{message}</Tooltip>
+  </TooltipRoot>
+);
 
 export const usePopconfirmAnchor = ({
   isOpen,

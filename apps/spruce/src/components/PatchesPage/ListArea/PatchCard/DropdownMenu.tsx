@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Tooltip, TooltipRoot, TooltipTrigger } from "@via-ds/components";
 import { useVersionAnalytics } from "analytics";
 import {
   ButtonDropdown,
+  DisabledItemTooltip,
   DropdownItem,
   usePopconfirmAnchor,
 } from "components/ButtonDropdown";
@@ -91,12 +91,12 @@ export const DropdownMenu: React.FC<Props> = ({
         setRestartModalOpen(true);
       }}
     >
-      <TooltipRoot isDisabled={!restartDisabled} side="left">
-        <TooltipTrigger>
-          <span>Restart</span>
-        </TooltipTrigger>
-        <Tooltip>{restartMessage}</Tooltip>
-      </TooltipRoot>
+      <DisabledItemTooltip
+        isDisabled={restartDisabled}
+        message={restartMessage}
+      >
+        Restart
+      </DisabledItemTooltip>
     </DropdownItem>,
     <SetPatchVisibility
       key="hide"
