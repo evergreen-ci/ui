@@ -43,7 +43,7 @@ export const MergeQueueStats: React.FC<MergeQueueStatsProps> = ({
   return (
     <div className={styles.container} data-testid="merge-queue-stats">
       <Skeleton isLoading={!data && !error}>
-        <Body>Last 24 hours</Body>
+        <Body>Merge Queue Stats (24h)</Body>
         <Badge variant={BadgeVariant.Success}>{succeeded} Succeeded</Badge>
         <Badge variant={BadgeVariant.Error}>{failed} Failed</Badge>
         <Badge variant={BadgeVariant.Status}>
