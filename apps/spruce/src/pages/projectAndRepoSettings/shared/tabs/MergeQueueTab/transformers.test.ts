@@ -40,6 +40,7 @@ describe("project data", () => {
 const projectForm: MergeQueueFormState = {
   mergeQueue: {
     enabled: false,
+    trunkEnabled: null,
     patchDefinitions: {
       mergeQueueAliasesOverride: true,
       mergeQueueAliases: [
@@ -76,6 +77,7 @@ const projectResult: Pick<
     id: "project",
     commitQueue: {
       enabled: false,
+      trunkEnabled: null,
     },
   },
   aliases: [
@@ -97,6 +99,7 @@ const projectResult: Pick<
 const repoForm: MergeQueueFormState = {
   mergeQueue: {
     enabled: true,
+    trunkEnabled: true,
     patchDefinitions: {
       mergeQueueAliasesOverride: true,
       mergeQueueAliases: [],
@@ -131,6 +134,7 @@ const repoResult: Pick<RepoSettingsInput, "repoId" | "projectRef" | "aliases"> =
       id: "repo",
       commitQueue: {
         enabled: true,
+        trunkEnabled: true,
       },
     },
     aliases: [],
@@ -139,6 +143,7 @@ const repoResult: Pick<RepoSettingsInput, "repoId" | "projectRef" | "aliases"> =
 const mergedForm: MergeQueueFormState = {
   mergeQueue: {
     enabled: false,
+    trunkEnabled: null,
     patchDefinitions: {
       mergeQueueAliasesOverride: true,
       mergeQueueAliases: [

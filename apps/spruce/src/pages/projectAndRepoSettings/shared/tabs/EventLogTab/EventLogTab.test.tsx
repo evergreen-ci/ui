@@ -151,6 +151,7 @@ const projectEventsQuery: ProjectEventLogsQuery = {
             gitTagAuthorizedTeams: ["arst"],
             commitQueue: {
               enabled: true,
+              trunkEnabled: false,
               __typename: "CommitQueueParams",
             },
             parsleyFilters: [],
@@ -233,6 +234,7 @@ const projectEventsQuery: ProjectEventLogsQuery = {
             gitTagAuthorizedTeams: ["evergreen"],
             commitQueue: {
               enabled: true,
+              trunkEnabled: false,
               __typename: "CommitQueueParams",
             },
             parsleyFilters: [],

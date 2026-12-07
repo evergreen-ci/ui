@@ -39,6 +39,7 @@ export const gqlToForm = ((data, options) => {
   return {
     mergeQueue: {
       enabled: commitQueue?.enabled ?? false,
+      trunkEnabled: commitQueue?.trunkEnabled ?? null,
       patchDefinitions: {
         mergeQueueAliasesOverride: canOverrideForProject(
           options?.projectType,
@@ -52,7 +53,9 @@ export const gqlToForm = ((data, options) => {
 }) satisfies GqlToFormFunction<Tab>;
 
 export const formToGql = ((
-  { mergeQueue: { enabled, patchDefinitions } }: MergeQueueFormState,
+  {
+    mergeQueue: { enabled, patchDefinitions, trunkEnabled },
+  }: MergeQueueFormState,
   isRepo,
   id,
 ) => {
@@ -60,6 +63,7 @@ export const formToGql = ((
     id,
     commitQueue: {
       enabled,
+      trunkEnabled,
     },
   };
 

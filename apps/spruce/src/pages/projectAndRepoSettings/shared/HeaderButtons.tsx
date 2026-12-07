@@ -34,6 +34,7 @@ import { AppSettingsFormState } from "./tabs/GithubAppSettingsTab/types";
 import { formToGqlMap } from "./tabs/transformers";
 import { FormToGqlFunction, WritableProjectSettingsType } from "./tabs/types";
 import { ProjectType } from "./tabs/utils";
+import { TrunkMergeQueueModal } from "./TrunkMergeQueueModal";
 
 const defaultToRepoDisabled: Set<WritableProjectSettingsType> = new Set([
   ProjectSettingsTabRoutes.Notifications,
@@ -69,6 +70,7 @@ export const HeaderButtons = <T extends WritableProjectSettingsType>({
   >(null);
   const [debugSpawnHostsModalOpen, setDebugSpawnHostsModalOpen] =
     useState(false);
+  const [trunkModalOpen, setTrunkModalOpen] = useState(false);
 
   const { canEdit } = useHasProjectOrRepoEditPermission(id);
 
@@ -157,6 +159,17 @@ export const HeaderButtons = <T extends WritableProjectSettingsType>({
     return !wasDisabled && willBeDisabled;
   };
 
+  const isEnablingTrunk = () => {
+    if (tab !== ProjectSettingsTabRoutes.MergeQueue) {
+      return false;
+    }
+    const wasEnabled =
+      initialData?.projectRef?.commitQueue?.trunkEnabled === true;
+    const willBeEnabled =
+      savePayload?.projectRef?.commitQueue?.trunkEnabled === true;
+    return !wasEnabled && willBeEnabled;
+  };
+
   const onSaveConfirm = () => {
     setSaveModalOpen(false);
     if (!savePayload) {
@@ -164,6 +177,8 @@ export const HeaderButtons = <T extends WritableProjectSettingsType>({
     }
     if (isDisablingDebugSpawnHosts()) {
       setDebugSpawnHostsModalOpen(true);
+    } else if (isEnablingTrunk()) {
+      setTrunkModalOpen(true);
     } else {
       performSave(savePayload);
     }
@@ -284,6 +299,21 @@ export const HeaderButtons = <T extends WritableProjectSettingsType>({
         Are you sure you want to disable debug spawn hosts? Any existing debug
         spawn hosts will be terminated.
       </ConfirmationModal>
+      <TrunkMergeQueueModal
+        id={id}
+        isRepo={isRepo}
+        onCancel={() => {
+          setTrunkModalOpen(false);
+          setSavePayload(null);
+        }}
+        onConfirm={() => {
+          setTrunkModalOpen(false);
+          if (savePayload) {
+            performSave(savePayload);
+          }
+        }}
+        open={trunkModalOpen}
+      />
     </ButtonRow>
   );
 };

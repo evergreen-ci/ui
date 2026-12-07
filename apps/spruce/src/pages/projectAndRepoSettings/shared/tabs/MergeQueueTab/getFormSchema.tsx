@@ -3,7 +3,10 @@ import { StyledLink, StyledRouterLink } from "@evg-ui/lib/components/styles";
 import { GetFormSchema } from "components/SpruceForm";
 import { CardFieldTemplate } from "components/SpruceForm/FieldTemplates";
 import widgets from "components/SpruceForm/Widgets";
-import { mergeQueueAliasesDocumentationUrl } from "constants/externalResources";
+import {
+  mergeQueueAliasesDocumentationUrl,
+  trunkMergeQueueDocumentationUrl,
+} from "constants/externalResources";
 import {
   ProjectSettingsTabRoutes,
   getProjectSettingsRoute,
@@ -78,6 +81,14 @@ export const getFormSchema = (
                 repoData?.mergeQueue?.enabled ?? undefined,
               ),
             },
+            trunkEnabled: {
+              type: ["boolean", "null"],
+              title: "Trunk Merge Queue",
+              oneOf: radioBoxOptions(
+                ["Enabled", "Disabled"],
+                repoData?.mergeQueue?.trunkEnabled ?? undefined,
+              ),
+            },
             patchDefinitions: {
               type: "object" as const,
               title: "Merge Queue Patch Definitions",
@@ -117,6 +128,11 @@ export const getFormSchema = (
             repoData?.mergeQueue?.enabled ?? false,
             "the Merge Queue",
           ),
+        },
+        trunkEnabled: {
+          "ui:data-testid": "mq-trunk-enabled-radio-box",
+          "ui:description": TrunkEnabledDescription,
+          "ui:widget": widgets.RadioBoxWidget,
         },
         patchDefinitions: {
           ...hideIf(
@@ -210,5 +226,13 @@ const MergeQueueAliasesDescription = (
     </StyledLink>{" "}
     in this project&rsquo;s config YAML instead if Version Control is enabled
     and no aliases are defined on the project or repo page.
+  </>
+);
+
+const TrunkEnabledDescription = (
+  <>
+    When enabled, PRs that{" "}
+    <StyledLink href={trunkMergeQueueDocumentationUrl}>Trunk</StyledLink> opens
+    to test queued PRs run as merge queue tasks.
   </>
 );
