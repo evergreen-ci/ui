@@ -1,5 +1,5 @@
 import { palette } from "@leafygreen-ui/palette";
-import Chart from "react-google-charts";
+import { Chart } from "react-google-charts";
 import { MergeQueueStatsQuery } from "gql/generated/types";
 
 const { gray, green, red } = palette;
