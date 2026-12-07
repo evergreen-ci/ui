@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { Card } from "@via-ds/components/card";
+import { ProgressCircle } from "@via-ds/components/progress-circle";
 import { SearchField } from "@via-ds/components/search-field";
-import { Skeleton, SkeletonWrapper } from "@via-ds/components/skeleton";
 import { H4 } from "@via-ds/components/typography";
 import { useImageAnalytics } from "analytics";
 import { LoadingButton } from "components/Buttons";
 import { useEvents } from "components/Settings/EventLog/useEvents";
 import { ImageEvent } from "gql/generated/types";
+import styles from "./EventLogTab.module.css";
 import { Header } from "./Header";
-import styles from "./ImageEventLog.module.css";
 import { ImageEventLogTable } from "./ImageEventLogTable";
 
 type ImageEventLogProps = {
@@ -37,7 +37,7 @@ export const ImageEventLog: React.FC<ImageEventLogProps> = ({
     events.length > 0 ? "No more events to show." : "No events to show.";
 
   return (
-    <div className={styles.container}>
+    <div className={styles.eventLog}>
       <div className={styles.searchContainer}>
         <SearchField
           aria-label="Global search by name"
@@ -50,26 +50,17 @@ export const ImageEventLog: React.FC<ImageEventLogProps> = ({
         />
       </div>
       {initialLoading && (
-        <div className={styles.skeleton}>
-          <Skeleton isLoading>
-            <SkeletonWrapper>
-              <div className={styles.skeletonLine} />
-            </SkeletonWrapper>
-            <SkeletonWrapper>
-              <div className={styles.skeletonLine} />
-            </SkeletonWrapper>
-            <SkeletonWrapper>
-              <div className={styles.skeletonLine} />
-            </SkeletonWrapper>
-          </Skeleton>
-        </div>
+        <ProgressCircle
+          aria-label="Loading events"
+          className={styles.loader}
+          size="4xlarge"
+        />
       )}
       {events.map((event) => {
         const { amiAfter, amiBefore, entries, timestamp } = event;
         return (
           <Card
             key={`event_log_${timestamp}`}
-            className={styles.card}
             data-testid="image-event-log-card"
           >
             <Header
@@ -83,6 +74,7 @@ export const ImageEventLog: React.FC<ImageEventLogProps> = ({
       })}
       {!allEventsFetched && events.length > 0 && (
         <LoadingButton
+          className={styles.centered}
           data-testid="load-more-button"
           loading={loading}
           onClick={() => {
@@ -94,7 +86,11 @@ export const ImageEventLog: React.FC<ImageEventLogProps> = ({
           Load more events
         </LoadingButton>
       )}
-      {allEventsFetched && <H4 elementType="p">{allEventsFetchedCopy}</H4>}
+      {allEventsFetched && (
+        <H4 className={styles.centered} elementType="p">
+          {allEventsFetchedCopy}
+        </H4>
+      )}
     </div>
   );
 };

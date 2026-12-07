@@ -4,8 +4,8 @@ import {
   buildHostConfigurationRepoURL,
   buildHostPostConfigRepoURL,
 } from "constants/externalResources";
-import { ImageEventLog } from "pages/image/ImageEventLog";
 import styles from "./EventLogTab.module.css";
+import { ImageEventLog } from "./ImageEventLog";
 import { IMAGE_EVENT_LIMIT, useImageEvents } from "./useImageEvents";
 
 type EventLogTabProps = {
@@ -18,20 +18,18 @@ export const EventLogTab: React.FC<EventLogTabProps> = ({ imageId }) => {
 
   return (
     <>
-      <div className={styles.container}>
-        <Body className={styles.headerText}>
-          With the exception of static hosts, AMI changes correspond to changes
-          in the{" "}
-          <StyledLink href={buildHostConfigurationRepoURL} target="_blank">
-            buildhost-configuration
-          </StyledLink>{" "}
-          and{" "}
-          <StyledLink href={buildHostPostConfigRepoURL} target="_blank">
-            buildhost-post-config
-          </StyledLink>{" "}
-          repos.
-        </Body>
-      </div>
+      <Body className={styles.headerText}>
+        With the exception of static hosts, AMI changes correspond to changes in
+        the{" "}
+        <StyledLink href={buildHostConfigurationRepoURL} target="_blank">
+          buildhost-configuration
+        </StyledLink>{" "}
+        and{" "}
+        <StyledLink href={buildHostPostConfigRepoURL} target="_blank">
+          buildhost-post-config
+        </StyledLink>{" "}
+        repos.
+      </Body>
       <ImageEventLog
         events={events}
         handleFetchMore={handleFetchMore}
