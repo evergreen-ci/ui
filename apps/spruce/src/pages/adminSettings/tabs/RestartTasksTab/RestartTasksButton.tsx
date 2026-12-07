@@ -1,6 +1,12 @@
 import { useState } from "react";
 import { skipToken, useMutation, useQuery } from "@apollo/client/react";
-import { Button, Description, ProgressCircle, Text } from "@via-ds/components";
+import {
+  Button,
+  Content,
+  Description,
+  ProgressCircle,
+  Text,
+} from "@via-ds/components";
 import { AlertDialog, DialogRoot } from "@via-ds/components/dialog";
 import { toZonedTime } from "date-fns-tz";
 import { StyledRouterLink } from "@evg-ui/lib/components/styles";
@@ -69,39 +75,42 @@ const RestartTasksModal: React.FC<RestartTasksModalProps> = ({
     >
       <AlertDialog data-testid="restart-tasks-modal">
         <Text slot="title">Submit Restart Tasks</Text>
-        {loading ? (
-          <Text className={styles.loadingIndicator} elementType="div">
-            <ProgressCircle
-              aria-label="Loading tasks to restart"
-              size="4xlarge"
-            />
-            <Description>Loading…</Description>
-          </Text>
-        ) : (
-          <Text elementType="div">
-            {hasTasksToRestart ? (
-              <>
-                <Description>
-                  The following {tasksToRestart.length} tasks will be restarted:
-                </Description>
-                <ul data-testid="restart-tasks-list">
-                  {tasksToRestart.map((t) => (
-                    <li key={t.id}>
-                      <StyledRouterLink
-                        className={styles.taskLink}
-                        to={getTaskRoute(t.id)}
-                      >
-                        {t.id}
-                      </StyledRouterLink>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : (
-              "No tasks found."
-            )}
-          </Text>
-        )}
+        <Content>
+          {loading ? (
+            <div className={styles.loadingIndicator}>
+              <ProgressCircle
+                aria-label="Loading tasks to restart"
+                size="4xlarge"
+              />
+              <Description>Loading…</Description>
+            </div>
+          ) : (
+            <div>
+              {hasTasksToRestart ? (
+                <>
+                  <Description>
+                    The following {tasksToRestart.length} tasks will be
+                    restarted:
+                  </Description>
+                  <ul data-testid="restart-tasks-list">
+                    {tasksToRestart.map((t) => (
+                      <li key={t.id}>
+                        <StyledRouterLink
+                          className={styles.taskLink}
+                          to={getTaskRoute(t.id)}
+                        >
+                          {t.id}
+                        </StyledRouterLink>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : (
+                "No tasks found."
+              )}
+            </div>
+          )}
+        </Content>
         <Button slot="cancel">Cancel</Button>
         <Button
           isDisabled={!hasTasksToRestart}
