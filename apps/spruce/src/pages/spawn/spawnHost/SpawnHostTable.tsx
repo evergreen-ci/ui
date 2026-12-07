@@ -9,12 +9,12 @@ import {
   ViaBaseTable,
   ViaColumnDef,
   useTable,
+  useTableDetailsPanel,
 } from "@evg-ui/lib/components/Table";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { useQueryParam } from "@evg-ui/lib/hooks";
 import HostStatusBadge from "components/HostStatusBadge";
 import { DoesNotExpire } from "components/Spawn";
-import { useTableDetailsPanel } from "components/TableDetailsPanel";
 import { HostStatus } from "types/host";
 import { MyHost, QueryParams } from "types/spawn";
 import SpawnHostCard from "./SpawnHostCard";
