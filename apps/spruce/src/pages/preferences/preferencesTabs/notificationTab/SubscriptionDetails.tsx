@@ -10,7 +10,7 @@ export const renderSubscriptionDetails = ({
 }: TableDetailsRenderProps<GeneralSubscription>) => (
   <>
     <Header>
-      <Text slot="title">Subscription details</Text>
+      <Text slot="title">Subscription Details</Text>
       <BottomPanelCloseButton />
     </Header>
     <Content isScrollable>

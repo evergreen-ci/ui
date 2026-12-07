@@ -65,15 +65,13 @@ test.describe("preferences/notifications", () => {
         .getByTestId("subscriptions-table")
         .getByTestId("via-table-row")
         .nth(0)
-        .locator("input[type=checkbox]");
+        .getByRole("checkbox");
       await clickCheckbox(rowCheckbox);
 
       const deleteButton = page.getByTestId("delete-some-button");
       await expect(deleteButton).toContainText("Delete (1)");
 
-      const headerCheckbox = page
-        .locator("thead")
-        .locator("input[type=checkbox]");
+      const headerCheckbox = page.locator("thead").getByRole("checkbox");
       await clickCheckbox(headerCheckbox);
       await expect(deleteButton).toContainText("Delete (3)");
 
@@ -87,7 +85,7 @@ test.describe("preferences/notifications", () => {
         const rows = page
           .getByTestId("subscriptions-table")
           .getByTestId("via-table-row");
-        await clickCheckbox(rows.nth(0).locator("input[type=checkbox]"));
+        await clickCheckbox(rows.nth(0).getByRole("checkbox"));
         await page.getByTestId("delete-some-button").click();
         await validateToast(page, "success", "Deleted 1 subscription.");
         await expect(rows).toHaveCount(2);
