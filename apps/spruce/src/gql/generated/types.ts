@@ -6982,10 +6982,7 @@ export type AbortTaskMutation = {
 };
 
 export type AddAnnotationIssueMutationVariables = Exact<{
-  taskId: Scalars["String"]["input"];
-  execution: Scalars["Int"]["input"];
-  apiIssue: IssueLinkInput;
-  isIssue: Scalars["Boolean"]["input"];
+  opts: AddAnnotationIssueInput;
 }>;
 
 export type AddAnnotationIssueMutation = {
@@ -7166,10 +7163,7 @@ export type DetachVolumeFromHostMutation = {
 };
 
 export type EditAnnotationNoteMutationVariables = Exact<{
-  taskId: Scalars["String"]["input"];
-  execution: Scalars["Int"]["input"];
-  originalMessage: Scalars["String"]["input"];
-  newMessage: Scalars["String"]["input"];
+  opts: EditAnnotationNoteInput;
 }>;
 
 export type EditAnnotationNoteMutation = {
@@ -7240,8 +7234,7 @@ export type EditSpawnHostMutation = {
 };
 
 export type BuildBaronCreateTicketMutationVariables = Exact<{
-  taskId: Scalars["String"]["input"];
-  execution?: InputMaybe<Scalars["Int"]["input"]>;
+  opts: BbCreateTicketInput;
 }>;
 
 export type BuildBaronCreateTicketMutation = {
@@ -7269,10 +7262,7 @@ export type MigrateVolumeMutation = {
 };
 
 export type MoveAnnotationIssueMutationVariables = Exact<{
-  taskId: Scalars["String"]["input"];
-  execution: Scalars["Int"]["input"];
-  apiIssue: IssueLinkInput;
-  isIssue: Scalars["Boolean"]["input"];
+  opts: MoveAnnotationIssueInput;
 }>;
 
 export type MoveAnnotationIssueMutation = {
@@ -7333,10 +7323,7 @@ export type RefreshGithubStatusesMutation = {
 };
 
 export type RemoveAnnotationIssueMutationVariables = Exact<{
-  taskId: Scalars["String"]["input"];
-  execution: Scalars["Int"]["input"];
-  apiIssue: IssueLinkInput;
-  isIssue: Scalars["Boolean"]["input"];
+  opts: RemoveAnnotationIssueInput;
 }>;
 
 export type RemoveAnnotationIssueMutation = {
