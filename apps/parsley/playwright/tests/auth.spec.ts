@@ -10,8 +10,8 @@ test.describe("auth (unauthenticated)", () => {
 
   test("redirects user to upload page after logging in", async ({ page }) => {
     await page.goto("/upload");
-    await page.getByTestId("login-username").fill("admin");
-    await page.getByTestId("login-password").fill("password");
+    await page.getByLabel("Username", { exact: true }).fill("admin");
+    await page.getByLabel("Password", { exact: true }).fill("password");
     await page.getByTestId("login-submit").click();
     await expect(page).toHaveURL(/\/upload$/);
   });

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@leafygreen-ui/button";
 import { useVersionAnalytics } from "analytics";
-import { DropdownItem } from "components/ButtonDropdown";
+import { DropdownItem } from "components/LegacyButtonDropdown";
 import { ScheduleTasksModal } from "components/ScheduleTasksModal";
 
 interface ScheduleTasksProps {
