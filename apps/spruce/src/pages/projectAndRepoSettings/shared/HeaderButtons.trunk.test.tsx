@@ -1,11 +1,6 @@
 import { MemoryRouter } from "react-router-dom";
 import { RenderFakeToastContext } from "@evg-ui/lib/context/toast/__mocks__";
-import {
-  render,
-  screen,
-  stubGetClientRects,
-  userEvent,
-} from "@evg-ui/lib/test_utils";
+import { render, screen, userEvent } from "@evg-ui/lib/test_utils";
 import { ProjectSettingsTabRoutes } from "constants/routes";
 import { HeaderButtons } from "./HeaderButtons";
 import { ProjectType } from "./tabs/utils";
@@ -38,7 +33,6 @@ vi.mock("./Context", () => ({
             mergeQueueAliasesOverride: false,
             mergeQueueAliases: [],
           },
-          githubMQTriggerAliases: [],
         },
       },
       hasChanges: true,
@@ -55,10 +49,6 @@ vi.mock("./Context", () => ({
 }));
 
 describe("HeaderButtons Trunk merge queue", () => {
-  beforeAll(() => {
-    stubGetClientRects();
-  });
-
   afterEach(() => {
     initial.trunkEnabled = false;
     saveSettings.mockReset();
@@ -90,6 +80,10 @@ describe("HeaderButtons Trunk merge queue", () => {
     const checkboxes = screen.getAllByRole("checkbox");
     await user.click(checkboxes[0]);
     await user.click(checkboxes[1]);
+    expect(screen.getByRole("button", { name: "Enable" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
     await user.click(checkboxes[2]);
     await user.click(screen.getByRole("button", { name: "Enable" }));
 

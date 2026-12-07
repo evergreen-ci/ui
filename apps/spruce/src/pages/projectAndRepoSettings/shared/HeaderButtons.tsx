@@ -299,21 +299,23 @@ export const HeaderButtons = <T extends WritableProjectSettingsType>({
         Are you sure you want to disable debug spawn hosts? Any existing debug
         spawn hosts will be terminated.
       </ConfirmationModal>
-      <TrunkMergeQueueModal
-        id={id}
-        isRepo={isRepo}
-        onCancel={() => {
-          setTrunkModalOpen(false);
-          setSavePayload(null);
-        }}
-        onConfirm={() => {
-          setTrunkModalOpen(false);
-          if (savePayload) {
-            performSave(savePayload);
-          }
-        }}
-        open={trunkModalOpen}
-      />
+      {trunkModalOpen && (
+        <TrunkMergeQueueModal
+          id={id}
+          isRepo={isRepo}
+          onCancel={() => {
+            setTrunkModalOpen(false);
+            setSavePayload(null);
+          }}
+          onConfirm={() => {
+            setTrunkModalOpen(false);
+            if (savePayload) {
+              performSave(savePayload);
+            }
+          }}
+          open
+        />
+      )}
     </ButtonRow>
   );
 };

@@ -52,19 +52,11 @@ export const TrunkMergeQueueModal: React.FC<Props> = ({
 
   return (
     <ConfirmationModal
-      cancelButtonProps={{
-        onClick: () => {
-          setChecked([]);
-          onCancel();
-        },
-      }}
+      cancelButtonProps={{ onClick: onCancel }}
       confirmButtonProps={{
         children: "Enable",
         disabled: checked.length !== checklist.length,
-        onClick: () => {
-          setChecked([]);
-          onConfirm();
-        },
+        onClick: onConfirm,
       }}
       open={open}
       title="Enable Trunk Merge Queue?"
