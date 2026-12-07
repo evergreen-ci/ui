@@ -1,4 +1,4 @@
-import { Align, Justify, Tooltip } from "@leafygreen-ui/tooltip";
+import { Tooltip, TooltipRoot, TooltipTrigger } from "@via-ds/components";
 import { usePatchAnalytics, useVersionAnalytics } from "analytics";
 import { DropdownItem } from "components/ButtonDropdown";
 import { getPatchRoute } from "constants/routes";
@@ -23,17 +23,15 @@ export const LinkToReconfigurePage: React.FC<{
         }
       }}
     >
-      <Tooltip
-        align={Align.Left}
-        enabled={disabled}
-        justify={Justify.End}
-        trigger={<span>Reconfigure tasks/variants</span>}
-        triggerEvent="hover"
-      >
-        {disabled
-          ? "This is not a reconfigurable patch. Use the Schedule button instead to schedule tasks."
-          : ""}
-      </Tooltip>
+      <TooltipRoot isDisabled={!disabled} side="left">
+        <TooltipTrigger>
+          <span>Reconfigure tasks/variants</span>
+        </TooltipTrigger>
+        <Tooltip>
+          This is not a reconfigurable patch. Use the Schedule button instead to
+          schedule tasks.
+        </Tooltip>
+      </TooltipRoot>
     </DropdownItem>
   );
 };

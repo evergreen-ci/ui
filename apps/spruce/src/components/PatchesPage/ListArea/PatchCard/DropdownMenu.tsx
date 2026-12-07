@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Align, Justify, Tooltip } from "@leafygreen-ui/tooltip";
+import { Tooltip, TooltipRoot, TooltipTrigger } from "@via-ds/components";
 import { useVersionAnalytics } from "analytics";
 import {
   ButtonDropdown,
@@ -91,14 +91,12 @@ export const DropdownMenu: React.FC<Props> = ({
         setRestartModalOpen(true);
       }}
     >
-      <Tooltip
-        align={Align.Left}
-        enabled={restartDisabled}
-        justify={Justify.End}
-        trigger={<span>Restart</span>}
-      >
-        {restartMessage}
-      </Tooltip>
+      <TooltipRoot isDisabled={!restartDisabled} side="left">
+        <TooltipTrigger>
+          <span>Restart</span>
+        </TooltipTrigger>
+        <Tooltip>{restartMessage}</Tooltip>
+      </TooltipRoot>
     </DropdownItem>,
     <SetPatchVisibility
       key="hide"
