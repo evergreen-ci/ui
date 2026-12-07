@@ -26,6 +26,13 @@ describe("project data", () => {
     ).toStrictEqual(projectForm);
   });
 
+  it("loads an unset trunkEnabled as false for an unattached project", () => {
+    expect(
+      gqlToForm(projectBase, { projectType: ProjectType.Project })?.mergeQueue
+        .trunkEnabled,
+    ).toBe(false);
+  });
+
   it("correctly converts from a form to GQL and omits empty strings", () => {
     expect(formToGql(projectForm, false, "project")).toStrictEqual(
       projectResult,

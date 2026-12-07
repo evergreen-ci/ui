@@ -1,7 +1,11 @@
 import { ProjectSettingsTabRoutes } from "constants/routes";
 import { type PatchTriggerAlias, ProjectInput } from "gql/generated/types";
 import { FormToGqlFunction, GqlToFormFunction } from "../types";
-import { alias as aliasUtils, canOverrideForProject } from "../utils";
+import {
+  ProjectType,
+  alias as aliasUtils,
+  canOverrideForProject,
+} from "../utils";
 import { MergeQueueFormState } from "./types";
 
 const { AliasNames, sortAliases, transformAliases } = aliasUtils;
@@ -39,7 +43,10 @@ export const gqlToForm = ((data, options) => {
   return {
     mergeQueue: {
       enabled: commitQueue?.enabled ?? false,
-      trunkEnabled: commitQueue?.trunkEnabled ?? null,
+      trunkEnabled:
+        commitQueue?.trunkEnabled ??
+        // Allow attached projects to show repo fallback value
+        (options?.projectType === ProjectType.AttachedProject ? null : false),
       patchDefinitions: {
         mergeQueueAliasesOverride: canOverrideForProject(
           options?.projectType,
