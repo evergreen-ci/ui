@@ -1,21 +1,21 @@
-import styled from "@emotion/styled";
 import {
   ArrayFieldItemTemplateProps,
   ArrayFieldTemplateProps,
 } from "@rjsf/utils";
 import {
-  BaseTable,
-  LGColumnDef,
-  useLeafyGreenTable,
+  ViaBaseTable,
+  ViaColumnDef,
+  useTable,
 } from "@evg-ui/lib/components/Table";
-import { tableColumnOffset } from "constants/tokens";
+import { cx } from "@evg-ui/lib/utils/css";
+import styles from "./FieldTemplates.module.css";
 
 type ArrayItem = ArrayFieldTemplateProps["items"][number];
 
 export const ArrayFieldTemplate: React.FC<
   Pick<ArrayFieldTemplateProps, "items">
 > = ({ items }) => {
-  const table = useLeafyGreenTable<ArrayItem>({
+  const table = useTable<ArrayItem>({
     columns,
     data: items,
     defaultColumn: {
@@ -23,26 +23,23 @@ export const ArrayFieldTemplate: React.FC<
     },
   });
   return (
-    <BaseTable
+    <ViaBaseTable
+      className={styles.table}
       data-testid="github-token-permissions-restrictions-table"
       table={table}
     />
   );
 };
 
-const HeaderLabel = styled.span`
-  width: 100%;
-`;
-
-const columns: LGColumnDef<ArrayItem>[] = [
+const columns: ViaColumnDef<ArrayItem>[] = [
   {
     id: "fields",
     header: () => (
       <>
-        <HeaderLabel>Requester Type</HeaderLabel>
-        <HeaderLabel style={{ marginLeft: tableColumnOffset }}>
+        <span className={styles.headerLabel}>Requester Type</span>
+        <span className={cx(styles.headerLabel, styles.columnOffset)}>
           Permission Group
-        </HeaderLabel>
+        </span>
       </>
     ),
     cell: ({ row }) => row.original as ArrayItem,

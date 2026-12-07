@@ -15,7 +15,6 @@ import {
   ViewableProjectRefsQueryVariables,
 } from "gql/generated/types";
 import { PROJECTS, VIEWABLE_PROJECTS } from "gql/queries";
-
 import { FavoriteStar } from "./FavoriteStar";
 import { mocks as favoriteMocks } from "./testData";
 import { ProjectSelect } from ".";

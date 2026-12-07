@@ -1,7 +1,4 @@
-import { palette } from "@leafygreen-ui/palette";
 import { createGlyphComponent } from "@via-ds/icons";
-
-const { green } = palette;
 
 export const EvergreenLogo = createGlyphComponent(
   "EvergreenLogo",
@@ -24,5 +21,5 @@ export const EvergreenLogo = createGlyphComponent(
       fill="currentColor"
     />
   </>,
-  { defaultFill: green.dark1, label: "Evergreen Logo Icon" },
+  { defaultFill: "var(--via-color-green-500)", label: "Evergreen Logo Icon" },
 );
