@@ -9517,6 +9517,25 @@ export type MainlineCommitsForHistoryQuery = {
   } | null;
 };
 
+export type MergeQueueStatsQueryVariables = Exact<{
+  projectIdentifier: Scalars["String"]["input"];
+  days: Scalars["Int"]["input"];
+}>;
+
+export type MergeQueueStatsQuery = {
+  __typename?: "Query";
+  project: {
+    __typename?: "Project";
+    id: string;
+    mergeQueueStats: Array<{
+      __typename?: "MergeQueueStats";
+      failed: number;
+      invalidatedByUpstream: number;
+      succeeded: number;
+    }>;
+  };
+};
+
 export type MyHostsQueryVariables = Exact<{ [key: string]: never }>;
 
 export type MyHostsQuery = {
