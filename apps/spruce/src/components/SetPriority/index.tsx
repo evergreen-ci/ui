@@ -39,6 +39,7 @@ type SetPriorityProps = (
   popconfirmAlign?: Align;
 };
 
+const MIN_PRIORITY = -1;
 const INTEGER_PATTERN = /^-?\d+$/;
 const PARTIAL_INTEGER_PATTERN = /^-?\d*$/;
 
@@ -62,8 +63,11 @@ const SetPriority: React.FC<SetPriorityProps> = ({
   const dispatchToast = useToastContext();
 
   const [input, setInput] = useState(initialPriority.toString());
-  const isValidPriority = INTEGER_PATTERN.test(input);
-  const priority = isValidPriority ? parseInt(input, 10) : NaN;
+  const parsedPriority = INTEGER_PATTERN.test(input)
+    ? parseInt(input, 10)
+    : NaN;
+  const isValidPriority = parsedPriority >= MIN_PRIORITY;
+  const priority = isValidPriority ? parsedPriority : NaN;
   const [internalOpen, setInternalOpen] = useState(false);
   const [inputRef, setInputRef] = useState<HTMLInputElement | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
