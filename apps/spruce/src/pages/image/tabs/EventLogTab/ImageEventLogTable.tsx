@@ -17,7 +17,7 @@ import {
   ImageEventEntryAction,
   ImageEventType,
 } from "gql/generated/types";
-import styles from "./ImageEventLogTable.module.css";
+import styles from "./EventLogTab.module.css";
 
 const imageEventEntryActionTreeData = [
   {

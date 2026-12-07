@@ -27,3 +27,8 @@
   gap: var(--via-space-100);
   padding-bottom: var(--via-space-400);
 }
+
+.emptyMessage {
+  margin-top: var(--via-space-200);
+  margin-left: var(--via-space-800);
+}
