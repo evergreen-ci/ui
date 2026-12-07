@@ -53,10 +53,12 @@ const AnnotationNote: React.FC<Props> = ({
   const saveAnnotationNote = () => {
     updateAnnotationNote({
       variables: {
-        taskId,
-        execution,
-        originalMessage,
-        newMessage,
+        opts: {
+          taskId,
+          execution,
+          originalMessage,
+          newMessage,
+        },
       },
     });
     annotationAnalytics.sendEvent({ name: "Saved annotation note" });

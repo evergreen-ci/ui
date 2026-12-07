@@ -11,15 +11,7 @@ const { gray } = palette;
 interface AnnotationTicketRowWithActionsProps extends AnnotationTicketRowProps {
   onRemove: (url: string, issueKey: string) => void;
   userCanModify: boolean;
-  onMove: ({
-    confidenceScore,
-    issueKey,
-    url,
-  }: {
-    url: string;
-    issueKey?: string;
-    confidenceScore?: number | null;
-  }) => void;
+  onMove: (issueKey: string) => void;
   issueString: string;
   isIssue: boolean;
   selected: boolean;
@@ -41,7 +33,7 @@ const AnnotationTicketRowWithActions = forwardRef<
     },
     ref,
   ) => {
-    const { confidenceScore, issueKey = "", loading, url = "" } = rest;
+    const { issueKey = "", loading, url = "" } = rest;
     return (
       <Container ref={ref} selected={selected}>
         <AnnotationTicketRow {...rest} />
@@ -52,7 +44,7 @@ const AnnotationTicketRowWithActions = forwardRef<
               data-testid={`move-btn-${issueKey}`}
               iconGlyph={isIssue ? "ArrowDown" : "ArrowUp"}
               onConfirm={() => {
-                onMove({ url, issueKey, confidenceScore });
+                onMove(issueKey);
               }}
               userCanModify={userCanModify}
             />

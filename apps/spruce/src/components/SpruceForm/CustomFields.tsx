@@ -1,5 +1,10 @@
-import { Description, H3, Subtitle } from "@leafygreen-ui/typography";
 import { Field, FieldProps } from "@rjsf/utils";
+import {
+  Description,
+  H3,
+  Text,
+  TextStyle,
+} from "@via-ds/components/typography";
 import styles from "./CustomFields.module.css";
 
 type TitleFieldProps = Pick<FieldProps, "id" | "title" | "uiSchema">;
@@ -15,9 +20,14 @@ export const TitleField: React.FC<TitleFieldProps> = ({
       {title}
     </H3>
   ) : (
-    <Subtitle className={styles.subtitle} id={id}>
+    <Text
+      className={styles.subtitle}
+      elementType="h6"
+      id={id}
+      textStyle={TextStyle.heading4}
+    >
       {title}
-    </Subtitle>
+    </Text>
   );
 };
 

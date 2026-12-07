@@ -1,5 +1,5 @@
 import { cx } from "../../../utils/css";
-import Icon, { IconProps } from "../../Icon";
+import { Icon, IconProps } from "../../Icon";
 import styles from "./index.module.css";
 
 interface Props {

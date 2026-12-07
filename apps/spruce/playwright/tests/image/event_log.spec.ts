@@ -28,9 +28,7 @@ test.describe("Event log page", () => {
     await searchInput.fill("bogus");
     await searchInput.press("Enter");
     const firstCard = page.getByTestId("image-event-log-card").first();
-    await expect(
-      firstCard.getByTestId("image-event-log-table-row"),
-    ).toHaveCount(0);
+    await expect(firstCard.getByTestId("via-table-row")).toHaveCount(0);
   });
 
   test("should show no events when global filtering for a nonexistent item", async ({
@@ -43,6 +41,8 @@ test.describe("Event log page", () => {
     const searchInput = page.getByPlaceholder("Global search by name");
     await searchInput.fill("bogus");
     await searchInput.press("Enter");
-    await expect(page.getByTestId("image-event-log-table-row")).toHaveCount(0);
+    await expect(
+      page.getByTestId("image-event-log-table").getByTestId("via-table-row"),
+    ).toHaveCount(0);
   });
 });

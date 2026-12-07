@@ -15,20 +15,38 @@
   flex-direction: row;
 }
 
-/* overwrite lg borders https://jira.mongodb.org/browse/PD-1995 */
-/* Doubled selectors outrank LeafyGreen's runtime-injected Emotion styles.
-   Remove when these components migrate to Via. */
-.groupedSelect.groupedSelect {
-  button {
-    margin-top: 0;
-    border-top-right-radius: 0;
-    border-bottom-right-radius: 0;
-    border-right: 0;
-    width: max-content;
-  }
+.groupedSelect {
+  flex-shrink: 0;
+  /* Overlap the borders by 1px so no gap shows between select and input. */
+  margin-right: -1px;
+  width: max-content;
 }
 
-.groupedTextInput.groupedTextInput > div > div {
+.groupedSelect button {
+  border-bottom-right-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.groupedSelect button:hover,
+.groupedSelect button:focus-visible,
+.groupedSelect button[aria-expanded="true"] {
+  position: relative;
+  z-index: 1;
+}
+
+.groupedTextInput {
+  flex: 0 1 auto;
+}
+
+/* Via draws the border and radius on the input wrapper, not the <input>. */
+.groupedTextInput input,
+.groupedTextInput [class*="inputWrapper"] {
   border-bottom-left-radius: 0;
   border-top-left-radius: 0;
+}
+
+/* Via's select is as tall as the input, so an outer focus ring would stick out
+   past the select's top and bottom edges. Draw it inside the box instead. */
+.groupedTextInput [class*="inputWrapper"] {
+  outline-offset: -2px;
 }

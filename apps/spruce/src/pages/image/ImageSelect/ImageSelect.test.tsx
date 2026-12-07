@@ -22,10 +22,9 @@ describe("image select", () => {
     );
     render(<Component />, { wrapper });
     await waitFor(() => {
-      expect(screen.getByTestId("images-select")).toBeInTheDocument();
-    });
-    await waitFor(() => {
-      expect(screen.getByDisplayValue("ubuntu2204")).toBeVisible();
+      expect(screen.getByRole("combobox", { name: "Images" })).toHaveValue(
+        "ubuntu2204",
+      );
     });
   });
 
@@ -41,11 +40,11 @@ describe("image select", () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByTestId("images-select")).toBeInTheDocument();
+      expect(screen.getByRole("combobox", { name: "Images" })).toBeEnabled();
     });
 
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
-    await user.click(screen.getByLabelText("Images"));
+    await user.click(screen.getByRole("combobox", { name: "Images" }));
     await waitFor(() => {
       expect(screen.getByRole("listbox")).toBeVisible();
     });
@@ -55,6 +54,30 @@ describe("image select", () => {
     );
   });
 
+  it("clearing the text input keeps the selected image", async () => {
+    const user = userEvent.setup();
+    const { Component } = RenderFakeToastContext(
+      <ImageSelect selectedImage="ubuntu2204" />,
+    );
+    const { router } = render(<Component />, {
+      wrapper,
+      route: "/image/ubuntu2204/build-information",
+      path: "/image/:imageId/:tab",
+    });
+
+    const input = screen.getByRole("combobox", { name: "Images" });
+    await waitFor(() => {
+      expect(input).toBeEnabled();
+    });
+
+    await user.clear(input);
+    await user.tab();
+    expect(router.state.location.pathname).toBe(
+      "/image/ubuntu2204/build-information",
+    );
+    expect(screen.getByDisplayValue("ubuntu2204")).toBeVisible();
+  });
+
   it("typing in the text input will narrow down search results", async () => {
     const user = userEvent.setup();
     const { Component } = RenderFakeToastContext(
@@ -62,11 +85,11 @@ describe("image select", () => {
     );
     render(<Component />, { wrapper });
     await waitFor(() => {
-      expect(screen.getByTestId("images-select")).toBeInTheDocument();
+      expect(screen.getByRole("combobox", { name: "Images" })).toBeEnabled();
     });
 
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
-    await user.click(screen.getByLabelText("Images"));
+    await user.click(screen.getByRole("combobox", { name: "Images" }));
     await waitFor(() => {
       expect(screen.getByRole("listbox")).toBeVisible();
     });

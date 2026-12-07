@@ -3,7 +3,8 @@ import { skipToken, useQuery } from "@apollo/client/react";
 import {
   Button,
   Popover,
-  PopoverFrameWithArrow,
+  PopoverFrame,
+  PopoverFrameVariant,
   PopoverRoot,
   Skeleton,
   Text,
@@ -100,7 +101,11 @@ export const TaskStatsTooltip: React.FC<
       </div>
       <Popover ref={popoverRef}>
         <div data-testid="task-stats-tooltip">
-          <PopoverFrameWithArrow className={styles.popover}>
+          <PopoverFrame
+            className={styles.popover}
+            hasArrow
+            variant={PopoverFrameVariant.Inverse}
+          >
             {isLoading ? (
               <Skeleton isLoading>
                 <Text>Loading task stats</Text>
@@ -139,7 +144,7 @@ export const TaskStatsTooltip: React.FC<
                 </tbody>
               </table>
             )}
-          </PopoverFrameWithArrow>
+          </PopoverFrame>
         </div>
       </Popover>
     </PopoverRoot>

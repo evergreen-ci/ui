@@ -1,4 +1,5 @@
 import { Page, expect, test } from "../../fixtures";
+import { clickCheckbox } from "../../helpers";
 
 const pathTasks = "/version/5e4ff3abe3c3317e352062e4/tasks";
 const lastRunStatusPath =
@@ -28,7 +29,9 @@ test.describe("Task table", () => {
   }) => {
     await page.goto(pathTasks);
     await waitForTaskTable(page);
-    await expect(page.getByTestId("tasks-table-row").first()).toBeVisible();
+    await expect(
+      page.getByTestId("tasks-table").getByTestId("via-table-row").first(),
+    ).toBeVisible();
     await expect(page).toHaveURL(/sorts=STATUS%3AASC%3BBASE_STATUS%3ADESC/);
 
     const nameSortControl = page.getByRole("button", { name: "Sort by Name" });
@@ -66,13 +69,20 @@ test.describe("Task table", () => {
   }) => {
     await page.goto(pathTasks);
     await expect(
-      page.getByTestId("tasks-table-row").first().locator("a").first(),
+      page
+        .getByTestId("tasks-table")
+        .getByTestId("via-table-row")
+        .first()
+        .locator("a")
+        .first(),
     ).toHaveAttribute("href", /\/task/);
   });
 
   test("Task count displays total tasks", async ({ page }) => {
     await page.goto(pathTasks);
-    await expect(page.getByTestId("tasks-table-row").first()).toBeVisible();
+    await expect(
+      page.getByTestId("tasks-table").getByTestId("via-table-row").first(),
+    ).toBeVisible();
 
     const totalCount = page.getByTestId("total-count").first();
     await expect(totalCount).toContainText("49");
@@ -104,7 +114,8 @@ test.describe("Task table", () => {
     await waitForTaskTable(page);
 
     const checkCodegenRow = page
-      .getByTestId("tasks-table-row")
+      .getByTestId("tasks-table")
+      .getByTestId("via-table-row")
       .filter({ hasText: "check_codegen" });
     const lastCompletedTask = checkCodegenRow.locator(
       "[data-column='last-run-status']",
@@ -121,10 +132,13 @@ test.describe("Task table", () => {
       page,
     }) => {
       await page.goto(`${pathTasks}?page=0`);
-      await expect(page.getByTestId("tasks-table-row").first()).toBeVisible();
+      await expect(
+        page.getByTestId("tasks-table").getByTestId("via-table-row").first(),
+      ).toBeVisible();
 
       const firstPageText = await page
-        .getByTestId("tasks-table-row")
+        .getByTestId("tasks-table")
+        .getByTestId("via-table-row")
         .first()
         .textContent();
       const topPagination = page.getByTestId("pagination").first();
@@ -132,8 +146,13 @@ test.describe("Task table", () => {
         name: "Next page",
       });
       await nextPageButton.click();
-      await expect(page.getByTestId("tasks-table-row").first()).toBeVisible();
-      const secondPageText = page.getByTestId("tasks-table-row").first();
+      await expect(
+        page.getByTestId("tasks-table").getByTestId("via-table-row").first(),
+      ).toBeVisible();
+      const secondPageText = page
+        .getByTestId("tasks-table")
+        .getByTestId("via-table-row")
+        .first();
       await expect(secondPageText).not.toHaveText(firstPageText!);
     });
 
@@ -141,9 +160,12 @@ test.describe("Task table", () => {
       page,
     }) => {
       await page.goto(`${pathTasks}?page=1`);
-      await expect(page.getByTestId("tasks-table-row").first()).toBeVisible();
+      await expect(
+        page.getByTestId("tasks-table").getByTestId("via-table-row").first(),
+      ).toBeVisible();
       const secondPageText = await page
-        .getByTestId("tasks-table-row")
+        .getByTestId("tasks-table")
+        .getByTestId("via-table-row")
         .first()
         .textContent();
       const topPagination = page.getByTestId("pagination").first();
@@ -151,8 +173,13 @@ test.describe("Task table", () => {
         name: "Previous page",
       });
       await prevPageButton.click();
-      await expect(page.getByTestId("tasks-table-row").first()).toBeVisible();
-      const firstPageText = page.getByTestId("tasks-table-row").first();
+      await expect(
+        page.getByTestId("tasks-table").getByTestId("via-table-row").first(),
+      ).toBeVisible();
+      const firstPageText = page
+        .getByTestId("tasks-table")
+        .getByTestId("via-table-row")
+        .first();
       await expect(firstPageText).not.toHaveText(secondPageText!);
     });
 
@@ -160,7 +187,9 @@ test.describe("Task table", () => {
       page,
     }) => {
       await page.goto(`${pathTasks}?page=0`);
-      await expect(page.getByTestId("tasks-table-row").first()).toBeVisible();
+      await expect(
+        page.getByTestId("tasks-table").getByTestId("via-table-row").first(),
+      ).toBeVisible();
       const topPagination = page.getByTestId("pagination").first();
       const prevPageButton = topPagination.getByRole("button", {
         name: "Previous page",
@@ -172,7 +201,9 @@ test.describe("Task table", () => {
       page,
     }) => {
       await page.goto(`${pathTasks}?page=4`);
-      await expect(page.getByTestId("tasks-table-row").first()).toBeVisible();
+      await expect(
+        page.getByTestId("tasks-table").getByTestId("via-table-row").first(),
+      ).toBeVisible();
       const topPagination = page.getByTestId("pagination").first();
       const nextPageButton = topPagination.getByRole("button", {
         name: "Next page",
@@ -192,6 +223,7 @@ test.describe("Task table", () => {
     }) => {
       const dependsOnTooltip = page.getByTestId("depends-on-tooltip");
       await expect(dependsOnTooltip).toHaveCount(0);
+      await page.mouse.move(1, 1);
       await page.getByTestId("task-status-badge").getByText("Blocked").hover();
       await expect(dependsOnTooltip).toBeVisible();
       await expect(dependsOnTooltip).toContainText(
@@ -212,25 +244,22 @@ test.describe("Task table", () => {
     }) => {
       await page.goto(pathTasks);
       const firstTaskToggle = page.getByTestId(firstTask);
-      await firstTaskToggle.click();
+      await clickCheckbox(firstTaskToggle);
       await expect(firstTaskToggle).toBeChecked();
 
       await page.getByRole("button", { name: "Expand row" }).click();
-      await expect(page.getByTestId(executionTask1)).toHaveAttribute(
-        "aria-disabled",
-        "true",
-      );
+      await expect(page.getByTestId(executionTask1)).toBeDisabled();
 
       const executionTask2Toggle = page.getByTestId(executionTask2);
-      await executionTask2Toggle.click();
+      await clickCheckbox(executionTask2Toggle);
       await expect(executionTask2Toggle).toBeChecked();
 
       const displayTaskToggle = page.getByTestId(displayTask);
-      await displayTaskToggle.click();
+      await clickCheckbox(displayTaskToggle);
       await expect(displayTaskToggle).not.toBeChecked();
       await expect(executionTask2Toggle).not.toBeChecked();
 
-      await displayTaskToggle.click();
+      await clickCheckbox(displayTaskToggle);
       await expect(displayTaskToggle).toBeChecked();
       await expect(executionTask2Toggle).toBeChecked();
 

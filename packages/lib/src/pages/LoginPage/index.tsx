@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Button } from "@leafygreen-ui/button";
-import { TextInput } from "@leafygreen-ui/text-input";
+import { Button } from "@via-ds/components/button";
+import { TextField } from "@via-ds/components/text-field";
 import { Location, Navigate, useLocation } from "react-router-dom";
 import { FullPageLoad } from "../../components/FullPageLoad";
 import { useAuthProviderContext } from "../../context/AuthProvider";
@@ -39,26 +39,24 @@ const LoginPage: React.FC<LoginPageProps> = ({ ignoreAuthCheck }) => {
           localLogin({ password, username });
         }}
       >
-        <TextInput
-          data-testid="login-username"
+        <TextField
+          autoComplete="username"
           label="Username"
-          onChange={(e) => setUsername(e.target.value)}
-          type="text"
+          onChange={setUsername}
           value={username}
         />
-        <TextInput
-          data-testid="login-password"
+        <TextField
+          autoComplete="current-password"
           label="Password"
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={setPassword}
           type="password"
           value={password}
         />
         <Button
           className={styles.submitButton}
           data-testid="login-submit"
-          onClick={() => localLogin({ password, username })}
           type="submit"
-          variant="baseGreen"
+          variant="primary"
         >
           Login
         </Button>

@@ -16,8 +16,12 @@ test.describe("Auth", () => {
       page,
     }) => {
       await page.goto("/");
-      await page.getByTestId("login-username").fill(users.admin.username);
-      await page.getByTestId("login-password").fill(users.admin.password);
+      await page
+        .getByLabel("Username", { exact: true })
+        .fill(users.admin.username);
+      await page
+        .getByLabel("Password", { exact: true })
+        .fill(users.admin.password);
       await page.getByTestId("login-submit").click();
       await expect(page).toHaveURL(/\/user\/admin\/patches/);
     });
