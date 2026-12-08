@@ -336,7 +336,6 @@ export const HeaderButtons = <T extends WritableProjectSettingsType>({
               performSave(savePayload);
             }
           }}
-          open
         />
       )}
     </ButtonRow>

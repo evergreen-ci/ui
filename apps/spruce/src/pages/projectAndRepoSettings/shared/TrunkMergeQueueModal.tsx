@@ -8,7 +8,6 @@ interface Props {
   isRepo: boolean;
   onCancel: () => void;
   onConfirm: () => void;
-  open: boolean;
 }
 
 export const TrunkMergeQueueModal: React.FC<Props> = ({
@@ -16,7 +15,6 @@ export const TrunkMergeQueueModal: React.FC<Props> = ({
   isRepo,
   onCancel,
   onConfirm,
-  open,
 }) => {
   const [checked, setChecked] = useState<string[]>([]);
   const externalID = isRepo
@@ -58,7 +56,7 @@ export const TrunkMergeQueueModal: React.FC<Props> = ({
         disabled: checked.length !== checklist.length,
         onClick: onConfirm,
       }}
-      open={open}
+      open
       title="Enable Trunk Merge Queue?"
       variant="danger"
     >
