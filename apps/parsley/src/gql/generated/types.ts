@@ -123,6 +123,13 @@ export enum AccessLevel {
   View = "VIEW",
 }
 
+export type AddAnnotationIssueInput = {
+  execution: Scalars["Int"]["input"];
+  isIssue: Scalars["Boolean"]["input"];
+  issue: IssueLinkInput;
+  taskId: Scalars["String"]["input"];
+};
+
 export type AddFavoriteProjectInput = {
   projectIdentifier: Scalars["String"]["input"];
 };
@@ -432,6 +439,11 @@ export enum BannerTheme {
   Information = "INFORMATION",
   Warning = "WARNING",
 }
+
+export type BbCreateTicketInput = {
+  execution: Scalars["Int"]["input"];
+  taskId: Scalars["String"]["input"];
+};
 
 export type BetaFeatures = {
   __typename?: "BetaFeatures";
@@ -1018,6 +1030,13 @@ export type Ec2Key = {
   key: Scalars["String"]["output"];
   name: Scalars["String"]["output"];
   secret: Scalars["String"]["output"];
+};
+
+export type EditAnnotationNoteInput = {
+  execution: Scalars["Int"]["input"];
+  newMessage: Scalars["String"]["input"];
+  originalMessage: Scalars["String"]["input"];
+  taskId: Scalars["String"]["input"];
 };
 
 /**
@@ -1907,6 +1926,15 @@ export type Manifest = {
   revision: Scalars["String"]["output"];
 };
 
+export type MergeQueueStats = {
+  __typename?: "MergeQueueStats";
+  endTime: Scalars["Time"]["output"];
+  failed: Scalars["Int"]["output"];
+  invalidatedByUpstream: Scalars["Int"]["output"];
+  startTime: Scalars["Time"]["output"];
+  succeeded: Scalars["Int"]["output"];
+};
+
 export enum MetStatus {
   Met = "MET",
   Pending = "PENDING",
@@ -1946,6 +1974,13 @@ export enum MongoDbEnvironment {
   Test = "TEST",
   Uat = "UAT",
 }
+
+export type MoveAnnotationIssueInput = {
+  execution: Scalars["Int"]["input"];
+  isIssue: Scalars["Boolean"]["input"];
+  issueKey: Scalars["String"]["input"];
+  taskId: Scalars["String"]["input"];
+};
 
 /**
  * MoveProjectInput is the input to the attachProjectToNewRepo mutation.
@@ -2051,10 +2086,11 @@ export type MutationAbortTaskArgs = {
 };
 
 export type MutationAddAnnotationIssueArgs = {
-  apiIssue: IssueLinkInput;
-  execution: Scalars["Int"]["input"];
-  isIssue: Scalars["Boolean"]["input"];
-  taskId: Scalars["String"]["input"];
+  apiIssue?: InputMaybe<IssueLinkInput>;
+  execution?: InputMaybe<Scalars["Int"]["input"]>;
+  isIssue?: InputMaybe<Scalars["Boolean"]["input"]>;
+  opts?: InputMaybe<AddAnnotationIssueInput>;
+  taskId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type MutationAddFavoriteProjectArgs = {
@@ -2075,7 +2111,8 @@ export type MutationAttachVolumeToHostArgs = {
 
 export type MutationBbCreateTicketArgs = {
   execution?: InputMaybe<Scalars["Int"]["input"]>;
-  taskId: Scalars["String"]["input"];
+  opts?: InputMaybe<BbCreateTicketInput>;
+  taskId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type MutationCopyDistroArgs = {
@@ -2131,10 +2168,11 @@ export type MutationDetachVolumeFromHostArgs = {
 };
 
 export type MutationEditAnnotationNoteArgs = {
-  execution: Scalars["Int"]["input"];
-  newMessage: Scalars["String"]["input"];
-  originalMessage: Scalars["String"]["input"];
-  taskId: Scalars["String"]["input"];
+  execution?: InputMaybe<Scalars["Int"]["input"]>;
+  newMessage?: InputMaybe<Scalars["String"]["input"]>;
+  opts?: InputMaybe<EditAnnotationNoteInput>;
+  originalMessage?: InputMaybe<Scalars["String"]["input"]>;
+  taskId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type MutationEditSpawnHostArgs = {
@@ -2151,10 +2189,11 @@ export type MutationMigrateVolumeArgs = {
 };
 
 export type MutationMoveAnnotationIssueArgs = {
-  apiIssue: IssueLinkInput;
-  execution: Scalars["Int"]["input"];
-  isIssue: Scalars["Boolean"]["input"];
-  taskId: Scalars["String"]["input"];
+  apiIssue?: InputMaybe<IssueLinkInput>;
+  execution?: InputMaybe<Scalars["Int"]["input"]>;
+  isIssue?: InputMaybe<Scalars["Boolean"]["input"]>;
+  opts?: InputMaybe<MoveAnnotationIssueInput>;
+  taskId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type MutationOverrideTaskDependenciesArgs = {
@@ -2182,10 +2221,11 @@ export type MutationRefreshGitHubStatusesArgs = {
 };
 
 export type MutationRemoveAnnotationIssueArgs = {
-  apiIssue: IssueLinkInput;
-  execution: Scalars["Int"]["input"];
-  isIssue: Scalars["Boolean"]["input"];
-  taskId: Scalars["String"]["input"];
+  apiIssue?: InputMaybe<IssueLinkInput>;
+  execution?: InputMaybe<Scalars["Int"]["input"]>;
+  isIssue?: InputMaybe<Scalars["Boolean"]["input"]>;
+  opts?: InputMaybe<RemoveAnnotationIssueInput>;
+  taskId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type MutationRemoveFavoriteProjectArgs = {
@@ -2270,9 +2310,10 @@ export type MutationScheduleUndispatchedBaseTasksArgs = {
 };
 
 export type MutationSetAnnotationMetadataLinksArgs = {
-  execution: Scalars["Int"]["input"];
-  metadataLinks: Array<MetadataLinkInput>;
-  taskId: Scalars["String"]["input"];
+  execution?: InputMaybe<Scalars["Int"]["input"]>;
+  metadataLinks?: InputMaybe<Array<MetadataLinkInput>>;
+  opts?: InputMaybe<SetAnnotationMetadataLinksInput>;
+  taskId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type MutationSetLastRevisionArgs = {
@@ -2833,6 +2874,7 @@ export type Project = {
   identifier: Scalars["String"]["output"];
   isFavorite: Scalars["Boolean"]["output"];
   manualPrTestingEnabled?: Maybe<Scalars["Boolean"]["output"]>;
+  mergeQueueStats: Array<MergeQueueStats>;
   notifyOnBuildFailure?: Maybe<Scalars["Boolean"]["output"]>;
   oldestAllowedMergeBase: Scalars["String"]["output"];
   owner: Scalars["String"]["output"];
@@ -2867,6 +2909,11 @@ export type Project = {
 /** Project models single repository on GitHub. */
 export type ProjectCommitsArgs = {
   options: ProjectCommitsOptions;
+};
+
+/** Project models single repository on GitHub. */
+export type ProjectMergeQueueStatsArgs = {
+  days?: Scalars["Int"]["input"];
 };
 
 /** Project models single repository on GitHub. */
@@ -3470,6 +3517,13 @@ export type ReleaseModeConfigInput = {
   targetTimeSecondsOverride?: InputMaybe<Scalars["Int"]["input"]>;
 };
 
+export type RemoveAnnotationIssueInput = {
+  execution: Scalars["Int"]["input"];
+  isIssue: Scalars["Boolean"]["input"];
+  issue: IssueLinkInput;
+  taskId: Scalars["String"]["input"];
+};
+
 export type RemoveFavoriteProjectInput = {
   projectIdentifier: Scalars["String"]["input"];
 };
@@ -3924,6 +3978,12 @@ export type ServiceFlag = {
 export type ServiceFlagInput = {
   enabled: Scalars["Boolean"]["input"];
   name: Scalars["String"]["input"];
+};
+
+export type SetAnnotationMetadataLinksInput = {
+  execution: Scalars["Int"]["input"];
+  metadataLinks: Array<MetadataLinkInput>;
+  taskId: Scalars["String"]["input"];
 };
 
 /**
