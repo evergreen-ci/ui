@@ -2,6 +2,7 @@ import { useState } from "react";
 import { action } from "storybook/actions";
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
 import widgets from "components/SpruceForm/Widgets";
+import { SpruceFormProps } from "./types";
 import { SpruceForm, SpruceFormContainer } from ".";
 
 export default {
@@ -70,6 +71,17 @@ export const DateTimePicker: CustomStoryObj<typeof SpruceForm> = {
       schema={dateTimeSchema.schema}
       title="Periodic Builds"
       uiSchema={dateTimeSchema.uiSchema}
+    />
+  ),
+};
+
+export const TextareaWidgets: CustomStoryObj<typeof SpruceForm> = {
+  render: () => (
+    <BaseForm
+      data={textareaDef.formData}
+      schema={textareaDef.schema}
+      title="Textarea widgets"
+      uiSchema={textareaDef.uiSchema}
     />
   ),
 };
@@ -284,6 +296,25 @@ const dateTimeSchema = {
     nextRunTime: {
       "ui:widget": "date-time",
     },
+  },
+};
+
+const textareaDef: {
+  formData: Record<string, unknown>;
+  schema: SpruceFormProps["schema"];
+  uiSchema: SpruceFormProps["uiSchema"];
+} = {
+  formData: { textarea: "First line\nSecond line" },
+  schema: {
+    type: "object",
+    properties: {
+      textarea: { type: "string", title: "Text area" },
+      textareaRows: { type: "string", title: "Text area with 6 rows" },
+    },
+  },
+  uiSchema: {
+    textarea: { "ui:widget": widgets.TextareaWidget },
+    textareaRows: { "ui:widget": widgets.TextareaWidget, "ui:rows": 6 },
   },
 };
 

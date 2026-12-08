@@ -25,8 +25,14 @@ test.describe("Variables page", () => {
     await page.getByRole("button", { name: "Add variables" }).click();
     await page.getByTestId("var-name-input").fill("sample_name");
     await expectSaveButtonEnabled(page, false);
-    await page.getByTestId("var-value-input").fill("sample_value");
-    await page.getByTestId("var-description-input").fill("Sample description");
+    await page
+      .getByTestId("var-value-input")
+      .getByRole("textbox")
+      .fill("sample_value");
+    await page
+      .getByTestId("var-description-input")
+      .getByRole("textbox")
+      .fill("Sample description");
     const privateCheckbox = page.getByRole("checkbox", {
       name: "Private",
     });
@@ -36,12 +42,18 @@ test.describe("Variables page", () => {
     await expect(privateCheckbox).toBeChecked();
     await save(page);
     await validateToast(page, "success", "Successfully updated project");
-    await expect(page.getByTestId("var-value-input")).toHaveValue("{REDACTED}");
+    await expect(
+      page.getByTestId("var-value-input").getByRole("textbox"),
+    ).toHaveValue("{REDACTED}");
     await expect(page.getByTestId("var-name-input")).toBeDisabled();
-    await expect(page.getByTestId("var-value-input")).toBeDisabled();
+    await expect(
+      page.getByTestId("var-value-input").getByRole("textbox"),
+    ).toBeDisabled();
     await expect(privateCheckbox).toBeDisabled();
     await expect(adminOnlyCheckbox).toBeEnabled();
-    await expect(page.getByTestId("var-description-input")).toBeEnabled();
+    await expect(
+      page.getByTestId("var-description-input").getByRole("textbox"),
+    ).toBeEnabled();
   });
 
   test("Typing a duplicate variable name will disable saving and show an error message", async ({
@@ -49,12 +61,19 @@ test.describe("Variables page", () => {
   }) => {
     await page.getByRole("button", { name: "Add variables" }).click();
     await page.getByTestId("var-name-input").fill("sample_name");
-    await page.getByTestId("var-value-input").fill("sample_value");
+    await page
+      .getByTestId("var-value-input")
+      .getByRole("textbox")
+      .fill("sample_value");
     await save(page);
     await validateToast(page, "success", "Successfully updated project");
     await page.getByRole("button", { name: "Add variables" }).click();
     await page.getByTestId("var-name-input").first().fill("sample_name");
-    await page.getByTestId("var-value-input").first().fill("sample_value_2");
+    await page
+      .getByTestId("var-value-input")
+      .first()
+      .getByRole("textbox")
+      .fill("sample_value_2");
     const errorMessage = page.getByText(
       "Value already appears in project variables.",
     );
@@ -69,7 +88,11 @@ test.describe("Variables page", () => {
   test("Should correctly save an admin only variable", async ({ page }) => {
     await page.getByRole("button", { name: "Add variables" }).click();
     await page.getByTestId("var-name-input").first().fill("admin_var");
-    await page.getByTestId("var-value-input").first().fill("admin_value");
+    await page
+      .getByTestId("var-value-input")
+      .first()
+      .getByRole("textbox")
+      .fill("admin_value");
     const adminOnlyCheckbox = page.getByRole("checkbox", {
       name: "Admin Only",
     });
@@ -84,23 +107,37 @@ test.describe("Variables page", () => {
   }) => {
     await page.getByRole("button", { name: "Add variables" }).click();
     await page.getByTestId("var-name-input").fill("sample_name");
-    await page.getByTestId("var-value-input").fill("sample_value");
+    await page
+      .getByTestId("var-value-input")
+      .getByRole("textbox")
+      .fill("sample_value");
     await page
       .getByTestId("var-description-input")
+      .getByRole("textbox")
       .fill("Description for sample_name");
     await page.getByRole("button", { name: "Add variables" }).click();
     await page.getByTestId("var-name-input").first().fill("sample_name_2");
-    await page.getByTestId("var-value-input").first().fill("sample_value");
+    await page
+      .getByTestId("var-value-input")
+      .first()
+      .getByRole("textbox")
+      .fill("sample_value");
     await page
       .getByTestId("var-description-input")
       .first()
+      .getByRole("textbox")
       .fill("Description for sample_name_2");
     await page.getByRole("button", { name: "Add variables" }).click();
     await page.getByTestId("var-name-input").first().fill("admin_var");
-    await page.getByTestId("var-value-input").first().fill("admin_value");
+    await page
+      .getByTestId("var-value-input")
+      .first()
+      .getByRole("textbox")
+      .fill("admin_value");
     await page
       .getByTestId("var-description-input")
       .first()
+      .getByRole("textbox")
       .fill("Description for admin_var");
     await save(page);
     await validateToast(page, "success", "Successfully updated project");
@@ -109,21 +146,21 @@ test.describe("Variables page", () => {
     await expect(page.getByTestId("var-name-input").nth(0)).toHaveValue(
       "admin_var",
     );
-    await expect(page.getByTestId("var-description-input").nth(0)).toHaveValue(
-      "Description for admin_var",
-    );
+    await expect(
+      page.getByTestId("var-description-input").nth(0).getByRole("textbox"),
+    ).toHaveValue("Description for admin_var");
     await expect(page.getByTestId("var-name-input").nth(1)).toHaveValue(
       "sample_name",
     );
-    await expect(page.getByTestId("var-description-input").nth(1)).toHaveValue(
-      "Description for sample_name",
-    );
+    await expect(
+      page.getByTestId("var-description-input").nth(1).getByRole("textbox"),
+    ).toHaveValue("Description for sample_name");
     await expect(page.getByTestId("var-name-input").nth(2)).toHaveValue(
       "sample_name_2",
     );
-    await expect(page.getByTestId("var-description-input").nth(2)).toHaveValue(
-      "Description for sample_name_2",
-    );
+    await expect(
+      page.getByTestId("var-description-input").nth(2).getByRole("textbox"),
+    ).toHaveValue("Description for sample_name_2");
 
     await page.getByTestId("delete-item-button").first().click();
     await page.getByTestId("delete-item-button").first().click();

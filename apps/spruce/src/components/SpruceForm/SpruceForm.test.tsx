@@ -10,6 +10,9 @@ import { getUserSettingsMock } from "gql/mocks/getSpruceConfig";
 import widgets from "./Widgets";
 import { SpruceForm, SpruceFormContainer } from ".";
 
+const getTextarea = (testId = "text-area") =>
+  within(screen.getByTestId(testId)).getByRole("textbox");
+
 describe("spruce form", () => {
   it("respects ui:label false in custom widgets", () => {
     render(
@@ -70,13 +73,13 @@ describe("spruce form", () => {
         />
       </SpruceFormContainer>,
     );
-    await user.clear(screen.getByTestId("valid-projects-input"));
-    await user.type(screen.getByTestId("valid-projects-input"), "new value");
+    await user.clear(getTextarea("valid-projects-input"));
+    await user.type(getTextarea("valid-projects-input"), "new value");
     await user.click(screen.getByTestId("add-button"));
     expect(screen.queryAllByTestId("new-user-input")).toHaveLength(2);
     await user.type(screen.getAllByTestId("new-user-input")[0], "new-user");
     expect(onChange).toHaveBeenCalled();
-    expect(screen.getByTestId("valid-projects-input")).toHaveValue("new value");
+    expect(getTextarea("valid-projects-input")).toHaveValue("new value");
     expect(data).toStrictEqual({
       ...basicForm.formData,
       access: null,
@@ -264,9 +267,9 @@ describe("spruce form", () => {
               />
             </SpruceFormContainer>,
           );
-          await user.type(screen.getByTestId("text-area"), "new value");
-          await user.clear(screen.getByTestId("text-area"));
-          expect(screen.getByTestId("text-area")).toHaveValue("");
+          await user.type(getTextarea(), "new value");
+          await user.clear(getTextarea());
+          expect(getTextarea()).toHaveValue("");
 
           // Invisible errors should be in the form error state but not visible on the page.
           expect(formErrors).toEqual([
@@ -299,9 +302,9 @@ describe("spruce form", () => {
               />
             </SpruceFormContainer>,
           );
-          await user.type(screen.getByTestId("text-area"), "new value");
-          await user.clear(screen.getByTestId("text-area"));
-          expect(screen.getByTestId("text-area")).toHaveValue("");
+          await user.type(getTextarea(), "new value");
+          await user.clear(getTextarea());
+          expect(getTextarea()).toHaveValue("");
           expect(data).toStrictEqual({
             textArea: "",
           });
@@ -326,9 +329,9 @@ describe("spruce form", () => {
               />
             </SpruceFormContainer>,
           );
-          await user.type(screen.getByTestId("text-area"), "new value");
-          await user.clear(screen.getByTestId("text-area"));
-          expect(screen.getByTestId("text-area")).toHaveValue("myEmptyValue");
+          await user.type(getTextarea(), "new value");
+          await user.clear(getTextarea());
+          expect(getTextarea()).toHaveValue("myEmptyValue");
           expect(data).toStrictEqual({
             textArea: "myEmptyValue",
           });

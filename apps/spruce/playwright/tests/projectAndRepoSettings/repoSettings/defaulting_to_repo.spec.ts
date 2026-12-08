@@ -151,7 +151,7 @@ test.describe("Project Settings when defaulting to repo", () => {
     }) => {
       await page.getByRole("button", { name: "Add variables" }).click();
       await page.getByTestId("var-name-input").fill("a");
-      await page.getByTestId("var-value-input").fill("1");
+      await page.getByTestId("var-value-input").getByRole("textbox").fill("1");
       await page
         .getByTestId("var-description-input")
         .fill("Description for variable a");
@@ -160,7 +160,11 @@ test.describe("Project Settings when defaulting to repo", () => {
 
       await page.getByRole("button", { name: "Add variables" }).click();
       await page.getByTestId("var-name-input").first().fill("b");
-      await page.getByTestId("var-value-input").first().fill("2");
+      await page
+        .getByTestId("var-value-input")
+        .first()
+        .getByRole("textbox")
+        .fill("2");
       await page
         .getByTestId("var-description-input")
         .first()
@@ -168,7 +172,11 @@ test.describe("Project Settings when defaulting to repo", () => {
 
       await page.getByRole("button", { name: "Add variables" }).click();
       await page.getByTestId("var-name-input").first().fill("c");
-      await page.getByTestId("var-value-input").first().fill("3");
+      await page
+        .getByTestId("var-value-input")
+        .first()
+        .getByRole("textbox")
+        .fill("3");
       await page
         .getByTestId("var-description-input")
         .first()
@@ -230,14 +238,16 @@ test.describe("Project Settings when defaulting to repo", () => {
 
       await page.getByRole("button", { name: "Add patch definition" }).click();
       await page.getByText("Variant Regex").click();
-      await page.getByTestId("variant-input").fill(".*");
+      await page.getByTestId("variant-input").getByRole("textbox").fill(".*");
       await expectSaveButtonEnabled(page, false);
 
       await page.getByText("Variant Tags").click();
       await page.getByText("Variant Regex").click();
-      await expect(page.getByTestId("variant-input")).toHaveValue(".*");
+      await expect(
+        page.getByTestId("variant-input").getByRole("textbox"),
+      ).toHaveValue(".*");
       await page.getByText("Task Regex").click();
-      await page.getByTestId("task-input").fill(".*");
+      await page.getByTestId("task-input").getByRole("textbox").fill(".*");
       await save(page);
       await validateToast(page, "success", "Successfully updated project");
     });
@@ -364,12 +374,12 @@ test.describe("Project Settings when defaulting to repo", () => {
     });
 
     test("Shows the existing patch definition", async ({ page }) => {
-      await expect(page.getByTestId("variant-input")).toHaveValue(
-        "^ubuntu1604$",
-      );
-      await expect(page.getByTestId("task-input")).toHaveValue(
-        "^smoke-test-endpoints$",
-      );
+      await expect(
+        page.getByTestId("variant-input").getByRole("textbox"),
+      ).toHaveValue("^ubuntu1604$");
+      await expect(
+        page.getByTestId("task-input").getByRole("textbox"),
+      ).toHaveValue("^smoke-test-endpoints$");
     });
   });
 
@@ -466,7 +476,10 @@ test.describe("Project Settings when defaulting to repo", () => {
         ),
       );
       await page.getByRole("button", { name: "Add Command" }).click();
-      await page.getByTestId("command-input").fill("a repo command");
+      await page
+        .getByTestId("command-input")
+        .getByRole("textbox")
+        .fill("a repo command");
       await save(page);
       await validateToast(page, "success", "Successfully updated repo", true);
 
