@@ -1,10 +1,4 @@
-import {
-  Banner,
-  BannerVariant,
-  Link,
-  LinkStyle,
-  Text,
-} from "@via-ds/components";
+import { Banner, BannerVariant, Link, Text } from "@via-ds/components";
 import { ignoredFilesDocumentationUrl } from "constants/externalResources";
 import styles from "./index.module.css";
 
@@ -16,7 +10,6 @@ export const IgnoredBanner: React.FC = () => (
         <Link
           href={ignoredFilesDocumentationUrl}
           isStandalone={false}
-          linkStyle={LinkStyle.Internal}
           rel="noopener noreferrer"
           target="_blank"
         >

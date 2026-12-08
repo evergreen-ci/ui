@@ -1,4 +1,4 @@
-import { Banner, Link, LinkStyle, Text } from "@via-ds/components";
+import { Banner, Link, Text } from "@via-ds/components";
 import { taskSchedulingLimitsDocumentationUrl } from "constants/externalResources";
 
 interface TaskSchedulingWarningBannerProps {
@@ -18,7 +18,6 @@ export const TaskSchedulingWarningBanner: React.FC<
         <Link
           href={taskSchedulingLimitsDocumentationUrl}
           isStandalone={false}
-          linkStyle={LinkStyle.Internal}
           rel="noopener noreferrer"
           target="_blank"
         >
