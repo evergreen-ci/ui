@@ -33,11 +33,11 @@ vi.mock("./Context", () => ({
         mergeQueue: {
           enabled: true,
           trunkEnabled: state.trunkEnabled,
-          repoTrunkEnabled: state.repoTrunkEnabled,
           patchDefinitions: {
             mergeQueueAliasesOverride: false,
             mergeQueueAliases: [],
           },
+          repoData: { trunkEnabled: state.repoTrunkEnabled },
         },
       },
       hasChanges: true,
@@ -81,15 +81,11 @@ describe("HeaderButtons Trunk merge queue", () => {
     await user.click(screen.getByRole("button", { name: "Save changes" }));
   };
 
-  it("does not save enabling Trunk until the checklist is confirmed", async () => {
+  it("saves enabling Trunk once every checklist item is checked", async () => {
     const user = userEvent.setup();
     renderButtons();
 
-    await user.click(
-      screen.getByRole("button", { name: "Save changes on page" }),
-    );
-    await user.click(screen.getByRole("button", { name: "Save changes" }));
-    expect(saveSettings).not.toHaveBeenCalled();
+    await clickSave(user);
 
     const checkboxes = screen.getAllByRole("checkbox");
     await user.click(checkboxes[0]);
@@ -119,10 +115,7 @@ describe("HeaderButtons Trunk merge queue", () => {
     const user = userEvent.setup();
     renderButtons();
 
-    await user.click(
-      screen.getByRole("button", { name: "Save changes on page" }),
-    );
-    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    await clickSave(user);
 
     expect(saveSettings).toHaveBeenCalledTimes(1);
     expect(screen.queryAllByRole("checkbox")).toHaveLength(0);

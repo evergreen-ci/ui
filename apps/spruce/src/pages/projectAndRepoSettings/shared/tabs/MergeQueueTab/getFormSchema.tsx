@@ -57,10 +57,6 @@ export const getFormSchema = (
         mergeQueue: {
           type: "object" as const,
           title: "",
-          ...(projectType === ProjectType.Repo && {
-            description:
-              "If enabled, these settings can only apply to one branch project that also has this feature enabled. They do not apply to untracked branches.",
-          }),
           properties: {
             webhooksStatus: {
               type: "null" as const,
@@ -72,6 +68,10 @@ export const getFormSchema = (
             enabledTitle: {
               type: "null" as const,
               title: "Merge Queue",
+              ...(projectType === ProjectType.Repo && {
+                description:
+                  "If enabled, these settings can only apply to one branch project that also has this feature enabled. They do not apply to untracked branches.",
+              }),
             },
             enabled: {
               type: ["boolean", "null"],
