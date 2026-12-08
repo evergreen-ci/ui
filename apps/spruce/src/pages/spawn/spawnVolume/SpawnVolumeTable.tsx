@@ -81,6 +81,7 @@ const getColumns = (maxSpawnableLimit: number): ViaColumnDef<TableVolume>[] => [
     cell: ({ getValue }) => (
       <WordBreak data-testid="vol-name">{getValue() as string}</WordBreak>
     ),
+    meta: { width: "27%" },
   },
   {
     header: "Mounted On",
@@ -99,6 +100,7 @@ const getColumns = (maxSpawnableLimit: number): ViaColumnDef<TableVolume>[] => [
         )
       );
     },
+    meta: { width: "27%" },
   },
   {
     header: "Status",
