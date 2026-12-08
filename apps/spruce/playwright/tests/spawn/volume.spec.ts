@@ -187,7 +187,9 @@ test.describe("Spawn volume page", () => {
 
     await page.getByTestId("spawn-volume-btn").click();
     await expect(page.getByTestId("spawn-volume-modal")).toBeVisible();
-    await expect(page.getByTestId("type-select")).toContainText("gp3");
+    await expect(
+      page.getByTestId("type-select").getByRole("button"),
+    ).toContainText("gp3");
   });
 });
 
@@ -366,7 +368,9 @@ test.describe("Migrate Modal", () => {
     await page.getByTestId(`migrate-btn-${volumeToMigrateID}`).click();
     await page.getByTestId("distro-input").click();
     await page.getByTestId("distro-option-ubuntu1804-workstation").click();
-    await expect(page.getByTestId("region-select")).toBeDisabled();
+    await expect(
+      page.getByTestId("region-select").getByRole("button"),
+    ).toBeDisabled();
     await page
       .getByTestId("migrate-modal")
       .getByRole("button", { name: "Next" })

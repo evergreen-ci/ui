@@ -19,7 +19,6 @@ import {
 } from "gql/generated/types";
 import { CREATE_PROJECT } from "gql/mutations";
 import { GITHUB_ORGS } from "gql/queries";
-import { selectLGOption } from "test_utils/utils";
 import { CreateProjectModal } from "./CreateProjectModal";
 
 const defaultOwner = "evergreen-ci";
@@ -107,9 +106,9 @@ describe("createProjectField", () => {
     render(<Component />);
     await waitForModalLoad();
 
-    expect(screen.queryByTestId("new-owner-select")).toHaveTextContent(
-      defaultOwner,
-    );
+    expect(
+      within(screen.getByTestId("new-owner-select")).getByRole("button"),
+    ).toHaveTextContent(defaultOwner);
     expect(
       within(screen.getByTestId("new-repo-input")).getByRole("textbox"),
     ).toHaveValue(defaultRepo);
@@ -204,7 +203,10 @@ describe("createProjectField", () => {
       within(screen.getByTestId("project-name-input")).getByRole("textbox"),
       "new-project-id",
     );
-    await selectLGOption("new-owner-select", "10gen");
+    await user.click(
+      within(screen.getByTestId("new-owner-select")).getByRole("button"),
+    );
+    await user.click(await screen.findByRole("option", { name: "10gen" }));
     await user.clear(
       within(screen.getByTestId("new-repo-input")).getByRole("textbox"),
     );
@@ -266,7 +268,10 @@ describe("createProjectField", () => {
       within(screen.getByTestId("project-name-input")).getByRole("textbox"),
       "new-project-name",
     );
-    await selectLGOption("new-owner-select", "10gen");
+    await user.click(
+      within(screen.getByTestId("new-owner-select")).getByRole("button"),
+    );
+    await user.click(await screen.findByRole("option", { name: "10gen" }));
     await user.clear(
       within(screen.getByTestId("new-repo-input")).getByRole("textbox"),
     );

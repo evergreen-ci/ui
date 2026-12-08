@@ -108,6 +108,17 @@ export const BooleanAndCopyableWidgets: CustomStoryObj<typeof SpruceForm> = {
   ),
 };
 
+export const SelectWidgets: CustomStoryObj<typeof SpruceForm> = {
+  render: () => (
+    <BaseForm
+      data={selectDef.formData}
+      schema={selectDef.schema}
+      title="Select widgets"
+      uiSchema={selectDef.uiSchema}
+    />
+  ),
+};
+
 // @ts-expect-error: FIXME. This comment was added by an automated script.
 const BaseForm = ({ data, schema, title, uiSchema }) => {
   const [formState, setFormState] = useState(data);
@@ -408,6 +419,40 @@ const booleanDef: {
       "ui:widget": widgets.CopyableWidget,
       "ui:description": "Copy this connection string",
     },
+  },
+};
+
+const selectDef: {
+  formData: Record<string, unknown>;
+  schema: SpruceFormProps["schema"];
+  uiSchema: SpruceFormProps["uiSchema"];
+} = {
+  formData: { select: "two", selectSmall: "one" },
+  schema: {
+    type: "object",
+    properties: {
+      select: {
+        type: "string",
+        title: "Select",
+        oneOf: [
+          { type: "string", title: "One", enum: ["one"] },
+          { type: "string", title: "Two", enum: ["two"] },
+          { type: "string", title: "Three (disabled)", enum: ["three"] },
+        ],
+      },
+      selectSmall: {
+        type: "string",
+        title: "Select with xsmall size",
+        oneOf: [
+          { type: "string", title: "One", enum: ["one"] },
+          { type: "string", title: "Two", enum: ["two"] },
+        ],
+      },
+    },
+  },
+  uiSchema: {
+    select: { "ui:enumDisabled": ["three"] },
+    selectSmall: { "ui:sizeVariant": "xsmall" },
   },
 };
 

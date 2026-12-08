@@ -234,9 +234,8 @@ describe("SpawnHostModal token gate", () => {
     fireEvent.click(distroInput);
     fireEvent.click(screen.getByTestId("distro-option-ubuntu1804-workstation"));
 
-    expect(await screen.findByTestId("volume-select")).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    );
+    expect(
+      within(await screen.findByTestId("volume-select")).getByRole("button"),
+    ).toBeDisabled();
   });
 });

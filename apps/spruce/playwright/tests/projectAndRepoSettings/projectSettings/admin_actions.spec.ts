@@ -51,9 +51,9 @@ test.describe("projectSettings/admin_actions", () => {
         .getByTestId("project-name-input")
         .getByRole("textbox")
         .fill("my-new-project");
-      await expect(page.getByTestId("new-owner-select")).toContainText(
-        "evergreen-ci",
-      );
+      await expect(
+        page.getByTestId("new-owner-select").getByRole("button"),
+      ).toContainText("evergreen-ci");
       await expect(
         page.getByTestId("new-repo-input").getByRole("textbox"),
       ).toHaveValue("spruce");
