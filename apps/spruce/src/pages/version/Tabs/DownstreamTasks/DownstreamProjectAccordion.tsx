@@ -1,8 +1,11 @@
 import { useReducer } from "react";
 import { useQuery } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import Accordion from "@evg-ui/lib/components/Accordion";
-import { size } from "@evg-ui/lib/constants/tokens";
+import {
+  Disclosure,
+  DisclosureHeader,
+  DisclosurePanel,
+  DisclosureTrigger,
+} from "@via-ds/components/disclosure";
 import { PatchStatusBadge } from "components/PatchStatusBadge";
 import { RevisionLink } from "components/RevisionLink";
 import { getVersionRoute } from "constants/routes";
@@ -18,6 +21,7 @@ import { VERSION_TASKS } from "gql/queries";
 import { usePolling } from "hooks";
 import { ParametersModal } from "pages/version/ParametersModal";
 import { PatchStatus } from "types/patch";
+import styles from "./DownstreamProjectAccordion.module.css";
 import DownstreamTasksTable from "./DownstreamTasksTable";
 import { reducer } from "./state";
 
@@ -96,41 +100,38 @@ export const DownstreamProjectAccordion: React.FC<
   const { count = 0, data: tasksData = [] } = tasks || {};
 
   return (
-    <Wrapper data-testid="project-accordion">
-      <Accordion
-        defaultOpen={status === PatchStatus.Failed}
-        subtitle={
-          <DownstreamMetadata
-            baseVersionID={baseVersionID}
-            githash={githash}
-            parameters={parameters}
-          />
-        }
-        title={
-          <>
-            <ProjectTitleWrapper>
-              <span data-testid="project-title">{projectName}</span>
-            </ProjectTitleWrapper>
+    <Disclosure
+      className={styles.project}
+      data-testid="project-accordion"
+      defaultExpanded={status === PatchStatus.Failed}
+    >
+      <DisclosureHeader>
+        <DisclosureTrigger>
+          <span className={styles.title}>
+            <span data-testid="project-title">{projectName}</span>
             <PatchStatusBadge status={status} />
-          </>
-        }
-        titleTag={FlexContainer}
-      >
-        <AccordionContents>
-          <DownstreamTasksTable
-            childPatchId={childPatchId}
-            count={count}
-            dispatch={dispatch}
-            isPatch={isPatch}
-            limit={limit}
-            loading={showSkeleton}
-            page={page}
-            taskCount={taskCount}
-            tasks={tasksData}
-          />
-        </AccordionContents>
-      </Accordion>
-    </Wrapper>
+          </span>
+        </DisclosureTrigger>
+      </DisclosureHeader>
+      <DownstreamMetadata
+        baseVersionID={baseVersionID}
+        githash={githash}
+        parameters={parameters}
+      />
+      <DisclosurePanel>
+        <DownstreamTasksTable
+          childPatchId={childPatchId}
+          count={count}
+          dispatch={dispatch}
+          isPatch={isPatch}
+          limit={limit}
+          loading={showSkeleton}
+          page={page}
+          taskCount={taskCount}
+          tasks={tasksData}
+        />
+      </DisclosurePanel>
+    </Disclosure>
   );
 };
 
@@ -144,42 +145,15 @@ const DownstreamMetadata: React.FC<DownstreamMetadataProps> = ({
   githash,
   parameters,
 }) => (
-  <FlexRow>
-    <PaddedText>
+  <div className={styles.metadata}>
+    <span>
       Base commit:{" "}
       <RevisionLink
         data-testid="downstream-base-commit"
         revision={githash}
         to={getVersionRoute(baseVersionID)}
       />
-    </PaddedText>
+    </span>
     <ParametersModal parameters={parameters} />
-  </FlexRow>
+  </div>
 );
-
-const PaddedText = styled.span`
-  padding: ${size.xxs} 0;
-`;
-const ProjectTitleWrapper = styled.div`
-  margin-right: ${size.xs};
-  font-weight: bold;
-`;
-
-const AccordionContents = styled.div`
-  margin: ${size.s} 0;
-`;
-
-const FlexContainer = styled.div`
-  display: flex;
-  align-items: center;
-`;
-
-const FlexRow = styled.div`
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-`;
-
-const Wrapper = styled.div`
-  margin: ${size.xs} 0;
-`;

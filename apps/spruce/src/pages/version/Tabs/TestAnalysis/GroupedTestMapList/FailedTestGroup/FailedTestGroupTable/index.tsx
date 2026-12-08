@@ -1,17 +1,16 @@
-import { useMemo } from "react";
-import { Button, Size as ButtonSize } from "@leafygreen-ui/button";
+import { Link, LinkButton } from "@via-ds/components";
 import TaskStatusBadge from "@evg-ui/lib/components/Badge/TaskStatusBadge";
-import { StyledRouterLink, WordBreak } from "@evg-ui/lib/components/styles";
 import {
-  BaseTable,
-  LGColumnDef,
-  useLeafyGreenTable,
+  ViaBaseTable,
+  ViaColumnDef,
+  useTable,
 } from "@evg-ui/lib/components/Table";
 import { TaskStatus } from "@evg-ui/lib/types/task";
 import { isValidHttpUrl } from "@evg-ui/lib/utils/url";
 import { getTaskRoute } from "constants/routes";
 import { TaskBuildVariantField } from "pages/version/Tabs/TestAnalysis/types";
 import { TaskTab } from "types/task";
+import styles from "../../index.module.css";
 
 interface FailedTestGroupTableProps {
   tasks: TaskBuildVariantField[];
@@ -19,17 +18,13 @@ interface FailedTestGroupTableProps {
 const FailedTestGroupTable: React.FC<FailedTestGroupTableProps> = ({
   tasks,
 }) => {
-  const memoizedColumns = useMemo(() => getColumns(), []);
-
-  const table = useLeafyGreenTable<TaskBuildVariantField>({
-    columns: memoizedColumns,
+  const table = useTable<TaskBuildVariantField>({
+    columns,
     data: tasks,
-    defaultColumn: {
-      enableColumnFilter: false,
-    },
+    enableColumnFilters: false,
   });
   return (
-    <BaseTable
+    <ViaBaseTable
       data-testid="failed-test-grouped-table"
       shouldAlternateRowColor
       table={table}
@@ -37,16 +32,22 @@ const FailedTestGroupTable: React.FC<FailedTestGroupTableProps> = ({
   );
 };
 
-const getColumns = (): LGColumnDef<TaskBuildVariantField>[] => [
+const columns: ViaColumnDef<TaskBuildVariantField>[] = [
   {
     header: "Task Name",
     accessorKey: "taskName",
-    cell: ({ getValue, row }) => (
-      <StyledRouterLink
-        to={getTaskRoute(row.original.id, { tab: TaskTab.Tests })}
+    cell: ({
+      row: {
+        original: { id, taskName },
+      },
+    }) => (
+      <Link
+        className={styles.taskLink}
+        href={getTaskRoute(id, { tab: TaskTab.Tests })}
+        linkStyle="internal"
       >
-        <WordBreak>{getValue() as string}</WordBreak>
-      </StyledRouterLink>
+        {taskName}
+      </Link>
     ),
     enableSorting: true,
   },
@@ -69,9 +70,9 @@ const getColumns = (): LGColumnDef<TaskBuildVariantField>[] => [
     cell: ({ row }) => {
       const { urlParsley } = row.original.logs;
       return isValidHttpUrl(urlParsley) ? (
-        <Button href={urlParsley} size={ButtonSize.XSmall}>
+        <LinkButton href={urlParsley} size="small">
           Parsley
-        </Button>
+        </LinkButton>
       ) : null;
     },
   },

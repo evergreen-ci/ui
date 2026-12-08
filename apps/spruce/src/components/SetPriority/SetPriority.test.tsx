@@ -149,6 +149,21 @@ describe("setPriority", () => {
       expect(screen.getByRole("button", { name: "Set" })).toBeEnabled();
     });
 
+    it("disables Set for priorities below -1", async () => {
+      const user = userEvent.setup();
+      const { Component } = RenderFakeToastContext(
+        <MockedProvider mocks={[setTaskPriority]}>
+          <SetPriority onOpenChange={vi.fn()} open taskIds={["task_id"]} />
+        </MockedProvider>,
+      );
+      renderWithRouterMatch(<Component />);
+
+      const input = screen.getByRole("textbox", { name: "Set New Priority" });
+      await user.clear(input);
+      await user.type(input, "-2");
+      expect(screen.getByRole("button", { name: "Set" })).toBeDisabled();
+    });
+
     it("disables Set and ignores Enter when the input is not a number", async () => {
       const user = userEvent.setup();
       const { Component, dispatchToast } = RenderFakeToastContext(
