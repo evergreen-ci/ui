@@ -21,11 +21,19 @@ export const EventLogTab: React.FC<EventLogTabProps> = ({ imageId }) => {
       <Body className={styles.headerText}>
         With the exception of static hosts, AMI changes correspond to changes in
         the{" "}
-        <StyledLink href={buildHostConfigurationRepoURL} target="_blank">
+        <StyledLink
+          hideExternalIcon={false}
+          href={buildHostConfigurationRepoURL}
+          target="_blank"
+        >
           buildhost-configuration
         </StyledLink>{" "}
         and{" "}
-        <StyledLink href={buildHostPostConfigRepoURL} target="_blank">
+        <StyledLink
+          hideExternalIcon={false}
+          href={buildHostPostConfigRepoURL}
+          target="_blank"
+        >
           buildhost-post-config
         </StyledLink>{" "}
         repos.
