@@ -7,7 +7,7 @@
 .groupHeader {
   display: flex;
   gap: var(--via-space-200);
-  align-items: flex-start;
+  align-items: center;
   min-width: 0;
 }
 
