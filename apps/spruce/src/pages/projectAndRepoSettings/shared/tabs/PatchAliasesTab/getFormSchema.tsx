@@ -153,6 +153,17 @@ export const getFormSchema = (
                   type: "boolean" as const,
                   title: "Schedule in GitHub Merge Queue",
                 },
+                requiredLabels: {
+                  type: "array" as const,
+                  title: "Required Labels",
+                  items: {
+                    type: "string" as const,
+                    title: "Label",
+                    default: "",
+                    minLength: 1,
+                    format: "noStartingOrTrailingWhitespace",
+                  },
+                },
               },
             },
           },
@@ -254,6 +265,18 @@ const aliasesUiSchema = {
       "ui:elementWrapperCSS": css`
         margin-bottom: 0;
       `,
+    },
+    requiredLabels: {
+      "ui:addButtonSize": "xsmall",
+      "ui:addButtonText": "Add label",
+      "ui:description":
+        "When scheduled in GitHub pull requests, only start the child patch for pull requests with at least one of these labels.",
+      "ui:orderable": false,
+      "ui:topAlignDelete": true,
+      items: {
+        "ui:data-testid": "required-label-input",
+        "ui:label": false,
+      },
     },
   }),
 };

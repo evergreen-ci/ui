@@ -305,6 +305,7 @@ const repoBase: RepoSettingsQuery["repoSettings"] = {
         ],
         status: "success",
         parentAsModule: "",
+        requiredLabels: ["evergreen:e2e"],
       },
       {
         alias: "mq-alias",

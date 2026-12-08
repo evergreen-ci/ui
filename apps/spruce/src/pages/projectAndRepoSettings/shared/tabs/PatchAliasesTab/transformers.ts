@@ -48,6 +48,7 @@ export const gqlToForm: GqlToFormFunction<Tab> = ((data, options) => {
           status: p.status,
           parentAsModule: p.parentAsModule ?? "",
           downstreamRevision: p.downstreamRevision ?? "",
+          requiredLabels: p.requiredLabels ?? [],
           isGithubMQTriggerAlias: githubMQTriggerAliases?.includes(p.alias),
           isGithubPRTriggerAlias: githubPRTriggerAliases?.includes(p.alias),
           displayTitle: p.alias,
@@ -98,6 +99,7 @@ export const formToGql = ((
           status: a.status,
           parentAsModule: a.parentAsModule,
           downstreamRevision: a.downstreamRevision,
+          requiredLabels: a.requiredLabels?.filter((label) => label) ?? [],
         };
       })
     : null;

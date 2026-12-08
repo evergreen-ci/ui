@@ -93,6 +93,7 @@ const repoForm: PatchAliasesFormState = {
         status: "success",
         displayTitle: "alias1",
         parentAsModule: "",
+        requiredLabels: ["evergreen:e2e"],
         isGithubMQTriggerAlias: false,
         isGithubPRTriggerAlias: true,
         taskSpecifiers: [
@@ -117,6 +118,7 @@ const repoForm: PatchAliasesFormState = {
         status: "success",
         displayTitle: "mq-alias",
         parentAsModule: "",
+        requiredLabels: [],
         isGithubMQTriggerAlias: true,
         isGithubPRTriggerAlias: false,
         taskSpecifiers: [
@@ -162,6 +164,7 @@ const repoResult: Pick<RepoSettingsInput, "repoId" | "projectRef" | "aliases"> =
           ],
           status: "success",
           parentAsModule: "",
+          requiredLabels: ["evergreen:e2e"],
         },
         {
           alias: "mq-alias",
@@ -181,6 +184,7 @@ const repoResult: Pick<RepoSettingsInput, "repoId" | "projectRef" | "aliases"> =
           ],
           status: "success",
           parentAsModule: "",
+          requiredLabels: [],
         },
       ],
       githubPRTriggerAliases: ["alias1"],

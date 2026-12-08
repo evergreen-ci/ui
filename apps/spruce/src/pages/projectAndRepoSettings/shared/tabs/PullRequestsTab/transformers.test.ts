@@ -115,6 +115,7 @@ const repoForm: PullRequestsFormState = {
         ],
         status: "success",
         parentAsModule: "",
+        requiredLabels: ["evergreen:e2e"],
       },
     ],
   },
