@@ -1,8 +1,6 @@
-import { useEffect, useRef } from "react";
-import { Banner } from "@leafygreen-ui/banner";
-import { Checkbox } from "@leafygreen-ui/checkbox";
+import { useEffect, useId, useRef } from "react";
+import { Banner as LeafyGreenBanner } from "@leafygreen-ui/banner";
 import { Combobox, ComboboxOption } from "@leafygreen-ui/combobox";
-import { Copyable } from "@leafygreen-ui/copyable";
 import { DatePicker } from "@leafygreen-ui/date-picker";
 import { RadioBox, RadioBoxGroup } from "@leafygreen-ui/radio-box-group";
 import { Radio, RadioGroup } from "@leafygreen-ui/radio-group";
@@ -12,12 +10,23 @@ import {
   SegmentedControlProps,
 } from "@leafygreen-ui/segmented-control";
 import { Option, Select, Size as SelectSize } from "@leafygreen-ui/select";
-import { Toggle } from "@leafygreen-ui/toggle";
-import { Tooltip } from "@leafygreen-ui/tooltip";
 import { Description, Label } from "@leafygreen-ui/typography";
 import { labelValue } from "@rjsf/utils";
+import { Banner } from "@via-ds/components/banner";
+import { Checkbox } from "@via-ds/components/checkbox";
+import { Copyable } from "@via-ds/components/copyable";
+import { Switch } from "@via-ds/components/switch";
 import { TextArea } from "@via-ds/components/text-area";
 import { TextField } from "@via-ds/components/text-field";
+import {
+  Tooltip,
+  TooltipRoot,
+  TooltipTrigger,
+} from "@via-ds/components/tooltip";
+import {
+  Description as ViaDescription,
+  Label as ViaLabel,
+} from "@via-ds/components/typography";
 import InfoWithCircle from "@via-ds/icons/InfoWithCircle";
 import { OneOf } from "@evg-ui/lib/types/utils";
 import { cx } from "@evg-ui/lib/utils/css";
@@ -113,22 +122,19 @@ export const LeafyGreenCheckBox: React.FC<SpruceWidgetProps> = ({
       <>
         {customLabel || label}
         {tooltipDescription && (
-          <Tooltip
-            justify="middle"
-            trigger={
+          <TooltipRoot align="center" side="top">
+            <TooltipTrigger>
               <span className={styles.iconContainer}>
                 <InfoWithCircle size="small" />
               </span>
-            }
-            triggerEvent="hover"
-          >
-            {tooltipDescription}
-          </Tooltip>
+            </TooltipTrigger>
+            <Tooltip>{tooltipDescription}</Tooltip>
+          </TooltipRoot>
         )}
       </>,
       hideLabel,
       false,
-    ) ?? false;
+    ) || undefined;
   return (
     <ElementWrapper
       className={elementWrapperClassName}
@@ -136,14 +142,20 @@ export const LeafyGreenCheckBox: React.FC<SpruceWidgetProps> = ({
       limitMaxWidth
     >
       <Checkbox
-        bold={bold || false}
-        checked={value}
+        aria-label={hideLabel ? label : undefined}
+        className={bold ? styles.boldCheckbox : undefined}
         data-testid={dataTestId}
-        description={description}
-        disabled={disabled || readonly}
-        label={checkboxLabel}
-        onChange={(e) => onChange(e.target.checked)}
-      />
+        isDisabled={disabled || readonly}
+        isSelected={!!value}
+        onChange={onChange}
+      >
+        {checkboxLabel}
+      </Checkbox>
+      {description && (
+        <ViaDescription className={styles.checkboxDescription}>
+          {description}
+        </ViaDescription>
+      )}
       {hasError ? (
         <Banner
           className={styles.banner}
@@ -172,11 +184,22 @@ export const LeafyGreenCopyable: React.FC<SpruceWidgetProps> = ({
   options,
   value,
 }) => {
+  const labelId = useId();
   const { description } = options;
   const widgetLabel = labelValue(label, hideLabel);
   return (
     <ElementWrapper limitMaxWidth>
-      <Copyable description={description} label={widgetLabel}>
+      {widgetLabel && (
+        <ViaLabel className={styles.copyableLabel} id={labelId}>
+          {widgetLabel}
+        </ViaLabel>
+      )}
+      {description && (
+        <ViaDescription className={styles.copyableDescription}>
+          {description}
+        </ViaDescription>
+      )}
+      <Copyable aria-labelledby={widgetLabel ? labelId : undefined}>
         {value}
       </Copyable>
     </ElementWrapper>
@@ -204,30 +227,18 @@ export const LeafyGreenToggle: React.FC<SpruceWidgetProps> = ({
   const widgetLabel = labelValue(customLabel || label, hideLabel);
   return (
     <ElementWrapper className={elementWrapperClassName} css={elementWrapperCSS}>
-      <div className={styles.toggleWrapper}>
-        <Toggle
-          {...(widgetLabel
-            ? { "aria-labelledby": `${id}-label` }
-            : { "aria-label": label })}
-          checked={value}
-          data-testid={dataTestId}
-          disabled={disabled || readonly}
-          id={id}
-          onChange={(checked) => onChange(checked)}
-          size="xsmall"
-        />
-        {widgetLabel && (
-          <Label htmlFor={id} id={`${id}-label`}>
-            {widgetLabel}
-          </Label>
-        )}
-      </div>
-      {descriptionNode ||
-        (description && (
-          <Description className={styles.toggleDescription}>
-            {description}
-          </Description>
-        ))}
+      <Switch
+        aria-label={widgetLabel ? undefined : label}
+        data-testid={dataTestId}
+        description={descriptionNode ?? description}
+        id={id}
+        isDisabled={disabled || readonly}
+        isSelected={!!value}
+        onChange={onChange}
+        size="small"
+      >
+        {widgetLabel}
+      </Switch>
     </ElementWrapper>
   );
 };
@@ -424,22 +435,22 @@ export const LeafyGreenRadioBox: React.FC<
         </div>
       )}
       {!!errors && (
-        <Banner
+        <LeafyGreenBanner
           className={styles.banner}
           data-testid="error-banner"
           variant="danger"
         >
           {errors.join(", ")}
-        </Banner>
+        </LeafyGreenBanner>
       )}
       {!!warnings && (
-        <Banner
+        <LeafyGreenBanner
           className={styles.banner}
           data-testid="warning-banner"
           variant="warning"
         >
           {warnings.join(", ")}
-        </Banner>
+        </LeafyGreenBanner>
       )}
       <RadioBoxGroup
         className={styles.radioBoxGroup}
