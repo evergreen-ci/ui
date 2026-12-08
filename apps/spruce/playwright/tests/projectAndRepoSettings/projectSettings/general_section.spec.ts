@@ -17,8 +17,11 @@ test.describe("general section", () => {
         "Updates made to the project identifier will change the identifier used for the CLI, inter-project dependencies, etc. Project users should be made aware of this change, as the old identifier will no longer work.";
 
       await expect(page.getByTestId("input-warning")).toHaveCount(0);
-      await page.getByTestId("identifier-input").clear();
-      await page.getByTestId("identifier-input").fill("new-identifier");
+      await page.getByTestId("identifier-input").getByRole("textbox").clear();
+      await page
+        .getByTestId("identifier-input")
+        .getByRole("textbox")
+        .fill("new-identifier");
       await expect(page.getByTestId("input-warning")).toContainText(
         warningText,
       );

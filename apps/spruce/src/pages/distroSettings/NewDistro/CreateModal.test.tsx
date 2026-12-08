@@ -8,6 +8,7 @@ import {
   stubGetClientRects,
   userEvent,
   waitFor,
+  within,
 } from "@evg-ui/lib/test_utils";
 import { ApolloMock } from "@evg-ui/lib/test_utils/types";
 import {
@@ -18,6 +19,9 @@ import { CREATE_DISTRO } from "gql/mutations";
 import { CreateModal } from "./CreateModal";
 
 const newDistroId = "new-distro";
+
+const getDistroIdInput = () =>
+  within(screen.getByTestId("distro-id-input")).getByRole("textbox");
 
 const Modal = ({
   createMock = createDistroMock,
@@ -60,9 +64,7 @@ describe("create distro modal", () => {
     const user = userEvent.setup();
     const { Component, dispatchToast } = RenderFakeToastContext(<Modal />);
     const { router } = render(<Component />);
-
-    // @ts-expect-error: FIXME. This comment was added by an automated script.
-    await user.type(screen.queryByTestId("distro-id-input"), newDistroId);
+    await user.type(getDistroIdInput(), newDistroId);
     await user.click(screen.getByRole("button", { name: "Create" }));
     await waitFor(() => expect(dispatchToast.success).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(dispatchToast.warning).toHaveBeenCalledTimes(0));
@@ -79,10 +81,7 @@ describe("create distro modal", () => {
     );
     const { router } = render(<Component />);
 
-    await user.type(
-      screen.queryByTestId("distro-id-input") as HTMLElement,
-      newDistroId,
-    );
+    await user.type(getDistroIdInput(), newDistroId);
     await user.click(screen.getByText("Single Task Distro"));
     await user.click(screen.getByRole("button", { name: "Create" }));
     await waitFor(() => expect(dispatchToast.success).toHaveBeenCalledTimes(1));
@@ -98,11 +97,7 @@ describe("create distro modal", () => {
     const { Component } = RenderFakeToastContext(<Modal />);
     render(<Component />);
 
-    await user.type(
-      // @ts-expect-error: FIXME. This comment was added by an automated script.
-      screen.queryByTestId("distro-id-input"),
-      "string with spaces",
-    );
+    await user.type(getDistroIdInput(), "string with spaces");
     expect(
       screen.getByRole("button", {
         name: "Create",
@@ -132,9 +127,7 @@ describe("create distro modal", () => {
       <Modal createMock={mockWithError} />,
     );
     const { router } = render(<Component />);
-
-    // @ts-expect-error: FIXME. This comment was added by an automated script.
-    await user.type(screen.queryByTestId("distro-id-input"), newDistroId);
+    await user.type(getDistroIdInput(), newDistroId);
 
     const confirmButton = screen.getByRole("button", {
       name: "Create",
