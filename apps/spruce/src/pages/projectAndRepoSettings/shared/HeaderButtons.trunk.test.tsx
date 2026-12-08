@@ -99,6 +99,7 @@ describe("HeaderButtons Trunk merge queue", () => {
       "true",
     );
     await user.click(checkboxes[2]);
+    await user.click(checkboxes[3]);
     await user.click(screen.getByRole("button", { name: "Enable" }));
 
     expect(saveSettings).toHaveBeenCalledWith({
@@ -137,7 +138,7 @@ describe("HeaderButtons Trunk merge queue", () => {
     expect(saveSettings).not.toHaveBeenCalled();
 
     await clickSave(user);
-    expect(screen.getAllByRole("checkbox")).toHaveLength(3);
+    expect(screen.getAllByRole("checkbox")).toHaveLength(4);
     expect(saveSettings).not.toHaveBeenCalled();
   });
 
@@ -149,7 +150,7 @@ describe("HeaderButtons Trunk merge queue", () => {
 
     await clickSave(user);
 
-    expect(screen.getAllByRole("checkbox")).toHaveLength(3);
+    expect(screen.getAllByRole("checkbox")).toHaveLength(4);
     expect(saveSettings).not.toHaveBeenCalled();
   });
 
@@ -183,6 +184,7 @@ describe("HeaderButtons Trunk merge queue", () => {
     await user.click(checkboxes[0]);
     await user.click(checkboxes[1]);
     await user.click(checkboxes[2]);
+    await user.click(checkboxes[3]);
     await user.click(screen.getByRole("button", { name: "Enable" }));
 
     expect(screen.getByText(defaultToRepoTitle)).toBeVisible();

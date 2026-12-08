@@ -32,6 +32,11 @@ export const TrunkMergeQueueModal: React.FC<Props> = ({
       ),
     },
     {
+      value: "enqueue",
+      label:
+        "I accept that any PR Trunk lets someone enqueue, including PRs from forks, runs with merge queue credentials.",
+    },
+    {
       value: "permissions",
       label:
         "A GitHub token permission group is set for the merge queue. Without one, these tasks get a token with all permissions.",
