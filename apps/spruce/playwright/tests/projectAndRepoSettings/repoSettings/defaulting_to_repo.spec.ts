@@ -154,6 +154,7 @@ test.describe("Project Settings when defaulting to repo", () => {
       await page.getByTestId("var-value-input").getByRole("textbox").fill("1");
       await page
         .getByTestId("var-description-input")
+        .getByRole("textbox")
         .fill("Description for variable a");
       const privateCheckbox = page.getByRole("checkbox", { name: "Private" });
       await clickCheckbox(privateCheckbox);
@@ -168,6 +169,7 @@ test.describe("Project Settings when defaulting to repo", () => {
       await page
         .getByTestId("var-description-input")
         .first()
+        .getByRole("textbox")
         .fill("Description for variable b");
 
       await page.getByRole("button", { name: "Add variables" }).click();
@@ -180,6 +182,7 @@ test.describe("Project Settings when defaulting to repo", () => {
       await page
         .getByTestId("var-description-input")
         .first()
+        .getByRole("textbox")
         .fill("Description for variable c");
 
       await save(page);
