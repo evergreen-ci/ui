@@ -38,7 +38,10 @@ test.describe("GitHub app settings", () => {
     const confirmButton = modal.getByRole("button", { name: "Replace" });
     await expect(confirmButton).toBeDisabled();
 
-    await page.getByTestId("replace-app-id-input").fill("99999");
+    await page
+      .getByTestId("replace-app-id-input")
+      .getByRole("textbox")
+      .fill("99999");
     await page
       .getByTestId("replace-private-key-input")
       .getByRole("textbox")

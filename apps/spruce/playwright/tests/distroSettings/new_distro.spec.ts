@@ -15,7 +15,10 @@ test.describe("Creating a new distro", () => {
     await expect(page.getByTestId("new-distro-menu")).toBeVisible();
     await page.getByTestId("create-distro-button").click();
     await expect(page.getByTestId("create-distro-modal")).toBeVisible();
-    await page.getByTestId("distro-id-input").fill(newDistroId);
+    await page
+      .getByTestId("distro-id-input")
+      .getByRole("textbox")
+      .fill(newDistroId);
     await page.getByRole("button", { name: "Create" }).click();
     await validateToast(
       page,
@@ -53,7 +56,10 @@ test.describe("Copying a distro", () => {
     await expect(page.getByTestId("new-distro-menu")).toBeVisible();
     await page.getByTestId("copy-distro-button").click();
     await expect(page.getByTestId("copy-distro-modal")).toBeVisible();
-    await page.getByTestId("distro-id-input").fill(copyDistroId);
+    await page
+      .getByTestId("distro-id-input")
+      .getByRole("textbox")
+      .fill(copyDistroId);
     await page.getByRole("button", { name: "Duplicate" }).click();
     await validateToast(
       page,

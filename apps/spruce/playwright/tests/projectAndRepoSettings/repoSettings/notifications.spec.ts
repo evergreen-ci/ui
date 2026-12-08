@@ -26,7 +26,10 @@ test.describe("Repo Notifications", () => {
     await page.getByRole("button", { name: "Add Subscription" }).click();
     await selectOption(page, "Event", "Any version finishes");
     await selectOption(page, "Notification Method", "Email");
-    await page.getByTestId("email-input").fill("test@example.com");
+    await page
+      .getByTestId("email-input")
+      .getByRole("textbox")
+      .fill("test@example.com");
     await save(page);
     await validateToast(page, "success", "Successfully updated repo", true);
 

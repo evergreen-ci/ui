@@ -1,4 +1,4 @@
-import { render, screen, userEvent } from "@evg-ui/lib/test_utils";
+import { render, screen, userEvent, within } from "@evg-ui/lib/test_utils";
 import { SpruceForm } from "components/SpruceForm";
 import { AccordionFieldTemplate, CardFieldTemplate, FieldRow } from ".";
 
@@ -73,8 +73,14 @@ describe("objectFieldTemplates", () => {
           uiSchema={uiSchema}
         />,
       );
-      await user.type(screen.getByTestId("name"), "Bruce Lee");
-      await user.type(screen.getByTestId("age"), "32");
+      await user.type(
+        within(screen.getByTestId("name")).getByRole("textbox"),
+        "Bruce Lee",
+      );
+      await user.type(
+        within(screen.getByTestId("age")).getByRole("textbox"),
+        "32",
+      );
       expect(data).toStrictEqual({ person: { name: "Bruce Lee", age: 32 } });
     });
   });
@@ -146,8 +152,14 @@ describe("objectFieldTemplates", () => {
           uiSchema={uiSchema}
         />,
       );
-      await user.type(screen.getByTestId("name"), "Bruce Lee");
-      await user.type(screen.getByTestId("age"), "32");
+      await user.type(
+        within(screen.getByTestId("name")).getByRole("textbox"),
+        "Bruce Lee",
+      );
+      await user.type(
+        within(screen.getByTestId("age")).getByRole("textbox"),
+        "32",
+      );
       expect(data).toStrictEqual({ person: { name: "Bruce Lee", age: 32 } });
     });
   });
@@ -201,8 +213,14 @@ describe("objectFieldTemplates", () => {
           uiSchema={uiSchema}
         />,
       );
-      await user.type(screen.getByTestId("name"), "Bruce Lee");
-      await user.type(screen.getByTestId("age"), "32");
+      await user.type(
+        within(screen.getByTestId("name")).getByRole("textbox"),
+        "Bruce Lee",
+      );
+      await user.type(
+        within(screen.getByTestId("age")).getByRole("textbox"),
+        "32",
+      );
 
       expect(data).toStrictEqual({ person: { name: "Bruce Lee", age: 32 } });
     });
