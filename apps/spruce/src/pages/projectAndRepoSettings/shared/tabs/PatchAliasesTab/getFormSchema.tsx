@@ -148,14 +148,15 @@ export const getFormSchema = (
                     },
                   },
                 },
+                isGithubMQTriggerAlias: {
+                  type: "boolean" as const,
+                  title: "Schedule in GitHub Merge Queue",
+                  default: false,
+                },
                 isGithubPRTriggerAlias: {
                   type: "boolean" as const,
                   title: "Schedule in GitHub Pull Requests",
                   default: false,
-                },
-                isGithubMQTriggerAlias: {
-                  type: "boolean" as const,
-                  title: "Schedule in GitHub Merge Queue",
                 },
               },
               dependencies: {
@@ -273,21 +274,25 @@ const aliasesUiSchema = {
         },
       },
     },
-    isGithubPRTriggerAlias: {
+    isGithubMQTriggerAlias: {
       "ui:border": "top",
-      "ui:data-testid": "github-pr-trigger-alias-checkbox",
+      "ui:data-testid": "github-mq-trigger-alias-checkbox",
       "ui:elementWrapperCSS": css`
         margin-bottom: ${size.xs};
       `,
     },
-    isGithubMQTriggerAlias: {
-      "ui:data-testid": "github-mq-trigger-alias-checkbox",
+    isGithubPRTriggerAlias: {
+      "ui:data-testid": "github-pr-trigger-alias-checkbox",
       "ui:elementWrapperCSS": css`
         margin-bottom: 0;
       `,
     },
     requiredLabels: {
       "ui:addButtonSize": "xsmall",
+      "ui:elementWrapperCSS": css`
+        margin-left: ${size.l};
+      `,
+      "ui:optional": true,
       "ui:addButtonText": "Add label",
       "ui:description": RequiredLabelsDescription,
       "ui:orderable": false,
