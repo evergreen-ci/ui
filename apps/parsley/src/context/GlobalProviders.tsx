@@ -28,7 +28,7 @@ const GlobalProviders: React.FC<{ children: React.ReactElement }> = ({
         locale="en-US"
         navigate={navigate}
       >
-        <ToastProvider portalClassName="parsley-toast-portal">
+        <ToastProvider>
           <GQLProvider>
             <LogContextProvider>
               <MultiLineSelectContextProvider>

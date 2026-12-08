@@ -1,20 +1,25 @@
-import { KeyboardEvent, useMemo, useRef, useState } from "react";
-import { css } from "@emotion/react";
-import styled from "@emotion/styled";
-import { IconButton } from "@leafygreen-ui/icon-button";
+import { KeyboardEvent, useId, useMemo, useRef, useState } from "react";
 import { Option, Select } from "@leafygreen-ui/select";
 import { InlineKeyCode } from "@leafygreen-ui/typography";
+import { Button } from "@via-ds/components/button";
+import {
+  Tooltip,
+  TooltipRoot,
+  TooltipTrigger,
+} from "@via-ds/components/tooltip";
 import Plus from "@via-ds/icons/Plus";
+import Warning from "@via-ds/icons/Warning";
 import { TextInputWithGlyph } from "@evg-ui/lib/components/TextInputWithGlyph";
 import { CharKey, ModifierKey } from "@evg-ui/lib/constants/keys";
-import { size, textInputHeight } from "@evg-ui/lib/constants/tokens";
 import { useDebouncedCallback } from "@evg-ui/lib/hooks/useDebouncedCallback";
 import { useKeyboardShortcut } from "@evg-ui/lib/hooks/useKeyboardShortcut";
+import { cx } from "@evg-ui/lib/utils/css";
 import { leaveBreadcrumb } from "@evg-ui/lib/utils/errorReporting";
 import { SentryBreadcrumbTypes } from "@evg-ui/lib/utils/sentry/types";
 import { useLogWindowAnalytics } from "analytics";
 import { SearchBarActions } from "constants/enums";
 import { DIRECTION } from "context/LogContext/types";
+import styles from "./index.module.css";
 import SearchPopover from "./SearchPopover";
 import { SearchSuggestionGroup } from "./SearchPopover/types";
 
@@ -41,6 +46,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
 }) => {
   const { sendEvent } = useLogWindowAnalytics();
   const inputRef = useRef<HTMLInputElement>(null);
+  const errorId = useId();
   const [input, setInput] = useState("");
   const [selected, setSelected] = useState(SearchBarActions.Filter);
 
@@ -143,10 +149,11 @@ const SearchBar: React.FC<SearchBarProps> = ({
   };
 
   return (
-    <Container className={className}>
-      <StyledSelect
+    <div className={cx(styles.container, className)}>
+      <Select
         allowDeselect={false}
         aria-labelledby="searchbar-select"
+        className={styles.mode}
         data-testid="searchbar-select"
         disabled={disabled}
         dropdownWidthBasis="option"
@@ -174,13 +181,15 @@ const SearchBar: React.FC<SearchBarProps> = ({
         >
           Bookmark
         </Option>
-      </StyledSelect>
-      <InputWrapper>
-        <IconButtonWrapper
-          css={css`
-            left: ${size.xxs};
-          `}
-        >
+      </Select>
+      <TextInputWithGlyph
+        ref={inputRef}
+        aria-describedby={isValid ? undefined : errorId}
+        aria-label="Search logs"
+        className={styles.input}
+        isDisabled={disabled}
+        isInvalid={!isValid}
+        leading={
           <SearchPopover
             disabled={disabled}
             onClick={(suggestion) => {
@@ -199,114 +208,59 @@ const SearchBar: React.FC<SearchBarProps> = ({
             }}
             searchSuggestions={searchSuggestions}
           />
-        </IconButtonWrapper>
-        <StyledInput
-          ref={inputRef}
-          aria-labelledby="searchbar-input"
-          data-testid="searchbar-input"
-          disabled={disabled}
-          errorMessage={validatorMessage}
-          onChange={(e) => handleOnChange(e.target.value)}
-          onKeyDown={handleKeyDown}
-          persistentPlaceholder={
-            autoCompletePlaceholder.length > 0 && (
-              <PlaceholderWrapper>
-                {autoCompletePlaceholder.length > 30
-                  ? `${autoCompletePlaceholder.slice(0, 30)}…`
-                  : autoCompletePlaceholder}
-                <span>
-                  <InlineKeyCode>Tab</InlineKeyCode> to complete
+        }
+        onChange={handleOnChange}
+        onKeyDown={handleKeyDown}
+        persistentPlaceholder={
+          autoCompletePlaceholder.length > 0 && (
+            <span className={styles.placeholder}>
+              {autoCompletePlaceholder.length > 30
+                ? `${autoCompletePlaceholder.slice(0, 30)}…`
+                : autoCompletePlaceholder}
+              <span>
+                <InlineKeyCode>Tab</InlineKeyCode> to complete
+              </span>
+            </span>
+          )
+        }
+        placeholder="optional, regexp to search"
+        spellCheck="false"
+        trailing={
+          <>
+            {!isValid && (
+              <>
+                <TooltipRoot align="center">
+                  <TooltipTrigger>
+                    <span className={styles.warning}>
+                      <Warning aria-hidden="true" />
+                    </span>
+                  </TooltipTrigger>
+                  <Tooltip>{validatorMessage}</Tooltip>
+                </TooltipRoot>
+                <span hidden id={errorId}>
+                  {validatorMessage}
                 </span>
-              </PlaceholderWrapper>
-            )
-          }
-          placeholder="optional, regexp to search"
-          spellCheck={false}
-          state={isValid ? "none" : "error"}
-          type="text"
-          value={input}
-        />
-        <IconButtonWrapper
-          css={css`
-            right: ${size.xxs};
-          `}
-        >
-          <IconButton
-            aria-label="Select plus"
-            data-testid="searchbar-submit"
-            disabled={disabled || input.length === 0 || !isValid}
-            onClick={handleOnSubmit}
-          >
-            <Plus size="medium" />
-          </IconButton>
-        </IconButtonWrapper>
-      </InputWrapper>
-    </Container>
+              </>
+            )}
+            <Button
+              aria-label="Select plus"
+              data-testid="searchbar-submit"
+              isDisabled={disabled || input.length === 0 || !isValid}
+              onPress={handleOnSubmit}
+              variant="tertiary"
+            >
+              <Plus slot="icon" />
+            </Button>
+          </>
+        }
+        value={input}
+      />
+      <span className={styles.visuallyHidden} role="status">
+        {autoCompletePlaceholder &&
+          `Suggestion: ${autoCompletePlaceholder}. Press Tab to complete.`}
+      </span>
+    </div>
   );
 };
-
-const Container = styled.div`
-  display: flex;
-  flex-direction: row;
-  align-items: start;
-`;
-
-const PlaceholderWrapper = styled.div`
-  display: flex;
-  align-items: center;
-  gap: ${size.m};
-`;
-
-const StyledSelect = styled(Select)`
-  width: 120px;
-  /* overwrite lg borders https://jira.mongodb.org/browse/PD-1995 */
-  button {
-    margin-top: 0;
-    border-top-right-radius: 0;
-    border-bottom-right-radius: 0;
-  }
-`;
-
-const InputWrapper = styled.div`
-  position: relative;
-  width: 100%;
-`;
-
-const StyledInput = styled(TextInputWithGlyph)`
-  /* overwrite lg borders https://jira.mongodb.org/browse/PD-1995 */
-  div > div {
-    border-top-left-radius: 0;
-    border-bottom-left-radius: 0;
-    border-left: none;
-  }
-
-  /* This reflect the side dropdown width */
-  input[data-testid="searchbar-input"] {
-    padding-left: 42px;
-  }
-
-  /* This reflects the side dropdown width */
-  .persistent-placeholder {
-    padding-left: 42px;
-    left: 12px;
-  }
-  div[data-lgid="lg-form_field-feedback"] {
-    display: none;
-  }
-  position: relative;
-`;
-
-const IconButtonWrapper = styled.div`
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  position: absolute;
-  top: 0 !important;
-
-  z-index: 1;
-  width: ${size.l};
-  height: ${textInputHeight};
-`;
 
 export default SearchBar;

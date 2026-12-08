@@ -57,7 +57,7 @@ describe("image event log page", async () => {
     });
 
     // Expect correct timestamps on the page.
-    const timestampElements = screen.queryAllByTestId("event-log-timestamp");
+    const timestampElements = screen.queryAllByRole("heading", { level: 3 });
     expect(timestampElements).toHaveLength(5);
     const expectedTimestamps = [
       "Aug 7, 2024, 9:57:00 PM UTC",
@@ -82,7 +82,7 @@ describe("image event log page", async () => {
     });
 
     // Expect correct AMI text on the page.
-    const amiElements = screen.queryAllByTestId("event-log-ami");
+    const amiElements = screen.queryAllByText(/^AMI changed from/);
     expect(amiElements).toHaveLength(5);
     const expectedAmiTexts = [
       "AMI changed from ami-03e245926032896f9 to ami-03bfb241d1718c8a2",
@@ -135,7 +135,7 @@ describe("image event log page", async () => {
       expect(screen.queryAllByTestId("image-event-log-card")).toHaveLength(5);
     });
     const card0 = screen.getAllByTestId("image-event-log-card")[0];
-    const rows = within(card0).getAllByTestId("image-event-log-table-row");
+    const rows = within(card0).getAllByTestId("via-table-row");
 
     // Expect each row of the table to have the correct name.
     expect(within(rows[0]).getAllByRole("cell")[Column.Name]).toHaveTextContent(
@@ -166,9 +166,7 @@ describe("image event log page", async () => {
     await user.type(searchBar, "golang{enter}");
     expect(searchBar).toHaveValue("golang");
     await waitFor(() => {
-      expect(
-        within(card0).queryAllByTestId("image-event-log-table-row"),
-      ).toHaveLength(1);
+      expect(within(card0).queryAllByTestId("via-table-row")).toHaveLength(1);
     });
   });
 
@@ -191,9 +189,7 @@ describe("image event log page", async () => {
       expect(searchBar).toHaveValue("blahblah");
     });
     await waitFor(() => {
-      expect(
-        within(card0).queryAllByTestId("image-event-log-table-row"),
-      ).toHaveLength(0);
+      expect(within(card0).queryAllByTestId("via-table-row")).toHaveLength(0);
     });
   });
 
@@ -206,7 +202,7 @@ describe("image event log page", async () => {
       expect(screen.queryAllByTestId("image-event-log-card")).toHaveLength(5);
     });
     const card0 = screen.getAllByTestId("image-event-log-card")[0];
-    const rows = within(card0).getAllByTestId("image-event-log-table-row");
+    const rows = within(card0).getAllByTestId("via-table-row");
 
     // Expect each row to display the correct type.
     expect(within(rows[0]).getAllByRole("cell")[Column.Type]).toHaveTextContent(
@@ -236,28 +232,28 @@ describe("image event log page", async () => {
     // Set filter to Toolchain.
     await user.click(within(treeSelectOptions).getByText("Toolchain"));
     await waitFor(() => {
-      const rows = within(card0).getAllByTestId("image-event-log-table-row");
+      const rows = within(card0).getAllByTestId("via-table-row");
       expect(rows).toHaveLength(1);
     });
 
     // Clear filter.
     await user.click(within(treeSelectOptions).getByText("Toolchain"));
     await waitFor(() => {
-      const rows = within(card0).getAllByTestId("image-event-log-table-row");
+      const rows = within(card0).getAllByTestId("via-table-row");
       expect(rows).toHaveLength(3);
     });
 
     // Set filter to Package.
     await user.click(within(treeSelectOptions).getByText("Package"));
     await waitFor(() => {
-      const rows = within(card0).getAllByTestId("image-event-log-table-row");
+      const rows = within(card0).getAllByTestId("via-table-row");
       expect(rows).toHaveLength(2);
     });
 
     // Clear filter.
     await user.click(within(treeSelectOptions).getByText("Package"));
     await waitFor(() => {
-      const rows = within(card0).getAllByTestId("image-event-log-table-row");
+      const rows = within(card0).getAllByTestId("via-table-row");
       expect(rows).toHaveLength(3);
     });
   });
@@ -271,7 +267,7 @@ describe("image event log page", async () => {
       expect(screen.queryAllByTestId("image-event-log-card")).toHaveLength(5);
     });
     const card0 = screen.getAllByTestId("image-event-log-card")[0];
-    const rows = within(card0).getAllByTestId("image-event-log-table-row");
+    const rows = within(card0).getAllByTestId("via-table-row");
 
     // Expect each row to have the correct before version.
     expect(
@@ -294,7 +290,7 @@ describe("image event log page", async () => {
       expect(screen.queryAllByTestId("image-event-log-card")).toHaveLength(5);
     });
     const card0 = screen.getAllByTestId("image-event-log-card")[0];
-    const rows = within(card0).getAllByTestId("image-event-log-table-row");
+    const rows = within(card0).getAllByTestId("via-table-row");
 
     // Expect each row to have the correct after version.
     expect(
@@ -317,7 +313,7 @@ describe("image event log page", async () => {
       expect(screen.queryAllByTestId("image-event-log-card")).toHaveLength(5);
     });
     const card0 = screen.getAllByTestId("image-event-log-card")[0];
-    const rows = within(card0).getAllByTestId("image-event-log-table-row");
+    const rows = within(card0).getAllByTestId("via-table-row");
 
     // Expect each row to have the correct action.
     expect(
@@ -349,42 +345,42 @@ describe("image event log page", async () => {
     // Filter for UPDATED field.
     await user.click(within(treeSelectOptions).getByText("UPDATED"));
     await waitFor(() => {
-      const rows = within(card0).getAllByTestId("image-event-log-table-row");
+      const rows = within(card0).getAllByTestId("via-table-row");
       expect(rows).toHaveLength(1);
     });
 
     // Clear filter.
     await user.click(within(treeSelectOptions).getByText("UPDATED"));
     await waitFor(() => {
-      const rows = within(card0).getAllByTestId("image-event-log-table-row");
+      const rows = within(card0).getAllByTestId("via-table-row");
       expect(rows).toHaveLength(3);
     });
 
     // Filter for ADDED field.
     await user.click(within(treeSelectOptions).getByText("ADDED"));
     await waitFor(() => {
-      const rows = within(card0).getAllByTestId("image-event-log-table-row");
+      const rows = within(card0).getAllByTestId("via-table-row");
       expect(rows).toHaveLength(1);
     });
 
     // Clear filter.
     await user.click(within(treeSelectOptions).getByText("ADDED"));
     await waitFor(() => {
-      const rows = within(card0).getAllByTestId("image-event-log-table-row");
+      const rows = within(card0).getAllByTestId("via-table-row");
       expect(rows).toHaveLength(3);
     });
 
     // Filter for DELETED field.
     await user.click(within(treeSelectOptions).getByText("DELETED"));
     await waitFor(() => {
-      const rows = within(card0).getAllByTestId("image-event-log-table-row");
+      const rows = within(card0).getAllByTestId("via-table-row");
       expect(rows).toHaveLength(1);
     });
 
     // Clear filter.
     await user.click(within(treeSelectOptions).getByText("DELETED"));
     await waitFor(() => {
-      const rows = within(card0).getAllByTestId("image-event-log-table-row");
+      const rows = within(card0).getAllByTestId("via-table-row");
       expect(rows).toHaveLength(3);
     });
   });
@@ -398,15 +394,15 @@ describe("image event log page", async () => {
     await waitFor(() => {
       expect(screen.queryAllByTestId("image-event-log-card")).toHaveLength(5);
     });
-    const searchBar = screen.getByPlaceholderText("Global search by name");
+    const searchBar = screen.getByRole("searchbox", {
+      name: "Global search by name",
+    });
 
     // Filter for golang.
     await user.type(searchBar, "golang{enter}");
     expect(searchBar).toHaveValue("golang");
     await waitFor(() => {
-      expect(screen.queryAllByTestId("image-event-log-table-row")).toHaveLength(
-        2,
-      );
+      expect(screen.queryAllByTestId("via-table-row")).toHaveLength(2);
     });
   });
 
@@ -419,15 +415,15 @@ describe("image event log page", async () => {
     await waitFor(() => {
       expect(screen.queryAllByTestId("image-event-log-card")).toHaveLength(5);
     });
-    const searchBar = screen.getByPlaceholderText("Global search by name");
+    const searchBar = screen.getByRole("searchbox", {
+      name: "Global search by name",
+    });
 
     // Filter for non-existent entry.
     await user.type(searchBar, "blahblah{enter}");
     expect(searchBar).toHaveValue("blahblah");
     await waitFor(() => {
-      expect(screen.queryAllByTestId("image-event-log-table-row")).toHaveLength(
-        0,
-      );
+      expect(screen.queryAllByTestId("via-table-row")).toHaveLength(0);
     });
   });
 
@@ -448,21 +444,17 @@ describe("image event log page", async () => {
     await user.type(searchBar, "golang{enter}");
     expect(searchBar).toHaveValue("golang");
     await waitFor(() => {
-      expect(
-        within(card0).queryAllByTestId("image-event-log-table-row"),
-      ).toHaveLength(1);
+      expect(within(card0).queryAllByTestId("via-table-row")).toHaveLength(1);
     });
 
-    const globalSearchBar = screen.getByPlaceholderText(
-      "Global search by name",
-    );
+    const globalSearchBar = screen.getByRole("searchbox", {
+      name: "Global search by name",
+    });
     // Filter for non-existent entry.
     await user.type(globalSearchBar, "blahblah{enter}");
     expect(globalSearchBar).toHaveValue("blahblah");
     await waitFor(() => {
-      expect(screen.queryAllByTestId("image-event-log-table-row")).toHaveLength(
-        0,
-      );
+      expect(screen.queryAllByTestId("via-table-row")).toHaveLength(0);
     });
   });
 });

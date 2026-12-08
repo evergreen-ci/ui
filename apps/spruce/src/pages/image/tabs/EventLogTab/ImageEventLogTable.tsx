@@ -1,25 +1,23 @@
 import { useState } from "react";
-import styled from "@emotion/styled";
-import { Badge, Variant } from "@leafygreen-ui/badge";
+import { Badge, BadgeVariant } from "@via-ds/components/badge";
 import { WordBreak } from "@evg-ui/lib/components/styles";
 import {
-  BaseTable,
   ColumnFiltersState,
-  LGColumnDef,
+  ViaBaseTable,
+  ViaColumnDef,
   filterFns,
   getFacetedUniqueValues,
   getFilteredRowModel,
   onChangeHandler,
-  useLeafyGreenTable,
+  useTable,
 } from "@evg-ui/lib/components/Table";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { useImageAnalytics } from "analytics";
-import { tableColumnOffset } from "constants/tokens";
 import {
   ImageEventEntry,
   ImageEventEntryAction,
   ImageEventType,
 } from "gql/generated/types";
+import styles from "./EventLogTab.module.css";
 
 const imageEventEntryActionTreeData = [
   {
@@ -81,7 +79,7 @@ export const ImageEventLogTable: React.FC<ImageEventLogTableProps> = ({
   const { sendEvent } = useImageAnalytics();
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 
-  const table = useLeafyGreenTable<ImageEventEntry>({
+  const table = useTable<ImageEventEntry>({
     columns,
     data: entries,
     defaultColumn: {
@@ -113,12 +111,15 @@ export const ImageEventLogTable: React.FC<ImageEventLogTableProps> = ({
     : "No changes detected within the scope. The scope can be expanded upon request to the Runtime Environments team.";
 
   return (
-    <BaseTable
-      data-testid-row="image-event-log-table-row"
+    <ViaBaseTable
+      data-testid="image-event-log-table"
       emptyComponent={
-        <DefaultEmptyMessage data-testid="image-event-log-empty-message">
+        <div
+          className={styles.emptyMessage}
+          data-testid="image-event-log-empty-message"
+        >
           {emptyMessage}
-        </DefaultEmptyMessage>
+        </div>
       }
       shouldAlternateRowColor
       table={table}
@@ -126,7 +127,7 @@ export const ImageEventLogTable: React.FC<ImageEventLogTableProps> = ({
   );
 };
 
-const columns: LGColumnDef<ImageEventEntry>[] = [
+const columns: ViaColumnDef<ImageEventEntry>[] = [
   {
     header: "Name",
     accessorKey: "name",
@@ -185,19 +186,14 @@ const columns: LGColumnDef<ImageEventEntry>[] = [
     cell: ({ getValue }) => {
       const value = getValue() as ImageEventEntryAction;
       if (value === ImageEventEntryAction.Updated) {
-        return <Badge variant={Variant.Yellow}>{value}</Badge>;
+        return <Badge variant={BadgeVariant.Warning}>{value}</Badge>;
       }
       if (value === ImageEventEntryAction.Deleted) {
-        return <Badge variant={Variant.Red}>{value}</Badge>;
+        return <Badge variant={BadgeVariant.Error}>{value}</Badge>;
       }
       if (value === ImageEventEntryAction.Added) {
-        return <Badge variant={Variant.Green}>{value}</Badge>;
+        return <Badge variant={BadgeVariant.Success}>{value}</Badge>;
       }
     },
   },
 ];
-
-const DefaultEmptyMessage = styled.div`
-  margin-top: ${size.xs};
-  margin-left: ${tableColumnOffset};
-`;

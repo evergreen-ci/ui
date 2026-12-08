@@ -1,5 +1,5 @@
 import { expect, Locator, Page, Request } from "@playwright/test";
-import { evergreenUrl, toastTestId, users } from "./constants";
+import { evergreenUrl, users } from "./constants";
 
 /**
  * Logs in a user via API request
@@ -36,22 +36,21 @@ export const validateToast = async (
   message: string,
   shouldClose?: boolean,
 ) => {
-  await expect(page.getByTestId(toastTestId)).toBeVisible();
-  await expect(page.getByTestId(toastTestId)).toHaveAttribute(
-    "data-variant",
-    status,
-  );
+  const title = page
+    .getByTestId("toast-title")
+    .and(page.locator(`[data-variant=${JSON.stringify(status)}]`));
+  const notification = page
+    .getByRole("region", { name: "Notifications", exact: true })
+    .locator("[data-sonner-toast]")
+    .filter({ has: title, hasText: message || undefined });
 
-  if (message) {
-    await expect(page.getByTestId(toastTestId)).toContainText(message);
-  }
+  await expect(notification).toBeVisible();
 
   if (shouldClose) {
-    await page
-      .getByTestId(toastTestId)
-      .locator("button[aria-label='Close Message']")
+    await notification
+      .getByRole("button", { name: "Close", exact: true })
       .click();
-    await expect(page.getByTestId(toastTestId)).toBeHidden();
+    await expect(notification).toBeHidden();
   }
 };
 

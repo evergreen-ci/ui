@@ -41,7 +41,7 @@ const Container = styled.div`
 
 const StyledBadge = styled(Badge)`
   position: absolute;
-  top: -${size.m};
+  top: calc(-1 * ${size.m});
   left: 50%;
   transform: translateX(-50%);
   background-color: white;
@@ -55,7 +55,7 @@ const Dot = styled.div`
   background-color: ${gray.light1};
   border-radius: 50%;
   position: absolute;
-  top: -${size.s};
+  top: calc(-1 * ${size.s});
   left: 50%;
   transform: translateX(-50%);
 `;
