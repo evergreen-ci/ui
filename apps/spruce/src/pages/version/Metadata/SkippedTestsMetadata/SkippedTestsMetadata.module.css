@@ -1,0 +1,18 @@
+.metadataContent,
+.summaryRow {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--via-space-100);
+}
+
+.metadataContent {
+  display: flex;
+}
+
+.summaryRow {
+  display: inline-flex;
+}
+
+.count {
+  white-space: nowrap;
+}
