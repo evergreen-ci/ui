@@ -21,7 +21,7 @@ const wrapper = ({ children }: { children: React.ReactNode }) => (
 );
 
 describe("admin event log page", async () => {
-  it("shows skeleton loader when loading", async () => {
+  it("shows a loading indicator when loading", async () => {
     const loadingWrapper = ({ children }: { children: React.ReactNode }) => (
       <MockedProvider mocks={[]}>{children}</MockedProvider>
     );
@@ -29,7 +29,9 @@ describe("admin event log page", async () => {
     const { Component } = RenderFakeToastContext(<EventLogsTab />);
     render(<Component />, { wrapper: loadingWrapper });
 
-    expect(screen.getByTestId("admin-events-skeleton")).toBeInTheDocument();
+    expect(
+      screen.getByRole("progressbar", { name: "Loading events" }),
+    ).toBeInTheDocument();
   });
 
   it("does not show a load more button when all events are shown", async () => {

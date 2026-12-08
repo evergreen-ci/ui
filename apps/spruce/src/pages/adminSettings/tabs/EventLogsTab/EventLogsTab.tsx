@@ -1,6 +1,7 @@
+import { ProgressCircle } from "@via-ds/components/progress-circle";
 import EventLog from "components/Settings/EventLog";
 import { Event } from "components/Settings/EventLog/types";
-import { AdminSettingsSkeleton } from "../AdminSettingsSkeleton";
+import styles from "./EventLogsTab.module.css";
 import { ADMIN_EVENT_LIMIT, useAdminEvents } from "./useAdminEvents";
 
 export const EventLogsTab: React.FC = () => {
@@ -17,9 +18,10 @@ export const EventLogsTab: React.FC = () => {
 
   if (loading && transformedEvents.length === 0) {
     return (
-      <AdminSettingsSkeleton
-        data-testid="admin-events-skeleton"
-        variant="paragraph"
+      <ProgressCircle
+        aria-label="Loading events"
+        className={styles.loader}
+        size="4xlarge"
       />
     );
   }

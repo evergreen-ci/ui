@@ -80,6 +80,7 @@ const RestartTasksModal: React.FC<RestartTasksModalProps> = ({
             <div className={styles.loadingIndicator}>
               <ProgressCircle
                 aria-label="Loading tasks to restart"
+                className={styles.progressCircle}
                 size="4xlarge"
               />
               <Description>Loading…</Description>

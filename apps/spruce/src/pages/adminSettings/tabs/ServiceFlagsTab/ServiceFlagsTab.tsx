@@ -29,12 +29,7 @@ export const ServiceFlagsTab: React.FC = () => {
   >(SERVICE_FLAGS_LIST);
 
   if (loading) {
-    return (
-      <AdminSettingsSkeleton
-        data-testid="admin-settings-skeleton"
-        variant="form"
-      />
-    );
+    return <AdminSettingsSkeleton />;
   }
 
   return (

@@ -34,12 +34,7 @@ export const GeneralTab: React.FC = () => {
   useScrollToAnchor(Boolean(tabData));
 
   if (loading && !adminSettings) {
-    return (
-      <AdminSettingsSkeleton
-        data-testid="admin-settings-skeleton"
-        variant="form"
-      />
-    );
+    return <AdminSettingsSkeleton />;
   }
 
   if (!tabData) {

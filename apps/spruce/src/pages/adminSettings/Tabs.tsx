@@ -1,11 +1,11 @@
 import { Navigate, Route, Routes, useParams } from "react-router-dom";
 import { AdminSettingsTabRoutes, slugs } from "constants/routes";
 import { Header } from "./Header";
+import styles from "./Tabs.module.css";
 import { EventLogsTab } from "./tabs/EventLogsTab/EventLogsTab";
 import { GeneralTab } from "./tabs/GeneralTab/GeneralTab";
 import { RestartTasksTab } from "./tabs/RestartTasksTab/RestartTasksTab";
 import { ServiceFlagsTab } from "./tabs/ServiceFlagsTab/ServiceFlagsTab";
-import styles from "./Tabs.module.css";
 
 export const AdminSettingsTabs: React.FC = () => {
   const { [slugs.tab]: tab } = useParams<{

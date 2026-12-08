@@ -2,28 +2,12 @@ import { Skeleton, SkeletonWrapper } from "@via-ds/components/skeleton";
 import { cx } from "@evg-ui/lib/utils/css";
 import styles from "./AdminSettingsSkeleton.module.css";
 
-type Variant = "form" | "paragraph";
+const barsPerRow = [1, 2, 1, 0.5];
 
-const rowsByVariant: Record<Variant, number[]> = {
-  form: [1, 2, 1, 0.5],
-  paragraph: [1, 1, 0.5],
-};
-
-interface AdminSettingsSkeletonProps {
-  "data-testid": string;
-  variant: Variant;
-}
-
-export const AdminSettingsSkeleton: React.FC<AdminSettingsSkeletonProps> = ({
-  "data-testid": dataTestId,
-  variant,
-}) => (
-  <div
-    className={cx(styles.skeleton, styles[variant])}
-    data-testid={dataTestId}
-  >
+export const AdminSettingsSkeleton: React.FC = () => (
+  <div className={styles.skeleton}>
     <Skeleton isLoading>
-      {rowsByVariant[variant].map((bars, rowIndex) => (
+      {barsPerRow.map((bars, rowIndex) => (
         <div
           // eslint-disable-next-line react/no-array-index-key
           key={rowIndex}
