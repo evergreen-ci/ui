@@ -12,12 +12,13 @@ export const processFilesWithAssociatedLinks = (
       name: file.name,
       link: isValidHttpUrl(file.link) ? file.link : null,
       urlParsley: isValidHttpUrl(file.urlParsley) ? file.urlParsley : null,
-      ...(associatedLinks.length > 0 && {
-        subRows: associatedLinks.map(({ link, name }) => ({
-          name,
-          link,
-          urlParsley: null,
-        })),
-      }),
+      subRows:
+        associatedLinks.length > 0
+          ? associatedLinks.map(({ link, name }) => ({
+              name,
+              link,
+              urlParsley: null,
+            }))
+          : undefined,
     };
   });

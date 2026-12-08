@@ -67,6 +67,7 @@ describe("processFilesWithAssociatedLinks", () => {
       link: null,
       name: "artifact",
       urlParsley: null,
+      subRows: undefined,
     });
   });
 });
