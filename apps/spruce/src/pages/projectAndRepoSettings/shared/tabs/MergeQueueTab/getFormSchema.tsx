@@ -70,7 +70,7 @@ export const getFormSchema = (
               title: "Merge Queue",
               ...(projectType === ProjectType.Repo && {
                 description:
-                  "If enabled, these settings can only apply to one branch project that also has this feature enabled. They do not apply to untracked branches.",
+                  "If enabled, the GitHub merge queue settings can only apply to one branch project that also has this feature enabled. They do not apply to untracked branches.",
               }),
             },
             enabled: {
@@ -130,7 +130,11 @@ export const getFormSchema = (
           ),
         },
         trunkEnabled: {
-          "ui:description": TrunkEnabledDescription,
+          "ui:description": (
+            <TrunkEnabledDescription
+              isRepo={projectType === ProjectType.Repo}
+            />
+          ),
           "ui:widget": widgets.RadioBoxWidget,
         },
         patchDefinitions: {
@@ -228,10 +232,10 @@ const MergeQueueAliasesDescription = (
   </>
 );
 
-const TrunkEnabledDescription = (
+const TrunkEnabledDescription: React.FC<{ isRepo: boolean }> = ({ isRepo }) => (
   <>
     When enabled, PRs that Trunk opens to test queued PRs run as merge queue
-    tasks. Read the{" "}
+    tasks.{isRepo && " This does not apply to untracked branches."} Read the{" "}
     <StyledLink href={trunkMergeQueueDocumentationUrl}>
       Trunk merge queue documentation
     </StyledLink>{" "}

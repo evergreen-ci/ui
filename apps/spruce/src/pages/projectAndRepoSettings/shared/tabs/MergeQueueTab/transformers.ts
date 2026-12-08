@@ -40,13 +40,13 @@ export const gqlToForm = ((data, options) => {
       )
       .filter((a): a is PatchTriggerAlias => !!a) ?? [];
 
+  const unsetValue =
+    options?.projectType === ProjectType.AttachedProject ? null : false;
+
   return {
     mergeQueue: {
-      enabled: commitQueue?.enabled ?? false,
-      trunkEnabled:
-        commitQueue?.trunkEnabled ??
-        // Allow attached projects to show repo fallback value
-        (options?.projectType === ProjectType.AttachedProject ? null : false),
+      enabled: commitQueue?.enabled ?? unsetValue,
+      trunkEnabled: commitQueue?.trunkEnabled ?? unsetValue,
       patchDefinitions: {
         mergeQueueAliasesOverride: canOverrideForProject(
           options?.projectType,
