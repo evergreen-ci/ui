@@ -8,6 +8,7 @@ export interface MergeQueueFormState {
   mergeQueue: {
     enabled: boolean | null;
     trunkEnabled: boolean | null;
+    repoTrunkEnabled?: boolean | null;
     patchDefinitions: {
       mergeQueueAliasesOverride: boolean;
       mergeQueueAliases: Array<AliasFormType>;

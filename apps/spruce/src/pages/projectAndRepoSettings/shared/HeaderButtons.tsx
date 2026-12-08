@@ -31,6 +31,7 @@ import { getDiffRenderConfig } from "./DiffConfig";
 import { getTabTitle } from "./getTabTitle";
 import { SaveChangesModal } from "./SaveChangesModal";
 import { AppSettingsFormState } from "./tabs/GithubAppSettingsTab/types";
+import { MergeQueueFormState } from "./tabs/MergeQueueTab/types";
 import { formToGqlMap } from "./tabs/transformers";
 import { FormToGqlFunction, WritableProjectSettingsType } from "./tabs/types";
 import { ProjectType } from "./tabs/utils";
@@ -70,7 +71,9 @@ export const HeaderButtons = <T extends WritableProjectSettingsType>({
   >(null);
   const [debugSpawnHostsModalOpen, setDebugSpawnHostsModalOpen] =
     useState(false);
-  const [trunkModalOpen, setTrunkModalOpen] = useState(false);
+  const [trunkModalAction, setTrunkModalAction] = useState<
+    "save" | "defaultToRepo" | null
+  >(null);
 
   const { canEdit } = useHasProjectOrRepoEditPermission(id);
 
@@ -159,16 +162,28 @@ export const HeaderButtons = <T extends WritableProjectSettingsType>({
     return !wasDisabled && willBeDisabled;
   };
 
-  const isEnablingTrunk = () => {
-    if (tab !== ProjectSettingsTabRoutes.MergeQueue) {
-      return false;
-    }
-    const wasEnabled =
-      initialData?.projectRef?.commitQueue?.trunkEnabled === true;
-    const willBeEnabled =
-      savePayload?.projectRef?.commitQueue?.trunkEnabled === true;
-    return !wasEnabled && willBeEnabled;
-  };
+  // Attached projects with an unset value inherit the repo's Trunk setting.
+  const repoTrunkEnabled =
+    projectType === ProjectType.AttachedProject
+      ? (formData as MergeQueueFormState)?.mergeQueue?.repoTrunkEnabled
+      : null;
+  const isTrunkEffectivelyEnabled = (trunkEnabled?: boolean | null) =>
+    (trunkEnabled ?? repoTrunkEnabled) === true;
+  const wasTrunkEnabled = isTrunkEffectivelyEnabled(
+    initialData?.projectRef?.commitQueue?.trunkEnabled,
+  );
+
+  const isEnablingTrunk = () =>
+    tab === ProjectSettingsTabRoutes.MergeQueue &&
+    !wasTrunkEnabled &&
+    isTrunkEffectivelyEnabled(
+      savePayload?.projectRef?.commitQueue?.trunkEnabled,
+    );
+
+  const isDefaultingToRepoEnablingTrunk = () =>
+    tab === ProjectSettingsTabRoutes.MergeQueue &&
+    !wasTrunkEnabled &&
+    repoTrunkEnabled === true;
 
   const onSaveConfirm = () => {
     setSaveModalOpen(false);
@@ -178,7 +193,7 @@ export const HeaderButtons = <T extends WritableProjectSettingsType>({
     if (isDisablingDebugSpawnHosts()) {
       setDebugSpawnHostsModalOpen(true);
     } else if (isEnablingTrunk()) {
-      setTrunkModalOpen(true);
+      setTrunkModalAction("save");
     } else {
       performSave(savePayload);
     }
@@ -265,7 +280,13 @@ export const HeaderButtons = <T extends WritableProjectSettingsType>({
           <Button
             data-testid="default-to-repo-button"
             disabled={!canEdit}
-            onClick={() => setDefaultModalOpen(true)}
+            onClick={() => {
+              if (isDefaultingToRepoEnablingTrunk()) {
+                setTrunkModalAction("defaultToRepo");
+              } else {
+                setDefaultModalOpen(true);
+              }
+            }}
             title="Clicking this button will open a confirmation modal with more information."
           >
             Default to repo on page
@@ -299,17 +320,19 @@ export const HeaderButtons = <T extends WritableProjectSettingsType>({
         Are you sure you want to disable debug spawn hosts? Any existing debug
         spawn hosts will be terminated.
       </ConfirmationModal>
-      {trunkModalOpen && (
+      {trunkModalAction && (
         <TrunkMergeQueueModal
           id={id}
           isRepo={isRepo}
           onCancel={() => {
-            setTrunkModalOpen(false);
+            setTrunkModalAction(null);
             setSavePayload(null);
           }}
           onConfirm={() => {
-            setTrunkModalOpen(false);
-            if (savePayload) {
+            setTrunkModalAction(null);
+            if (trunkModalAction === "defaultToRepo") {
+              setDefaultModalOpen(true);
+            } else if (savePayload) {
               performSave(savePayload);
             }
           }}
