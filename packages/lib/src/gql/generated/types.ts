@@ -479,7 +479,7 @@ export type BootstrapSettings = {
 export type BootstrapSettingsInput = {
   clientDir: Scalars["String"]["input"];
   communication: CommunicationMethod;
-  containerIsolation?: InputMaybe<ContainerIsolationSettingsInput>;
+  containerIsolation: ContainerIsolationSettingsInput;
   env: Array<EnvVarInput>;
   jasperBinaryDir: Scalars["String"]["input"];
   jasperCredentialsPath: Scalars["String"]["input"];
