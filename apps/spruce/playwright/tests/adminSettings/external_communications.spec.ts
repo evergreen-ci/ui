@@ -12,6 +12,7 @@ test.describe("external communications", () => {
 
     // JIRA section.
     const jira = page.getByTestId("jira");
+    await expect(jira.getByLabel("Email")).toHaveCount(1);
     await jira.getByLabel("Email").clear();
     await jira.getByLabel("Email").fill("test@example.com");
     await jira.getByLabel("Host").clear();
@@ -77,6 +78,7 @@ test.describe("external communications", () => {
     await page.reload();
 
     // Verify JIRA section.
+    await expect(jira.getByLabel("Email")).toHaveCount(1);
     await expect(jira.getByLabel("Email")).toHaveValue("test@example.com");
     await expect(jira.getByLabel("Host")).toHaveValue("jira.test.com");
 
