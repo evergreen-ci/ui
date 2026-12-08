@@ -42,7 +42,12 @@
   margin-top: var(--via-space-400);
 }
 
-.pageTitle {
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--via-space-200) var(--via-space-400);
   margin-bottom: var(--via-space-400);
 }
 
