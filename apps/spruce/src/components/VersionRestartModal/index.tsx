@@ -53,6 +53,13 @@ export const VersionRestartModal: React.FC<VersionRestartModalProps> = ({
     new Map(),
   );
 
+  // The modal body unmounts on close but this state lives in the parent, so
+  // clear it or the next open starts with the previous selection.
+  if (!visible && (selectedTasksMap.size > 0 || shouldAbortInProgressTasks)) {
+    setSelectedTasksMap(new Map());
+    setShouldAbortInProgressTasks(false);
+  }
+
   const [restartVersions, { loading: mutationLoading }] = useMutation<
     RestartVersionsMutation,
     RestartVersionsMutationVariables
