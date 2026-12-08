@@ -1,4 +1,4 @@
-import { Description, InlineCode } from "@leafygreen-ui/typography";
+import { Description } from "@leafygreen-ui/typography";
 import { StyledLink, StyledRouterLink } from "@evg-ui/lib/components/styles";
 import { GetFormSchema } from "components/SpruceForm";
 import { CardFieldTemplate } from "components/SpruceForm/FieldTemplates";
@@ -230,18 +230,11 @@ const MergeQueueAliasesDescription = (
 
 const TrunkEnabledDescription = (
   <>
-    When enabled, PRs that{" "}
-    <StyledLink href={trunkMergeQueueDocumentationUrl}>Trunk</StyledLink> opens
-    to test queued PRs run as merge queue tasks. Before enabling:
-    <br />• Anyone who can push to a <InlineCode>trunk-merge/</InlineCode>{" "}
-    branch can change the code that runs as merge queue tasks, unless pushes to
-    those branches are restricted to the Trunk app.
-    <br />• Any PR that Trunk lets someone enqueue, including PRs from forks,
-    runs with merge queue credentials.
-    <br />• Set a GitHub token permission group for the merge queue. Without
-    one, these tasks get a token with all permissions.
-    <br />• Any AWS role that trusts the external ID{" "}
-    <InlineCode>[project ID]-github_merge_request</InlineCode> can be assumed by
-    these tasks.
+    When enabled, PRs that Trunk opens to test queued PRs run as merge queue
+    tasks. Read the{" "}
+    <StyledLink href={trunkMergeQueueDocumentationUrl}>
+      Trunk merge queue documentation
+    </StyledLink>{" "}
+    before enabling.
   </>
 );
