@@ -9,7 +9,7 @@ import {
 } from "@via-ds/components";
 import { AlertDialog, DialogRoot } from "@via-ds/components/dialog";
 import { toZonedTime } from "date-fns-tz";
-import { StyledRouterLink } from "@evg-ui/lib/components/styles";
+import { StyledRouterLink, WordBreak } from "@evg-ui/lib/components/styles";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { getTaskRoute } from "constants/routes";
 import { utcTimeZone } from "constants/time";
@@ -95,11 +95,8 @@ const RestartTasksModal: React.FC<RestartTasksModalProps> = ({
                   <ul data-testid="restart-tasks-list">
                     {tasksToRestart.map((t) => (
                       <li key={t.id}>
-                        <StyledRouterLink
-                          className={styles.taskLink}
-                          to={getTaskRoute(t.id)}
-                        >
-                          {t.id}
+                        <StyledRouterLink to={getTaskRoute(t.id)}>
+                          <WordBreak>{t.id}</WordBreak>
                         </StyledRouterLink>
                       </li>
                     ))}
