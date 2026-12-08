@@ -7687,26 +7687,33 @@ export type SchedulePatchMutation = {
   };
 };
 
-export type ScheduleTasksMutationVariables = Exact<{
+export type ScheduleTasksByIdsMutationVariables = Exact<{
   taskIds: Array<Scalars["String"]["input"]>;
-  versionId: Scalars["String"]["input"];
 }>;
 
-export type ScheduleTasksMutation = {
+export type ScheduleTasksByIdsMutation = {
   __typename?: "Mutation";
-  scheduleTasks: Array<{
-    __typename?: "Task";
-    canSchedule: boolean;
-    canUnschedule: boolean;
-    status: string;
-    id: string;
-    buildVariant: string;
-    buildVariantDisplayName?: string | null;
-    displayName: string;
-    displayStatus: string;
-    execution: number;
-    revision?: string | null;
-  }>;
+  scheduleTasksByIds: {
+    __typename?: "BulkTaskOperationResult";
+    modifiedTasks: Array<{
+      __typename?: "Task";
+      canSchedule: boolean;
+      canUnschedule: boolean;
+      status: string;
+      id: string;
+      buildVariant: string;
+      buildVariantDisplayName?: string | null;
+      displayName: string;
+      displayStatus: string;
+      execution: number;
+      revision?: string | null;
+    }>;
+    taskErrors: Array<{
+      __typename?: "TaskError";
+      reason: string;
+      taskId: string;
+    }>;
+  };
 };
 
 export type ScheduleUndispatchedBaseTasksMutationVariables = Exact<{

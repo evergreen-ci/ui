@@ -197,3 +197,6 @@ export const getDisplayRevision = ({
   revision: string;
   upstreamProject?: { revision: string } | null;
 }) => upstreamProject?.revision ?? revision;
+
+export const getTaskErrorsMessage = (taskErrors: { reason: string }[]) =>
+  Array.from(new Set(taskErrors.map(({ reason }) => reason))).join(", ");
