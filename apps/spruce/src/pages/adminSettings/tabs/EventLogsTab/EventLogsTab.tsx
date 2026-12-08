@@ -1,4 +1,7 @@
-import { ProgressCircle } from "@via-ds/components/progress-circle";
+import {
+  ProgressCircle,
+  ProgressCircleSize,
+} from "@via-ds/components/progress-circle";
 import EventLog from "components/Settings/EventLog";
 import { Event } from "components/Settings/EventLog/types";
 import styles from "./EventLogsTab.module.css";
@@ -21,7 +24,7 @@ export const EventLogsTab: React.FC = () => {
       <ProgressCircle
         aria-label="Loading events"
         className={styles.loader}
-        size="4xlarge"
+        size={ProgressCircleSize.XXXXLarge}
       />
     );
   }

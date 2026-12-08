@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery } from "@apollo/client/react";
 import styled from "@emotion/styled";
-import { Button } from "@via-ds/components/button";
+import { Button, ButtonVariant } from "@via-ds/components/button";
 import { InlineCode } from "@via-ds/components/typography";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { useToastContext } from "@evg-ui/lib/context/toast";
@@ -88,7 +88,7 @@ const ServiceFlagsForm: React.FC<{ serviceFlagsList: ServiceFlag[] }> = ({
           onPress={() =>
             setServiceFlags({ variables: { updatedFlags: changedFlags } })
           }
-          variant="primary"
+          variant={ButtonVariant.Primary}
         >
           Save changes on page
         </Button>

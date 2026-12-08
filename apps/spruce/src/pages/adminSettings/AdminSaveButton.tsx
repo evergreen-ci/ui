@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@apollo/client/react";
-import { Button } from "@via-ds/components/button";
+import { Button, ButtonVariant } from "@via-ds/components/button";
 import { useParams } from "react-router-dom";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { AdminSettingsTabRoutes, slugs } from "constants/routes";
@@ -97,7 +97,7 @@ export const AdminSaveButton: React.FC = () => {
       isDisabled={!hasUnsavedChanges || loading}
       isPending={loading}
       onPress={handleSave}
-      variant="primary"
+      variant={ButtonVariant.Primary}
     >
       Save changes on page
     </Button>

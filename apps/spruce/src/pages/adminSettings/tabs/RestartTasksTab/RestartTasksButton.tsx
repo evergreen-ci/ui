@@ -2,9 +2,11 @@ import { useState } from "react";
 import { skipToken, useMutation, useQuery } from "@apollo/client/react";
 import {
   Button,
+  ButtonVariant,
   Content,
   Description,
   ProgressCircle,
+  ProgressCircleSize,
   Text,
 } from "@via-ds/components";
 import { AlertDialog, DialogRoot } from "@via-ds/components/dialog";
@@ -81,7 +83,7 @@ const RestartTasksModal: React.FC<RestartTasksModalProps> = ({
               <ProgressCircle
                 aria-label="Loading tasks to restart"
                 className={styles.progressCircle}
-                size="4xlarge"
+                size={ProgressCircleSize.XXXXLarge}
               />
               <Description>Loading…</Description>
             </div>
@@ -162,7 +164,7 @@ export const RestartTasksButton: React.FC<RestartTasksButtonProps> = ({
         data-testid="restart-tasks-button"
         isDisabled={disabled}
         onPress={() => setModalOpen(true)}
-        variant="primary"
+        variant={ButtonVariant.Primary}
       >
         Preview restart tasks
       </Button>
