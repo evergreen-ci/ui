@@ -179,8 +179,5 @@ const mergedForm: MergeQueueFormState = {
       },
     },
     githubMQTriggerAliases: [],
-    repoData: {
-      trunkEnabled: true,
-    },
   },
 };

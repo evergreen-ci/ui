@@ -18,11 +18,10 @@ export const mergeProjectRepo = (
 ): MergeQueueFormState => {
   // Merge project and repo objects so that repo config can be displayed on project pages
   const {
-    mergeQueue: { patchDefinitions, trunkEnabled },
+    mergeQueue: { patchDefinitions },
   } = repoData;
   const mergedObject: MergeQueueFormState = projectData;
   mergedObject.mergeQueue.patchDefinitions.repoData = patchDefinitions;
-  mergedObject.mergeQueue.repoData = { trunkEnabled };
   return mergedObject;
 };
 

@@ -17,9 +17,6 @@ export interface MergeQueueFormState {
       };
     };
     githubMQTriggerAliases: ProjectPatchAliasSettingsFragment["patchTriggerAliases"];
-    repoData?: {
-      trunkEnabled: boolean | null;
-    };
   };
 }
 

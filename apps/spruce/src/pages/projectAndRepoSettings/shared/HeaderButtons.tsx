@@ -31,11 +31,9 @@ import { getDiffRenderConfig } from "./DiffConfig";
 import { getTabTitle } from "./getTabTitle";
 import { SaveChangesModal } from "./SaveChangesModal";
 import { AppSettingsFormState } from "./tabs/GithubAppSettingsTab/types";
-import { MergeQueueFormState } from "./tabs/MergeQueueTab/types";
 import { formToGqlMap } from "./tabs/transformers";
-import { WritableProjectSettingsType } from "./tabs/types";
+import { FormToGqlFunction, WritableProjectSettingsType } from "./tabs/types";
 import { ProjectType } from "./tabs/utils";
-import { TrunkMergeQueueModal } from "./TrunkMergeQueueModal";
 
 const defaultToRepoDisabled: Set<WritableProjectSettingsType> = new Set([
   ProjectSettingsTabRoutes.Notifications,
@@ -69,9 +67,8 @@ export const HeaderButtons = <T extends WritableProjectSettingsType>({
   const [savePayload, setSavePayload] = useState<
     ProjectSettingsInput | RepoSettingsInput | null
   >(null);
-  const [pendingConfirmation, setPendingConfirmation] = useState<
-    "debugSpawnHosts" | "trunkSave" | "trunkDefaultToRepo" | null
-  >(null);
+  const [debugSpawnHostsModalOpen, setDebugSpawnHostsModalOpen] =
+    useState(false);
 
   const { canEdit } = useHasProjectOrRepoEditPermission(id);
 
@@ -147,33 +144,18 @@ export const HeaderButtons = <T extends WritableProjectSettingsType>({
     });
   };
 
-  const isDisablingDebugSpawnHosts = () =>
-    tab === ProjectSettingsTabRoutes.General &&
-    initialData?.projectRef?.debugSpawnHostsDisabled !== true &&
-    savePayload?.projectRef?.debugSpawnHostsDisabled === true;
-
-  // Attached projects with an unset value inherit the repo's Trunk setting.
-  const repoTrunkEnabled =
-    projectType === ProjectType.AttachedProject
-      ? (formData as MergeQueueFormState)?.mergeQueue?.repoData?.trunkEnabled
-      : null;
-  const isTrunkEffectivelyEnabled = (trunkEnabled?: boolean | null) =>
-    (trunkEnabled ?? repoTrunkEnabled) === true;
-  const wasTrunkEnabled = isTrunkEffectivelyEnabled(
-    initialData?.projectRef?.commitQueue?.trunkEnabled,
-  );
-
-  const isEnablingTrunk = () =>
-    tab === ProjectSettingsTabRoutes.MergeQueue &&
-    !wasTrunkEnabled &&
-    isTrunkEffectivelyEnabled(
-      savePayload?.projectRef?.commitQueue?.trunkEnabled,
-    );
-
-  const isDefaultingToRepoEnablingTrunk = () =>
-    tab === ProjectSettingsTabRoutes.MergeQueue &&
-    !wasTrunkEnabled &&
-    repoTrunkEnabled === true;
+  const isDisablingDebugSpawnHosts = () => {
+    if (tab !== ProjectSettingsTabRoutes.General) {
+      return false;
+    }
+    const formToGql: FormToGqlFunction<typeof tab> = formToGqlMap[tab];
+    const newData = formToGql(formData, isRepo, id);
+    const wasDisabled =
+      initialData?.projectRef?.debugSpawnHostsDisabled === true;
+    const willBeDisabled =
+      newData?.projectRef?.debugSpawnHostsDisabled === true;
+    return !wasDisabled && willBeDisabled;
+  };
 
   const onSaveConfirm = () => {
     setSaveModalOpen(false);
@@ -181,17 +163,10 @@ export const HeaderButtons = <T extends WritableProjectSettingsType>({
       return;
     }
     if (isDisablingDebugSpawnHosts()) {
-      setPendingConfirmation("debugSpawnHosts");
-    } else if (isEnablingTrunk()) {
-      setPendingConfirmation("trunkSave");
+      setDebugSpawnHostsModalOpen(true);
     } else {
       performSave(savePayload);
     }
-  };
-
-  const onCancelConfirmation = () => {
-    setPendingConfirmation(null);
-    setSavePayload(null);
   };
 
   const onClick = () => {
@@ -275,13 +250,7 @@ export const HeaderButtons = <T extends WritableProjectSettingsType>({
           <Button
             data-testid="default-to-repo-button"
             disabled={!canEdit}
-            onClick={() => {
-              if (isDefaultingToRepoEnablingTrunk()) {
-                setPendingConfirmation("trunkDefaultToRepo");
-              } else {
-                setDefaultModalOpen(true);
-              }
-            }}
+            onClick={() => setDefaultModalOpen(true)}
             title="Clicking this button will open a confirmation modal with more information."
           >
             Default to repo on page
@@ -295,40 +264,26 @@ export const HeaderButtons = <T extends WritableProjectSettingsType>({
         </>
       )}
       <ConfirmationModal
-        cancelButtonProps={{ onClick: onCancelConfirmation }}
+        cancelButtonProps={{
+          onClick: () => setDebugSpawnHostsModalOpen(false),
+        }}
         confirmButtonProps={{
           children: "Yes, save",
           onClick: () => {
-            setPendingConfirmation(null);
+            setDebugSpawnHostsModalOpen(false);
             if (savePayload) {
               performSave(savePayload);
             }
           },
         }}
         data-testid="disable-debug-spawn-hosts-modal"
-        open={pendingConfirmation === "debugSpawnHosts"}
+        open={debugSpawnHostsModalOpen}
         title="Disable Debug Spawn Hosts?"
         variant="danger"
       >
         Are you sure you want to disable debug spawn hosts? Any existing debug
         spawn hosts will be terminated.
       </ConfirmationModal>
-      {(pendingConfirmation === "trunkSave" ||
-        pendingConfirmation === "trunkDefaultToRepo") && (
-        <TrunkMergeQueueModal
-          id={id}
-          isRepo={isRepo}
-          onCancel={onCancelConfirmation}
-          onConfirm={() => {
-            setPendingConfirmation(null);
-            if (pendingConfirmation === "trunkDefaultToRepo") {
-              setDefaultModalOpen(true);
-            } else if (savePayload) {
-              performSave(savePayload);
-            }
-          }}
-        />
-      )}
     </ButtonRow>
   );
 };
