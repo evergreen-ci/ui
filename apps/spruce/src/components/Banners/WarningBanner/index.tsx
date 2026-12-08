@@ -38,7 +38,6 @@ export const WarningBanner: React.FC<WarningBannerProps> = ({ warnings }) => {
         </Text>
       </Banner>
       <DisplayModal
-        data-testid="configuration-warnings-modal"
         isOpen={showModal}
         onOpenChange={setShowModal}
         title={

@@ -25,7 +25,7 @@ describe("warningBanner", () => {
       screen.getByTestId("configuration-warnings-modal-trigger"),
     );
     await waitFor(() => {
-      expect(screen.getByTestId("configuration-warnings-modal")).toBeVisible();
+      expect(screen.getByRole("dialog")).toBeVisible();
     });
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
   });

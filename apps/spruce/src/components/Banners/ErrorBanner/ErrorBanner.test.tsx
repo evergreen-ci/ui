@@ -23,7 +23,7 @@ describe("errorBanner", () => {
     render(<ErrorBanner errors={errors} />);
     await user.click(screen.getByTestId("configuration-errors-modal-trigger"));
     await waitFor(() => {
-      expect(screen.getByTestId("configuration-errors-modal")).toBeVisible();
+      expect(screen.getByRole("dialog")).toBeVisible();
     });
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
   });

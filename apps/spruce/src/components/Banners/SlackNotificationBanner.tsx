@@ -94,15 +94,10 @@ export const SlackNotificationBanner = () => {
         confirmDisabled={!slackUsername || loadingUpdateUserSettings}
         confirmText="Save"
         onConfirm={() => saveNotificationSettings()}
-        trigger={
-          <Button data-testid="subscribe-to-notifications" slot="button">
-            Subscribe
-          </Button>
-        }
+        trigger={<Button slot="button">Subscribe</Button>}
       >
         <TextField
           autoFocus // eslint-disable-line jsx-a11y/no-autofocus
-          data-testid="slack-username-input"
           label="Slack Username"
           onChange={setSlackUsername}
           onKeyDown={(e) =>

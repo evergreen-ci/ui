@@ -117,7 +117,6 @@ export const RepotrackerBanner: React.FC<RepotrackerBannerProps> = ({
           disabled: baseRevision.length < 40,
           onClick: onConfirm,
         }}
-        data-testid="repotracker-error-modal"
         open={openModal}
         setOpen={setOpenModal}
         title="Enter New Base Revision"
