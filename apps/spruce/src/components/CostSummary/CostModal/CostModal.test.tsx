@@ -1,4 +1,3 @@
-import { fireEvent } from "@testing-library/react";
 import {
   renderWithRouterMatch as render,
   screen,
@@ -67,13 +66,13 @@ describe("CostModal", () => {
   });
 
   it("renders an EngFlow row with a tooltip on hover", async () => {
+    const user = userEvent.setup();
     render(
       <CostModal {...defaultProps} adjustedEngFlowCost={0.25} total={0.25} />,
     );
     expect(screen.getByText("EngFlow")).toBeInTheDocument();
-    const icon = screen.getByTestId("engflow-tooltip-trigger");
-    fireEvent.mouseOver(icon);
-    // jsdom can't lay out the tooltip's portal, so check presence not visibility.
+    await user.pointer({ target: document.body });
+    await user.hover(screen.getByTestId("engflow-tooltip-trigger"));
     expect(
       await screen.findByText(
         /only included for tasks completed after November 24, 2026/,

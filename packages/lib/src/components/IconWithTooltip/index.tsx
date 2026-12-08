@@ -1,4 +1,8 @@
-import { Align, Justify, Tooltip, TriggerEvent } from "@leafygreen-ui/tooltip";
+import {
+  Tooltip,
+  TooltipRoot,
+  TooltipTrigger,
+} from "@via-ds/components/tooltip";
 import { Icon } from "../Icon";
 import styles from "./index.module.css";
 
@@ -11,19 +15,14 @@ const IconWithTooltip: React.FC<IconWithTooltipProps> = ({
   "data-testid": dataTestId,
   ...rest
 }) => (
-  <Tooltip
-    align={Align.Top}
-    className={styles.tooltip}
-    justify={Justify.Middle}
-    trigger={
+  <TooltipRoot align="center" side="top">
+    <TooltipTrigger>
       <div className={styles.iconWrapper} data-testid={dataTestId}>
         <Icon {...rest} />
       </div>
-    }
-    triggerEvent={TriggerEvent.Hover}
-  >
-    {children}
-  </Tooltip>
+    </TooltipTrigger>
+    <Tooltip>{children}</Tooltip>
+  </TooltipRoot>
 );
 
 export default IconWithTooltip;
