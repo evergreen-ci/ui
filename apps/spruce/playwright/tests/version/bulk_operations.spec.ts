@@ -1,5 +1,5 @@
 import { Page, expect, test } from "../../fixtures";
-import { clickCheckbox, validateToast } from "../../helpers";
+import { validateToast } from "../../helpers";
 
 const versionTasksPath =
   "/version/spruce_e695f654c8b4b959d3e12e71696c3e318bcd4c33/tasks";
@@ -32,15 +32,15 @@ test.describe("Bulk operations", () => {
       const modifyTasks = page.getByRole("button", { name: "Modify tasks" });
       const rowCheckboxes = page.getByTestId("select-row");
 
-      await clickCheckbox(rowCheckboxes.nth(0));
+      await rowCheckboxes.nth(0).click();
       await expect(modifyTasks).toBeEnabled();
       await expect(modifyTasks).toHaveText("Modify tasks (1)");
 
-      await clickCheckbox(rowCheckboxes.nth(1));
+      await rowCheckboxes.nth(1).click();
       await expect(modifyTasks).toHaveText("Modify tasks (2)");
 
-      await clickCheckbox(rowCheckboxes.nth(1));
-      await clickCheckbox(rowCheckboxes.nth(0));
+      await rowCheckboxes.nth(1).click();
+      await rowCheckboxes.nth(0).click();
       await expect(modifyTasks).toBeDisabled();
       await expect(modifyTasks).toHaveText("Modify tasks");
     });
@@ -52,12 +52,12 @@ test.describe("Bulk operations", () => {
 
       const selectAll = page.getByTestId("select-all-rows");
 
-      await clickCheckbox(selectAll);
+      await selectAll.click();
       await expect(modifyTasks).toBeEnabled();
       await expect(modifyTasks).not.toHaveText("Modify tasks");
       await expect(modifyTasks).toHaveText("Modify tasks (8)");
 
-      await clickCheckbox(selectAll);
+      await selectAll.click();
       await expect(modifyTasks).toBeDisabled();
     });
   });
@@ -68,9 +68,14 @@ test.describe("Bulk operations", () => {
     }) => {
       const modifyTasks = page.getByRole("button", { name: "Modify tasks" });
 
-      await clickCheckbox(
-        page.getByRole("checkbox", { name: "Select task check_codegen" }),
-      );
+      await page
+        .getByTestId("select-row")
+        .filter({
+          has: page.getByRole("checkbox", {
+            name: "Select task check_codegen",
+          }),
+        })
+        .click();
       await expect(modifyTasks).toHaveText("Modify tasks (1)");
 
       await modifyTasks.click();
