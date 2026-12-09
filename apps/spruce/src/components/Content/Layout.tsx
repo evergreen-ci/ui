@@ -12,11 +12,10 @@ import { useAnalyticsAttributes } from "analytics";
 import { Feedback } from "components/Feedback";
 import { Header } from "components/Header";
 import { TaskStatusIconLegend } from "components/TaskStatusIconLegend";
-import { routes, slugs } from "constants/routes";
+import { routes } from "constants/routes";
 import { UserQuery, UserQueryVariables } from "gql/generated/types";
 import { USER } from "gql/queries";
 import { WaterfallScrollToTop } from "pages/waterfall/ScrollToTop";
-import { TaskTab } from "types/task";
 import styles from "./Layout.module.css";
 
 export const Layout: React.FC = () => {
@@ -26,11 +25,7 @@ export const Layout: React.FC = () => {
   // the table.
   const spawnMatch = useMatch(`${routes.spawn}/*`);
   const preferencesMatch = useMatch(`${routes.preferences}/*`);
-  const taskMatch = useMatch(routes.task);
-  const hasTableDetails =
-    !!spawnMatch ||
-    !!preferencesMatch ||
-    taskMatch?.params[slugs.tab] === TaskTab.Files;
+  const hasTableDetails = !!spawnMatch || !!preferencesMatch;
 
   // this top-level query is required for authentication to work
   // afterware is used at apollo link level to authenticate or deauthenticate user based on response to query
