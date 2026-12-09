@@ -10,6 +10,7 @@ import { parseFailingCommand } from "./parseFailingCommand";
 interface FailureDetailsTooltipProps {
   children: React.ReactNode;
   details?: {
+    description?: string | null;
     failingCommand?: string | null;
     systemFailureReason?: string | null;
   } | null;
@@ -61,8 +62,9 @@ const getContent = (
   if (details?.systemFailureReason) {
     return details.systemFailureReason;
   }
+  // Matches the task page, which may record the failing step only in the description.
   const { command, location } = parseFailingCommand(
-    details?.failingCommand ?? "",
+    details?.description || details?.failingCommand || "",
   );
   if (command || location) {
     return (

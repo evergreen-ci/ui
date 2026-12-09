@@ -16,6 +16,19 @@ describe("failureDetailsTooltip", () => {
     );
   });
 
+  it("should use the description when the failing command is empty", async () => {
+    renderAndHover({
+      details: {
+        description: "'shell.exec' in function 'yarn-test' (step 1 of 1)",
+        failingCommand: "",
+      },
+      status: TaskStatus.Failed,
+    });
+    expect(await findTooltip()).toHaveTextContent(
+      "step 1 of 1'shell.exec' in function 'yarn-test'",
+    );
+  });
+
   it("should show the system failure reason instead of the failing step", async () => {
     renderAndHover({
       details: {
