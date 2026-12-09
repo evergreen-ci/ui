@@ -80,7 +80,9 @@ test.describe("Bulk operations", () => {
       await expect(modifyTasks).toHaveText("Modify tasks (1)");
 
       await modifyTasks.click();
-      await page.getByRole("menuitem", { name: "Schedule tasks" }).click();
+      await page
+        .getByRole("menuitem", { name: "Schedule tasks", exact: true })
+        .click();
 
       await validateToast(page, "success", "Scheduled 1 task");
       await expect(modifyTasks).toBeDisabled();
