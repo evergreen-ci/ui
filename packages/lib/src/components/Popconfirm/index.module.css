@@ -15,10 +15,6 @@
   overflow-y: auto;
 }
 
-.frame {
-  max-inline-size: none;
-}
-
 .buttonWrapper {
   display: flex;
   align-self: flex-end;
