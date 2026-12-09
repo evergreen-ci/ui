@@ -41,7 +41,7 @@ export const UnscheduleTasks: React.FC<UnscheduleTasksProps> = ({
 }) => {
   const [abort, setAbort] = useState(true);
   const { onCompleted, onError } = useBulkTaskResult({
-    operation: "unschedule",
+    operation: abort ? "unscheduleAndAbort" : "unschedule",
     selectTasks,
     setModalOpen,
     setTaskErrors,
