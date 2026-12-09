@@ -217,7 +217,7 @@ describe("unscheduleTasks", () => {
       await user.click(screen.getByTestId("popconfirm-confirm-button"));
       await waitFor(() => {
         expect(dispatchToast.error).toHaveBeenCalledWith(
-          "Unable to unschedule tasks: something went wrong",
+          "Unable to unschedule and abort tasks: something went wrong",
         );
       });
       expect(dispatchToast.success).not.toHaveBeenCalled();
