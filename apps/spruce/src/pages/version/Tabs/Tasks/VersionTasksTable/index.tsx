@@ -8,7 +8,6 @@ import {
   TablePlaceholder,
   TableWrapper,
   ViaBaseTable,
-  ViaColumnDef,
   onChangeHandler,
   useTable,
 } from "@evg-ui/lib/components/Table";
@@ -146,6 +145,8 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
         baseStatusOptions,
         statusOptions,
         isPatch,
+        nameHeader: TaskNameHeader,
+        variantHeader: VariantHeader,
         onClickTaskLink: (taskId: string, status?: string) =>
           sendEvent({
             name: "Clicked task table task link",
@@ -163,21 +164,6 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
             "task.status": status,
             column: column,
           }),
-      }).map<ViaColumnDef<TaskTableInfo>>((column) => {
-        if (
-          column.id !== TaskSortCategory.Name &&
-          column.id !== TaskSortCategory.Variant
-        ) {
-          return column;
-        }
-        return {
-          ...column,
-          id: column.id,
-          header:
-            column.id === TaskSortCategory.Name
-              ? TaskNameHeader
-              : VariantHeader,
-        };
       }),
     ],
     [
