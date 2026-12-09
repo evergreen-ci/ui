@@ -5,9 +5,9 @@ import { Align, Justify, Tooltip } from "@leafygreen-ui/tooltip";
 import { Subtitle } from "@leafygreen-ui/typography";
 import { StyledLink } from "@evg-ui/lib/components/styles";
 import {
-  BaseTable,
-  LGColumnDef,
-  useLeafyGreenTable,
+  ViaBaseTable,
+  ViaColumnDef,
+  useTable,
 } from "@evg-ui/lib/components/Table";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { useTaskAnalytics } from "analytics";
@@ -16,7 +16,7 @@ import { FileTableRow, GroupedFilesFile } from "./types";
 
 const getColumns = (
   taskAnalytics: ReturnType<typeof useTaskAnalytics>,
-): LGColumnDef<FileTableRow>[] => [
+): ViaColumnDef<FileTableRow>[] => [
   {
     accessorKey: "name",
     header: "Name",
@@ -24,10 +24,28 @@ const getColumns = (
     meta: {
       width: "90%",
     },
-    cell: (value) => {
-      const { link, name: fileName, urlParsley } = value.row.original;
+    cell: ({ row }) => {
+      const { link, name, urlParsley } = row.original;
       if (link === null) {
-        return fileName;
+        return name;
+      }
+      const parentFile = row.getParentRow()?.original;
+      if (parentFile) {
+        return (
+          <StyledLink
+            data-testid="associated-link"
+            href={link}
+            onClick={() => {
+              taskAnalytics.sendEvent({
+                name: "Clicked task file associated link",
+                "file.name": parentFile.name,
+                "link.name": name,
+              });
+            }}
+          >
+            {name}
+          </StyledLink>
+        );
       }
       return (
         <StyledLink
@@ -37,11 +55,11 @@ const getColumns = (
             taskAnalytics.sendEvent({
               name: "Clicked task file link",
               "parsley.is_available": urlParsley !== null,
-              "file.name": fileName,
+              "file.name": name,
             });
           }}
         >
-          {fileName}
+          {name}
         </StyledLink>
       );
     },
@@ -50,22 +68,25 @@ const getColumns = (
     accessorKey: "urlParsley",
     header: "",
     enableSorting: false,
-    cell: (value) => {
-      const row = value.row.original;
+    cell: ({ row }) => {
+      if (row.depth > 0) {
+        return null;
+      }
+      const { name, urlParsley } = row.original;
       return (
         <Tooltip
           align={Align.Top}
-          enabled={row.urlParsley === null}
+          enabled={urlParsley === null}
           justify={Justify.Middle}
           trigger={
             <Button
               data-testid="parsley-link"
-              disabled={row.urlParsley === null}
-              href={row.urlParsley ?? undefined}
+              disabled={urlParsley === null}
+              href={urlParsley ?? undefined}
               onClick={() => {
                 taskAnalytics.sendEvent({
                   name: "Clicked task file Parsley link",
-                  "file.name": row.name,
+                  "file.name": name,
                 });
               }}
               size={ButtonSize.Small}
@@ -98,11 +119,11 @@ const GroupedFileTable: React.FC<GroupedFileTableProps> = ({
   );
 
   const tableData = useMemo(
-    () => processFilesWithAssociatedLinks(files, taskAnalytics),
-    [files, taskAnalytics],
+    () => processFilesWithAssociatedLinks(files),
+    [files],
   );
 
-  const table = useLeafyGreenTable<FileTableRow>({
+  const table = useTable<FileTableRow>({
     data: tableData,
     columns: memoizedColumns,
     defaultColumn: {
@@ -116,7 +137,11 @@ const GroupedFileTable: React.FC<GroupedFileTableProps> = ({
   return (
     <Container>
       {taskName && <Subtitle>{taskName}</Subtitle>}
-      <BaseTable shouldAlternateRowColor table={table} />
+      <ViaBaseTable
+        data-testid="files-table"
+        shouldAlternateRowColor
+        table={table}
+      />
     </Container>
   );
 };

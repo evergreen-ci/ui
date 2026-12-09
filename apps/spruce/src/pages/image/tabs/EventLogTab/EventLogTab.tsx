@@ -1,16 +1,12 @@
-import styled from "@emotion/styled";
-import { palette } from "@leafygreen-ui/palette";
-import { Body } from "@leafygreen-ui/typography";
+import { Body } from "@via-ds/components/typography";
 import { StyledLink } from "@evg-ui/lib/components/styles";
-import { size } from "@evg-ui/lib/constants/tokens";
 import {
   buildHostConfigurationRepoURL,
   buildHostPostConfigRepoURL,
 } from "constants/externalResources";
-import { ImageEventLog } from "pages/image/ImageEventLog";
+import styles from "./EventLogTab.module.css";
+import { ImageEventLog } from "./ImageEventLog";
 import { IMAGE_EVENT_LIMIT, useImageEvents } from "./useImageEvents";
-
-const { gray } = palette;
 
 type EventLogTabProps = {
   imageId: string;
@@ -22,20 +18,26 @@ export const EventLogTab: React.FC<EventLogTabProps> = ({ imageId }) => {
 
   return (
     <>
-      <Container>
-        <StyledBody data-testid="header-text">
-          With the exception of static hosts, AMI changes correspond to changes
-          in the{" "}
-          <StyledLink href={buildHostConfigurationRepoURL} target="_blank">
-            buildhost-configuration
-          </StyledLink>{" "}
-          and{" "}
-          <StyledLink href={buildHostPostConfigRepoURL} target="_blank">
-            buildhost-post-config
-          </StyledLink>{" "}
-          repos.
-        </StyledBody>
-      </Container>
+      <Body className={styles.headerText}>
+        With the exception of static hosts, AMI changes correspond to changes in
+        the{" "}
+        <StyledLink
+          hideExternalIcon={false}
+          href={buildHostConfigurationRepoURL}
+          target="_blank"
+        >
+          buildhost-configuration
+        </StyledLink>{" "}
+        and{" "}
+        <StyledLink
+          hideExternalIcon={false}
+          href={buildHostPostConfigRepoURL}
+          target="_blank"
+        >
+          buildhost-post-config
+        </StyledLink>{" "}
+        repos.
+      </Body>
       <ImageEventLog
         events={events}
         handleFetchMore={handleFetchMore}
@@ -46,15 +48,3 @@ export const EventLogTab: React.FC<EventLogTabProps> = ({ imageId }) => {
     </>
   );
 };
-
-const Container = styled.div`
-  align-items: start;
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: ${size.l};
-  color: ${gray};
-`;
-
-const StyledBody = styled(Body)`
-  color: ${gray.base};
-`;
