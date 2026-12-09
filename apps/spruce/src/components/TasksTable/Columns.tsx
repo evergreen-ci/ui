@@ -20,9 +20,14 @@ import {
 import { TaskSortCategory } from "gql/generated/types";
 import { TaskTab } from "types/task";
 import styles from "./Columns.module.css";
+import { FailureDetailsTooltip } from "./FailureDetailsTooltip";
 import { ReviewedToggle } from "./ReviewedToggle";
 import { TaskLink } from "./TaskLink";
 import { TaskTableInfo } from "./types";
+
+const getDisplayStatuses = (
+  tasks: { displayStatus: string }[] | null | undefined,
+) => tasks?.map(({ displayStatus }) => displayStatus) ?? [];
 
 export const getColumnsTemplate = ({
   baseStatusOptions = [],
@@ -78,7 +83,15 @@ export const getColumnsTemplate = ({
       column,
       getValue,
       row: {
-        original: { dependsOn, errors, execution, id },
+        original: {
+          dependsOn,
+          details,
+          displayOnly,
+          errors,
+          execution,
+          executionTasksFull,
+          id,
+        },
       },
     }) => {
       const status = getValue() as string;
@@ -107,12 +120,20 @@ export const getColumnsTemplate = ({
 
       return (
         <div className={styles.flexWrapper}>
-          <TaskStatusBadgeWithLink
-            execution={execution}
-            id={id}
-            onClick={() => onClickTaskStatusBadge(id, status, column.id)}
-            status={status as TaskStatus}
-          />
+          <FailureDetailsTooltip
+            details={details}
+            executionTaskStatuses={
+              displayOnly ? getDisplayStatuses(executionTasksFull) : undefined
+            }
+            status={status}
+          >
+            <TaskStatusBadgeWithLink
+              execution={execution}
+              id={id}
+              onClick={() => onClickTaskStatusBadge(id, status, column.id)}
+              status={status as TaskStatus}
+            />
+          </FailureDetailsTooltip>
           {hasErrors && (
             <IconWithTooltip fill="var(--via-color-icon-error)" glyph="Warning">
               {errors.join(", ")}
@@ -143,12 +164,22 @@ export const getColumnsTemplate = ({
     }) => {
       const status = getValue() as TaskStatus;
       return baseTask ? (
-        <TaskStatusBadgeWithLink
-          execution={baseTask?.execution}
-          id={baseTask?.id}
-          onClick={() => onClickTaskStatusBadge(id, status, column.id)}
+        <FailureDetailsTooltip
+          details={baseTask.details}
+          executionTaskStatuses={
+            baseTask.displayOnly
+              ? getDisplayStatuses(baseTask.executionTasksFull)
+              : undefined
+          }
           status={status}
-        />
+        >
+          <TaskStatusBadgeWithLink
+            execution={baseTask.execution}
+            id={baseTask.id}
+            onClick={() => onClickTaskStatusBadge(id, status, column.id)}
+            status={status}
+          />
+        </FailureDetailsTooltip>
       ) : (
         <TaskStatusBadge status={status} />
       );
