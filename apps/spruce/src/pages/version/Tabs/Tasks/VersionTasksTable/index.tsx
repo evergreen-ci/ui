@@ -30,7 +30,11 @@ import {
   emptyFilterQueryParams,
   mapIdToFilterParam,
 } from "./constants";
-import { TagFilterPopover } from "./TagFilterPopover";
+import {
+  TagFiltersContext,
+  TaskNameHeader,
+  VariantHeader,
+} from "./TagFilterHeader";
 
 const getTaskRowId = (taskId: string, parentRowId?: string) =>
   parentRowId ? `${parentRowId}.${taskId}` : taskId;
@@ -115,49 +119,22 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
   const updateTagFilter = useCallback(
     (
       key: PatchTasksQueryParams.TaskTags | PatchTasksQueryParams.VariantTags,
-      tag: string,
+      tags: string[],
     ) => {
       onFilterChange();
       setQueryParams((current) => ({
         ...current,
         page: "0",
-        [key]: tag ? [tag] : undefined,
+        [key]: tags.length ? tags : undefined,
       }));
       sendEvent({ name: "Filtered tasks table", "filter.by": [key] });
     },
     [onFilterChange, sendEvent, setQueryParams],
   );
 
-  // Stable header components keep status updates from closing the tag popovers.
-  const renderTaskNameHeader = useCallback(
-    () => (
-      <>
-        Name
-        <TagFilterPopover
-          kind="task"
-          onConfirm={(tag) =>
-            updateTagFilter(PatchTasksQueryParams.TaskTags, tag)
-          }
-          value={taskTags.join(", ")}
-        />
-      </>
-    ),
-    [taskTags, updateTagFilter],
-  );
-  const renderVariantHeader = useCallback(
-    () => (
-      <>
-        Variant
-        <TagFilterPopover
-          kind="variant"
-          onConfirm={(tag) =>
-            updateTagFilter(PatchTasksQueryParams.VariantTags, tag)
-          }
-          value={variantTags.join(", ")}
-        />
-      </>
-    ),
-    [updateTagFilter, variantTags],
+  const tagFilters = useMemo(
+    () => ({ taskTags, variantTags, onConfirm: updateTagFilter }),
+    [taskTags, updateTagFilter, variantTags],
   );
 
   const columns = useMemo(
@@ -198,8 +175,8 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
           id: column.id,
           header:
             column.id === TaskSortCategory.Name
-              ? renderTaskNameHeader
-              : renderVariantHeader,
+              ? TaskNameHeader
+              : VariantHeader,
         };
       }),
     ],
@@ -211,8 +188,6 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
       sendEvent,
       someSelected,
       statusOptions,
-      renderTaskNameHeader,
-      renderVariantHeader,
     ],
   );
 
@@ -333,18 +308,20 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
       }
       shouldShowBottomTableControl={limit > 10}
     >
-      <ViaBaseTable
-        data-loading={loading}
-        data-testid="tasks-table"
-        emptyComponent={<TablePlaceholder message="No tasks found." />}
-        formatSortLabel={({ columnName }) =>
-          `Sort by ${tagColumnLabels[columnName] ?? columnName}`
-        }
-        loading={loading}
-        loadingRows={limit}
-        shouldAlternateRowColor
-        table={table}
-      />
+      <TagFiltersContext.Provider value={tagFilters}>
+        <ViaBaseTable
+          data-loading={loading}
+          data-testid="tasks-table"
+          emptyComponent={<TablePlaceholder message="No tasks found." />}
+          formatSortLabel={({ columnName }) =>
+            `Sort by ${tagColumnLabels[columnName] ?? columnName}`
+          }
+          loading={loading}
+          loadingRows={limit}
+          shouldAlternateRowColor
+          table={table}
+        />
+      </TagFiltersContext.Provider>
     </TableWrapper>
   );
 };

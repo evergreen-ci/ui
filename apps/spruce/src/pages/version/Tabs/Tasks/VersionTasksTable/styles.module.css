@@ -12,6 +12,16 @@
   color: var(--via-color-neutral-500);
 }
 
+.popover {
+  gap: var(--via-space-200);
+  width: 252px;
+  max-width: calc(100vw - var(--via-space-600));
+}
+
 .input {
-  min-width: 200px;
+  width: 100%;
+
+  textarea {
+    min-height: 96px;
+  }
 }

@@ -1,52 +1,118 @@
+import { useState } from "react";
 import { render, screen, userEvent, waitFor } from "@evg-ui/lib/test_utils";
 import { TagFilterPopover } from "./TagFilterPopover";
 
+const ControlledPopover: React.FC<
+  React.ComponentProps<typeof TagFilterPopover>
+> = ({ onConfirm, value, ...props }) => {
+  const [tags, setTags] = useState(value);
+  return (
+    <TagFilterPopover
+      {...props}
+      onConfirm={(nextTags) => {
+        setTags(nextTags);
+        onConfirm(nextTags);
+      }}
+      value={tags}
+    />
+  );
+};
+
 describe("TagFilterPopover", () => {
-  it("submits a single literal tag", async () => {
+  it("adds a literal tag and keeps the popover open", async () => {
     const user = userEvent.setup();
     const onConfirm = vi.fn();
-    render(<TagFilterPopover kind="task" onConfirm={onConfirm} value="" />);
+    render(<ControlledPopover kind="task" onConfirm={onConfirm} value={[]} />);
     await user.click(
       screen.getByRole("button", { name: "Filter by task tag" }),
     );
     const input = screen.getByRole("textbox", { name: "Task tag" });
     expect(input).toHaveFocus();
     await waitFor(() => {
-      expect(
-        screen.getByText("Enter one exact tag. Press enter to filter."),
-      ).toBeVisible();
+      expect(screen.getByText("Press enter to submit.")).toBeVisible();
     });
     await user.type(input, "compile|test.*{enter}");
-    expect(onConfirm).toHaveBeenCalledExactlyOnceWith("compile|test.*");
-    await waitFor(() => expect(input).not.toBeInTheDocument());
+    expect(onConfirm).toHaveBeenCalledExactlyOnceWith(["compile|test.*"]);
+    expect(input).toHaveValue("");
+    expect(input).toBeVisible();
+    expect(screen.getByText("compile|test.*")).toBeVisible();
   });
 
-  it("does not accept a comma-separated list of tags", async () => {
+  it("adds one tag per submission and trims whitespace", async () => {
     const user = userEvent.setup();
     const onConfirm = vi.fn();
-    render(<TagFilterPopover kind="task" onConfirm={onConfirm} value="" />);
+    render(
+      <ControlledPopover
+        kind="task"
+        onConfirm={onConfirm}
+        value={["compile"]}
+      />,
+    );
     await user.click(
       screen.getByRole("button", { name: "Filter by task tag" }),
     );
     const input = screen.getByRole("textbox", { name: "Task tag" });
-    await user.type(input, "compile,lint{enter}");
-    expect(input).toBeInvalid();
-    expect(onConfirm).not.toHaveBeenCalled();
+    await user.type(input, " lint {enter}");
+    expect(onConfirm).toHaveBeenCalledExactlyOnceWith(["compile", "lint"]);
+    await user.type(input, "test.*{enter}");
+    expect(onConfirm).toHaveBeenLastCalledWith(["compile", "lint", "test.*"]);
+    expect(screen.getAllByTestId("task-tag-filter-chip")).toHaveLength(3);
+    expect(input).toHaveValue("");
   });
 
-  it("clears a tag by submitting an empty input", async () => {
+  it("removes chips including the last tag", async () => {
     const user = userEvent.setup();
     const onConfirm = vi.fn();
     render(
-      <TagFilterPopover kind="variant" onConfirm={onConfirm} value="linux" />,
+      <ControlledPopover
+        kind="variant"
+        onConfirm={onConfirm}
+        value={["linux", "macos"]}
+      />,
     );
     await user.click(
       screen.getByRole("button", { name: "Filter by variant tag" }),
     );
-    const input = screen.getByRole("textbox", { name: "Variant tag" });
-    expect(input).toHaveValue("linux");
-    await user.clear(input);
-    await user.keyboard("{enter}");
-    expect(onConfirm).toHaveBeenCalledExactlyOnceWith("");
+    await user.click(screen.getByRole("button", { name: /Remove linux/ }));
+    expect(onConfirm).toHaveBeenLastCalledWith(["macos"]);
+    expect(screen.queryByText("linux")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Remove macos/ }));
+    expect(onConfirm).toHaveBeenLastCalledWith([]);
+    expect(screen.queryAllByTestId("variant-tag-filter-chip")).toHaveLength(0);
+    expect(screen.getByRole("textbox", { name: "Variant tag" })).toBeVisible();
+  });
+
+  it("does not change the filters when only blank or existing tags are submitted", async () => {
+    const user = userEvent.setup();
+    const onConfirm = vi.fn();
+    render(
+      <ControlledPopover
+        kind="task"
+        onConfirm={onConfirm}
+        value={["compile"]}
+      />,
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Filter by task tag" }),
+    );
+    const input = screen.getByRole("textbox", { name: "Task tag" });
+    await user.type(input, "   {enter}");
+    await user.type(input, "compile{enter}");
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(input).toHaveValue("");
+  });
+
+  it("trims long chip labels from the middle with a 30-character limit", async () => {
+    const user = userEvent.setup();
+    const tag = "shared_scons_whatever_very_long_tag";
+    render(<ControlledPopover kind="task" onConfirm={vi.fn()} value={[tag]} />);
+    await user.click(
+      screen.getByRole("button", { name: "Filter by task tag" }),
+    );
+    const chipLabel = screen.getByText(`${tag.slice(0, 13)}…${tag.slice(-14)}`);
+    await user.hover(chipLabel);
+    await waitFor(() =>
+      expect(screen.getByRole("tooltip")).toHaveTextContent(tag),
+    );
   });
 });
