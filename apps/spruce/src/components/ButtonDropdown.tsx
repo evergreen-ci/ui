@@ -9,6 +9,7 @@ import {
   TooltipRoot,
   TooltipTrigger,
 } from "@via-ds/components";
+import CaretDown from "@via-ds/icons/CaretDown";
 import Ellipsis from "@via-ds/icons/Ellipsis";
 import styles from "./ButtonDropdown.module.css";
 
@@ -17,6 +18,7 @@ type Props = {
   disabled?: boolean;
   "data-testid"?: string;
   dropdownItems?: React.ReactNode[];
+  label?: React.ReactNode;
   loading?: boolean;
   open?: boolean;
   setOpen?: (open: boolean) => void;
@@ -28,6 +30,7 @@ export const ButtonDropdown: React.FC<Props> = ({
   "data-testid": dataTestId = "ellipsis-btn",
   disabled = false,
   dropdownItems,
+  label,
   loading = false,
   open,
   setOpen,
@@ -36,13 +39,20 @@ export const ButtonDropdown: React.FC<Props> = ({
   <MenuRoot isOpen={open} onOpenChange={setOpen}>
     <Button
       ref={triggerRef}
-      aria-label="More actions"
+      aria-label={label ? undefined : "More actions"}
       className={styles.trigger}
       data-testid={dataTestId}
       isDisabled={disabled}
       isPending={loading}
     >
-      <Ellipsis />
+      {label ? (
+        <>
+          {label}
+          <CaretDown />
+        </>
+      ) : (
+        <Ellipsis />
+      )}
     </Button>
     <MenuPopover>
       <Menu className={styles.menu} data-testid="card-dropdown">
