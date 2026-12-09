@@ -20,6 +20,7 @@ export const VERSION_TASKS = gql`
           baseTask {
             id
             details {
+              description
               failingCommand
               systemFailureReason
             }
@@ -48,6 +49,7 @@ export const VERSION_TASKS = gql`
             name
           }
           details {
+            description
             failingCommand
             systemFailureReason
           }
@@ -61,6 +63,7 @@ export const VERSION_TASKS = gql`
             baseTask {
               id
               details {
+                description
                 failingCommand
                 systemFailureReason
               }
@@ -80,6 +83,7 @@ export const VERSION_TASKS = gql`
             buildVariant
             buildVariantDisplayName
             details {
+              description
               failingCommand
               systemFailureReason
             }

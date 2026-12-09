@@ -12262,6 +12262,7 @@ export type TaskQuery = {
       revision?: string | null;
       details?: {
         __typename?: "TaskEndDetail";
+        description?: string | null;
         failingCommand?: string | null;
         systemFailureReason?: string | null;
       } | null;
@@ -12772,6 +12773,7 @@ export type VersionTasksQuery = {
           status: string;
           details?: {
             __typename?: "TaskEndDetail";
+            description?: string | null;
             failingCommand?: string | null;
             systemFailureReason?: string | null;
           } | null;
@@ -12779,6 +12781,7 @@ export type VersionTasksQuery = {
             __typename?: "Task";
             id: string;
             displayStatus: string;
+            execution: number;
           }> | null;
           prevTaskCompleted?: {
             __typename?: "Task";
@@ -12791,6 +12794,7 @@ export type VersionTasksQuery = {
         dependsOn?: Array<{ __typename?: "Dependency"; name: string }> | null;
         details?: {
           __typename?: "TaskEndDetail";
+          description?: string | null;
           failingCommand?: string | null;
           systemFailureReason?: string | null;
         } | null;
@@ -12812,6 +12816,7 @@ export type VersionTasksQuery = {
             status: string;
             details?: {
               __typename?: "TaskEndDetail";
+              description?: string | null;
               failingCommand?: string | null;
               systemFailureReason?: string | null;
             } | null;
@@ -12825,6 +12830,7 @@ export type VersionTasksQuery = {
           } | null;
           details?: {
             __typename?: "TaskEndDetail";
+            description?: string | null;
             failingCommand?: string | null;
             systemFailureReason?: string | null;
           } | null;
