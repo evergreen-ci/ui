@@ -1,8 +1,14 @@
 import { useState } from "react";
 import { skipToken, useQuery } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { Button, Size, Variant } from "@leafygreen-ui/button";
-import { Menu, MenuItem } from "@leafygreen-ui/menu";
+import {
+  Button,
+  ButtonVariant,
+  Menu,
+  MenuItem,
+  MenuPopover,
+  MenuRoot,
+  Size,
+} from "@via-ds/components";
 import Plus from "@via-ds/icons/Plus";
 import { useParams } from "react-router-dom";
 import { slugs } from "constants/routes";
@@ -13,6 +19,7 @@ import {
 import { USER_DISTRO_SETTINGS_PERMISSIONS } from "gql/queries";
 import { CopyModal } from "./CopyModal";
 import { CreateModal } from "./CreateModal";
+import styles from "./NewDistroButton.module.css";
 
 export const NewDistroButton: React.FC = () => {
   const { [slugs.distroId]: distroId } = useParams();
@@ -39,40 +46,38 @@ export const NewDistroButton: React.FC = () => {
 
   return (
     <>
-      <Menu
-        data-testid="new-distro-menu"
-        open={menuOpen}
-        setOpen={setMenuOpen}
-        trigger={
-          <StyledButton
-            data-testid="new-distro-button"
-            leftGlyph={<Plus />}
-            size={Size.Small}
-            variant={Variant.Primary}
-          >
-            New distro
-          </StyledButton>
-        }
-      >
-        <MenuItem
-          data-testid="create-distro-button"
-          onClick={() => {
-            setMenuOpen(false);
-            setCreateModalOpen(true);
-          }}
+      <MenuRoot isOpen={menuOpen} onOpenChange={setMenuOpen}>
+        <Button
+          className={styles.trigger}
+          size={Size.Small}
+          variant={ButtonVariant.Primary}
         >
-          Create new distro
-        </MenuItem>
-        <MenuItem
-          data-testid="copy-distro-button"
-          onClick={() => {
-            setMenuOpen(false);
-            setCopyModalOpen(true);
-          }}
-        >
-          Copy distro
-        </MenuItem>
-      </Menu>
+          <Plus role="presentation" slot="icon" />
+          New distro
+        </Button>
+        <MenuPopover>
+          <Menu aria-label="New distro options">
+            <MenuItem
+              id="create-distro"
+              onAction={() => {
+                setMenuOpen(false);
+                setCreateModalOpen(true);
+              }}
+            >
+              Create new distro
+            </MenuItem>
+            <MenuItem
+              id="copy-distro"
+              onAction={() => {
+                setMenuOpen(false);
+                setCopyModalOpen(true);
+              }}
+            >
+              Copy distro
+            </MenuItem>
+          </Menu>
+        </MenuPopover>
+      </MenuRoot>
       <CopyModal
         handleClose={() => setCopyModalOpen(false)}
         open={copyModalOpen}
@@ -84,7 +89,3 @@ export const NewDistroButton: React.FC = () => {
     </>
   );
 };
-
-const StyledButton = styled(Button)`
-  width: fit-content;
-`;

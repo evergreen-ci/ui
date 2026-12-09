@@ -11,9 +11,11 @@ test.describe("Creating a new distro", () => {
   test("allows a user to create a new distro", async ({ page }) => {
     const newDistroId = "new-distro";
 
-    await page.getByTestId("new-distro-button").click();
-    await expect(page.getByTestId("new-distro-menu")).toBeVisible();
-    await page.getByTestId("create-distro-button").click();
+    await page.getByRole("button", { name: "New distro", exact: true }).click();
+    await expect(page.getByRole("menu")).toBeVisible();
+    await page
+      .getByRole("menuitem", { name: "Create new distro", exact: true })
+      .click();
     await expect(page.getByTestId("create-distro-modal")).toBeVisible();
     await page.getByTestId("distro-id-input").fill(newDistroId);
     await page.getByRole("button", { name: "Create" }).click();
@@ -49,9 +51,11 @@ test.describe("Copying a distro", () => {
   test("allows a user to copy an existing distro", async ({ page }) => {
     const copyDistroId = "copy-distro";
 
-    await page.getByTestId("new-distro-button").click();
-    await expect(page.getByTestId("new-distro-menu")).toBeVisible();
-    await page.getByTestId("copy-distro-button").click();
+    await page.getByRole("button", { name: "New distro", exact: true }).click();
+    await expect(page.getByRole("menu")).toBeVisible();
+    await page
+      .getByRole("menuitem", { name: "Copy distro", exact: true })
+      .click();
     await expect(page.getByTestId("copy-distro-modal")).toBeVisible();
     await page.getByTestId("distro-id-input").fill(copyDistroId);
     await page.getByRole("button", { name: "Duplicate" }).click();
