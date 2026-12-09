@@ -933,8 +933,8 @@ importers:
   packages/fungi:
     dependencies:
       '@ai-sdk/react':
-        specifier: ^4.0.188
-        version: 4.0.188(@types/react@18.3.12)(react@18.3.1)(zod@4.3.6)
+        specifier: ^4.0.195
+        version: 4.0.195(@types/react@18.3.12)(react@18.3.1)(zod@4.3.6)
       '@emotion/styled':
         specifier: 11.14.1
         version: 11.14.1(@emotion/react@11.14.0(@types/react@18.3.12)(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.12)(react@18.3.1)(supports-color@8.1.1)
@@ -993,8 +993,8 @@ importers:
         specifier: 18.3.1
         version: 18.3.1
       ai:
-        specifier: ^7.0.183
-        version: 7.0.183(zod@4.3.6)
+        specifier: ^7.1.0
+        version: 7.1.0(zod@4.3.6)
       react:
         specifier: 18.3.1
         version: 18.3.1
@@ -1089,9 +1089,6 @@ importers:
       '@leafygreen-ui/icon-button':
         specifier: ^17.1.2
         version: 17.1.5(@leafygreen-ui/leafygreen-provider@5.0.4(@types/react@18.3.12)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.12)(react@18.3.1)(supports-color@8.1.1)
-      '@leafygreen-ui/leafygreen-provider':
-        specifier: ^5.0.4
-        version: 5.0.4(@types/react@18.3.12)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(supports-color@8.1.1)
       '@leafygreen-ui/pagination':
         specifier: ^4.3.2
         version: 4.3.2(@leafygreen-ui/leafygreen-provider@5.0.4(@types/react@18.3.12)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(supports-color@8.1.1))(@types/react-dom@18.3.1)(@types/react@18.3.12)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(supports-color@8.1.1)
@@ -1113,12 +1110,6 @@ importers:
       '@leafygreen-ui/table':
         specifier: ^15.2.2
         version: 15.2.3(@leafygreen-ui/leafygreen-provider@5.0.4(@types/react@18.3.12)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(supports-color@8.1.1))(@types/react-dom@18.3.1)(@types/react@18.3.12)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(supports-color@8.1.1)
-      '@leafygreen-ui/text-input':
-        specifier: ^16.2.0
-        version: 16.2.3(@leafygreen-ui/leafygreen-provider@5.0.4(@types/react@18.3.12)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.12)(react@18.3.1)(supports-color@8.1.1)
-      '@leafygreen-ui/toast':
-        specifier: ^8.1.2
-        version: 8.1.3(@leafygreen-ui/leafygreen-provider@5.0.4(@types/react@18.3.12)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.12)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(supports-color@8.1.1)
       '@leafygreen-ui/tooltip':
         specifier: ^14.2.1
         version: 14.3.1(@leafygreen-ui/leafygreen-provider@5.0.4(@types/react@18.3.12)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(supports-color@8.1.1))(@types/react-dom@18.3.1)(@types/react@18.3.12)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(supports-color@8.1.1)
@@ -1277,8 +1268,8 @@ importers:
         specifier: ^9.39.1
         version: 9.39.4(@types/eslint@9.6.1)(jiti@2.7.0)(supports-color@8.1.1)
       eslint-plugin-jsdoc:
-        specifier: ^65.6.1
-        version: 65.6.1(@types/eslint@9.6.1)(@typescript/typescript6@6.0.2)(eslint@9.39.4(@types/eslint@9.6.1)(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)
+        specifier: ^65.7.0
+        version: 65.7.0(@types/eslint@9.6.1)(@typescript/typescript6@6.0.2)(eslint@9.39.4(@types/eslint@9.6.1)(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)
       eslint-plugin-playwright:
         specifier: ^2.12.2
         version: 2.12.2(eslint@9.39.4(@types/eslint@9.6.1)(jiti@2.7.0)(supports-color@8.1.1))
@@ -1407,30 +1398,30 @@ packages:
       react: ^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0-rc.1
       react-dom: ^16.8.0 || ^17.0.0-rc.1 || ^18.0.0 || ^19.0.0-rc.1
 
-  '@ai-sdk/gateway@4.0.156':
-    resolution: {integrity: sha512-Nv1ILpLYNDlIV/beyo6Uc6jZcwTDzLMiSqer4PUEmIHqyOceLHf58lv1bfntAJ0xZxaBa9BtYDOv3/Msu0mQrQ==}
+  '@ai-sdk/gateway@4.0.162':
+    resolution: {integrity: sha512-sc3uGTL44wH06gV2MmfyAS0C6XCx1zQVSNsRXNkkbkztGf5exIdazxhAW0qmZLgEoDz0KP+n3PM+1O1jCCCCdA==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
-  '@ai-sdk/mcp@2.0.106':
-    resolution: {integrity: sha512-/3ZwWBdLPqWAhAZPAL4h82+mYlOG+ryR7BI74t7t13ndyKIySVEbjltO3/SP4lEwUhkDlZhzz1yy6TP4ZnySRw==}
+  '@ai-sdk/mcp@2.0.110':
+    resolution: {integrity: sha512-SpisiD5LfXdwSV0PkC3bol+vQR4BsR+p/yZQwyfB+588ekS6KJh3bjGaCKjz+exJWDcPLUpPV25XC6+eM4L9QA==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
-  '@ai-sdk/provider-utils@5.0.85':
-    resolution: {integrity: sha512-kpqFmdbhtslrRKbEvX/FuazM/4ZWGweHRczGsz+NTk3lXfqfjLBRrEdyOn+kZV5Lr6RTkfZqH0C5ny/CTFwq+Q==}
+  '@ai-sdk/provider-utils@5.0.88':
+    resolution: {integrity: sha512-uo+8dBXdAMFSszHEKz29N3iY8WtK5fQQytcw4DDXPAfxq8vCfmVfq7bOJiAJpRCfBTihQKWVQd2Pc/2UTuctEg==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
-  '@ai-sdk/provider@4.0.39':
-    resolution: {integrity: sha512-jRvAhvW23+TeMGVCME2WGejP/TjzyDg7TplUep3t8HcEYnC2/8zqhCy9RRrjjVs1ljcygABZ8pQ21MbCRdF01w==}
+  '@ai-sdk/provider@4.0.40':
+    resolution: {integrity: sha512-NtOF+ZFG6L1LIADoPAWy3yKMJgUOMlnB26eF/Qo9G5rMT6QkorqjJ03jX+i0t0Qm8fpC6ZkL7cInn92r6cmngA==}
     engines: {node: '>=22'}
 
-  '@ai-sdk/react@4.0.188':
-    resolution: {integrity: sha512-cdrRLR5PUYwFLzwBeGrz4ZwoOEJh9QbyRZs0wMVCg7xjG1O+kvwPlW/q9kWSC4zCxVaaeTDzpdrrug674kA+0g==}
+  '@ai-sdk/react@4.0.195':
+    resolution: {integrity: sha512-LJ5bJU/Mn6XEKTDv67fNJVj5vNhMJb/3yMTUgaWks9vMuDwbOXTCidLO3dQaZDrWcUQSgO1pAj4L9z6PdaIwIQ==}
     engines: {node: '>=22'}
     peerDependencies:
       '@types/react': '*'
@@ -1895,8 +1886,8 @@ packages:
     resolution: {integrity: sha512-K8M2b2ixqOiF5B+qYJIWIznFtvbD8biX2mj31pXmXAaTRUUd2x6anAFZk4GVGXz7sX9tOkx+z6TaQc/paeVCeg==}
     engines: {node: ^22.16.0 || >=24.0.0}
 
-  '@es-joy/jsdoccomment@1.2.3':
-    resolution: {integrity: sha512-n9wKdGNyQlzDIzudVtVdz2cb4c/jJPSC9BsE/lq4HGSVLHUsQf+HuODhFFqF6oe1YLZpuvlQSHwgu6NKYCGw7A==}
+  '@es-joy/jsdoccomment@1.2.4':
+    resolution: {integrity: sha512-aCFLuIdLW25lsNz1XGxc3NdT0HNJLH67iSkTyBwR5sZv/4mHWKjIhsc2lzA4OrQHDMvAHqKWCdVXcb9HVnEpOQ==}
     engines: {node: ^22.22.2 || >=24.15.0}
 
   '@es-joy/resolve.exports@1.2.0':
@@ -2662,12 +2653,6 @@ packages:
     peerDependencies:
       graphql: ^14.0.0 || ^15.0.0 || ^16.0.0 || ^17.0.0
 
-  '@graphql-tools/utils@11.0.0':
-    resolution: {integrity: sha512-bM1HeZdXA2C3LSIeLOnH/bcqSgbQgKEDrjxODjqi3y58xai2TkNrtYcQSoWzGbt9VMN1dORGjR7Vem8SPnUFQA==}
-    engines: {node: '>=16.0.0'}
-    peerDependencies:
-      graphql: ^14.0.0 || ^15.0.0 || ^16.0.0 || ^17.0.0
-
   '@graphql-tools/utils@11.2.2':
     resolution: {integrity: sha512-Do2A/t6ayqOma8m7PvpYMsCBswL+NB35BQSng4GWSBqafL2/BnfAZy/NSENPwV721Rm2fG0BHETFC0+FJJZmLw==}
     engines: {node: '>=16.0.0'}
@@ -3176,11 +3161,6 @@ packages:
 
   '@leafygreen-ui/text-input@16.2.3':
     resolution: {integrity: sha512-Jbbbov2aTlE2ucuddTLF5IK68jWPwqmTEzwz/LVl9En7Jc4ksEIUZK+Bs0gRMIj6t/ppgwQlSfcoi9MQjZjHpg==}
-    peerDependencies:
-      '@leafygreen-ui/leafygreen-provider': ^5.0.0 || ^4.0.0 || ^3.2.0
-
-  '@leafygreen-ui/toast@8.1.3':
-    resolution: {integrity: sha512-rds7bCY1GRul+2omciMoaI1lbVqAdorIMPhAQ22kq0HuYSivZnoY0owBI2ye3OfdG6Naf+AEOsHDJ/Y6H94d7A==}
     peerDependencies:
       '@leafygreen-ui/leafygreen-provider': ^5.0.0 || ^4.0.0 || ^3.2.0
 
@@ -4658,6 +4638,7 @@ packages:
   '@sentry/cli@2.58.6':
     resolution: {integrity: sha512-baBcNPLLfUi9WuL+Tpri9BFaAdvugZIKelC5X0tt0Zdy+K0K+PCVSrnNmwMWU/HyaF/SEv6b6UHnXIdqanBlcg==}
     engines: {node: '>= 10'}
+    deprecated: Use the sentry package instead.
     hasBin: true
 
   '@sentry/conventions@0.16.0':
@@ -5780,8 +5761,8 @@ packages:
     resolution: {integrity: sha512-RZNwNclF7+MS/8bDg70amg32dyeZGZxiDuQmZxKLAlQjr3jGyLx+4Kkk58UO7D2QdgFIQCovuSuZESne6RG6XQ==}
     engines: {node: '>= 6.0.0'}
 
-  ai@7.0.183:
-    resolution: {integrity: sha512-rrPZNiuOKr8L6j9acxrWpE/lKWgR+rYNHDYr9bOvfMLM8RlsX75WMJsMw4LBPZkX6tdjFL8fiLXhTKN29wkkYQ==}
+  ai@7.1.0:
+    resolution: {integrity: sha512-eOTxGkv0zsvqbuBLIcK7kLSuVGo/adt2mLvI+H/TJD6kp0yGpKEeoK3X+Nx5CJZ149VXJ9eUO8kxgbOQsJrhGQ==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
@@ -6545,8 +6526,8 @@ packages:
     resolution: {integrity: sha512-/veY75JbMK4j1yjvuUxuVsiS/hr/4iHs9FTT6cgTexxdE0Ly/glccBAkloH/DofkjRbZU3bnoj38mOmhkZ0lHw==}
     engines: {node: '>=12'}
 
-  eslint-plugin-jsdoc@65.6.1:
-    resolution: {integrity: sha512-6+vlwJD6fjKKlfNa4vSEx6BriKvLpIzb0Q3+pYyTA37TocA5fHk5NCdVESIZHaq0Fv1va9+NHYTkGWok+IJdtw==}
+  eslint-plugin-jsdoc@65.7.0:
+    resolution: {integrity: sha512-rQGT4u/SDzqHm2GNIIVJJRcLzNMQwkFQ9biyOFg6DAWX3EwUFmC+XdYw/VmkwUrWZ94A1lAtrCQmQHUYRJ1ong==}
     engines: {node: ^22.22.2 || >=24.15.0}
     peerDependencies:
       eslint: ^7.0.0 || ^8.0.0 || ^9.0.0 || ^10.0.0
@@ -9749,42 +9730,42 @@ snapshots:
       react-transition-group: 4.4.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       use-sync-external-store: 1.7.0(react@18.3.1)
 
-  '@ai-sdk/gateway@4.0.156(zod@4.3.6)':
+  '@ai-sdk/gateway@4.0.162(zod@4.3.6)':
     dependencies:
-      '@ai-sdk/provider': 4.0.39
-      '@ai-sdk/provider-utils': 5.0.85(zod@4.3.6)
+      '@ai-sdk/provider': 4.0.40
+      '@ai-sdk/provider-utils': 5.0.88(zod@4.3.6)
       '@vercel/oidc': 3.2.0
       zod: 4.3.6
 
-  '@ai-sdk/mcp@2.0.106(zod@4.3.6)':
+  '@ai-sdk/mcp@2.0.110(zod@4.3.6)':
     dependencies:
-      '@ai-sdk/provider': 4.0.39
-      '@ai-sdk/provider-utils': 5.0.85(zod@4.3.6)
+      '@ai-sdk/provider': 4.0.40
+      '@ai-sdk/provider-utils': 5.0.88(zod@4.3.6)
       '@types/cross-spawn': 6.0.6
       cross-spawn: 7.1.2
       pkce-challenge: 5.0.1
       zod: 4.3.6
 
-  '@ai-sdk/provider-utils@5.0.85(zod@4.3.6)':
+  '@ai-sdk/provider-utils@5.0.88(zod@4.3.6)':
     dependencies:
-      '@ai-sdk/provider': 4.0.39
+      '@ai-sdk/provider': 4.0.40
       '@standard-schema/spec': 1.1.0
       '@workflow/serde': 4.1.0
       eventsource-parser: 3.1.1
       zod: 4.3.6
 
-  '@ai-sdk/provider@4.0.39':
+  '@ai-sdk/provider@4.0.40':
     dependencies:
       '@types/json-schema': 7.0.15
       json-schema: 0.4.0
 
-  '@ai-sdk/react@4.0.188(@types/react@18.3.12)(react@18.3.1)(zod@4.3.6)':
+  '@ai-sdk/react@4.0.195(@types/react@18.3.12)(react@18.3.1)(zod@4.3.6)':
     dependencies:
-      '@ai-sdk/mcp': 2.0.106(zod@4.3.6)
-      '@ai-sdk/provider': 4.0.39
-      '@ai-sdk/provider-utils': 5.0.85(zod@4.3.6)
+      '@ai-sdk/mcp': 2.0.110(zod@4.3.6)
+      '@ai-sdk/provider': 4.0.40
+      '@ai-sdk/provider-utils': 5.0.88(zod@4.3.6)
       '@types/react': 18.3.12
-      ai: 7.0.183(zod@4.3.6)
+      ai: 7.1.0(zod@4.3.6)
       react: 18.3.1
       swr: 2.5.1(@types/react@18.3.12)(react@18.3.1)
       throttleit: 2.1.0
@@ -10394,8 +10375,8 @@ snapshots:
     dependencies:
       '@es-joy/estraverse': 7.1.1
       '@es-joy/esutils': 3.0.0
-      '@es-joy/jsdoccomment': 1.2.3
-      '@types/estree': 1.0.10
+      '@es-joy/jsdoccomment': 1.2.4
+      '@types/estree': 1.0.11
       esprima: 4.0.1
       optionator: 0.9.4
     optionalDependencies:
@@ -10405,9 +10386,9 @@ snapshots:
 
   '@es-joy/esutils@3.0.0':
     dependencies:
-      '@types/estree': 1.0.10
+      '@types/estree': 1.0.11
 
-  '@es-joy/jsdoccomment@1.2.3':
+  '@es-joy/jsdoccomment@1.2.4':
     dependencies:
       '@types/esquery': 1.5.4
       '@types/estree': 1.0.11
@@ -10697,7 +10678,7 @@ snapshots:
       '@graphql-tools/load': 8.1.8(graphql@16.12.0)
       '@graphql-tools/merge': 9.1.7(graphql@16.12.0)
       '@graphql-tools/url-loader': 9.0.6(@types/node@22.19.17)(graphql@16.12.0)
-      '@graphql-tools/utils': 11.0.0(graphql@16.12.0)
+      '@graphql-tools/utils': 11.2.2(graphql@16.12.0)
       '@inquirer/prompts': 7.10.1(@types/node@22.19.17)
       '@whatwg-node/fetch': 0.10.13
       chalk: 4.1.2
@@ -11264,14 +11245,6 @@ snapshots:
       - bufferutil
       - crossws
       - utf-8-validate
-
-  '@graphql-tools/utils@11.0.0(graphql@16.12.0)':
-    dependencies:
-      '@graphql-typed-document-node/core': 3.2.0(graphql@16.12.0)
-      '@whatwg-node/promise-helpers': 1.3.2
-      cross-inspect: 1.0.1
-      graphql: 16.12.0
-      tslib: 2.8.1
 
   '@graphql-tools/utils@11.2.2(graphql@16.12.0)':
     dependencies:
@@ -12520,27 +12493,6 @@ snapshots:
     transitivePeerDependencies:
       - '@types/react'
       - react
-      - supports-color
-
-  '@leafygreen-ui/toast@8.1.3(@leafygreen-ui/leafygreen-provider@5.0.4(@types/react@18.3.12)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.12)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(supports-color@8.1.1)':
-    dependencies:
-      '@leafygreen-ui/emotion': 5.2.0(@types/react@18.3.12)(react@18.3.1)(supports-color@8.1.1)
-      '@leafygreen-ui/hooks': 9.3.1(@types/react@18.3.12)(react@18.3.1)(supports-color@8.1.1)
-      '@leafygreen-ui/icon': 14.8.0(@types/react@18.3.12)(react@18.3.1)(supports-color@8.1.1)
-      '@leafygreen-ui/icon-button': 17.1.5(@leafygreen-ui/leafygreen-provider@5.0.4(@types/react@18.3.12)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.12)(react@18.3.1)(supports-color@8.1.1)
-      '@leafygreen-ui/leafygreen-provider': 5.0.4(@types/react@18.3.12)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(supports-color@8.1.1)
-      '@leafygreen-ui/lib': 15.7.0(react@18.3.1)
-      '@leafygreen-ui/palette': 5.0.2
-      '@leafygreen-ui/portal': 7.1.0(@types/react@18.3.12)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(supports-color@8.1.1)
-      '@leafygreen-ui/tokens': 4.2.2(@types/react@18.3.12)(react@18.3.1)(supports-color@8.1.1)
-      '@leafygreen-ui/typography': 22.2.4(@leafygreen-ui/leafygreen-provider@5.0.4(@types/react@18.3.12)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.12)(react@18.3.1)(supports-color@8.1.1)
-      lodash: 4.18.1
-      polished: 4.3.1
-      react-transition-group: 4.4.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-    transitivePeerDependencies:
-      - '@types/react'
-      - react
-      - react-dom
       - supports-color
 
   '@leafygreen-ui/toggle@12.1.5(@leafygreen-ui/leafygreen-provider@5.0.4(@types/react@18.3.12)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(supports-color@8.1.1))(@types/react@18.3.12)(react@18.3.1)(supports-color@8.1.1)':
@@ -15492,11 +15444,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  ai@7.0.183(zod@4.3.6):
+  ai@7.1.0(zod@4.3.6):
     dependencies:
-      '@ai-sdk/gateway': 4.0.156(zod@4.3.6)
-      '@ai-sdk/provider': 4.0.39
-      '@ai-sdk/provider-utils': 5.0.85(zod@4.3.6)
+      '@ai-sdk/gateway': 4.0.162(zod@4.3.6)
+      '@ai-sdk/provider': 4.0.40
+      '@ai-sdk/provider-utils': 5.0.88(zod@4.3.6)
       zod: 4.3.6
 
   ajv-formats@2.1.1:
@@ -16398,10 +16350,10 @@ snapshots:
 
   escape-string-regexp@5.0.0: {}
 
-  eslint-plugin-jsdoc@65.6.1(@types/eslint@9.6.1)(@typescript/typescript6@6.0.2)(eslint@9.39.4(@types/eslint@9.6.1)(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1):
+  eslint-plugin-jsdoc@65.7.0(@types/eslint@9.6.1)(@typescript/typescript6@6.0.2)(eslint@9.39.4(@types/eslint@9.6.1)(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1):
     dependencies:
       '@es-joy/escodegen': 5.0.1
-      '@es-joy/jsdoccomment': 1.2.3
+      '@es-joy/jsdoccomment': 1.2.4
       '@es-joy/resolve.exports': 1.2.0
       '@types/debug': 4.1.13
       '@types/esquery': 1.5.4

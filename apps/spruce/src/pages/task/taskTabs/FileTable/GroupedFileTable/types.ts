@@ -7,4 +7,5 @@ export type FileTableRow = {
   name: string;
   link: string | null;
   urlParsley: string | null;
+  subRows?: FileTableRow[];
 };

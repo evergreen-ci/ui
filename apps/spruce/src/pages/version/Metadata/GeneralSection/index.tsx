@@ -1,5 +1,4 @@
-import { Disclaimer } from "@leafygreen-ui/typography";
-import { StyledLink, StyledRouterLink } from "@evg-ui/lib/components/styles";
+import { Disclaimer, Link } from "@via-ds/components/typography";
 import { useVersionAnalytics } from "analytics";
 import { CopyableID } from "components/CopyableID";
 import { GithubCommitLink } from "components/GithubCommitLink";
@@ -55,12 +54,13 @@ export const GeneralSection: React.FC<GeneralSectionProps> = ({ version }) => {
       <CopyableID textToCopy={id} tooltipLabel="Copy version ID" />
 
       <MetadataItem label="Submitted by">
-        <StyledRouterLink
+        <Link
           data-testid="user-patches-link"
-          to={getUserPatchesRoute(user.userId)}
+          href={getUserPatchesRoute(user.userId)}
+          linkStyle="internal"
         >
           {user.userId}
-        </StyledRouterLink>
+        </Link>
       </MetadataItem>
       {isPatch && baseVersion ? (
         <BaseCommitMetadata
@@ -124,13 +124,13 @@ export const GeneralSection: React.FC<GeneralSectionProps> = ({ version }) => {
       )}
       {isGithubMergePatch && hasOwnerAndRepo && branch && (
         <MetadataItem>
-          <StyledLink
+          <Link
             data-testid="github-merge-queue-link"
-            hideExternalIcon={false}
             href={getGithubMergeQueueUrl(owner, repo, branch)}
+            linkStyle="external"
           >
             GitHub Merge Queue
-          </StyledLink>
+          </Link>
         </MetadataItem>
       )}
       {manifest && <ManifestBlob manifest={manifest} />}
