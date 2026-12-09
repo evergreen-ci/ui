@@ -192,8 +192,13 @@ export const ArrayFieldTemplate: React.FC<ArrayFieldTemplateProps> = ({
   const buttonAtBeginning = !addToEnd && hasAddButton;
   const buttonAtEnd = addToEnd && hasAddButton;
 
-  const content = (
-    <>
+  return (
+    <div
+      className={cx(
+        emotionCssToClassName(uiSchema["ui:elementWrapperCSS"]),
+        uiSchema["ui:elementWrapperClassName"],
+      )}
+    >
       {showLabel && (
         <TitleFieldTemplate
           id={`${id}__title`}
@@ -241,21 +246,6 @@ export const ArrayFieldTemplate: React.FC<ArrayFieldTemplateProps> = ({
           </ElementWrapper>
         )}
       </div>
-    </>
-  );
-
-  const elementWrapperCSS = uiSchema["ui:elementWrapperCSS"];
-  const elementWrapperClassName = uiSchema["ui:elementWrapperClassName"];
-  return elementWrapperCSS || elementWrapperClassName ? (
-    <div
-      className={cx(
-        emotionCssToClassName(elementWrapperCSS),
-        elementWrapperClassName,
-      )}
-    >
-      {content}
     </div>
-  ) : (
-    content
   );
 };

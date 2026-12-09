@@ -290,7 +290,7 @@ const aliasesUiSchema = {
     requiredLabels: {
       "ui:addButtonSize": "xsmall",
       "ui:elementWrapperCSS": css`
-        margin-left: ${size.l};
+        margin-left: ${size.m};
       `,
       "ui:optional": true,
       "ui:addButtonText": "Add label",
