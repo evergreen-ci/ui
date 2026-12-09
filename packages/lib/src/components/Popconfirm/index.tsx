@@ -10,6 +10,7 @@ import {
   PopoverRootProps,
   Side,
 } from "@via-ds/components";
+import { cx } from "../../utils/css";
 import styles from "./index.module.css";
 
 type PopconfirmProps = Pick<PopoverRootProps, "align" | "side"> & {
@@ -128,7 +129,7 @@ const Popconfirm: React.FC<PopconfirmProps> = ({
       )}
       <Popover>
         <PopoverFrame
-          className={className}
+          className={cx(styles.frame, className)}
           hasArrow
           variant={PopoverFrameVariant.Inverse}
         >
