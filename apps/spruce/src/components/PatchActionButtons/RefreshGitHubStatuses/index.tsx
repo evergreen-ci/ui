@@ -1,7 +1,8 @@
 import { useMutation } from "@apollo/client/react";
-import { MenuItem } from "@leafygreen-ui/menu";
+import { Text } from "@via-ds/components";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useVersionAnalytics } from "analytics";
+import { DropdownItem } from "components/ButtonDropdown";
 import {
   RefreshGithubStatusesMutation,
   RefreshGithubStatusesMutationVariables,
@@ -33,15 +34,16 @@ export const RefreshGitHubStatuses: React.FC<Props> = ({
   });
 
   return (
-    <MenuItem
-      description="Equivalent to evergreen refresh"
-      disabled={disabled}
-      onClick={() => {
+    <DropdownItem
+      isDisabled={disabled}
+      onAction={() => {
         sendEvent({ name: "Clicked refresh GitHub statuses button" });
         refreshGitHubStatuses({ variables: { versionId } });
       }}
+      textValue="Refresh GitHub statuses"
     >
       Refresh GitHub statuses
-    </MenuItem>
+      <Text slot="description">Equivalent to evergreen refresh</Text>
+    </DropdownItem>
   );
 };
