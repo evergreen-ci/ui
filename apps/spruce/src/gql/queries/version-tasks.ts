@@ -29,6 +29,7 @@ export const VERSION_TASKS = gql`
             executionTasksFull {
               id
               displayStatus
+              execution
             }
             prevTaskCompleted(
               prevTaskOptions: { skipOnParentCompleted: true }
