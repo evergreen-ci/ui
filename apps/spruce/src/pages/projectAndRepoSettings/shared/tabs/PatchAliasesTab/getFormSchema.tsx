@@ -4,7 +4,10 @@ import { size } from "@evg-ui/lib/constants/tokens";
 import { GetFormSchema } from "components/SpruceForm";
 import { AccordionFieldTemplate } from "components/SpruceForm/FieldTemplates";
 import widgets from "components/SpruceForm/Widgets";
-import { patchAliasesDocumentationUrl } from "constants/externalResources";
+import {
+  githubTriggerAliasesDocumentationUrl,
+  patchAliasesDocumentationUrl,
+} from "constants/externalResources";
 import { PatchStatus } from "types/patch";
 import { PatchTriggerAliasStatus, ProjectType, alias, form } from "../utils";
 import { TaskSpecifier } from "./types";
@@ -145,13 +148,42 @@ export const getFormSchema = (
                     },
                   },
                 },
-                isGithubPRTriggerAlias: {
-                  type: "boolean" as const,
-                  title: "Schedule in GitHub Pull Requests",
-                },
                 isGithubMQTriggerAlias: {
                   type: "boolean" as const,
                   title: "Schedule in GitHub Merge Queue",
+                  default: false,
+                },
+                isGithubPRTriggerAlias: {
+                  type: "boolean" as const,
+                  title: "Schedule in GitHub Pull Requests",
+                  default: false,
+                },
+              },
+              dependencies: {
+                isGithubPRTriggerAlias: {
+                  oneOf: [
+                    {
+                      properties: {
+                        isGithubPRTriggerAlias: { enum: [false] },
+                      },
+                    },
+                    {
+                      properties: {
+                        isGithubPRTriggerAlias: { enum: [true] },
+                        requiredLabels: {
+                          type: "array" as const,
+                          title: "Required Labels",
+                          items: {
+                            type: "string" as const,
+                            title: "Label",
+                            default: "",
+                            minLength: 1,
+                            format: "noStartingOrTrailingWhitespace",
+                          },
+                        },
+                      },
+                    },
+                  ],
                 },
               },
             },
@@ -242,21 +274,47 @@ const aliasesUiSchema = {
         },
       },
     },
-    isGithubPRTriggerAlias: {
+    isGithubMQTriggerAlias: {
       "ui:border": "top",
-      "ui:data-testid": "github-pr-trigger-alias-checkbox",
+      "ui:data-testid": "github-mq-trigger-alias-checkbox",
       "ui:elementWrapperCSS": css`
         margin-bottom: ${size.xs};
       `,
     },
-    isGithubMQTriggerAlias: {
-      "ui:data-testid": "github-mq-trigger-alias-checkbox",
+    isGithubPRTriggerAlias: {
+      "ui:data-testid": "github-pr-trigger-alias-checkbox",
       "ui:elementWrapperCSS": css`
         margin-bottom: 0;
       `,
     },
+    requiredLabels: {
+      "ui:addButtonSize": "xsmall",
+      "ui:elementWrapperCSS": css`
+        margin-left: ${size.m};
+      `,
+      "ui:optional": true,
+      "ui:addButtonText": "Add label",
+      "ui:description": RequiredLabelsDescription,
+      "ui:orderable": false,
+      "ui:topAlignDelete": true,
+      items: {
+        "ui:ariaLabel": "Required label",
+        "ui:data-testid": "required-label-input",
+        "ui:label": false,
+      },
+    },
   }),
 };
+
+const RequiredLabelsDescription = (
+  <>
+    Only start the child patch for pull requests with{" "}
+    <StyledLink href={githubTriggerAliasesDocumentationUrl}>
+      at least one of these labels
+    </StyledLink>
+    .
+  </>
+);
 
 const PatchAliasesDescription = (
   <>

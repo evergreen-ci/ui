@@ -5962,6 +5962,7 @@ export type ProjectSettingsFieldsFragment = {
       childProjectIdentifier: string;
       downstreamRevision?: string | null;
       parentAsModule?: string | null;
+      requiredLabels?: Array<string> | null;
       status?: string | null;
       taskSpecifiers?: Array<{
         __typename?: "TaskSpecifier";
@@ -6182,6 +6183,7 @@ export type RepoSettingsFieldsFragment = {
       childProjectIdentifier: string;
       downstreamRevision?: string | null;
       parentAsModule?: string | null;
+      requiredLabels?: Array<string> | null;
       status?: string | null;
       taskSpecifiers?: Array<{
         __typename?: "TaskSpecifier";
@@ -6418,6 +6420,7 @@ export type ProjectPatchAliasSettingsFragment = {
     childProjectIdentifier: string;
     downstreamRevision?: string | null;
     parentAsModule?: string | null;
+    requiredLabels?: Array<string> | null;
     status?: string | null;
     taskSpecifiers?: Array<{
       __typename?: "TaskSpecifier";
@@ -6439,6 +6442,7 @@ export type RepoPatchAliasSettingsFragment = {
     childProjectIdentifier: string;
     downstreamRevision?: string | null;
     parentAsModule?: string | null;
+    requiredLabels?: Array<string> | null;
     status?: string | null;
     taskSpecifiers?: Array<{
       __typename?: "TaskSpecifier";
@@ -6599,6 +6603,7 @@ export type ProjectEventSettingsFragment = {
       childProjectIdentifier: string;
       downstreamRevision?: string | null;
       parentAsModule?: string | null;
+      requiredLabels?: Array<string> | null;
       status?: string | null;
       taskSpecifiers?: Array<{
         __typename?: "TaskSpecifier";
@@ -9878,6 +9883,7 @@ export type ProjectEventLogsQuery = {
             childProjectIdentifier: string;
             downstreamRevision?: string | null;
             parentAsModule?: string | null;
+            requiredLabels?: Array<string> | null;
             status?: string | null;
             taskSpecifiers?: Array<{
               __typename?: "TaskSpecifier";
@@ -10113,6 +10119,7 @@ export type ProjectEventLogsQuery = {
             childProjectIdentifier: string;
             downstreamRevision?: string | null;
             parentAsModule?: string | null;
+            requiredLabels?: Array<string> | null;
             status?: string | null;
             taskSpecifiers?: Array<{
               __typename?: "TaskSpecifier";
@@ -10413,6 +10420,7 @@ export type ProjectSettingsQuery = {
         childProjectIdentifier: string;
         downstreamRevision?: string | null;
         parentAsModule?: string | null;
+        requiredLabels?: Array<string> | null;
         status?: string | null;
         taskSpecifiers?: Array<{
           __typename?: "TaskSpecifier";
@@ -10696,6 +10704,7 @@ export type RepoEventLogsQuery = {
             childProjectIdentifier: string;
             downstreamRevision?: string | null;
             parentAsModule?: string | null;
+            requiredLabels?: Array<string> | null;
             status?: string | null;
             taskSpecifiers?: Array<{
               __typename?: "TaskSpecifier";
@@ -10931,6 +10940,7 @@ export type RepoEventLogsQuery = {
             childProjectIdentifier: string;
             downstreamRevision?: string | null;
             parentAsModule?: string | null;
+            requiredLabels?: Array<string> | null;
             status?: string | null;
             taskSpecifiers?: Array<{
               __typename?: "TaskSpecifier";
@@ -11171,6 +11181,7 @@ export type RepoSettingsQuery = {
         childProjectIdentifier: string;
         downstreamRevision?: string | null;
         parentAsModule?: string | null;
+        requiredLabels?: Array<string> | null;
         status?: string | null;
         taskSpecifiers?: Array<{
           __typename?: "TaskSpecifier";

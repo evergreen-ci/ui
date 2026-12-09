@@ -10,6 +10,7 @@ export const PROJECT_PATCH_ALIAS_SETTINGS = gql`
       childProjectIdentifier
       downstreamRevision
       parentAsModule
+      requiredLabels
       status
       taskSpecifiers {
         patchAlias
@@ -30,6 +31,7 @@ export const REPO_PATCH_ALIAS_SETTINGS = gql`
       childProjectIdentifier
       downstreamRevision
       parentAsModule
+      requiredLabels
       status
       taskSpecifiers {
         patchAlias
