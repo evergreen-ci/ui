@@ -48,10 +48,7 @@ export const AuxiliaryDropdown: React.FC<AuxiliaryDropdownProps> = ({
         },
         {
           "data-testid": "auxiliary-dropdown-merge-queue",
-          href: {
-            pathname: getProjectPatchesRoute(projectIdentifier),
-            search: stringifyQuery({ mergeQueue: true }),
-          },
+          href: `${getProjectPatchesRoute(projectIdentifier)}?${stringifyQuery({ mergeQueue: true })}`,
           text: "Merge Queue",
           onClick: () => sendEvent({ name: "Clicked merge queue link" }),
         },

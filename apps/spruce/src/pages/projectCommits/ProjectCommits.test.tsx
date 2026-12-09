@@ -88,7 +88,7 @@ describe("ProjectCommits", () => {
     expect(screen.getByText("(4/5)")).toBeVisible();
     expect(screen.getByText("75%")).toBeVisible();
     expect(screen.getByText("(3/4)")).toBeVisible();
-    expect(document.title).toContain("evergreen Commits");
+    expect(document.title).toContain("evergreen | Commits");
   });
 
   it("appends older commits without hiding existing rows and removes the button on the last page", async () => {
@@ -140,7 +140,7 @@ describe("ProjectCommits", () => {
       screen.queryByRole("link", { name: "abcdef1" }),
     ).not.toBeInTheDocument();
     expect(screen.getAllByTestId("leafygreen-table-row")).toHaveLength(1);
-    expect(document.title).toContain("spruce Commits");
+    expect(document.title).toContain("spruce | Commits");
   });
 
   it("shows loading rows until the first page arrives", async () => {
