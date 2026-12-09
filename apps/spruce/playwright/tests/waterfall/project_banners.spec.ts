@@ -15,7 +15,7 @@ test.describe("project banners", () => {
       await validateToast(page, "error", "Unable to load waterfall", true);
 
       await page.getByTestId("repotracker-error-trigger").click();
-      await expect(page.getByRole("dialog")).toBeVisible();
+      await expect(page.getByTestId("repotracker-error-modal")).toBeVisible();
       await page
         .getByLabel("Base Revision")
         .fill("7ad0f0571691fa5063b757762a5b103999290fa8");

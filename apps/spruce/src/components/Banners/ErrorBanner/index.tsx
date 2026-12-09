@@ -40,6 +40,7 @@ export const ErrorBanner: React.FC<ErrorBannerProps> = ({ errors }) => {
         )}
       </Callout>
       <DisplayModal
+        data-testid="configuration-errors-modal"
         isOpen={showModal}
         onOpenChange={setShowModal}
         title={

@@ -23,7 +23,7 @@ test.describe("banners", () => {
       page,
     }) => {
       await page.getByTestId("configuration-errors-modal-trigger").click();
-      const modal = page.getByRole("dialog");
+      const modal = page.getByTestId("configuration-errors-modal");
       await expect(modal).toBeVisible();
       await expect(modal.locator("li")).toHaveCount(4);
     });
@@ -48,7 +48,7 @@ test.describe("banners", () => {
       page,
     }) => {
       await page.getByTestId("configuration-warnings-modal-trigger").click();
-      const modal = page.getByRole("dialog");
+      const modal = page.getByTestId("configuration-warnings-modal");
       await expect(modal).toBeVisible();
       await expect(modal.locator("li")).toHaveCount(3);
     });

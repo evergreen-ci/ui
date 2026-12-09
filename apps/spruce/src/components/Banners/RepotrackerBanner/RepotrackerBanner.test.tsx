@@ -112,7 +112,7 @@ describe("repotracker banner", () => {
       // Open modal.
       await user.click(screen.getByTestId("repotracker-error-trigger"));
       await waitFor(() => {
-        expect(screen.queryByRole("dialog")).toBeVisible();
+        expect(screen.queryByTestId("repotracker-error-modal")).toBeVisible();
       });
 
       // Submit new base revision.
