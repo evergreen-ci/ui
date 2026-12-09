@@ -4,13 +4,6 @@
   gap: var(--via-space-200);
 }
 
-.inputWrapper {
-  min-width: 100%;
-  display: flex;
-  align-items: flex-end;
-  gap: var(--via-space-200);
-}
-
 .textInput.textInput {
-  flex-grow: 1;
+  min-width: 0;
 }

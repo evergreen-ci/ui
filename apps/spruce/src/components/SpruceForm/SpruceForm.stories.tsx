@@ -1,12 +1,27 @@
 import { useState } from "react";
 import { action } from "storybook/actions";
+import { userEvent, within } from "storybook/test";
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
 import widgets from "components/SpruceForm/Widgets";
+import styles from "./SpruceForm.stories.module.css";
 import { SpruceForm, SpruceFormContainer } from ".";
 
 export default {
   component: SpruceForm,
 } satisfies CustomMeta<typeof SpruceForm>;
+
+export const ChipInputNarrow: CustomStoryObj<typeof SpruceForm> = {
+  render: () => (
+    <div className={styles.chipInputNarrow}>
+      <BaseForm {...example4Def} data={example4Def.formData} title="Scopes" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByRole("textbox");
+    await userEvent.type(input, "long-unbroken-scope-name-".repeat(8));
+    await userEvent.tab();
+  },
+};
 
 export const Example1: CustomStoryObj<typeof SpruceForm> = {
   render: () => (

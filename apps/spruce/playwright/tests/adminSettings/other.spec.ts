@@ -21,8 +21,12 @@ test.describe("other", () => {
     await page.getByLabel("Shutdown Wait Time (secs)").clear();
     await page.getByLabel("Shutdown Wait Time (secs)").fill("45");
 
-    await page.getByLabel("GitHub Organizations").fill("neworg");
-    await page.getByLabel("GitHub Organizations").press("Enter");
+    await page
+      .getByLabel("GitHub Organizations", { exact: true })
+      .fill("neworg");
+    await page
+      .getByLabel("GitHub Organizations", { exact: true })
+      .press("Enter");
 
     await save(page);
     await validateToast(page, "success", "Settings saved successfully");
@@ -137,10 +141,22 @@ test.describe("other", () => {
         .first(),
     );
 
-    await page.getByLabel("Allowed Tasks").first().fill("compile");
-    await page.getByLabel("Allowed Tasks").first().press("Enter");
-    await page.getByLabel("Allowed Tasks").first().fill("test");
-    await page.getByLabel("Allowed Tasks").first().press("Enter");
+    await page
+      .getByLabel("Allowed Tasks", { exact: true })
+      .first()
+      .fill("compile");
+    await page
+      .getByLabel("Allowed Tasks", { exact: true })
+      .first()
+      .press("Enter");
+    await page
+      .getByLabel("Allowed Tasks", { exact: true })
+      .first()
+      .fill("test");
+    await page
+      .getByLabel("Allowed Tasks", { exact: true })
+      .first()
+      .press("Enter");
 
     await save(page);
     await validateToast(page, "success", "Settings saved successfully");
@@ -241,10 +257,18 @@ test.describe("other", () => {
       .getByTestId("jira-custom-field-item")
       .first();
     await newJiraNotification.getByLabel("Project").fill("TEST");
-    await newJiraNotification.getByLabel("Components").fill("backend");
-    await newJiraNotification.getByLabel("Components").press("Enter");
-    await newJiraNotification.getByLabel("Labels").fill("feature");
-    await newJiraNotification.getByLabel("Labels").press("Enter");
+    await newJiraNotification
+      .getByLabel("Components", { exact: true })
+      .fill("backend");
+    await newJiraNotification
+      .getByLabel("Components", { exact: true })
+      .press("Enter");
+    await newJiraNotification
+      .getByLabel("Labels", { exact: true })
+      .fill("feature");
+    await newJiraNotification
+      .getByLabel("Labels", { exact: true })
+      .press("Enter");
 
     await save(page);
     await validateToast(page, "success", "Settings saved successfully");
@@ -271,8 +295,12 @@ test.describe("other", () => {
   test("can save sleep schedule changes", async ({ page }) => {
     await expect(page.getByTestId("save-settings-button")).toBeDisabled();
 
-    await page.getByLabel("Permanently Exempt Hosts").fill("exempt-host-1");
-    await page.getByLabel("Permanently Exempt Hosts").press("Enter");
+    await page
+      .getByLabel("Permanently Exempt Hosts", { exact: true })
+      .fill("exempt-host-1");
+    await page
+      .getByLabel("Permanently Exempt Hosts", { exact: true })
+      .press("Enter");
 
     await save(page);
     await validateToast(page, "success", "Settings saved successfully");
