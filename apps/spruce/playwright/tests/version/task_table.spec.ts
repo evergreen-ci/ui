@@ -34,7 +34,7 @@ test.describe("Task table", () => {
     ).toBeVisible();
     await expect(page).toHaveURL(/sorts=STATUS%3AASC%3BBASE_STATUS%3ADESC/);
 
-    const nameSortControl = page.getByRole("button", { name: "Sort by Name" });
+    const nameSortControl = page.getByRole("button", { name: "Sort by NAME" });
     const statusSortControl = page.getByRole("button", {
       name: "Sort by Task Status",
     });
@@ -42,7 +42,7 @@ test.describe("Task table", () => {
       name: "Sort by Previous Status",
     });
     const variantSortControl = page.getByRole("button", {
-      name: "Sort by Variant",
+      name: "Sort by VARIANT",
     });
 
     await nameSortControl.click();

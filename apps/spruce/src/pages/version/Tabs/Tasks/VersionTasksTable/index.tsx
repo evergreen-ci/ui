@@ -29,20 +29,12 @@ import {
   emptyFilterQueryParams,
   mapIdToFilterParam,
 } from "./constants";
-import {
-  TagFiltersContext,
-  TaskNameHeader,
-  VariantHeader,
-} from "./TagFilterHeader";
+import { renderTagFilterHeader } from "./TagFilterHeader";
 
 const getTaskRowId = (taskId: string, parentRowId?: string) =>
   parentRowId ? `${parentRowId}.${taskId}` : taskId;
 
 const tagQueryParamOptions = { parseNumbers: false, parseBooleans: false };
-const tagColumnLabels: Record<string, string> = {
-  [TaskSortCategory.Name]: "Name",
-  [TaskSortCategory.Variant]: "Variant",
-};
 
 // Create a more specific enum because duration is not a valid category to sort / filter by in the tasks table.
 enum VersionTaskCategory {
@@ -131,11 +123,6 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
     [onFilterChange, sendEvent, setQueryParams],
   );
 
-  const tagFilters = useMemo(
-    () => ({ taskTags, variantTags, onConfirm: updateTagFilter }),
-    [taskTags, updateTagFilter, variantTags],
-  );
-
   const columns = useMemo(
     () => [
       ...(showSelectableTaskRows
@@ -145,8 +132,8 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
         baseStatusOptions,
         statusOptions,
         isPatch,
-        nameHeader: TaskNameHeader,
-        variantHeader: VariantHeader,
+        nameHeader: renderTagFilterHeader,
+        variantHeader: renderTagFilterHeader,
         onClickTaskLink: (taskId: string, status?: string) =>
           sendEvent({
             name: "Clicked task table task link",
@@ -263,6 +250,13 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
     manualFiltering: true,
     manualPagination: true,
     manualSorting: true,
+    meta: {
+      versionTaskTagFilters: {
+        taskTags,
+        variantTags,
+        onConfirm: updateTagFilter,
+      },
+    },
     onColumnFiltersChange: onChangeHandler<ColumnFiltersState>(
       setColumnFilters,
       (updatedState) => updateFilters(updatedState),
@@ -294,20 +288,16 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
       }
       shouldShowBottomTableControl={limit > 10}
     >
-      <TagFiltersContext.Provider value={tagFilters}>
-        <ViaBaseTable
-          data-loading={loading}
-          data-testid="tasks-table"
-          emptyComponent={<TablePlaceholder message="No tasks found." />}
-          formatSortLabel={({ columnName }) =>
-            `Sort by ${tagColumnLabels[columnName] ?? columnName}`
-          }
-          loading={loading}
-          loadingRows={limit}
-          shouldAlternateRowColor
-          table={table}
-        />
-      </TagFiltersContext.Provider>
+      <ViaBaseTable
+        data-loading={loading}
+        data-testid="tasks-table"
+        emptyComponent={<TablePlaceholder message="No tasks found." />}
+        formatSortLabel={({ columnName }) => `Sort by ${columnName}`}
+        loading={loading}
+        loadingRows={limit}
+        shouldAlternateRowColor
+        table={table}
+      />
     </TableWrapper>
   );
 };

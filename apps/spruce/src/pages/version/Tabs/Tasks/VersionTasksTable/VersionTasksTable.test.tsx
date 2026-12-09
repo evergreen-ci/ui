@@ -72,6 +72,10 @@ describe("VersionTasksTable", () => {
       </MockedProvider>,
     );
     expect(getRows()).toHaveLength(4);
+    expect(screen.getByRole("button", { name: "Sort by NAME" })).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Sort by VARIANT" }),
+    ).toBeVisible();
   });
 
   it("opens nested row on click", async () => {
