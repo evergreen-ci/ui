@@ -27,16 +27,13 @@ import { TaskTableInfo } from "./types";
 export const getColumnsTemplate = ({
   baseStatusOptions = [],
   isPatch = false,
-  nameHeader = "Name",
   onClickTaskLink = () => {},
   onClickTaskStatusBadge = () => {},
   showTaskExecutionLabel = false,
   statusOptions = [],
-  variantHeader = "Variant",
 }: {
   baseStatusOptions?: TreeDataEntry[];
   isPatch?: boolean;
-  nameHeader?: ViaColumnDef<TaskTableInfo>["header"];
   onClickTaskLink?: (taskId: string, status?: string) => void;
   onClickTaskStatusBadge?: (
     taskId: string,
@@ -45,10 +42,9 @@ export const getColumnsTemplate = ({
   ) => void;
   showTaskExecutionLabel?: boolean;
   statusOptions?: TreeDataEntry[];
-  variantHeader?: ViaColumnDef<TaskTableInfo>["header"];
 }): ViaColumnDef<TaskTableInfo>[] => [
   {
-    header: nameHeader,
+    header: "Name",
     accessorKey: "displayName",
     id: TaskSortCategory.Name,
     cell: ({
@@ -214,7 +210,7 @@ export const getColumnsTemplate = ({
   {
     accessorKey: "buildVariantDisplayName",
     id: TaskSortCategory.Variant,
-    header: variantHeader,
+    header: "Variant",
     cell: ({
       getValue,
       row: {

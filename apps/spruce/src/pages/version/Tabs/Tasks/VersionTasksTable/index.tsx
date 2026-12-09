@@ -29,7 +29,7 @@ import {
   emptyFilterQueryParams,
   mapIdToFilterParam,
 } from "./constants";
-import { renderTagFilterHeader } from "./TagFilterHeader";
+import { TagFilterPopover } from "./TagFilterPopover";
 
 const getTaskRowId = (taskId: string, parentRowId?: string) =>
   parentRowId ? `${parentRowId}.${taskId}` : taskId;
@@ -123,6 +123,33 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
     [onFilterChange, sendEvent, setQueryParams],
   );
 
+  const renderHeaderActions = useCallback(
+    (columnId: string) => {
+      if (
+        columnId !== TaskSortCategory.Name &&
+        columnId !== TaskSortCategory.Variant
+      ) {
+        return null;
+      }
+      const isTask = columnId === TaskSortCategory.Name;
+      return (
+        <TagFilterPopover
+          kind={isTask ? "task" : "variant"}
+          onConfirm={(tags) =>
+            updateTagFilter(
+              isTask
+                ? PatchTasksQueryParams.TaskTags
+                : PatchTasksQueryParams.VariantTags,
+              tags,
+            )
+          }
+          value={isTask ? taskTags : variantTags}
+        />
+      );
+    },
+    [taskTags, updateTagFilter, variantTags],
+  );
+
   const columns = useMemo(
     () => [
       ...(showSelectableTaskRows
@@ -132,8 +159,6 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
         baseStatusOptions,
         statusOptions,
         isPatch,
-        nameHeader: renderTagFilterHeader,
-        variantHeader: renderTagFilterHeader,
         onClickTaskLink: (taskId: string, status?: string) =>
           sendEvent({
             name: "Clicked task table task link",
@@ -250,13 +275,6 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
     manualFiltering: true,
     manualPagination: true,
     manualSorting: true,
-    meta: {
-      versionTaskTagFilters: {
-        taskTags,
-        variantTags,
-        onConfirm: updateTagFilter,
-      },
-    },
     onColumnFiltersChange: onChangeHandler<ColumnFiltersState>(
       setColumnFilters,
       (updatedState) => updateFilters(updatedState),
@@ -292,9 +310,9 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
         data-loading={loading}
         data-testid="tasks-table"
         emptyComponent={<TablePlaceholder message="No tasks found." />}
-        formatSortLabel={({ columnName }) => `Sort by ${columnName}`}
         loading={loading}
         loadingRows={limit}
+        renderHeaderActions={renderHeaderActions}
         shouldAlternateRowColor
         table={table}
       />

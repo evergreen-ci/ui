@@ -72,9 +72,9 @@ describe("VersionTasksTable", () => {
       </MockedProvider>,
     );
     expect(getRows()).toHaveLength(4);
-    expect(screen.getByRole("button", { name: "Sort by NAME" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Sort by Name" })).toBeVisible();
     expect(
-      screen.getByRole("button", { name: "Sort by VARIANT" }),
+      screen.getByRole("button", { name: "Sort by Variant" }),
     ).toBeVisible();
   });
 
