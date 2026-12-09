@@ -1,7 +1,6 @@
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
 import { getSpruceConfigMock } from "gql/mocks/getSpruceConfig";
 import { SiteBanner } from "./SiteBanner";
-import styles from "./SiteBanner.stories.module.css";
 
 const themes = ["announcement", "information", "warning", "important"];
 
@@ -28,7 +27,13 @@ export const Default: CustomStoryObj<typeof SiteBanner> = {
 
 export const AllThemes: CustomStoryObj<typeof SiteBanner> = {
   render: () => (
-    <div className={styles.container}>
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "var(--via-space-200)",
+      }}
+    >
       {themes.map((theme) => (
         <SiteBanner
           key={theme}
