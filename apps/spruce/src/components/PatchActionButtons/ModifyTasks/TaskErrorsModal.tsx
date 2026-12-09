@@ -5,6 +5,7 @@ import {
   ViaColumnDef,
   useTable,
 } from "@evg-ui/lib/components/Table";
+import { DEFAULT_PAGE_SIZE } from "@evg-ui/lib/constants/pagination";
 import { DisplayModal } from "components/DisplayModal";
 import { getTaskRoute } from "constants/routes";
 import { TaskError } from "gql/generated/types";
@@ -26,6 +27,10 @@ export const TaskErrorsModal: React.FC<TaskErrorsModalProps> = ({
     data: taskErrors,
     enableColumnFilters: false,
     enableSorting: false,
+    initialState: {
+      pagination: { pageIndex: 0, pageSize: DEFAULT_PAGE_SIZE },
+    },
+    withPagination: true,
   });
 
   return (
@@ -35,7 +40,13 @@ export const TaskErrorsModal: React.FC<TaskErrorsModalProps> = ({
       size="large"
       title={`${taskErrors.length} ${pluralize("task", taskErrors.length)} could not be modified`}
     >
-      <ViaBaseTable shouldAlternateRowColor shouldTruncate table={table} />
+      <ViaBaseTable
+        numTotalItems={taskErrors.length}
+        shouldAlternateRowColor
+        shouldTruncate
+        table={table}
+        usePagination={taskErrors.length > DEFAULT_PAGE_SIZE}
+      />
     </DisplayModal>
   );
 };
