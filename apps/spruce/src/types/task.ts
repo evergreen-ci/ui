@@ -19,6 +19,8 @@ export enum PatchTasksQueryParams {
   BaseStatuses = "baseStatuses",
   Variant = "variant",
   TaskName = "taskName",
+  TaskTags = "taskTags",
+  VariantTags = "variantTags",
   Duration = "duration",
   IncludeNeverActivatedTasks = "includeNeverActivatedTasks",
 }

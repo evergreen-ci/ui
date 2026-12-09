@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   ColumnFiltersState,
   OnChangeFn,
@@ -8,10 +8,11 @@ import {
   TablePlaceholder,
   TableWrapper,
   ViaBaseTable,
+  ViaColumnDef,
   onChangeHandler,
   useTable,
 } from "@evg-ui/lib/components/Table";
-import { useQueryParams } from "@evg-ui/lib/hooks";
+import { useQueryParam, useQueryParams } from "@evg-ui/lib/hooks";
 import { getLocalStorageBoolean } from "@evg-ui/lib/utils/localStorage";
 import { useVersionAnalytics } from "analytics";
 import { getColumnsTemplate } from "components/TasksTable/Columns";
@@ -29,9 +30,16 @@ import {
   emptyFilterQueryParams,
   mapIdToFilterParam,
 } from "./constants";
+import { TagFilterPopover } from "./TagFilterPopover";
 
 const getTaskRowId = (taskId: string, parentRowId?: string) =>
   parentRowId ? `${parentRowId}.${taskId}` : taskId;
+
+const tagQueryParamOptions = { parseNumbers: false, parseBooleans: false };
+const tagColumnLabels: Record<string, string> = {
+  [TaskSortCategory.Name]: "Name",
+  [TaskSortCategory.Variant]: "Variant",
+};
 
 // Create a more specific enum because duration is not a valid category to sort / filter by in the tasks table.
 enum VersionTaskCategory {
@@ -83,6 +91,16 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
   versionId,
 }) => {
   const [queryParams, setQueryParams] = useQueryParams();
+  const [taskTags] = useQueryParam<string[]>(
+    PatchTasksQueryParams.TaskTags,
+    [],
+    tagQueryParamOptions,
+  );
+  const [variantTags] = useQueryParam<string[]>(
+    PatchTasksQueryParams.VariantTags,
+    [],
+    tagQueryParamOptions,
+  );
   const { sendEvent } = useVersionAnalytics(versionId);
   const taskReviewEnabled = !getLocalStorageBoolean(DISABLE_TASK_REVIEW, false);
 
@@ -93,6 +111,54 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
 
   const allSelected = filteredCount > 0 && selectedCount === filteredCount;
   const someSelected = selectedCount > 0;
+
+  const updateTagFilter = useCallback(
+    (
+      key: PatchTasksQueryParams.TaskTags | PatchTasksQueryParams.VariantTags,
+      tag: string,
+    ) => {
+      onFilterChange();
+      setQueryParams((current) => ({
+        ...current,
+        page: "0",
+        [key]: tag ? [tag] : undefined,
+      }));
+      sendEvent({ name: "Filtered tasks table", "filter.by": [key] });
+    },
+    [onFilterChange, sendEvent, setQueryParams],
+  );
+
+  // Stable header components keep status updates from closing the tag popovers.
+  const renderTaskNameHeader = useCallback(
+    () => (
+      <>
+        Name
+        <TagFilterPopover
+          kind="task"
+          onConfirm={(tag) =>
+            updateTagFilter(PatchTasksQueryParams.TaskTags, tag)
+          }
+          value={taskTags.join(", ")}
+        />
+      </>
+    ),
+    [taskTags, updateTagFilter],
+  );
+  const renderVariantHeader = useCallback(
+    () => (
+      <>
+        Variant
+        <TagFilterPopover
+          kind="variant"
+          onConfirm={(tag) =>
+            updateTagFilter(PatchTasksQueryParams.VariantTags, tag)
+          }
+          value={variantTags.join(", ")}
+        />
+      </>
+    ),
+    [updateTagFilter, variantTags],
+  );
 
   const columns = useMemo(
     () => [
@@ -120,6 +186,21 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
             "task.status": status,
             column: column,
           }),
+      }).map<ViaColumnDef<TaskTableInfo>>((column) => {
+        if (
+          column.id !== TaskSortCategory.Name &&
+          column.id !== TaskSortCategory.Variant
+        ) {
+          return column;
+        }
+        return {
+          ...column,
+          id: column.id,
+          header:
+            column.id === TaskSortCategory.Name
+              ? renderTaskNameHeader
+              : renderVariantHeader,
+        };
       }),
     ],
     [
@@ -130,6 +211,8 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
       sendEvent,
       someSelected,
       statusOptions,
+      renderTaskNameHeader,
+      renderVariantHeader,
     ],
   );
 
@@ -254,6 +337,9 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
         data-loading={loading}
         data-testid="tasks-table"
         emptyComponent={<TablePlaceholder message="No tasks found." />}
+        formatSortLabel={({ columnName }) =>
+          `Sort by ${tagColumnLabels[columnName] ?? columnName}`
+        }
         loading={loading}
         loadingRows={limit}
         shouldAlternateRowColor

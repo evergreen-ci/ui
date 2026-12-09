@@ -46,6 +46,8 @@ const TaskDuration: React.FC<Props> = ({ versionId }) => {
     setQueryParams({
       ...queryParams,
       [PatchTasksQueryParams.TaskName]: undefined,
+      [PatchTasksQueryParams.TaskTags]: undefined,
+      [PatchTasksQueryParams.VariantTags]: undefined,
       [PatchTasksQueryParams.Variant]: undefined,
       [PatchTasksQueryParams.Statuses]: undefined,
       [PatchTasksQueryParams.BaseStatuses]: undefined,
