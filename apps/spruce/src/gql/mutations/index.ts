@@ -56,6 +56,8 @@ export { SPAWN_HOST } from "./spawn-host";
 export { SPAWN_VOLUME } from "./spawn-volume";
 export { UNQUARANTINE_TEST } from "./unquarantine-test";
 export { UNSCHEDULE_TASK } from "./unschedule-task";
+export { UNSCHEDULE_TASKS_BY_FILTER } from "./unschedule-tasks-by-filter";
+export { UNSCHEDULE_TASKS_BY_IDS } from "./unschedule-tasks-by-ids";
 export { UNSCHEDULE_VERSION_TASKS } from "./unschedule-version-tasks";
 export { UPDATE_HOST_STATUS } from "./update-host-status";
 export { UPDATE_PATCH_DESCRIPTION } from "./update-patch-description";

@@ -1,10 +1,15 @@
 import { useState } from "react";
-import { ButtonDropdown } from "components/ButtonDropdown";
+import {
+  ButtonDropdown,
+  DropdownItem,
+  usePopconfirmAnchor,
+} from "components/ButtonDropdown";
 import { TaskError } from "gql/generated/types";
 import { useTaskSelectionContext } from "pages/version/TaskSelection";
 import styles from "./ModifyTasks.module.css";
 import { ScheduleTasks } from "./ScheduleTasks";
 import { TaskErrorsModal } from "./TaskErrorsModal";
+import { UnscheduleTasks } from "./UnscheduleTasks";
 
 interface ModifyTasksProps {
   versionId: string;
@@ -14,8 +19,19 @@ export const ModifyTasks: React.FC<ModifyTasksProps> = ({ versionId }) => {
   const { selectTasks, selectedCount, taskSelection } =
     useTaskSelectionContext();
 
+  const [menuOpen, setMenuOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [taskErrors, setTaskErrors] = useState<TaskError[]>([]);
+  const [unscheduleOpen, setUnscheduleOpen] = useState(false);
+
+  const closeMenu = () => {
+    setUnscheduleOpen(false);
+    setMenuOpen(false);
+  };
+  const { anchorRef, getItemProps } = usePopconfirmAnchor({
+    isOpen: unscheduleOpen,
+    onClose: () => setUnscheduleOpen(false),
+  });
 
   return (
     <>
@@ -31,6 +47,17 @@ export const ModifyTasks: React.FC<ModifyTasksProps> = ({ versionId }) => {
             taskSelection={taskSelection}
             versionId={versionId}
           />,
+          <DropdownItem
+            key="unschedule-tasks"
+            textValue="Unschedule tasks"
+            {...getItemProps(
+              "unschedule-tasks",
+              () => setUnscheduleOpen(true),
+              unscheduleOpen,
+            )}
+          >
+            Unschedule tasks
+          </DropdownItem>,
         ]}
         label={
           <>
@@ -40,7 +67,27 @@ export const ModifyTasks: React.FC<ModifyTasksProps> = ({ versionId }) => {
             )}
           </>
         }
+        open={menuOpen}
+        setOpen={(isOpen) => {
+          setMenuOpen(isOpen);
+          if (!isOpen) {
+            setUnscheduleOpen(false);
+          }
+        }}
       />
+      {unscheduleOpen && (
+        <UnscheduleTasks
+          onSubmit={closeMenu}
+          open
+          refEl={anchorRef}
+          selectTasks={selectTasks}
+          setModalOpen={setModalOpen}
+          setOpen={setUnscheduleOpen}
+          setTaskErrors={setTaskErrors}
+          taskSelection={taskSelection}
+          versionId={versionId}
+        />
+      )}
       <TaskErrorsModal
         open={modalOpen}
         setOpen={setModalOpen}
