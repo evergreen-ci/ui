@@ -43,7 +43,9 @@ export const RefreshGitHubStatuses: React.FC<Props> = ({
       textValue="Refresh GitHub statuses"
     >
       Refresh GitHub statuses
-      <Text slot="description">Equivalent to evergreen refresh</Text>
+      <Text slot="description">
+        Equivalent to &quot;evergreen refresh&quot;
+      </Text>
     </DropdownItem>
   );
 };
