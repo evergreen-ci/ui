@@ -12260,6 +12260,11 @@ export type TaskQuery = {
       reviewed?: boolean | null;
       startTime?: Date | null;
       revision?: string | null;
+      details?: {
+        __typename?: "TaskEndDetail";
+        failingCommand?: string | null;
+        systemFailureReason?: string | null;
+      } | null;
       project?: {
         __typename?: "Project";
         id: string;
@@ -12753,6 +12758,7 @@ export type VersionTasksQuery = {
         buildVariant: string;
         buildVariantDisplayName?: string | null;
         displayName: string;
+        displayOnly?: boolean | null;
         displayStatus: string;
         errors?: Array<string> | null;
         execution: number;
@@ -12760,9 +12766,20 @@ export type VersionTasksQuery = {
         baseTask?: {
           __typename?: "Task";
           id: string;
+          displayOnly?: boolean | null;
           displayStatus: string;
           execution: number;
           status: string;
+          details?: {
+            __typename?: "TaskEndDetail";
+            failingCommand?: string | null;
+            systemFailureReason?: string | null;
+          } | null;
+          executionTasksFull?: Array<{
+            __typename?: "Task";
+            id: string;
+            displayStatus: string;
+          }> | null;
           prevTaskCompleted?: {
             __typename?: "Task";
             id: string;
@@ -12772,6 +12789,11 @@ export type VersionTasksQuery = {
           } | null;
         } | null;
         dependsOn?: Array<{ __typename?: "Dependency"; name: string }> | null;
+        details?: {
+          __typename?: "TaskEndDetail";
+          failingCommand?: string | null;
+          systemFailureReason?: string | null;
+        } | null;
         executionTasksFull?: Array<{
           __typename?: "Task";
           id: string;
@@ -12784,9 +12806,15 @@ export type VersionTasksQuery = {
           baseTask?: {
             __typename?: "Task";
             id: string;
+            displayOnly?: boolean | null;
             displayStatus: string;
             execution: number;
             status: string;
+            details?: {
+              __typename?: "TaskEndDetail";
+              failingCommand?: string | null;
+              systemFailureReason?: string | null;
+            } | null;
             prevTaskCompleted?: {
               __typename?: "Task";
               id: string;
@@ -12794,6 +12822,11 @@ export type VersionTasksQuery = {
               execution: number;
               finishTime?: Date | null;
             } | null;
+          } | null;
+          details?: {
+            __typename?: "TaskEndDetail";
+            failingCommand?: string | null;
+            systemFailureReason?: string | null;
           } | null;
           project?: {
             __typename?: "Project";

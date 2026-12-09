@@ -88,6 +88,10 @@ export const TASK = gql`
         id
         buildVariant
         buildVariantDisplayName
+        details {
+          failingCommand
+          systemFailureReason
+        }
         displayName
         displayStatus
         execution

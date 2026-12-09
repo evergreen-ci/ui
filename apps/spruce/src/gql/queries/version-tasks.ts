@@ -19,8 +19,17 @@ export const VERSION_TASKS = gql`
           aborted
           baseTask {
             id
+            details {
+              failingCommand
+              systemFailureReason
+            }
+            displayOnly
             displayStatus
             execution
+            executionTasksFull {
+              id
+              displayStatus
+            }
             prevTaskCompleted(
               prevTaskOptions: { skipOnParentCompleted: true }
             ) {
@@ -37,7 +46,12 @@ export const VERSION_TASKS = gql`
           dependsOn {
             name
           }
+          details {
+            failingCommand
+            systemFailureReason
+          }
           displayName
+          displayOnly
           displayStatus
           errors
           execution
@@ -45,6 +59,11 @@ export const VERSION_TASKS = gql`
             id
             baseTask {
               id
+              details {
+                failingCommand
+                systemFailureReason
+              }
+              displayOnly
               displayStatus
               execution
               prevTaskCompleted(
@@ -59,6 +78,10 @@ export const VERSION_TASKS = gql`
             }
             buildVariant
             buildVariantDisplayName
+            details {
+              failingCommand
+              systemFailureReason
+            }
             displayName
             displayStatus
             execution
