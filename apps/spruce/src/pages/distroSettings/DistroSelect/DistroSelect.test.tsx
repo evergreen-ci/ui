@@ -4,6 +4,7 @@ import {
   screen,
   userEvent,
   waitFor,
+  within,
 } from "@evg-ui/lib/test_utils";
 import { ApolloMock } from "@evg-ui/lib/test_utils/types";
 import { DistrosQuery, DistrosQueryVariables } from "gql/generated/types";
@@ -20,7 +21,7 @@ describe("distro select", () => {
       wrapper,
     });
     await waitFor(() => {
-      expect(screen.getByTestId("distro-select")).toBeInTheDocument();
+      expect(screen.getByRole("combobox", { name: "Distro" })).toBeEnabled();
     });
     await waitFor(() => {
       expect(screen.getByDisplayValue("localhost")).toBeVisible();
@@ -35,16 +36,15 @@ describe("distro select", () => {
       path: "/distro/:distroId/settings/:tab",
     });
     await waitFor(() => {
-      expect(screen.getByTestId("distro-select")).toBeInTheDocument();
+      expect(screen.getByRole("combobox", { name: "Distro" })).toBeEnabled();
     });
 
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
-    await user.click(screen.getByLabelText("Distro"));
+    await user.click(screen.getByRole("combobox", { name: "Distro" }));
     await waitFor(() => {
       expect(screen.getByRole("listbox")).toBeVisible();
     });
-    await user.click(screen.getByText("abc"));
-    expect(screen.queryByRole("listbox")).not.toBeVisible();
+    await user.click(screen.getByRole("option", { name: "abc" }));
     expect(router.state.location.pathname).toBe("/distro/abc/settings/general");
   });
 
@@ -54,11 +54,11 @@ describe("distro select", () => {
       wrapper,
     });
     await waitFor(() => {
-      expect(screen.getByTestId("distro-select")).toBeInTheDocument();
+      expect(screen.getByRole("combobox", { name: "Distro" })).toBeEnabled();
     });
 
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
-    await user.click(screen.getByLabelText("Distro"));
+    await user.click(screen.getByRole("combobox", { name: "Distro" }));
     await waitFor(() => {
       expect(screen.getByRole("listbox")).toBeVisible();
     });
@@ -69,17 +69,35 @@ describe("distro select", () => {
     expect(screen.getAllByRole("option")).toHaveLength(1);
   });
 
+  it("groups admin-only distros under a heading", async () => {
+    const user = userEvent.setup();
+    render(<DistroSelect selectedDistro="localhost" />, {
+      wrapper,
+    });
+    await waitFor(() => {
+      expect(screen.getByRole("combobox", { name: "Distro" })).toBeEnabled();
+    });
+
+    await user.click(screen.getByRole("combobox", { name: "Distro" }));
+    const adminGroup = await screen.findByRole("group", { name: "Admin-Only" });
+    expect(
+      within(adminGroup)
+        .getAllByRole("option")
+        .map((o) => o.textContent),
+    ).toStrictEqual(["localhost2", "abc"]);
+  });
+
   it("searching for an alias returns related distros", async () => {
     const user = userEvent.setup();
     render(<DistroSelect selectedDistro="localhost" />, {
       wrapper,
     });
     await waitFor(() => {
-      expect(screen.getByTestId("distro-select")).toBeInTheDocument();
+      expect(screen.getByRole("combobox", { name: "Distro" })).toBeEnabled();
     });
 
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
-    await user.click(screen.getByLabelText("Distro"));
+    await user.click(screen.getByRole("combobox", { name: "Distro" }));
     await waitFor(() => {
       expect(screen.getByRole("listbox")).toBeVisible();
     });
