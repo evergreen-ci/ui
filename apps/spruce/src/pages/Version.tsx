@@ -17,7 +17,7 @@ import {
 import { slugs } from "constants/routes";
 import { VersionQuery, VersionQueryVariables } from "gql/generated/types";
 import { VERSION } from "gql/queries";
-import { usePolling, useSpruceConfig } from "hooks";
+import { useFavicon, usePolling, useSpruceConfig } from "hooks";
 import { PageDoesNotExist } from "pages/NotFound";
 import { getDisplayRevision, githubPRLinkify, jiraLinkify } from "utils/string";
 import { ActionButtons } from "./version/ActionButtons";
@@ -66,6 +66,7 @@ export const VersionPage: React.FC = () => {
   }, [versionData?.version?.isPatch]);
 
   const [activeTaskIds, setActiveTaskIds] = useState<string[]>([]);
+  useFavicon(versionData?.version?.status);
 
   if (!versionData && versionLoading) {
     return <PatchAndTaskFullPageLoad />;

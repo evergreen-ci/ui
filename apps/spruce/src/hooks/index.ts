@@ -20,3 +20,4 @@ export { useRunningTime } from "./useRunningTime";
 export { useTopmostVisibleElement } from "./useTopmostVisibleElement";
 export { useHasProjectOrRepoEditPermission } from "./useHasProjectOrRepoEditPermission";
 export { useProjectBuildBaronSettings } from "./useProjectBuildBaronSettings";
+export { useFavicon } from "./useFavicon";
