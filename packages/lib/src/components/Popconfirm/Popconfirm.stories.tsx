@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@via-ds/components";
 import { Checkbox } from "@via-ds/components/checkbox";
 import { CustomMeta, CustomStoryObj } from "test_utils/types";
@@ -97,13 +97,18 @@ const OpenPopconfirm: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const [open, setOpen] = useState(true);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   return (
     <div style={openContainerStyle}>
+      <Button ref={triggerRef} onPress={() => setOpen(!open)} size="small">
+        Open popconfirm
+      </Button>
       <Popconfirm
+        align="start"
         open={open}
+        refEl={triggerRef}
         setOpen={setOpen}
         side="bottom"
-        trigger={<Button size="small">Open popconfirm</Button>}
       >
         {children}
       </Popconfirm>
