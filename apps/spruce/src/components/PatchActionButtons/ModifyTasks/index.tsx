@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Button, Menu, MenuPopover, MenuRoot } from "@via-ds/components";
-import CaretDown from "@via-ds/icons/CaretDown";
+import { ButtonDropdown } from "components/ButtonDropdown";
 import { TaskError } from "gql/generated/types";
 import { useTaskSelectionContext } from "pages/version/TaskSelection";
 import styles from "./ModifyTasks.module.css";
@@ -20,26 +19,28 @@ export const ModifyTasks: React.FC<ModifyTasksProps> = ({ versionId }) => {
 
   return (
     <>
-      <MenuRoot>
-        <Button data-testid="modify-tasks" isDisabled={selectedCount === 0}>
-          Modify tasks{" "}
-          {selectedCount > 0 && (
-            <span className={styles.tabularNums}>({selectedCount})</span>
-          )}
-          <CaretDown />
-        </Button>
-        <MenuPopover>
-          <Menu aria-label="Modify tasks">
-            <ScheduleTasks
-              selectTasks={selectTasks}
-              setModalOpen={setModalOpen}
-              setTaskErrors={setTaskErrors}
-              taskSelection={taskSelection}
-              versionId={versionId}
-            />
-          </Menu>
-        </MenuPopover>
-      </MenuRoot>
+      <ButtonDropdown
+        data-testid="modify-tasks"
+        disabled={selectedCount === 0}
+        dropdownItems={[
+          <ScheduleTasks
+            key="schedule-tasks"
+            selectTasks={selectTasks}
+            setModalOpen={setModalOpen}
+            setTaskErrors={setTaskErrors}
+            taskSelection={taskSelection}
+            versionId={versionId}
+          />,
+        ]}
+        label={
+          <>
+            Modify tasks{" "}
+            {selectedCount > 0 && (
+              <span className={styles.tabularNums}>({selectedCount})</span>
+            )}
+          </>
+        }
+      />
       <TaskErrorsModal
         open={modalOpen}
         setOpen={setModalOpen}
