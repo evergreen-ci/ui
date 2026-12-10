@@ -99,7 +99,7 @@ test.describe("general section", () => {
         name: "Mark distro as managed by IaC",
       });
       const saveButton = page.getByTestId("save-settings-button");
-      const modal = page.getByTestId("save-modal");
+      const modal = page.getByRole("alertdialog", { name: "Save page" });
       const iacBanner = modal.getByTestId("iac-managed-banner");
 
       // Enabling IaC management for the first time shows no banner, because the saved distro is not yet IaC managed.

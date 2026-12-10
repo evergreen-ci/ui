@@ -1,12 +1,17 @@
 import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { Banner, Variant } from "@leafygreen-ui/banner";
-import { ConfirmationModal } from "@leafygreen-ui/confirmation-modal";
-import { Radio, RadioGroup } from "@leafygreen-ui/radio-group";
-import { Body } from "@leafygreen-ui/typography";
+import {
+  Banner,
+  BannerVariant,
+  Body,
+  Button,
+  Content,
+  Radio,
+  RadioGroup,
+  Text,
+} from "@via-ds/components";
+import { AlertDialog, DialogRoot } from "@via-ds/components/dialog";
 import pluralize from "pluralize";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useDistroSettingsAnalytics } from "analytics";
 import {
@@ -17,6 +22,7 @@ import {
 } from "gql/generated/types";
 import { SAVE_DISTRO } from "gql/mutations";
 import { useDistroSettingsContext } from "./Context";
+import styles from "./SaveModal.module.css";
 import { formToGqlMap } from "./tabs/transformers";
 import { FormToGqlFunction, WritableDistroSettingsType } from "./tabs/types";
 
@@ -121,54 +127,56 @@ export const SaveModal: React.FC<SaveModalProps> = ({
   };
 
   return (
-    <ConfirmationModal
-      cancelButtonProps={{
-        onClick: () => onCancel?.(),
-      }}
-      confirmButtonProps={{
-        children: "Save",
-        onClick: () => {
-          onConfirm?.();
-          handleSave();
-        },
-      }}
-      data-testid="save-modal"
-      open={open}
-      title="Save page"
-    >
-      {showIaCManagedBanner && (
-        <StyledBanner
-          data-testid="iac-managed-banner"
-          variant={Variant.Warning}
-        >
-          {IAC_MANAGED_BANNER}
-        </StyledBanner>
-      )}
-      {banner}
-      <StyledBody>
-        Evergreen can perform one of the following actions on save:
-      </StyledBody>
-
-      <RadioGroup
-        onChange={(e) =>
-          setOnSaveOperation(e.target.value as DistroOnSaveOperation)
+    <DialogRoot
+      isOpen={open}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          onCancel?.();
         }
-        value={onSaveOperation}
-      >
-        {onSaveOptions.map(({ description, label, value }) => (
-          <Radio key={value} description={description} value={value}>
-            {label}
-          </Radio>
-        ))}
-      </RadioGroup>
-    </ConfirmationModal>
+      }}
+    >
+      <AlertDialog>
+        <Text slot="title">Save page</Text>
+        <Content>
+          {showIaCManagedBanner && (
+            <Banner
+              className={styles.iacBanner}
+              data-testid="iac-managed-banner"
+              variant={BannerVariant.Warning}
+            >
+              {IAC_MANAGED_BANNER}
+            </Banner>
+          )}
+          {banner}
+          <Body className={styles.body}>
+            Evergreen can perform one of the following actions on save:
+          </Body>
+          <RadioGroup
+            aria-label="Action on save"
+            onChange={(value) =>
+              setOnSaveOperation(value as DistroOnSaveOperation)
+            }
+            value={onSaveOperation}
+          >
+            {onSaveOptions.map(({ description, label, value }) => (
+              <Radio key={value} value={value}>
+                {label}
+                <Text slot="description">{description}</Text>
+              </Radio>
+            ))}
+          </RadioGroup>
+        </Content>
+        <Button slot="cancel">Cancel</Button>
+        <Button
+          onPress={() => {
+            onConfirm?.();
+            handleSave();
+          }}
+          slot="action"
+        >
+          Save
+        </Button>
+      </AlertDialog>
+    </DialogRoot>
   );
 };
-
-const StyledBanner = styled(Banner)`
-  margin-bottom: ${size.m};
-`;
-
-const StyledBody = styled(Body)`
-  margin-bottom: ${size.xs};
-`;
