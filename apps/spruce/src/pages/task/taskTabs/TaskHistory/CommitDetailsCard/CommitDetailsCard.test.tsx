@@ -10,8 +10,8 @@ import { ApolloMock } from "@evg-ui/lib/test_utils/types";
 import {
   RestartTaskMutation,
   RestartTaskMutationVariables,
-  ScheduleTasksMutation,
-  ScheduleTasksMutationVariables,
+  ScheduleTasksByIdsMutation,
+  ScheduleTasksByIdsMutationVariables,
   SetTaskPrioritiesMutation,
   SetTaskPrioritiesMutationVariables,
 } from "gql/generated/types";
@@ -19,7 +19,7 @@ import { getSpruceConfigMock } from "gql/mocks/getSpruceConfig";
 import { taskQuery } from "gql/mocks/taskData";
 import {
   RESTART_TASK,
-  SCHEDULE_TASKS,
+  SCHEDULE_TASKS_BY_IDS,
   SET_TASK_PRIORITIES,
 } from "gql/mutations";
 import { MockedProvider } from "test_utils/graphql";
@@ -318,33 +318,36 @@ const restartTaskMock: ApolloMock<
 };
 
 const scheduleTasksMock: ApolloMock<
-  ScheduleTasksMutation,
-  ScheduleTasksMutationVariables
+  ScheduleTasksByIdsMutation,
+  ScheduleTasksByIdsMutationVariables
 > = {
   request: {
-    query: SCHEDULE_TASKS,
+    query: SCHEDULE_TASKS_BY_IDS,
     variables: {
       taskIds: [currentTask.id],
-      versionId: currentTask.version.id,
     },
   },
   result: {
     data: {
-      scheduleTasks: [
-        {
-          id: currentTask.id,
-          execution: 0,
-          canSchedule: false,
-          canUnschedule: true,
-          status: "will-run",
-          buildVariant: "ubuntu",
-          buildVariantDisplayName: "Ubuntu",
-          displayName: "test_task",
-          displayStatus: "will-run",
-          revision: currentTask.revision,
-          __typename: "Task",
-        },
-      ],
+      scheduleTasksByIds: {
+        __typename: "BulkTaskOperationResult",
+        modifiedTasks: [
+          {
+            id: currentTask.id,
+            execution: 0,
+            canSchedule: false,
+            canUnschedule: true,
+            status: "will-run",
+            buildVariant: "ubuntu",
+            buildVariantDisplayName: "Ubuntu",
+            displayName: "test_task",
+            displayStatus: "will-run",
+            revision: currentTask.revision,
+            __typename: "Task",
+          },
+        ],
+        taskErrors: [],
+      },
     },
   },
 };

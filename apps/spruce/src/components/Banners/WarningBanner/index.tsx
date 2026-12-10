@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Banner } from "@leafygreen-ui/banner";
+import { Content } from "@via-ds/components/structure";
 import ImportantWithCircle from "@via-ds/icons/ImportantWithCircle";
 import { DisplayModal } from "components/DisplayModal";
 import {
@@ -53,11 +54,13 @@ export const WarningBanner: React.FC<WarningBannerProps> = ({ warnings }) => {
           </TitleWrapper>
         }
       >
-        <OrderedList>
-          {warnings.map((w) => (
-            <ListItem key={w}>{w}</ListItem>
-          ))}
-        </OrderedList>
+        <Content isScrollable>
+          <OrderedList>
+            {warnings.map((w) => (
+              <ListItem key={w}>{w}</ListItem>
+            ))}
+          </OrderedList>
+        </Content>
       </DisplayModal>
     </BannerContainer>
   ) : null;

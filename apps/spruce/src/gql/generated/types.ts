@@ -7751,28 +7751,6 @@ export type ScheduleTasksByIdsMutation = {
   };
 };
 
-export type ScheduleTasksMutationVariables = Exact<{
-  taskIds: Array<Scalars["String"]["input"]>;
-  versionId: Scalars["String"]["input"];
-}>;
-
-export type ScheduleTasksMutation = {
-  __typename?: "Mutation";
-  scheduleTasks: Array<{
-    __typename?: "Task";
-    canSchedule: boolean;
-    canUnschedule: boolean;
-    status: string;
-    id: string;
-    buildVariant: string;
-    buildVariantDisplayName?: string | null;
-    displayName: string;
-    displayStatus: string;
-    execution: number;
-    revision?: string | null;
-  }>;
-};
-
 export type ScheduleUndispatchedBaseTasksMutationVariables = Exact<{
   versionId: Scalars["String"]["input"];
 }>;
@@ -9851,6 +9829,49 @@ export type ProjectBuildBaronSettingsQuery = {
       __typename?: "BuildBaronSettings";
       ticketCreateProject: string;
       ticketSearchProjects?: Array<string> | null;
+    };
+  };
+};
+
+export type ProjectCommitHistoryQueryVariables = Exact<{
+  projectIdentifier: Scalars["String"]["input"];
+  options: ProjectCommitsOptions;
+}>;
+
+export type ProjectCommitHistoryQuery = {
+  __typename?: "Query";
+  project: {
+    __typename?: "Project";
+    id: string;
+    identifier: string;
+    commits: {
+      __typename?: "ProjectCommits";
+      pagination: {
+        __typename?: "ProjectCommitsPagination";
+        hasNextPage: boolean;
+        nextPageOrder: number;
+      };
+      versions: Array<{
+        __typename?: "Version";
+        id: string;
+        createTime: Date;
+        message: string;
+        order: number;
+        revision: string;
+        taskStatusStats?: {
+          __typename?: "TaskStats";
+          counts?: Array<{
+            __typename?: "StatusCount";
+            count: number;
+            status: string;
+          }> | null;
+        } | null;
+        user: {
+          __typename?: "User";
+          displayName?: string | null;
+          userId: string;
+        };
+      }>;
     };
   };
 };

@@ -16,7 +16,8 @@
 }
 
 .frame {
-  max-inline-size: none;
+  inline-size: max-content;
+  max-inline-size: 350px;
 }
 
 .buttonWrapper {

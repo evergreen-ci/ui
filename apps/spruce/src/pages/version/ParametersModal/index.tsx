@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button } from "@via-ds/components/button";
+import { Content } from "@via-ds/components/structure";
 import {
   ViaBaseTable,
   ViaColumnDef,
@@ -8,7 +9,6 @@ import {
 import { DisplayModal } from "components/DisplayModal";
 import { MetadataItem } from "components/MetadataCard";
 import { Parameter } from "gql/generated/types";
-import styles from "./ParametersModal.module.css";
 
 interface ParametersProps {
   parameters: Parameter[];
@@ -45,9 +45,9 @@ export const ParametersModal: React.FC<ParametersProps> = ({ parameters }) => {
         size="large"
         title="Patch Parameters"
       >
-        <div className={styles.overflowContainer}>
+        <Content isScrollable>
           <ViaBaseTable shouldAlternateRowColor table={table} />
-        </div>
+        </Content>
       </DisplayModal>
     </>
   );
