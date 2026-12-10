@@ -35,7 +35,7 @@ test.describe("project commit history", () => {
     await expect(
       page.getByRole("heading", { name: "Project Commits" }),
     ).toBeVisible();
-    const row = page.getByTestId("leafygreen-table-row").first();
+    const row = page.getByTestId("via-table-row").first();
     await expect(row).toContainText("Add project commit history");
     await expect(row).toContainText("Sophie");
     await expect(row).toContainText("80%");
@@ -56,7 +56,7 @@ test.describe("project commit history", () => {
   test("loads the next page and hides the load-more button when there are no more commits", async ({
     page,
   }) => {
-    await expect(page.getByTestId("leafygreen-table-row")).toHaveCount(1);
+    await expect(page.getByTestId("via-table-row")).toHaveCount(1);
     const requestPromise = page.waitForRequest(
       (request) =>
         request.url().endsWith("/graphql/query") &&
@@ -70,7 +70,7 @@ test.describe("project commit history", () => {
       projectIdentifier: "evergreen",
       options: { limit: 50, maxOrder: 1 },
     });
-    const rows = page.getByTestId("leafygreen-table-row");
+    const rows = page.getByTestId("via-table-row");
     await expect(rows).toHaveCount(2);
     await expect(rows.nth(0)).toContainText(firstVersion.message);
     await expect(rows.nth(1)).toContainText(secondVersion.message);
@@ -94,6 +94,6 @@ test.describe("project commit history", () => {
     await expect(page).toHaveURL("/project/spruce/commits");
     await expect(page.getByRole("link", { name: "123456a" })).toBeVisible();
     await expect(page.getByRole("link", { name: "abcdef1" })).toHaveCount(0);
-    await expect(page.getByTestId("leafygreen-table-row")).toHaveCount(1);
+    await expect(page.getByTestId("via-table-row")).toHaveCount(1);
   });
 });
