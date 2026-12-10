@@ -57,7 +57,7 @@ export const ObjectFieldTemplate = ({
         <Banner
           className={styles.banner}
           data-testid="error-banner"
-          variant="danger"
+          variant="error"
         >
           {errors.join(", ")}
         </Banner>
