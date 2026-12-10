@@ -64,13 +64,13 @@ export const GitCommitSearch: React.FC<GitCommitSearchProps> = ({
           />
         </Content>
         <Footer>
-          <Button onPress={() => onOpenChange(false)} slot="cancel">
+          <Button onPress={() => onOpenChange(false)} slot="close">
             Cancel
           </Button>
           <Button
             isDisabled={commitHash.length < 7}
             onPress={onConfirm}
-            slot="action"
+            slot="close"
             variant="primary"
           >
             Submit

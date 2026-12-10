@@ -75,7 +75,7 @@ export const NameChangeModal: React.FC<NameChangeModalProps> = ({
           />
         </Content>
         <Footer>
-          <Button slot="cancel">Cancel</Button>
+          <Button slot="close">Cancel</Button>
           <Button
             isDisabled={
               newPatchName === originalPatchName || hasFormError || loading
@@ -85,7 +85,7 @@ export const NameChangeModal: React.FC<NameChangeModalProps> = ({
                 variables: { patchId, description: newPatchName },
               })
             }
-            slot="action"
+            slot="close"
             variant="primary"
           >
             Confirm
