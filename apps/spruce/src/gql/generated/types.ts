@@ -12772,6 +12772,15 @@ export type VersionQuarantinedTasksQuery = {
   };
 };
 
+export type VersionStatusQueryVariables = Exact<{
+  versionId: Scalars["String"]["input"];
+}>;
+
+export type VersionStatusQuery = {
+  __typename?: "Query";
+  version: { __typename?: "Version"; id: string; status: string };
+};
+
 export type VersionTaskDurationsQueryVariables = Exact<{
   versionId: Scalars["String"]["input"];
   taskFilterOptions: TaskFilterOptions;
