@@ -5,7 +5,6 @@
   gap: var(--via-space-1800);
   background-color: var(--via-color-neutral-700);
   height: var(--via-space-1600);
-  line-height: var(--via-space-1600);
   padding: 0 var(--via-space-800);
 }
 
@@ -20,6 +19,12 @@
   flex-direction: row;
   align-items: center;
   gap: var(--via-space-800);
+
+  & > a,
+  & > button {
+
+  line-height: var(--via-space-1600);
+  }
 }
 
 .primaryLink {
