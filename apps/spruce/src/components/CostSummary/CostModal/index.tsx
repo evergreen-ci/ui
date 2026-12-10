@@ -1,3 +1,4 @@
+import { Content } from "@via-ds/components/structure";
 import { Disclaimer } from "@via-ds/components/typography";
 import IconWithTooltip from "@evg-ui/lib/components/IconWithTooltip";
 import { StyledLink } from "@evg-ui/lib/components/styles";
@@ -139,13 +140,18 @@ export const CostModal: React.FC<CostModalProps> = ({
       onOpenChange={setOpen}
       title="Cost Breakdown"
     >
-      <div className={styles.content}>
-        <StyledLink hideExternalIcon={false} href={costDocumentationUrl}>
+      <Content>
+        <StyledLink
+          className={styles.link}
+          hideExternalIcon={false}
+          href={costDocumentationUrl}
+        >
           Evergreen cost documentation
         </StyledLink>
         <ViaBaseTable data-testid="cost-breakdown-table" table={table} />
         {taskId && startTs && endTs && (
           <StyledLink
+            className={styles.link}
             data-testid="task-cost-link"
             hideExternalIcon={false}
             href={getHoneycombTaskCostUrl(taskId, startTs, endTs)}
@@ -155,6 +161,7 @@ export const CostModal: React.FC<CostModalProps> = ({
         )}
         {versionId && startTs && endTs && (
           <StyledLink
+            className={styles.link}
             data-testid="version-cost-link"
             hideExternalIcon={false}
             href={getHoneycombVersionCostUrl(versionId, startTs, endTs)}
@@ -167,7 +174,7 @@ export const CostModal: React.FC<CostModalProps> = ({
           * Costs are calculated using a Finance Team formula with applicable
           discounts applied.
         </Disclaimer>
-      </div>
+      </Content>
     </DisplayModal>
   );
 };
