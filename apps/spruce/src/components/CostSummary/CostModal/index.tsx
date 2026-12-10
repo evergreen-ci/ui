@@ -147,7 +147,7 @@ export const CostModal: React.FC<CostModalProps> = ({
         </>
       }
     >
-      <Content isScrollable>
+      <Content>
         <StyledLink
           className={styles.link}
           hideExternalIcon={false}

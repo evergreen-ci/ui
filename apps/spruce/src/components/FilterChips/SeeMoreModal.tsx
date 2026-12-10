@@ -35,7 +35,7 @@ export const SeeMoreModal: React.FC<SeeMoreModalProps> = ({
         size="large"
         title="Applied Filters"
       >
-        <Content isScrollable>
+        <Content>
           <div className={styles.chipContainer}>
             {chips.map((c) => (
               <FilterChip
