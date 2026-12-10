@@ -105,14 +105,14 @@ export const QuarantineTestModal: React.FC<QuarantineTestModalProps> = ({
           />
         </Content>
         <Footer>
-          <Button slot="cancel">Cancel</Button>
+          <Button slot="close">Cancel</Button>
           <Button
             data-testid="confirm-quarantine-test"
             isDisabled={
               invalidJiraTickets.length > 0 || isMissingRequiredJiraTickets
             }
             onPress={onPressQuarantine}
-            slot="action"
+            slot="close"
             variant="primary"
           >
             Quarantine
