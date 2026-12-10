@@ -29,9 +29,3 @@ body {
   -webkit-font-smoothing: antialiased; /* Chrome, Safari */
   -moz-osx-font-smoothing: grayscale; /* Firefox */
 }
-
-/* Via keeps Dialog's footerless bottom padding inside the scroll area, so content scrolls through it.
-   Remove once Via ships the fix (UXE-1710). */
-dialog [slot="content"][data-scrollable]:not(:has(~ [slot="footer"])) {
-  padding-block-end: 0;
-}
