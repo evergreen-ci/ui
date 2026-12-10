@@ -2,9 +2,9 @@ import { useState } from "react";
 import { skipToken, useMutation, useQuery } from "@apollo/client/react";
 import { Button } from "@via-ds/components/button";
 import { Checkbox } from "@via-ds/components/checkbox";
-import { Dialog, DialogRoot } from "@via-ds/components/dialog";
+import { AlertDialog, DialogRoot } from "@via-ds/components/dialog";
 import { Skeleton } from "@via-ds/components/skeleton";
-import { Content, Footer, Header } from "@via-ds/components/structure";
+import { Content } from "@via-ds/components/structure";
 import { Body, Text } from "@via-ds/components/typography";
 import Accordion from "@evg-ui/lib/components/Accordion";
 import { useToastContext } from "@evg-ui/lib/context/toast";
@@ -128,10 +128,8 @@ export const VersionRestartModal: React.FC<VersionRestartModalProps> = ({
         }
       }}
     >
-      <Dialog data-testid="version-restart-modal">
-        <Header>
-          <Text slot="title">Modify Version</Text>
-        </Header>
+      <AlertDialog data-testid="version-restart-modal">
+        <Text slot="title">Modify Version</Text>
         <Content>
           <TaskSchedulingWarningBanner
             totalTasks={estimatedActivatedTasksCount}
@@ -188,17 +186,15 @@ export const VersionRestartModal: React.FC<VersionRestartModalProps> = ({
             </>
           )}
         </Content>
-        <Footer>
-          <Button slot="cancel">Cancel</Button>
-          <Button
-            isDisabled={selectedTotal === 0 || mutationLoading}
-            onPress={handlePatchRestart}
-            variant="primary"
-          >
-            Restart
-          </Button>
-        </Footer>
-      </Dialog>
+        <Button slot="cancel">Cancel</Button>
+        <Button
+          isDisabled={selectedTotal === 0 || mutationLoading}
+          onPress={handlePatchRestart}
+          slot="action"
+        >
+          Restart
+        </Button>
+      </AlertDialog>
     </DialogRoot>
   );
 };
