@@ -1,5 +1,17 @@
+/* Via has no 28px button, which is what the adjacent LeafyGreen Small buttons
+   are. Remove with the rest of this override when those move to Via. */
+.trigger {
+  --via-size-control-height-md: 28px;
+}
+
 .menu {
   max-inline-size: 240px;
+}
+
+/* Via only colors an item's children, and disabled items make those inherit,
+   so a disabled link item falls back to the browser's link blue. */
+.menu a[role="menuitem"] {
+  color: var(--via-color-text-primary);
 }
 
 .openItem[role="menuitem"] {
@@ -13,4 +25,10 @@
 
 .openItem[role="menuitem"]::before {
   background-color: var(--via-color-icon-success);
+}
+
+/* Beats Via's `.menuItem > :not([slot])` and `.menuItem[data-disabled] *`
+   color rules, which also match the tooltip rendered inside the item. */
+.disabledItemTooltip.disabledItemTooltip[role="tooltip"] {
+  color: var(--via-color-text-inverse-primary);
 }

@@ -5,7 +5,11 @@ import {
   MenuItem,
   MenuPopover,
   MenuRoot,
+  Tooltip,
+  TooltipRoot,
+  TooltipTrigger,
 } from "@via-ds/components";
+import CaretDown from "@via-ds/icons/CaretDown";
 import Ellipsis from "@via-ds/icons/Ellipsis";
 import styles from "./ButtonDropdown.module.css";
 
@@ -14,6 +18,7 @@ type Props = {
   disabled?: boolean;
   "data-testid"?: string;
   dropdownItems?: React.ReactNode[];
+  label?: React.ReactNode;
   loading?: boolean;
   open?: boolean;
   setOpen?: (open: boolean) => void;
@@ -25,6 +30,7 @@ export const ButtonDropdown: React.FC<Props> = ({
   "data-testid": dataTestId = "ellipsis-btn",
   disabled = false,
   dropdownItems,
+  label,
   loading = false,
   open,
   setOpen,
@@ -33,12 +39,20 @@ export const ButtonDropdown: React.FC<Props> = ({
   <MenuRoot isOpen={open} onOpenChange={setOpen}>
     <Button
       ref={triggerRef}
-      aria-label="More actions"
+      aria-label={label ? undefined : "More actions"}
+      className={styles.trigger}
       data-testid={dataTestId}
       isDisabled={disabled}
       isPending={loading}
     >
-      <Ellipsis />
+      {label ? (
+        <>
+          {label}
+          <CaretDown />
+        </>
+      ) : (
+        <Ellipsis />
+      )}
     </Button>
     <MenuPopover>
       <Menu className={styles.menu} data-testid="card-dropdown">
@@ -49,6 +63,21 @@ export const ButtonDropdown: React.FC<Props> = ({
 );
 
 export const DropdownItem = MenuItem;
+
+// Via's Menu CSS recolors the direct children of an item, which would leave the
+// tooltip text unreadable, so the tooltip carries its own color override.
+export const DisabledItemTooltip: React.FC<{
+  children: React.ReactNode;
+  isDisabled: boolean;
+  message: React.ReactNode;
+}> = ({ children, isDisabled, message }) => (
+  <TooltipRoot isDisabled={!isDisabled} side="left">
+    <TooltipTrigger>
+      <span>{children}</span>
+    </TooltipTrigger>
+    <Tooltip className={styles.disabledItemTooltip}>{message}</Tooltip>
+  </TooltipRoot>
+);
 
 export const usePopconfirmAnchor = ({
   isOpen,

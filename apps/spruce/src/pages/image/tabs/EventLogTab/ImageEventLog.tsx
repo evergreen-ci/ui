@@ -1,14 +1,13 @@
 import { useState } from "react";
-import styled from "@emotion/styled";
-import { Card } from "@leafygreen-ui/card";
-import { SearchInput } from "@leafygreen-ui/search-input";
-import { ParagraphSkeleton } from "@leafygreen-ui/skeleton-loader";
-import { Subtitle } from "@leafygreen-ui/typography";
-import { size } from "@evg-ui/lib/constants/tokens";
+import { Card } from "@via-ds/components/card";
+import { ProgressCircle } from "@via-ds/components/progress-circle";
+import { SearchField } from "@via-ds/components/search-field";
+import { H4 } from "@via-ds/components/typography";
 import { useImageAnalytics } from "analytics";
 import { LoadingButton } from "components/Buttons";
 import { useEvents } from "components/Settings/EventLog/useEvents";
 import { ImageEvent } from "gql/generated/types";
+import styles from "./EventLogTab.module.css";
 import { Header } from "./Header";
 import { ImageEventLogTable } from "./ImageEventLogTable";
 
@@ -31,9 +30,6 @@ export const ImageEventLog: React.FC<ImageEventLogProps> = ({
   const { sendEvent } = useImageAnalytics();
 
   const [globalSearch, setGlobalSearch] = useState("");
-  const handleGlobalSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setGlobalSearch(e.target.value);
-  };
 
   const initialLoading = events.length === 0 && loading;
 
@@ -41,26 +37,29 @@ export const ImageEventLog: React.FC<ImageEventLogProps> = ({
     events.length > 0 ? "No more events to show." : "No events to show.";
 
   return (
-    <Container>
-      <SearchContainer>
-        <SearchInput
-          aria-labelledby="event-log-global-search"
-          data-testid="event-log-global-search"
-          onChange={handleGlobalSearchChange}
+    <div className={styles.eventLog}>
+      <div className={styles.searchContainer}>
+        <SearchField
+          aria-label="Global search by name"
+          onChange={setGlobalSearch}
           onSubmit={() => {
             sendEvent({ name: "Used global search", search: globalSearch });
           }}
           placeholder="Global search by name"
           value={globalSearch}
         />
-      </SearchContainer>
+      </div>
       {initialLoading && (
-        <ParagraphSkeleton data-testid="image-events-skeleton" />
+        <ProgressCircle
+          aria-label="Loading events"
+          className={styles.loader}
+          size="4xlarge"
+        />
       )}
       {events.map((event) => {
         const { amiAfter, amiBefore, entries, timestamp } = event;
         return (
-          <ImageEventLogCard
+          <Card
             key={`event_log_${timestamp}`}
             data-testid="image-event-log-card"
           >
@@ -70,11 +69,12 @@ export const ImageEventLog: React.FC<ImageEventLogProps> = ({
               timestamp={timestamp}
             />
             <ImageEventLogTable entries={entries} globalFilter={globalSearch} />
-          </ImageEventLogCard>
+          </Card>
         );
       })}
       {!allEventsFetched && events.length > 0 && (
         <LoadingButton
+          className={styles.centered}
           data-testid="load-more-button"
           loading={loading}
           onClick={() => {
@@ -86,24 +86,11 @@ export const ImageEventLog: React.FC<ImageEventLogProps> = ({
           Load more events
         </LoadingButton>
       )}
-      {allEventsFetched && <Subtitle>{allEventsFetchedCopy}</Subtitle>}
-    </Container>
+      {allEventsFetched && (
+        <H4 className={styles.centered} elementType="p">
+          {allEventsFetchedCopy}
+        </H4>
+      )}
+    </div>
   );
 };
-
-const Container = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: ${size.l};
-`;
-
-const SearchContainer = styled.div`
-  align-self: flex-start;
-  width: 420px;
-`;
-
-const ImageEventLogCard = styled(Card)`
-  width: 100%;
-  padding: ${size.m};
-`;

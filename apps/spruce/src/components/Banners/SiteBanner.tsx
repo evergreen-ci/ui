@@ -43,5 +43,5 @@ const mapThemeToVariant: Record<string, BannerVariant> = {
   announcement: BannerVariant.Success,
   information: BannerVariant.Info,
   warning: BannerVariant.Warning,
-  important: BannerVariant.Danger,
+  important: BannerVariant.Error,
 };

@@ -87,7 +87,7 @@ export const RepotrackerBanner: React.FC<RepotrackerBannerProps> = ({
     <>
       <PortalBanner
         banner={
-          <Banner data-testid="repotracker-error-banner" variant="danger">
+          <Banner data-testid="repotracker-error-banner" variant="error">
             {isProjectAdmin ? (
               <span>
                 The project was unable to build. Please specify a new base
