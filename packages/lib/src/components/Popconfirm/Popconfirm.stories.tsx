@@ -7,6 +7,13 @@ import Popconfirm from ".";
 
 export default {
   component: Popconfirm,
+  decorators: [
+    (Story) => (
+      <div style={storyPaddingStyle}>
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies CustomMeta<typeof Popconfirm>;
 
 export const Default: CustomStoryObj<typeof Popconfirm> = {
@@ -143,6 +150,10 @@ const positionsContainerStyle = {
 
 const positionWrapperStyle = {
   margin: size.m,
+};
+
+const storyPaddingStyle = {
+  padding: "160px 24px",
 };
 
 const openContainerStyle = {
