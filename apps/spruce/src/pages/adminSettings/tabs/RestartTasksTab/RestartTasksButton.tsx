@@ -114,9 +114,10 @@ const RestartTasksModal: React.FC<RestartTasksModalProps> = ({
         <Button slot="cancel">Cancel</Button>
         <Button
           isDisabled={!hasTasksToRestart}
-          onPress={() =>
-            restartAdminTasks({ variables: { opts: restartOpts } })
-          }
+          onPress={() => {
+            restartAdminTasks({ variables: { opts: restartOpts } });
+            handleClose();
+          }}
           slot="action"
         >
           Confirm

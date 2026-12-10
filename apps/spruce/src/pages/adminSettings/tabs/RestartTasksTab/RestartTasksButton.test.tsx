@@ -95,7 +95,7 @@ describe("restartTasksButton", () => {
     expect(confirmButton).toBeDisabled();
   });
 
-  it("restarting tasks is successful and dispatches toast", async () => {
+  it("restarting tasks is successful, closes the modal, and dispatches toast", async () => {
     const user = userEvent.setup();
     const { Component, dispatchToast } = RenderFakeToastContext(
       <RestartTasks disabled={false} hasTasksToRestart />,
@@ -112,6 +112,9 @@ describe("restartTasksButton", () => {
       expect(confirmButton).toBeEnabled();
     });
     await user.click(confirmButton);
+    await waitFor(() => {
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    });
     await waitFor(() => {
       expect(dispatchToast.success).toHaveBeenCalledTimes(1);
     });
