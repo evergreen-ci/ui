@@ -24,12 +24,14 @@ describe("TagFilterPopover", () => {
     const onConfirm = vi.fn();
     render(<ControlledPopover kind="task" onConfirm={onConfirm} value={[]} />);
     await user.click(
-      screen.getByRole("button", { name: "Filter by task tag" }),
+      screen.getByRole("button", { name: "Filter by Task Tag" }),
     );
-    const input = screen.getByRole("textbox", { name: "Task tag" });
+    const input = screen.getByRole("textbox", { name: "Filter by Task Tag" });
     expect(input).toHaveFocus();
     await waitFor(() => {
-      expect(screen.getByText("Press enter to submit.")).toBeVisible();
+      expect(
+        screen.getByText("Enter an exact tag. Press enter to submit."),
+      ).toBeVisible();
     });
     await user.type(input, "compile|test.*{enter}");
     expect(onConfirm).toHaveBeenCalledExactlyOnceWith(["compile|test.*"]);
@@ -49,9 +51,9 @@ describe("TagFilterPopover", () => {
       />,
     );
     await user.click(
-      screen.getByRole("button", { name: "Filter by task tag" }),
+      screen.getByRole("button", { name: "Filter by Task Tag" }),
     );
-    const input = screen.getByRole("textbox", { name: "Task tag" });
+    const input = screen.getByRole("textbox", { name: "Filter by Task Tag" });
     await user.type(input, " lint {enter}");
     expect(onConfirm).toHaveBeenCalledExactlyOnceWith(["compile", "lint"]);
     await user.type(input, "test.*{enter}");
@@ -71,7 +73,7 @@ describe("TagFilterPopover", () => {
       />,
     );
     await user.click(
-      screen.getByRole("button", { name: "Filter by variant tag" }),
+      screen.getByRole("button", { name: "Filter by Variant Tag" }),
     );
     await user.click(screen.getByRole("button", { name: /Remove linux/ }));
     expect(onConfirm).toHaveBeenLastCalledWith(["macos"]);
@@ -79,7 +81,9 @@ describe("TagFilterPopover", () => {
     await user.click(screen.getByRole("button", { name: /Remove macos/ }));
     expect(onConfirm).toHaveBeenLastCalledWith([]);
     expect(screen.queryAllByTestId("variant-tag-filter-chip")).toHaveLength(0);
-    expect(screen.getByRole("textbox", { name: "Variant tag" })).toBeVisible();
+    expect(
+      screen.getByRole("textbox", { name: "Filter by Variant Tag" }),
+    ).toBeVisible();
   });
 
   it("does not change the filters when only blank or existing tags are submitted", async () => {
@@ -93,9 +97,9 @@ describe("TagFilterPopover", () => {
       />,
     );
     await user.click(
-      screen.getByRole("button", { name: "Filter by task tag" }),
+      screen.getByRole("button", { name: "Filter by Task Tag" }),
     );
-    const input = screen.getByRole("textbox", { name: "Task tag" });
+    const input = screen.getByRole("textbox", { name: "Filter by Task Tag" });
     await user.type(input, "   {enter}");
     await user.type(input, "compile{enter}");
     expect(onConfirm).not.toHaveBeenCalled();
@@ -107,7 +111,7 @@ describe("TagFilterPopover", () => {
     const tag = "shared_scons_whatever_very_long_tag";
     render(<ControlledPopover kind="task" onConfirm={vi.fn()} value={[tag]} />);
     await user.click(
-      screen.getByRole("button", { name: "Filter by task tag" }),
+      screen.getByRole("button", { name: "Filter by Task Tag" }),
     );
     const chipLabel = screen.getByText(`${tag.slice(0, 13)}…${tag.slice(-14)}`);
     await user.hover(chipLabel);

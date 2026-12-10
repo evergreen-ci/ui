@@ -5,6 +5,8 @@ import { Popover, PopoverRoot } from "@via-ds/components/popover";
 import { TextArea } from "@via-ds/components/text-area";
 import Tag from "@via-ds/icons/Tag";
 import { PopoverContainer } from "@evg-ui/lib/components/styles/Popover";
+import { FilterWrapper } from "@evg-ui/lib/components/Table/TablePopover/constants";
+import constantStyles from "@evg-ui/lib/components/Table/TablePopover/constants.module.css";
 import { useOnClickOutside } from "@evg-ui/lib/hooks";
 import styles from "./styles.module.css";
 
@@ -26,7 +28,9 @@ export const TagFilterPopover: React.FC<TagFilterPopoverProps> = ({
   const [inputRef, setInputRef] = useState<HTMLTextAreaElement | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLDivElement>(null);
-  const label = kind === "task" ? "Task tag" : "Variant tag";
+  const label =
+    kind === "task" ? "Filter by Task Tag" : "Filter by Variant Tag";
+  const tagKind = kind === "task" ? "task" : "variant";
   const testId = `${kind}-tag-filter`;
 
   useOnClickOutside([buttonRef, popoverRef], () => setOpen(false));
@@ -37,7 +41,7 @@ export const TagFilterPopover: React.FC<TagFilterPopoverProps> = ({
   }, [inputRef]);
 
   return (
-    <span className={styles.filterWrapper}>
+    <FilterWrapper>
       <PopoverRoot
         isNonModal
         isOpen={open}
@@ -49,13 +53,17 @@ export const TagFilterPopover: React.FC<TagFilterPopoverProps> = ({
       >
         <Button
           ref={buttonRef}
-          aria-label={`Filter by ${label.toLowerCase()}`}
+          aria-label={label}
           data-testid={testId}
           size="small"
           variant="tertiary"
         >
           <Tag
-            className={value.length ? styles.activeIcon : styles.inactiveIcon}
+            className={
+              value.length
+                ? constantStyles.activeIcon
+                : constantStyles.inactiveIcon
+            }
           />
         </Button>
         <Popover>
@@ -66,7 +74,7 @@ export const TagFilterPopover: React.FC<TagFilterPopoverProps> = ({
           >
             {value.length > 0 && (
               <ChipGroup
-                aria-label={`Selected ${label.toLowerCase()}s`}
+                aria-label={`Selected ${tagKind} tags`}
                 onRemove={(keys) =>
                   onConfirm(value.filter((tag) => !keys.has(tag)))
                 }
@@ -88,7 +96,7 @@ export const TagFilterPopover: React.FC<TagFilterPopoverProps> = ({
               ref={setInputRef}
               className={styles.input}
               data-testid={`${testId}-input-filter`}
-              description="Press enter to submit."
+              description="Enter an exact tag. Press enter to submit."
               label={label}
               onChange={setInput}
               onKeyDown={(event) => {
@@ -107,6 +115,6 @@ export const TagFilterPopover: React.FC<TagFilterPopoverProps> = ({
           </PopoverContainer>
         </Popover>
       </PopoverRoot>
-    </span>
+    </FilterWrapper>
   );
 };

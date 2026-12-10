@@ -31,7 +31,6 @@ interface ViaBaseTableProps<T extends ViaRowData> extends Omit<
   loading?: boolean;
   loadingRows?: number;
   numTotalItems?: number;
-  renderHeaderActions?: (columnId: string) => React.ReactNode;
   rowClassName?: string;
   table: ViaTable<T> | ViaVirtualTable<T>;
   usePagination?: boolean;
@@ -44,7 +43,6 @@ const ViaBaseTableInner = <T extends ViaRowData>(
     loading = false,
     loadingRows = 5,
     numTotalItems,
-    renderHeaderActions,
     rowClassName,
     table,
     usePagination = false,
@@ -108,7 +106,7 @@ const ViaBaseTableInner = <T extends ViaRowData>(
                           usePagination ? () => table.firstPage() : undefined
                         }
                       />
-                      {renderHeaderActions?.(header.column.id)}
+                      {header.column.columnDef.meta?.headerActions}
                     </HeaderCell>
                   );
                 })}

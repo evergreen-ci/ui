@@ -56,6 +56,21 @@ const getRows = () =>
 
 const getToggle = (taskId?: string) => screen.getByTestId(`reviewed-${taskId}`);
 
+const tagFilters = [
+  {
+    testId: "task-tag-filter",
+    label: "Filter by Task Tag",
+    param: "taskTags",
+    existing: "old-task",
+  },
+  {
+    testId: "variant-tag-filter",
+    label: "Filter by Variant Tag",
+    param: "variantTags",
+    existing: "old-variant",
+  },
+];
+
 describe("VersionTasksTable", () => {
   beforeAll(() => {
     stubGetClientRects();
@@ -280,15 +295,14 @@ describe("VersionTasksTable", () => {
       );
       await waitFor(() => expect(unfilteredResult).toHaveBeenCalledOnce());
       await user.click(screen.getByTestId("task-tag-filter"));
-      expect(screen.getByRole("textbox", { name: "Task tag" })).toHaveValue("");
+      expect(
+        screen.getByRole("textbox", { name: "Filter by Task Tag" }),
+      ).toHaveValue("");
     });
 
-    it.each([
-      ["task-tag-filter", "Task tag", "taskTags"],
-      ["variant-tag-filter", "Variant tag", "variantTags"],
-    ])(
-      "adds to %s without removing other filters",
-      async (testId, label, param) => {
+    it.each(tagFilters)(
+      "adds to $testId without removing other filters",
+      async ({ existing, label, param, testId }) => {
         const user = userEvent.setup();
         const onFilterChange = vi.fn();
         const { router } = render(
@@ -306,9 +320,7 @@ describe("VersionTasksTable", () => {
         await user.click(screen.getByTestId(testId));
         const input = screen.getByRole("textbox", { name: label });
         expect(input).toHaveValue("");
-        expect(
-          screen.getByText(param === "taskTags" ? "old-task" : "old-variant"),
-        ).toBeVisible();
+        expect(screen.getByText(existing)).toBeVisible();
         await user.type(input, "new-tag|literal.*{enter}");
         expect(parseQueryString(router.state.location.search)).toMatchObject({
           page: 0,
@@ -316,10 +328,7 @@ describe("VersionTasksTable", () => {
           statuses: "failed",
           taskTags: "old-task",
           variantTags: "old-variant",
-          [param]: [
-            param === "taskTags" ? "old-task" : "old-variant",
-            "new-tag|literal.*",
-          ],
+          [param]: [existing, "new-tag|literal.*"],
         });
         expect(onFilterChange).toHaveBeenCalledOnce();
         expect(screen.getByRole("textbox", { name: label })).toHaveValue("");
@@ -327,23 +336,20 @@ describe("VersionTasksTable", () => {
       },
     );
 
-    it.each([
-      ["task-tag-filter", "Task tag", "taskTags"],
-      ["variant-tag-filter", "Variant tag", "variantTags"],
-    ])(
-      "removes %s when the last chip is dismissed",
-      async (testId, _label, param) => {
+    it.each(tagFilters)(
+      "removes $testId when the last chip is dismissed",
+      async ({ existing, param, testId }) => {
         const user = userEvent.setup();
         const { router } = render(
           <MockedProvider cache={cache}>
             <VersionTasksTable {...sharedProps} />
           </MockedProvider>,
-          { route: "/?taskTags=compile&variantTags=linux" },
+          { route: "/?taskTags=old-task&variantTags=old-variant" },
         );
         await user.click(screen.getByTestId(testId));
         await user.click(
           screen.getByRole("button", {
-            name: param === "taskTags" ? /Remove compile/ : /Remove linux/,
+            name: `Remove ${existing}`,
           }),
         );
         expect(
@@ -382,7 +388,9 @@ describe("VersionTasksTable", () => {
       );
       await user.click(screen.getByTestId("task-tag-filter"));
       expect(screen.getAllByTestId("task-tag-filter-chip")).toHaveLength(2);
-      const input = screen.getByRole("textbox", { name: "Task tag" });
+      const input = screen.getByRole("textbox", {
+        name: "Filter by Task Tag",
+      });
       expect(input).toHaveValue("");
       await user.type(input, "test{enter}other{enter}");
       expect(parseQueryString(router.state.location.search).taskTags).toEqual([

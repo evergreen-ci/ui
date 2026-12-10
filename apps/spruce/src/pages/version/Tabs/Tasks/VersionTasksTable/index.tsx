@@ -123,33 +123,6 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
     [onFilterChange, sendEvent, setQueryParams],
   );
 
-  const renderHeaderActions = useCallback(
-    (columnId: string) => {
-      if (
-        columnId !== TaskSortCategory.Name &&
-        columnId !== TaskSortCategory.Variant
-      ) {
-        return null;
-      }
-      const isTask = columnId === TaskSortCategory.Name;
-      return (
-        <TagFilterPopover
-          kind={isTask ? "task" : "variant"}
-          onConfirm={(tags) =>
-            updateTagFilter(
-              isTask
-                ? PatchTasksQueryParams.TaskTags
-                : PatchTasksQueryParams.VariantTags,
-              tags,
-            )
-          }
-          value={isTask ? taskTags : variantTags}
-        />
-      );
-    },
-    [taskTags, updateTagFilter, variantTags],
-  );
-
   const columns = useMemo(
     () => [
       ...(showSelectableTaskRows
@@ -159,6 +132,15 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
         baseStatusOptions,
         statusOptions,
         isPatch,
+        nameHeaderActions: (
+          <TagFilterPopover
+            kind="task"
+            onConfirm={(tags) =>
+              updateTagFilter(PatchTasksQueryParams.TaskTags, tags)
+            }
+            value={taskTags}
+          />
+        ),
         onClickTaskLink: (taskId: string, status?: string) =>
           sendEvent({
             name: "Clicked task table task link",
@@ -176,6 +158,15 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
             "task.status": status,
             column: column,
           }),
+        variantHeaderActions: (
+          <TagFilterPopover
+            kind="variant"
+            onConfirm={(tags) =>
+              updateTagFilter(PatchTasksQueryParams.VariantTags, tags)
+            }
+            value={variantTags}
+          />
+        ),
       }),
     ],
     [
@@ -186,6 +177,9 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
       sendEvent,
       someSelected,
       statusOptions,
+      taskTags,
+      updateTagFilter,
+      variantTags,
     ],
   );
 
@@ -312,7 +306,6 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
         emptyComponent={<TablePlaceholder message="No tasks found." />}
         loading={loading}
         loadingRows={limit}
-        renderHeaderActions={renderHeaderActions}
         shouldAlternateRowColor
         table={table}
       />

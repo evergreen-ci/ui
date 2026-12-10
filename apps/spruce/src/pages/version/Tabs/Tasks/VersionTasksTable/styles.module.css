@@ -1,17 +1,3 @@
-.filterWrapper {
-  display: inline-flex;
-  margin-left: var(--via-space-100);
-  vertical-align: middle;
-}
-
-.activeIcon {
-  color: var(--via-color-blue-400);
-}
-
-.inactiveIcon {
-  color: var(--via-color-neutral-500);
-}
-
 .popover {
   gap: var(--via-space-200);
   width: 252px;

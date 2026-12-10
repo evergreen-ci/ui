@@ -192,6 +192,21 @@ test.describe("Tasks filters", () => {
           .getByText(/47 items/),
       ).toBeVisible();
     });
+
+    test("filters tasks by a known task tag", async ({ page }) => {
+      await page.goto(defaultPath);
+      await waitForTaskTable(page);
+      await page.getByTestId("task-tag-filter").click();
+
+      const input = page.getByRole("textbox", { name: "Filter by Task Tag" });
+      await input.fill("agent");
+      await input.press("Enter");
+      await expect(page).toHaveURL(/taskTags=agent/);
+      await waitForTaskTable(page);
+      await expect(page.getByTestId("pagination").first()).toContainText(
+        /[1-9]\d* items?/,
+      );
+    });
   });
 
   test.describe("Task Statuses select", () => {
