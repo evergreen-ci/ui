@@ -148,12 +148,17 @@ export const CostModal: React.FC<CostModalProps> = ({
       }
     >
       <Content isScrollable>
-        <StyledLink hideExternalIcon={false} href={costDocumentationUrl}>
+        <StyledLink
+          className={styles.link}
+          hideExternalIcon={false}
+          href={costDocumentationUrl}
+        >
           Evergreen cost documentation
         </StyledLink>
         <ViaBaseTable data-testid="cost-breakdown-table" table={table} />
         {taskId && startTs && endTs && (
           <StyledLink
+            className={styles.link}
             data-testid="task-cost-link"
             hideExternalIcon={false}
             href={getHoneycombTaskCostUrl(taskId, startTs, endTs)}
@@ -163,6 +168,7 @@ export const CostModal: React.FC<CostModalProps> = ({
         )}
         {versionId && startTs && endTs && (
           <StyledLink
+            className={styles.link}
             data-testid="version-cost-link"
             hideExternalIcon={false}
             href={getHoneycombVersionCostUrl(versionId, startTs, endTs)}

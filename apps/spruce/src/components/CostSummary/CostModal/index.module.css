@@ -1,3 +1,7 @@
+.link {
+  align-self: start;
+}
+
 .tabularNum {
   font-variant-numeric: tabular-nums;
 }
