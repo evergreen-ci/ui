@@ -2,9 +2,9 @@ import { useEffect, useReducer } from "react";
 import { useLazyQuery, useMutation } from "@apollo/client/react";
 import { Button } from "@via-ds/components/button";
 import { Checkbox } from "@via-ds/components/checkbox";
-import { Dialog, DialogRoot } from "@via-ds/components/dialog";
+import { AlertDialog, DialogRoot } from "@via-ds/components/dialog";
 import { Skeleton } from "@via-ds/components/skeleton";
-import { Content, Footer, Header } from "@via-ds/components/structure";
+import { Content } from "@via-ds/components/structure";
 import { Body, Text } from "@via-ds/components/typography";
 import Accordion from "@evg-ui/lib/components/Accordion";
 import { useToastContext } from "@evg-ui/lib/context/toast";
@@ -96,10 +96,8 @@ export const ScheduleTasksModal: React.FC<ScheduleTasksModalProps> = ({
         }
       }}
     >
-      <Dialog data-testid="schedule-tasks-modal">
-        <Header>
-          <Text slot="title">Schedule Tasks</Text>
-        </Header>
+      <AlertDialog data-testid="schedule-tasks-modal">
+        <Text slot="title">Schedule Tasks</Text>
         <Content>
           <TaskSchedulingWarningBanner
             totalTasks={estimatedActivatedTasksCount}
@@ -191,29 +189,27 @@ export const ScheduleTasksModal: React.FC<ScheduleTasksModalProps> = ({
             )}
           </div>
         </Content>
-        <Footer>
-          <Button slot="cancel">Cancel</Button>
-          <Button
-            isDisabled={
-              loadingTaskData ||
-              loadingScheduleTasksMutation ||
-              !selectedTasks.size
-            }
-            onPress={() => {
-              sendEvent({
-                name: "Clicked schedule tasks button",
-                "task.scheduled_count": selectedTasks.size,
-              });
-              scheduleTasks({
-                variables: { taskIds: Array.from(selectedTasks) },
-              });
-            }}
-            variant="primary"
-          >
-            Schedule
-          </Button>
-        </Footer>
-      </Dialog>
+        <Button slot="cancel">Cancel</Button>
+        <Button
+          isDisabled={
+            loadingTaskData ||
+            loadingScheduleTasksMutation ||
+            !selectedTasks.size
+          }
+          onPress={() => {
+            sendEvent({
+              name: "Clicked schedule tasks button",
+              "task.scheduled_count": selectedTasks.size,
+            });
+            scheduleTasks({
+              variables: { taskIds: Array.from(selectedTasks) },
+            });
+          }}
+          slot="action"
+        >
+          Schedule
+        </Button>
+      </AlertDialog>
     </DialogRoot>
   );
 };
