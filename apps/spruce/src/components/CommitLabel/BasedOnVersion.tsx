@@ -1,6 +1,6 @@
 import { InlineDefinition } from "@via-ds/components/inline-definition";
 import { Tooltip } from "@via-ds/components/tooltip";
-import { Body, ViaTextContext } from "@via-ds/components/typography";
+import { Body } from "@via-ds/components/typography";
 import { shortenGithash } from "@evg-ui/lib/utils/string";
 import { RevisionLink } from "components/RevisionLink";
 import { getVersionRoute } from "constants/routes";
@@ -50,14 +50,11 @@ export const BasedOnVersion: React.FC<BasedOnVersionProps> = ({
           </span>
         )}
         <InlineDefinition>
-          {/* TODO(UXE-1638): Drop once Via InlineDefinition stops passing trigger props to Text nested in a Link term. */}
-          <ViaTextContext.Provider value={null}>
-            <RevisionLink
-              onClick={onClick}
-              revision={revision}
-              to={getVersionRoute(id)}
-            />
-          </ViaTextContext.Provider>
+          <RevisionLink
+            onClick={onClick}
+            revision={revision}
+            to={getVersionRoute(id)}
+          />
           <Tooltip data-testid="based-on-version-tooltip">
             <strong className={styles.definitionHeader}>
               {shortenGithash(revision)} &middot;{" "}
