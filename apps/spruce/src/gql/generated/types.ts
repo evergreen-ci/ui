@@ -476,7 +476,7 @@ export type BootstrapSettings = {
 export type BootstrapSettingsInput = {
   clientDir: Scalars["String"]["input"];
   communication: CommunicationMethod;
-  containerIsolation?: InputMaybe<ContainerIsolationSettingsInput>;
+  containerIsolation: ContainerIsolationSettingsInput;
   env: Array<EnvVarInput>;
   jasperBinaryDir: Scalars["String"]["input"];
   jasperCredentialsPath: Scalars["String"]["input"];
@@ -5962,6 +5962,7 @@ export type ProjectSettingsFieldsFragment = {
       childProjectIdentifier: string;
       downstreamRevision?: string | null;
       parentAsModule?: string | null;
+      requiredLabels?: Array<string> | null;
       status?: string | null;
       taskSpecifiers?: Array<{
         __typename?: "TaskSpecifier";
@@ -6182,6 +6183,7 @@ export type RepoSettingsFieldsFragment = {
       childProjectIdentifier: string;
       downstreamRevision?: string | null;
       parentAsModule?: string | null;
+      requiredLabels?: Array<string> | null;
       status?: string | null;
       taskSpecifiers?: Array<{
         __typename?: "TaskSpecifier";
@@ -6418,6 +6420,7 @@ export type ProjectPatchAliasSettingsFragment = {
     childProjectIdentifier: string;
     downstreamRevision?: string | null;
     parentAsModule?: string | null;
+    requiredLabels?: Array<string> | null;
     status?: string | null;
     taskSpecifiers?: Array<{
       __typename?: "TaskSpecifier";
@@ -6439,6 +6442,7 @@ export type RepoPatchAliasSettingsFragment = {
     childProjectIdentifier: string;
     downstreamRevision?: string | null;
     parentAsModule?: string | null;
+    requiredLabels?: Array<string> | null;
     status?: string | null;
     taskSpecifiers?: Array<{
       __typename?: "TaskSpecifier";
@@ -6599,6 +6603,7 @@ export type ProjectEventSettingsFragment = {
       childProjectIdentifier: string;
       downstreamRevision?: string | null;
       parentAsModule?: string | null;
+      requiredLabels?: Array<string> | null;
       status?: string | null;
       taskSpecifiers?: Array<{
         __typename?: "TaskSpecifier";
@@ -7683,6 +7688,36 @@ export type SchedulePatchMutation = {
       __typename?: "VariantTask";
       name: string;
       tasks: Array<string>;
+    }>;
+  };
+};
+
+export type ScheduleTasksByFilterMutationVariables = Exact<{
+  versionId: Scalars["String"]["input"];
+  filter: TaskFilterOptions;
+}>;
+
+export type ScheduleTasksByFilterMutation = {
+  __typename?: "Mutation";
+  scheduleTasksByFilter: {
+    __typename?: "BulkTaskOperationResult";
+    modifiedTasks: Array<{
+      __typename?: "Task";
+      canSchedule: boolean;
+      canUnschedule: boolean;
+      status: string;
+      id: string;
+      buildVariant: string;
+      buildVariantDisplayName?: string | null;
+      displayName: string;
+      displayStatus: string;
+      execution: number;
+      revision?: string | null;
+    }>;
+    taskErrors: Array<{
+      __typename?: "TaskError";
+      reason: string;
+      taskId: string;
     }>;
   };
 };
@@ -9798,6 +9833,49 @@ export type ProjectBuildBaronSettingsQuery = {
   };
 };
 
+export type ProjectCommitHistoryQueryVariables = Exact<{
+  projectIdentifier: Scalars["String"]["input"];
+  options: ProjectCommitsOptions;
+}>;
+
+export type ProjectCommitHistoryQuery = {
+  __typename?: "Query";
+  project: {
+    __typename?: "Project";
+    id: string;
+    identifier: string;
+    commits: {
+      __typename?: "ProjectCommits";
+      pagination: {
+        __typename?: "ProjectCommitsPagination";
+        hasNextPage: boolean;
+        nextPageOrder: number;
+      };
+      versions: Array<{
+        __typename?: "Version";
+        id: string;
+        createTime: Date;
+        message: string;
+        order: number;
+        revision: string;
+        taskStatusStats?: {
+          __typename?: "TaskStats";
+          counts?: Array<{
+            __typename?: "StatusCount";
+            count: number;
+            status: string;
+          }> | null;
+        } | null;
+        user: {
+          __typename?: "User";
+          displayName?: string | null;
+          userId: string;
+        };
+      }>;
+    };
+  };
+};
+
 export type ProjectEventLogsQueryVariables = Exact<{
   projectIdentifier: Scalars["String"]["input"];
   limit?: InputMaybe<Scalars["Int"]["input"]>;
@@ -9885,6 +9963,7 @@ export type ProjectEventLogsQuery = {
             childProjectIdentifier: string;
             downstreamRevision?: string | null;
             parentAsModule?: string | null;
+            requiredLabels?: Array<string> | null;
             status?: string | null;
             taskSpecifiers?: Array<{
               __typename?: "TaskSpecifier";
@@ -10120,6 +10199,7 @@ export type ProjectEventLogsQuery = {
             childProjectIdentifier: string;
             downstreamRevision?: string | null;
             parentAsModule?: string | null;
+            requiredLabels?: Array<string> | null;
             status?: string | null;
             taskSpecifiers?: Array<{
               __typename?: "TaskSpecifier";
@@ -10420,6 +10500,7 @@ export type ProjectSettingsQuery = {
         childProjectIdentifier: string;
         downstreamRevision?: string | null;
         parentAsModule?: string | null;
+        requiredLabels?: Array<string> | null;
         status?: string | null;
         taskSpecifiers?: Array<{
           __typename?: "TaskSpecifier";
@@ -10703,6 +10784,7 @@ export type RepoEventLogsQuery = {
             childProjectIdentifier: string;
             downstreamRevision?: string | null;
             parentAsModule?: string | null;
+            requiredLabels?: Array<string> | null;
             status?: string | null;
             taskSpecifiers?: Array<{
               __typename?: "TaskSpecifier";
@@ -10938,6 +11020,7 @@ export type RepoEventLogsQuery = {
             childProjectIdentifier: string;
             downstreamRevision?: string | null;
             parentAsModule?: string | null;
+            requiredLabels?: Array<string> | null;
             status?: string | null;
             taskSpecifiers?: Array<{
               __typename?: "TaskSpecifier";
@@ -11178,6 +11261,7 @@ export type RepoSettingsQuery = {
         childProjectIdentifier: string;
         downstreamRevision?: string | null;
         parentAsModule?: string | null;
+        requiredLabels?: Array<string> | null;
         status?: string | null;
         taskSpecifiers?: Array<{
           __typename?: "TaskSpecifier";
