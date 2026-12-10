@@ -148,35 +148,33 @@ export const CostModal: React.FC<CostModalProps> = ({
       }
     >
       <Content isScrollable>
-        <div className={styles.content}>
-          <StyledLink hideExternalIcon={false} href={costDocumentationUrl}>
-            Evergreen cost documentation
+        <StyledLink hideExternalIcon={false} href={costDocumentationUrl}>
+          Evergreen cost documentation
+        </StyledLink>
+        <ViaBaseTable data-testid="cost-breakdown-table" table={table} />
+        {taskId && startTs && endTs && (
+          <StyledLink
+            data-testid="task-cost-link"
+            hideExternalIcon={false}
+            href={getHoneycombTaskCostUrl(taskId, startTs, endTs)}
+          >
+            Cost breakdown in Honeycomb
           </StyledLink>
-          <ViaBaseTable data-testid="cost-breakdown-table" table={table} />
-          {taskId && startTs && endTs && (
-            <StyledLink
-              data-testid="task-cost-link"
-              hideExternalIcon={false}
-              href={getHoneycombTaskCostUrl(taskId, startTs, endTs)}
-            >
-              Cost breakdown in Honeycomb
-            </StyledLink>
-          )}
-          {versionId && startTs && endTs && (
-            <StyledLink
-              data-testid="version-cost-link"
-              hideExternalIcon={false}
-              href={getHoneycombVersionCostUrl(versionId, startTs, endTs)}
-              onClick={onClickHoneycombLink}
-            >
-              Cost breakdown in Honeycomb
-            </StyledLink>
-          )}
-          <Disclaimer elementType="p">
-            * Costs are calculated using a Finance Team formula with applicable
-            discounts applied.
-          </Disclaimer>
-        </div>
+        )}
+        {versionId && startTs && endTs && (
+          <StyledLink
+            data-testid="version-cost-link"
+            hideExternalIcon={false}
+            href={getHoneycombVersionCostUrl(versionId, startTs, endTs)}
+            onClick={onClickHoneycombLink}
+          >
+            Cost breakdown in Honeycomb
+          </StyledLink>
+        )}
+        <Disclaimer elementType="p">
+          * Costs are calculated using a Finance Team formula with applicable
+          discounts applied.
+        </Disclaimer>
       </Content>
     </DisplayModal>
   );
