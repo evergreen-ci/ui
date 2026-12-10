@@ -11,13 +11,14 @@ import SetPriority from "components/SetPriority";
 import {
   RestartTaskMutation,
   RestartTaskMutationVariables,
-  ScheduleTasksMutation,
-  ScheduleTasksMutationVariables,
+  ScheduleTasksByIdsMutation,
+  ScheduleTasksByIdsMutationVariables,
 } from "gql/generated/types";
-import { RESTART_TASK, SCHEDULE_TASKS } from "gql/mutations";
+import { RESTART_TASK, SCHEDULE_TASKS_BY_IDS } from "gql/mutations";
 import { NotifyMeButton } from "pages/task/ActionButtons/NotifyMeButton";
 import { NotificationModalSource } from "types/subscription";
 import { RequiredQueryParams } from "types/task";
+import { getTaskErrorsMessage } from "utils/string";
 import { useTaskHistoryContext } from "../context";
 import { TaskHistoryTask } from "../types";
 import styles from "./CommitDetailsCard.module.css";
@@ -48,15 +49,19 @@ export const Header: React.FC<HeaderProps> = ({
     generator,
     id: taskId,
     priority,
-    version,
   } = task;
-  const { id: versionId } = version;
 
   const [scheduleTask] = useMutation<
-    ScheduleTasksMutation,
-    ScheduleTasksMutationVariables
-  >(SCHEDULE_TASKS, {
-    onCompleted: () => {
+    ScheduleTasksByIdsMutation,
+    ScheduleTasksByIdsMutationVariables
+  >(SCHEDULE_TASKS_BY_IDS, {
+    onCompleted: ({ scheduleTasksByIds }) => {
+      if (scheduleTasksByIds.taskErrors.length) {
+        dispatchToast.error(
+          getTaskErrorsMessage("scheduling", scheduleTasksByIds.taskErrors),
+        );
+        return;
+      }
       const newMap = new Map(expandedTasksMap);
       newMap.delete(task.id);
       setExpandedTasksMap(newMap);
@@ -65,7 +70,10 @@ export const Header: React.FC<HeaderProps> = ({
     onError: (err) => {
       dispatchToast.error(`Error scheduling task: ${err.message}`);
     },
-    update: (cache) => {
+    update: (cache, { data }) => {
+      if (data?.scheduleTasksByIds.taskErrors.length) {
+        return;
+      }
       cache.modify({
         id: cache.identify(task),
         fields: {
@@ -165,7 +173,7 @@ export const Header: React.FC<HeaderProps> = ({
                 name: "Clicked schedule task button",
                 "task.id": taskId,
               });
-              scheduleTask({ variables: { taskIds: [taskId], versionId } });
+              scheduleTask({ variables: { taskIds: [taskId] } });
             }}
             size={ButtonSize.XSmall}
           >
