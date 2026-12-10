@@ -45,9 +45,10 @@ export const ScheduleTasksModal: React.FC<ScheduleTasksModalProps> = ({
       ScheduleTasksByIdsMutationVariables
     >(SCHEDULE_TASKS_BY_IDS, {
       onCompleted({ scheduleTasksByIds }) {
-        if (scheduleTasksByIds.taskErrors.length) {
+        const { taskErrors } = scheduleTasksByIds;
+        if (taskErrors.length) {
           dispatchToast.error(
-            `There was an error scheduling tasks: ${getTaskErrorsMessage(scheduleTasksByIds.taskErrors)}`,
+            getTaskErrorsMessage("scheduling", taskErrors, selectedTasks.size),
           );
         } else {
           dispatchToast.success("Successfully scheduled tasks!");

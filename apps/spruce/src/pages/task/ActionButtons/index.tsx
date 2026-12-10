@@ -71,7 +71,7 @@ export const ActionButtons: React.FC<Props> = ({
     onCompleted: ({ scheduleTasksByIds }) => {
       if (scheduleTasksByIds.taskErrors.length) {
         dispatchToast.error(
-          `Error scheduling task: ${getTaskErrorsMessage(scheduleTasksByIds.taskErrors)}`,
+          getTaskErrorsMessage("scheduling", scheduleTasksByIds.taskErrors),
         );
         return;
       }

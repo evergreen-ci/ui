@@ -58,7 +58,7 @@ export const Header: React.FC<HeaderProps> = ({
     onCompleted: ({ scheduleTasksByIds }) => {
       if (scheduleTasksByIds.taskErrors.length) {
         dispatchToast.error(
-          `Error scheduling task: ${getTaskErrorsMessage(scheduleTasksByIds.taskErrors)}`,
+          getTaskErrorsMessage("scheduling", scheduleTasksByIds.taskErrors),
         );
         return;
       }
