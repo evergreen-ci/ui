@@ -1,7 +1,7 @@
 import { Content } from "@via-ds/components/structure";
 import { Disclaimer } from "@via-ds/components/typography";
 import IconWithTooltip from "@evg-ui/lib/components/IconWithTooltip";
-import { StyledLink, WordBreak } from "@evg-ui/lib/components/styles";
+import { StyledLink } from "@evg-ui/lib/components/styles";
 import {
   ViaBaseTable,
   ViaColumnDef,
@@ -40,8 +40,6 @@ interface CostModalProps extends CostFields {
   childPatchesTotalCost?: number | null;
   /** End timestamp used to bound the Honeycomb cost query time range. */
   endTs?: Date;
-  /** Display name shown in the modal title, e.g. task display name */
-  name: string;
   onClickHoneycombLink?: () => void;
   open: boolean;
   setOpen: (open: boolean) => void;
@@ -100,7 +98,6 @@ export const CostModal: React.FC<CostModalProps> = ({
   adjustedS3LogStorageCost,
   childPatchesTotalCost,
   endTs,
-  name,
   onClickHoneycombLink,
   open,
   setOpen,
@@ -141,11 +138,7 @@ export const CostModal: React.FC<CostModalProps> = ({
       data-testid="cost-modal"
       isOpen={open}
       onOpenChange={setOpen}
-      title={
-        <>
-          Cost breakdown for <WordBreak>{name}</WordBreak>
-        </>
-      }
+      title="Cost Breakdown"
     >
       <Content>
         <StyledLink
