@@ -5,7 +5,7 @@ import {
   DialogRoot,
   DialogRootProps,
 } from "@via-ds/components/dialog";
-import { Content, Header } from "@via-ds/components/structure";
+import { Header } from "@via-ds/components/structure";
 import { Text } from "@via-ds/components/typography";
 
 type DisplayModalProps = Pick<DialogProps, "children" | "size"> &
@@ -36,7 +36,7 @@ export const DisplayModal: React.FC<DisplayModalProps> = ({
           </Text>
         )}
       </Header>
-      <Content isScrollable>{children}</Content>
+      {children}
     </Dialog>
   </DialogRoot>
 );

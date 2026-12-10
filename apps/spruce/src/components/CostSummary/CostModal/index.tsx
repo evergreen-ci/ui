@@ -1,3 +1,4 @@
+import { Content } from "@via-ds/components/structure";
 import { Disclaimer } from "@via-ds/components/typography";
 import IconWithTooltip from "@evg-ui/lib/components/IconWithTooltip";
 import { StyledLink, WordBreak } from "@evg-ui/lib/components/styles";
@@ -146,35 +147,37 @@ export const CostModal: React.FC<CostModalProps> = ({
         </>
       }
     >
-      <div className={styles.content}>
-        <StyledLink hideExternalIcon={false} href={costDocumentationUrl}>
-          Evergreen cost documentation
-        </StyledLink>
-        <ViaBaseTable data-testid="cost-breakdown-table" table={table} />
-        {taskId && startTs && endTs && (
-          <StyledLink
-            data-testid="task-cost-link"
-            hideExternalIcon={false}
-            href={getHoneycombTaskCostUrl(taskId, startTs, endTs)}
-          >
-            Cost breakdown in Honeycomb
+      <Content isScrollable>
+        <div className={styles.content}>
+          <StyledLink hideExternalIcon={false} href={costDocumentationUrl}>
+            Evergreen cost documentation
           </StyledLink>
-        )}
-        {versionId && startTs && endTs && (
-          <StyledLink
-            data-testid="version-cost-link"
-            hideExternalIcon={false}
-            href={getHoneycombVersionCostUrl(versionId, startTs, endTs)}
-            onClick={onClickHoneycombLink}
-          >
-            Cost breakdown in Honeycomb
-          </StyledLink>
-        )}
-        <Disclaimer elementType="p">
-          * Costs are calculated using a Finance Team formula with applicable
-          discounts applied.
-        </Disclaimer>
-      </div>
+          <ViaBaseTable data-testid="cost-breakdown-table" table={table} />
+          {taskId && startTs && endTs && (
+            <StyledLink
+              data-testid="task-cost-link"
+              hideExternalIcon={false}
+              href={getHoneycombTaskCostUrl(taskId, startTs, endTs)}
+            >
+              Cost breakdown in Honeycomb
+            </StyledLink>
+          )}
+          {versionId && startTs && endTs && (
+            <StyledLink
+              data-testid="version-cost-link"
+              hideExternalIcon={false}
+              href={getHoneycombVersionCostUrl(versionId, startTs, endTs)}
+              onClick={onClickHoneycombLink}
+            >
+              Cost breakdown in Honeycomb
+            </StyledLink>
+          )}
+          <Disclaimer elementType="p">
+            * Costs are calculated using a Finance Team formula with applicable
+            discounts applied.
+          </Disclaimer>
+        </div>
+      </Content>
     </DisplayModal>
   );
 };
