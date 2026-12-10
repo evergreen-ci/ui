@@ -44,5 +44,5 @@ export const TaskStatusCheckboxContainer: React.FC<
   );
 };
 
-const itemSize = 20;
+const itemSize = 24;
 const maxListHeight = 250;
