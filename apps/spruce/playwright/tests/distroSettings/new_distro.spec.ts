@@ -31,7 +31,9 @@ test.describe("Creating a new distro", () => {
     });
     await expect(deleteButton).toBeEnabled();
     await deleteButton.click();
-    const deleteModal = page.getByRole("alertdialog");
+    const deleteModal = page.getByRole("alertdialog", {
+      name: `Delete “${newDistroId}”?`,
+    });
     await expect(deleteModal).toBeVisible();
     await deleteModal.getByRole("textbox").fill(newDistroId);
     await deleteModal
@@ -73,7 +75,9 @@ test.describe("Copying a distro", () => {
     });
     await expect(deleteButton).toBeEnabled();
     await deleteButton.click();
-    const deleteModal = page.getByRole("alertdialog");
+    const deleteModal = page.getByRole("alertdialog", {
+      name: `Delete “${copyDistroId}”?`,
+    });
     await expect(deleteModal).toBeVisible();
     await deleteModal.getByRole("textbox").fill(copyDistroId);
     await deleteModal
