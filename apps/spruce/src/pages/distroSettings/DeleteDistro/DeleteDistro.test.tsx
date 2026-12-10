@@ -34,13 +34,15 @@ describe("deleteDistro", () => {
       path: "/distro/:distroId/settings/general",
       route: `/distro/${distroToDelete}/settings/general`,
     });
-    const deleteButton = screen.getByTestId("delete-distro-button");
-    expect(deleteButton).toBeInTheDocument();
-    expect(deleteButton).toHaveAttribute("aria-disabled", "true");
-    await user.hover(deleteButton);
+    const deleteButton = screen.getByRole("button", { name: "Delete distro" });
+    expect(deleteButton).toBeDisabled();
+    await user.click(document.body);
+    await user.hover(deleteButton.parentElement as HTMLElement);
     await waitFor(
       () => {
-        expect(screen.getByTestId("delete-button-tooltip")).toBeVisible();
+        expect(screen.getByRole("tooltip")).toHaveTextContent(
+          "You must be an admin to perform this action.",
+        );
       },
       { timeout: 2000 },
     );
@@ -52,9 +54,9 @@ describe("deleteDistro", () => {
       path: "/distro/:distroId/settings/general",
       route: `/distro/${distroToDelete}/settings/general`,
     });
-    const deleteButton = screen.getByTestId("delete-distro-button");
+    const deleteButton = screen.getByRole("button", { name: "Delete distro" });
     await waitFor(() => {
-      expect(deleteButton).toHaveAttribute("aria-disabled", "false");
+      expect(deleteButton).toBeEnabled();
     });
   });
 
@@ -67,29 +69,34 @@ describe("deleteDistro", () => {
       path: "/distro/:distroId/settings/general",
       route: `/distro/${distroToDelete}/settings/general`,
     });
-    const deleteButton = screen.getByTestId("delete-distro-button");
+    const deleteButton = screen.getByRole("button", { name: "Delete distro" });
     await waitFor(() => {
-      expect(deleteButton).toHaveAttribute("aria-disabled", "false");
+      expect(deleteButton).toBeEnabled();
     });
 
     await user.click(deleteButton);
-    expect(screen.getByTestId("delete-distro-modal")).toBeInTheDocument();
+    const modal = screen.getByRole("alertdialog", {
+      name: `Delete “${distroToDelete}”?`,
+    });
 
-    const confirmButton = screen.getByRole("button", {
+    const confirmButton = within(modal).getByRole("button", {
       name: "Delete",
     });
-    expect(confirmButton).toHaveAttribute("aria-disabled", "true");
+    expect(confirmButton).toBeDisabled();
 
-    const textInput = within(
-      screen.getByTestId("delete-distro-modal"),
-    ).getByRole("textbox");
-    await user.type(textInput, distroToDelete);
-    expect(confirmButton).toHaveAttribute("aria-disabled", "false");
+    await user.type(
+      within(modal).getByRole("textbox", {
+        name: `Type "${distroToDelete}" to confirm`,
+      }),
+      distroToDelete,
+    );
+    expect(confirmButton).toBeEnabled();
 
     await user.click(confirmButton);
     await waitFor(() => {
       expect(dispatchToast.success).toHaveBeenCalledTimes(1);
     });
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 });
 

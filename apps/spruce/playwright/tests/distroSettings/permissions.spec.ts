@@ -11,7 +11,9 @@ test.describe("distro permissions", () => {
     }) => {
       await page.goto(distroRoute);
       await expect(page.getByTestId("new-distro-button")).toHaveCount(0);
-      await expect(page.getByTestId("delete-distro-button")).toBeEnabled();
+      await expect(
+        page.getByRole("button", { name: "Delete distro", exact: true }),
+      ).toBeEnabled();
       await expect(page.locator("textarea").first()).toBeEnabled();
     });
   });
@@ -23,7 +25,9 @@ test.describe("distro permissions", () => {
       page,
     }) => {
       await page.goto(distroRoute);
-      await expect(page.getByTestId("delete-distro-button")).toBeDisabled();
+      await expect(
+        page.getByRole("button", { name: "Delete distro", exact: true }),
+      ).toBeDisabled();
     });
 
     test("disables fields when user lacks edit permissions", async ({
