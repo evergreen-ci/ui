@@ -27,10 +27,10 @@ test.describe("external communications", () => {
     await slack.getByLabel("App Name").fill("test-app");
     await slack.getByLabel("Channel").clear();
     await slack.getByLabel("Channel").fill("#test-channel");
-    await slack.getByLabel("Fields To Set").fill("field1");
-    await slack.getByLabel("Fields To Set").press("Enter");
-    await slack.getByLabel("Fields To Set").fill("field2");
-    await slack.getByLabel("Fields To Set").press("Enter");
+    await slack.getByLabel("Fields To Set", { exact: true }).fill("field1");
+    await slack.getByLabel("Fields To Set", { exact: true }).press("Enter");
+    await slack.getByLabel("Fields To Set", { exact: true }).fill("field2");
+    await slack.getByLabel("Fields To Set", { exact: true }).press("Enter");
 
     // Splunk section.
     const splunk = page.getByTestId("splunk");
