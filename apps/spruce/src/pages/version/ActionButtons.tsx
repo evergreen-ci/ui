@@ -8,6 +8,7 @@ import { LinkToReconfigurePage } from "components/LinkToReconfigurePage";
 import {
   AddNotification,
   IncludeNeverActivatedTasksToggle,
+  ModifyTasks,
   RefreshGitHubStatuses,
   RestartPatch,
   ScheduleTasks,
@@ -22,6 +23,7 @@ import {
 } from "components/PatchActionPopovers";
 import SetPriority from "components/SetPriority";
 import { PageButtonRow } from "components/styles";
+import { showSelectableTaskRows } from "constants/featureFlags";
 import { Requester } from "constants/requesters";
 
 type VersionPopconfirm =
@@ -124,6 +126,11 @@ export const ActionButtons: React.FC<ActionButtonProps> = ({
       Set {priorityLabel} priority
       {activeTaskIds.length > 1 && ` (${activeTaskIds.length})`}
     </DropdownItem>,
+    <RefreshGitHubStatuses
+      key="refresh-github-statuses"
+      disabled={!canRefreshGitHubStatuses}
+      versionId={versionId}
+    />,
     <IncludeNeverActivatedTasksToggle
       key="include-never-activated-tasks"
       versionId={versionId}
@@ -132,9 +139,7 @@ export const ActionButtons: React.FC<ActionButtonProps> = ({
 
   return (
     <PageButtonRow>
-      {canRefreshGitHubStatuses && (
-        <RefreshGitHubStatuses versionId={versionId} />
-      )}
+      {showSelectableTaskRows && <ModifyTasks versionId={versionId} />}
       <ScheduleTasks versionId={versionId} />
       <RestartPatch
         disabled={isMergeQueuePatch}

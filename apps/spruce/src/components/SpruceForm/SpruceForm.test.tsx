@@ -30,6 +30,30 @@ describe("spruce form", () => {
     expect(screen.queryByText("Hidden field label")).not.toBeInTheDocument();
   });
 
+  it("shows an optional marker on array titles with ui:optional", () => {
+    render(
+      <SpruceForm
+        schema={{
+          type: "object",
+          properties: {
+            labels: {
+              type: "array",
+              title: "Required Labels",
+              items: { type: "string" },
+            },
+          },
+        }}
+        uiSchema={{
+          labels: { "ui:optional": true },
+        }}
+      />,
+    );
+
+    expect(screen.getByText("Required Labels")).toHaveTextContent(
+      "Required Labels(optional)",
+    );
+  });
+
   it("should render as expected", () => {
     render(
       <SpruceFormContainer title="Just a test">
