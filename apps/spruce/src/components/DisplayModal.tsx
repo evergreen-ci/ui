@@ -36,7 +36,7 @@ export const DisplayModal: React.FC<DisplayModalProps> = ({
           </Text>
         )}
       </Header>
-      <Content>{children}</Content>
+      <Content isScrollable>{children}</Content>
     </Dialog>
   </DialogRoot>
 );
