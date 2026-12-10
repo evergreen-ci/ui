@@ -31,16 +31,20 @@ export const DistroSelect: React.FC<DistroSelectProps> = ({
     },
   });
 
-  const distros = useMemo(
-    () => distrosData?.distros ?? [],
+  const [adminOnly, nonAdminOnly] = useMemo(
+    () => filterAdminOnlyDistros(distrosData?.distros ?? []),
     [distrosData?.distros],
   );
-  const adminOnly = distros.filter((d) => d.adminOnly);
-  const nonAdminOnly = distros.filter((d) => !d.adminOnly);
 
   const aliasesByName = useMemo(
-    () => new Map(distros.map(({ aliases, name }) => [name, aliases])),
-    [distros],
+    () =>
+      new Map(
+        (distrosData?.distros ?? []).map(({ aliases, name }) => [
+          name,
+          aliases,
+        ]),
+      ),
+    [distrosData?.distros],
   );
 
   const matchesNameOrAlias = (name: string, input: string) => {
@@ -91,3 +95,17 @@ export const DistroSelect: React.FC<DistroSelectProps> = ({
     </Skeleton>
   );
 };
+
+// Returns an array of [adminOnlyDistros, nonAdminOnlyDistros]
+const filterAdminOnlyDistros = (
+  distros: DistrosQuery["distros"],
+): Array<DistrosQuery["distros"]> =>
+  distros.reduce(
+    (accum, distro) => {
+      const [adminOnly, nonAdminOnly] = accum;
+      // @ts-expect-error: FIXME. This comment was added by an automated script.
+      (distro.adminOnly ? adminOnly : nonAdminOnly).push(distro);
+      return accum;
+    },
+    [[], []],
+  );
