@@ -1,9 +1,11 @@
-import { DatePicker } from "@leafygreen-ui/date-picker";
-import { DateType } from "@leafygreen-ui/date-utils";
-import { Size } from "@leafygreen-ui/tokens";
-import { subDays, subYears } from "date-fns";
+import { Internationalized } from "@via-ds/components";
+import { Size } from "@via-ds/components/types";
 import { StringMap } from "@evg-ui/lib/types/utils";
+import { DatePicker } from "components/DatePicker";
 import { isProduction } from "utils/environmentVariables";
+import styles from "./index.module.css";
+
+const { getLocalTimeZone, today } = Internationalized;
 
 interface DateFilterProps {
   dataProps?: StringMap;
@@ -17,34 +19,32 @@ export const DateFilter: React.FC<DateFilterProps> = ({
   dataProps,
   onChange,
   showLabel = false,
-  size = Size.Default,
+  size,
   value,
 }) => {
-  const handleChange = (updatedValue?: DateType) => {
-    if (updatedValue) {
-      // Dates do not store timezone information; all dates should be represented in UTC.
-      const year = updatedValue.getUTCFullYear();
-      const month = updatedValue.getUTCMonth() + 1;
-      const day = updatedValue.getUTCDate();
-      const utcDate = `${year}-${month.toString().padStart(2, "0")}-${day.toString().padStart(2, "0")}`;
-      onChange(utcDate);
-    }
-  };
+  const maxDate = today(getLocalTimeZone());
+  // Testing environments should not have a minimum date restriction due to static test data.
+  const minDate = isProduction()
+    ? maxDate.subtract({ years: 1, days: 1 })
+    : undefined;
 
   return (
     <DatePicker
       aria-label="Go to date"
+      className={
+        size === Size.Small
+          ? `${styles.datePicker} ${styles.small}`
+          : styles.datePicker
+      }
       data-testid="date-picker"
-      label={showLabel ? "Go to Date" : ""}
-      max={today}
-      // Testing environments should not have a minimum date restriction due to static test data.
-      min={isProduction() ? subDays(subYears(today, 1), 1) : undefined}
-      onDateChange={handleChange}
+      firstDayOfWeek="mon"
+      label={showLabel ? "Go to Date" : undefined}
+      maxValue={maxDate}
+      minValue={minDate}
+      onChange={onChange}
       size={size}
-      value={value.length ? new Date(value) : undefined}
+      value={value}
       {...dataProps}
     />
   );
 };
-
-const today = new Date();
