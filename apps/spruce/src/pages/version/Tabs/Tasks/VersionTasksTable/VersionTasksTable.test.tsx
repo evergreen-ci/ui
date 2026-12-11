@@ -1,4 +1,6 @@
 import { InMemoryCache } from "@apollo/client";
+import { LocalState } from "@apollo/client/local-state";
+import { ToastProvider } from "@evg-ui/lib/context/toast";
 import {
   MockedProvider,
   renderWithRouterMatch as render,
@@ -8,11 +10,18 @@ import {
   waitFor,
   within,
 } from "@evg-ui/lib/test_utils";
+import { parseQueryString } from "@evg-ui/lib/utils/query-string";
 import * as db from "components/TaskReview/db";
 import { getTaskRoute, getVariantHistoryRoute } from "constants/routes";
-import { SortDirection, TaskSortCategory } from "gql/generated/types";
+import {
+  SortDirection,
+  TaskSortCategory,
+  VersionTasksQueryVariables,
+} from "gql/generated/types";
 import { VERSION_TASKS } from "gql/queries";
 import { TaskTab } from "types/task";
+import Tasks from "..";
+import { TaskSelectionProvider } from "../../../TaskSelection";
 import { versionTasks } from "./testData";
 import { VersionTasksTable, getInitialState } from ".";
 
@@ -47,6 +56,21 @@ const getRows = () =>
 
 const getToggle = (taskId?: string) => screen.getByTestId(`reviewed-${taskId}`);
 
+const tagFilters = [
+  {
+    testId: "task-tag-filter",
+    label: "Filter by Task Tag",
+    param: "taskTags",
+    existing: "old-task",
+  },
+  {
+    testId: "variant-tag-filter",
+    label: "Filter by Variant Tag",
+    param: "variantTags",
+    existing: "old-variant",
+  },
+];
+
 describe("VersionTasksTable", () => {
   beforeAll(() => {
     stubGetClientRects();
@@ -63,6 +87,10 @@ describe("VersionTasksTable", () => {
       </MockedProvider>,
     );
     expect(getRows()).toHaveLength(4);
+    expect(screen.getByRole("button", { name: "Sort by Name" })).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Sort by Variant" }),
+    ).toBeVisible();
   });
 
   it("opens nested row on click", async () => {
@@ -189,6 +217,198 @@ describe("VersionTasksTable", () => {
     expect(getRows()).toHaveLength(4);
     await user.click(screen.getByTestId("clear-all-filters"));
     expect(clearQueryParams).toHaveBeenCalledTimes(1);
+  });
+
+  describe("tag filters", () => {
+    it("queries with inherited tags and removes both tag filters on clear all", async () => {
+      const user = userEvent.setup();
+      const taggedVariables: VersionTasksQueryVariables = {
+        versionId,
+        includeNeverActivatedTasks: false,
+        taskFilterOptions: {
+          baseStatuses: [],
+          includeNeverActivatedTasks: false,
+          limit: 10,
+          page: 0,
+          sorts: [
+            { Key: TaskSortCategory.Status, Direction: SortDirection.Asc },
+            { Key: TaskSortCategory.BaseStatus, Direction: SortDirection.Desc },
+          ],
+          statuses: [],
+          taskName: "",
+          taskTags: ["compile"],
+          variant: "",
+          variantTags: ["linux"],
+        },
+      };
+      const unfilteredResult = vi.fn(() => ({ data: versionTasks.data }));
+      const { router } = render(
+        <MockedProvider
+          cache={
+            new InMemoryCache({
+              typePolicies: {
+                Task: { fields: { reviewed: { read: () => false } } },
+              },
+            })
+          }
+          localState={new LocalState()}
+          mocks={[
+            {
+              request: { query: VERSION_TASKS, variables: taggedVariables },
+              result: { data: versionTasks.data },
+            },
+            {
+              request: {
+                query: VERSION_TASKS,
+                variables: {
+                  ...taggedVariables,
+                  taskFilterOptions: {
+                    ...taggedVariables.taskFilterOptions,
+                    taskTags: [],
+                    variantTags: [],
+                  },
+                },
+              },
+              result: unfilteredResult,
+            },
+          ]}
+        >
+          <ToastProvider>
+            <TaskSelectionProvider versionId={versionId}>
+              <Tasks setActiveTaskIds={vi.fn()} versionId={versionId} />
+            </TaskSelectionProvider>
+          </ToastProvider>
+        </MockedProvider>,
+        {
+          route:
+            "/?limit=10&taskTags=compile&variantTags=linux&sorts=STATUS:ASC;BASE_STATUS:DESC",
+        },
+      );
+
+      await waitFor(() => expect(screen.getByText("snapshots")).toBeVisible());
+      await user.click(screen.getByTestId("clear-all-filters"));
+      expect(parseQueryString(router.state.location.search)).not.toHaveProperty(
+        "taskTags",
+      );
+      expect(parseQueryString(router.state.location.search)).not.toHaveProperty(
+        "variantTags",
+      );
+      await waitFor(() => expect(unfilteredResult).toHaveBeenCalledOnce());
+      await user.click(screen.getByTestId("task-tag-filter"));
+      expect(
+        screen.getByRole("textbox", { name: "Filter by Task Tag" }),
+      ).toHaveValue("");
+    });
+
+    it.each(tagFilters)(
+      "adds to $testId without removing other filters",
+      async ({ existing, label, param, testId }) => {
+        const user = userEvent.setup();
+        const onFilterChange = vi.fn();
+        const { router } = render(
+          <MockedProvider cache={cache}>
+            <VersionTasksTable
+              {...sharedProps}
+              onFilterChange={onFilterChange}
+            />
+          </MockedProvider>,
+          {
+            route:
+              "/?page=2&taskName=compile&statuses=failed&taskTags=old-task&variantTags=old-variant",
+          },
+        );
+        await user.click(screen.getByTestId(testId));
+        const input = screen.getByRole("textbox", { name: label });
+        expect(input).toHaveValue("");
+        expect(screen.getByText(existing)).toBeVisible();
+        await user.type(input, "new-tag|literal.*{enter}");
+        expect(parseQueryString(router.state.location.search)).toMatchObject({
+          page: 0,
+          taskName: "compile",
+          statuses: "failed",
+          taskTags: "old-task",
+          variantTags: "old-variant",
+          [param]: [existing, "new-tag|literal.*"],
+        });
+        expect(onFilterChange).toHaveBeenCalledOnce();
+        expect(screen.getByRole("textbox", { name: label })).toHaveValue("");
+        expect(screen.getAllByTestId(`${testId}-chip`)).toHaveLength(2);
+      },
+    );
+
+    it.each(tagFilters)(
+      "removes $testId when the last chip is dismissed",
+      async ({ existing, param, testId }) => {
+        const user = userEvent.setup();
+        const { router } = render(
+          <MockedProvider cache={cache}>
+            <VersionTasksTable {...sharedProps} />
+          </MockedProvider>,
+          { route: "/?taskTags=old-task&variantTags=old-variant" },
+        );
+        await user.click(screen.getByTestId(testId));
+        await user.click(
+          screen.getByRole("button", {
+            name: `Remove ${existing}`,
+          }),
+        );
+        expect(
+          parseQueryString(router.state.location.search)[param],
+        ).toBeUndefined();
+      },
+    );
+
+    it("keeps tag filters when changing a name filter", async () => {
+      const user = userEvent.setup();
+      const { router } = render(
+        <MockedProvider cache={cache}>
+          <VersionTasksTable {...sharedProps} />
+        </MockedProvider>,
+        { route: "/?taskTags=compile&variantTags=linux" },
+      );
+      await user.click(screen.getByTestId("task-name-filter"));
+      await user.type(
+        screen.getByPlaceholderText("Task name regex"),
+        "test{enter}",
+      );
+      expect(parseQueryString(router.state.location.search)).toMatchObject({
+        taskTags: "compile",
+        variantTags: "linux",
+        taskName: "test",
+      });
+    });
+
+    it("adds tags to multiple inherited tags without closing the popover", async () => {
+      const user = userEvent.setup();
+      const { router } = render(
+        <MockedProvider cache={cache}>
+          <VersionTasksTable {...sharedProps} />
+        </MockedProvider>,
+        { route: "/?taskTags=compile,lint" },
+      );
+      await user.click(screen.getByTestId("task-tag-filter"));
+      expect(screen.getAllByTestId("task-tag-filter-chip")).toHaveLength(2);
+      const input = screen.getByRole("textbox", {
+        name: "Filter by Task Tag",
+      });
+      expect(input).toHaveValue("");
+      await user.type(input, "test{enter}other{enter}");
+      expect(parseQueryString(router.state.location.search).taskTags).toEqual([
+        "compile",
+        "lint",
+        "test",
+        "other",
+      ]);
+      expect(input).toBeVisible();
+      expect(screen.getAllByTestId("task-tag-filter-chip")).toHaveLength(4);
+      await user.click(screen.getByRole("button", { name: /Remove compile/ }));
+      expect(parseQueryString(router.state.location.search).taskTags).toEqual([
+        "lint",
+        "test",
+        "other",
+      ]);
+      expect(input).toBeVisible();
+    });
   });
 
   describe("marking tasks as reviewed", () => {

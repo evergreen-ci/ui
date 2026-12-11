@@ -44,3 +44,15 @@ export const Default: CustomStoryObj<typeof VersionTasksTable> = {
     },
   },
 };
+
+export const WithTagFilters: CustomStoryObj<typeof VersionTasksTable> = {
+  ...Default,
+  parameters: {
+    ...Default.parameters,
+    reactRouter: {
+      initialEntries: [
+        "/?taskTags=shared_scons_whatever_long_tag,code_health&variantTags=linux,macos",
+      ],
+    },
+  },
+};

@@ -122,6 +122,96 @@ test.describe("Tasks filters", () => {
     });
   });
 
+  test.describe("Tag filters", () => {
+    for (const { kind, queryParam, tags } of [
+      { kind: "task", queryParam: "taskTags", tags: ["lint", "test.*"] },
+      { kind: "variant", queryParam: "variantTags", tags: ["ubuntu", "linux"] },
+    ]) {
+      test(`adds and removes ${kind} tags`, async ({ page }) => {
+        await page.goto(`${defaultPath}&page=1&taskName=test&statuses=success`);
+        await waitForTaskTable(page);
+        await page.getByTestId(`${kind}-tag-filter`).click();
+
+        const popover = page.getByTestId(`${kind}-tag-filter-wrapper`);
+        const input = popover.getByRole("textbox");
+        const chips = popover.getByTestId(`${kind}-tag-filter-chip`);
+        await input.fill(tags[0]);
+        await input.press("Enter");
+        await expect(page).toHaveURL(new RegExp(`${queryParam}=${tags[0]}`));
+        await expect(page).toHaveURL(/page=0/);
+
+        await input.fill(tags[1]);
+        await input.press("Enter");
+        await expect(chips).toHaveText(tags);
+        await expect(input).toHaveValue("");
+
+        await chips
+          .first()
+          .getByRole("button", { name: `Remove ${tags[0]}`, exact: true })
+          .click();
+        await expect(chips).toHaveText([tags[1]]);
+
+        await chips
+          .getByRole("button", { name: `Remove ${tags[1]}`, exact: true })
+          .click();
+        await expect(chips).toHaveCount(0);
+        await expect(page).not.toHaveURL(new RegExp(`${queryParam}=`));
+        await expect(page).toHaveURL(/taskName=test/);
+        await expect(page).toHaveURL(/statuses=success/);
+        await expect(popover).toBeVisible();
+      });
+    }
+
+    test("shows inherited task and variant tags and removes both with Clear All Filters", async ({
+      page,
+    }) => {
+      await page.goto(
+        `${defaultPath}&taskTags=lint,test&variantTags=ubuntu,linux`,
+      );
+      await waitForTaskTable(page);
+
+      await page.getByTestId("task-tag-filter").click();
+      await expect(page.getByTestId("task-tag-filter-chip")).toHaveText([
+        "lint",
+        "test",
+      ]);
+      await page.getByTestId("task-tag-filter").click();
+      await page.getByTestId("variant-tag-filter").click();
+      await expect(page.getByTestId("variant-tag-filter-chip")).toHaveText([
+        "ubuntu",
+        "linux",
+      ]);
+
+      await page.getByTestId("clear-all-filters").click();
+      await expect(page).toHaveURL(defaultPath);
+      await waitForTaskTable(page);
+      await expect(
+        page
+          .getByTestId("pagination")
+          .first()
+          .getByText(/47 items/),
+      ).toBeVisible();
+    });
+
+    test("filters tasks by a known task tag", async ({ page }) => {
+      await page.goto(defaultPath);
+      await waitForTaskTable(page);
+      await page.getByTestId("task-tag-filter").click();
+
+      const input = page.getByRole("textbox", { name: "Filter by Task Tag" });
+      await input.fill("agent");
+      await input.press("Enter");
+      await expect(page).toHaveURL(/taskTags=agent/);
+      await waitForTaskTable(page);
+      await expect(page.getByTestId("pagination").first()).toContainText(
+        /[1-9]\d* items?/,
+      );
+      await expect
+        .poll(() => page.getByTestId("via-table-row").count())
+        .toBeGreaterThan(0);
+    });
+  });
+
   test.describe("Task Statuses select", () => {
     test.beforeEach(async ({ page }) => {
       await page.goto(defaultPath);
