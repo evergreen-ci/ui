@@ -54,7 +54,7 @@ test.describe("Project Settings when defaulting to repo", () => {
       page,
     }) => {
       await expect(
-        page.getByTestId("enabled-radio-box").locator("> *"),
+        page.getByTestId("enabled-radio-box").getByRole("radio"),
       ).toHaveCount(2);
     });
 

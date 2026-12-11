@@ -4,8 +4,6 @@ import { Checkbox } from "@leafygreen-ui/checkbox";
 import { Combobox, ComboboxOption } from "@leafygreen-ui/combobox";
 import { Copyable } from "@leafygreen-ui/copyable";
 import { DatePicker } from "@leafygreen-ui/date-picker";
-import { RadioBox, RadioBoxGroup } from "@leafygreen-ui/radio-box-group";
-import { Radio, RadioGroup } from "@leafygreen-ui/radio-group";
 import {
   SegmentedControl,
   SegmentedControlOption,
@@ -20,7 +18,6 @@ import { Description, Label } from "@leafygreen-ui/typography";
 import { labelValue } from "@rjsf/utils";
 import InfoWithCircle from "@via-ds/icons/InfoWithCircle";
 import { OneOf } from "@evg-ui/lib/types/utils";
-import { cx } from "@evg-ui/lib/utils/css";
 import ElementWrapper from "../ElementWrapper";
 import styles from "./LeafyGreenWidgets.module.css";
 import { EnumSpruceWidgetProps, SpruceWidgetProps } from "./types";
@@ -312,166 +309,6 @@ export const LeafyGreenSelect: React.FC<
           );
         })}
       </Select>
-    </ElementWrapper>
-  );
-};
-
-export const LeafyGreenRadio: React.FC<EnumSpruceWidgetProps> = ({
-  disabled,
-  hideLabel,
-  id,
-  label,
-  onChange,
-  options,
-  value,
-}) => {
-  const {
-    bold,
-    "data-testid": dataTestId,
-    elementWrapperCSS,
-    elementWrapperClassName,
-    enumDisabled,
-    enumOptions,
-    inline,
-  } = options;
-  const widgetLabel = labelValue(label, hideLabel);
-  // RadioGroup components do not accept boolean props for value, so use the indices instead.
-  const valueMap = enumOptions.map(({ value: val }) => val);
-
-  return (
-    <ElementWrapper className={elementWrapperClassName} css={elementWrapperCSS}>
-      {widgetLabel && (
-        <div
-          className={cx(
-            styles.labelContainer,
-            inline && styles.inlineLabelContainer,
-          )}
-        >
-          <Label
-            disabled={disabled}
-            htmlFor={id}
-            style={{ fontWeight: bold ? "bold" : "normal" }}
-          >
-            {widgetLabel}
-          </Label>
-        </div>
-      )}
-      <RadioGroup
-        bold={false}
-        className={inline ? styles.radioGroupInline : undefined}
-        data-testid={dataTestId}
-        id={id}
-        name={label}
-        onChange={(e) => onChange(valueMap[Number(e.target.value)])}
-        value={valueMap.indexOf(value)}
-      >
-        {enumOptions.map((o) => {
-          const optionDisabled = enumDisabled?.includes(o.value) ?? false;
-          const { description } = o.schema ?? {};
-          return (
-            <Radio
-              key={valueMap.indexOf(o.value)}
-              data-label={o.label}
-              description={description}
-              disabled={disabled || optionDisabled}
-              value={valueMap.indexOf(o.value)}
-            >
-              {o.label}
-            </Radio>
-          );
-        })}
-      </RadioGroup>
-    </ElementWrapper>
-  );
-};
-
-export const LeafyGreenRadioBox: React.FC<
-  {
-    options: { description: string | React.JSX.Element };
-  } & EnumSpruceWidgetProps
-> = ({
-  disabled,
-  hideLabel,
-  id,
-  label,
-  onChange,
-  options,
-  uiSchema,
-  value,
-}) => {
-  const {
-    "data-testid": dataTestId,
-    description,
-    elementWrapperCSS,
-    elementWrapperClassName,
-    enumDisabled,
-    enumOptions,
-    errors,
-    showLabel,
-    warnings,
-  } = options;
-  const shouldShowLabel = showLabel ?? !hideLabel;
-  const widgetLabel = labelValue(label, !shouldShowLabel);
-
-  // Workaround because {ui:widget: hidden} does not play nicely with this widget
-  const hide = uiSchema?.["ui:hide"] ?? false;
-  if (hide) {
-    return null;
-  }
-
-  // RadioBox components do not accept boolean props for value, so use the indices instead.
-  const valueMap = enumOptions.map(({ value: val }) => val);
-
-  return (
-    <ElementWrapper className={elementWrapperClassName} css={elementWrapperCSS}>
-      {shouldShowLabel && (
-        <div className={styles.labelContainer}>
-          <Label disabled={disabled} htmlFor={id}>
-            {widgetLabel}
-          </Label>
-          {description && <Description>{description}</Description>}
-        </div>
-      )}
-      {!!errors && (
-        <Banner
-          className={styles.banner}
-          data-testid="error-banner"
-          variant="danger"
-        >
-          {errors.join(", ")}
-        </Banner>
-      )}
-      {!!warnings && (
-        <Banner
-          className={styles.banner}
-          data-testid="warning-banner"
-          variant="warning"
-        >
-          {warnings.join(", ")}
-        </Banner>
-      )}
-      <RadioBoxGroup
-        className={styles.radioBoxGroup}
-        data-testid={dataTestId}
-        id={id}
-        name={label}
-        onChange={(e) => onChange(valueMap[Number(e.target.value)])}
-        value={valueMap.indexOf(value)}
-      >
-        {enumOptions.map((o) => {
-          const optionDisabled = enumDisabled?.includes(o.value) ?? false;
-          return (
-            <RadioBox
-              key={valueMap.indexOf(o.value)}
-              className={styles.radioBox}
-              disabled={disabled || optionDisabled}
-              value={valueMap.indexOf(o.value)}
-            >
-              {o.label}
-            </RadioBox>
-          );
-        })}
-      </RadioBoxGroup>
     </ElementWrapper>
   );
 };

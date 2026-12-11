@@ -16,14 +16,6 @@
   gap: var(--via-space-200);
 }
 
-.labelContainer {
-  margin-bottom: var(--via-space-200);
-}
-
-.inlineLabelContainer {
-  margin-bottom: 0;
-}
-
 .textInput.textInput p {
   /* Fixes positioning of "Optional" label */
   margin: 0;
@@ -35,16 +27,6 @@
 
 .banner.banner {
   margin-bottom: var(--via-space-400);
-}
-
-.radioGroupInline.radioGroupInline {
-  display: flex;
-  flex-direction: row;
-  gap: var(--via-space-800);
-}
-
-.radioBox.radioBox {
-  line-height: 1.25;
 }
 
 .radioBoxGroup.radioBoxGroup {

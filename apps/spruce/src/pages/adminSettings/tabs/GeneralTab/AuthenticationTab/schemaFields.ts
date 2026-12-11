@@ -16,10 +16,6 @@ export const radioCSS = css`
   flex-direction: column;
   margin-bottom: 15px;
   max-width: 100%;
-
-  > div:first-child label {
-    font-weight: 700;
-  }
 `;
 
 export const usersGridCss = css`

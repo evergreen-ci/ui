@@ -503,10 +503,7 @@ describe("spruce form", () => {
             uiSchema={uiSchema}
           />,
         );
-        expect(screen.getByLabelText("Connecticut")).toHaveAttribute(
-          "aria-disabled",
-          "true",
-        );
+        expect(screen.getByLabelText("Connecticut")).toBeDisabled();
       });
 
       it("shows option descriptions", () => {
