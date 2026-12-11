@@ -172,6 +172,9 @@ describe("date and time widgets", () => {
         new Date("2025-01-16T16:19:00Z").toString(),
       ),
     );
+    expect(
+      screen.getByText("Date must be after 2025-09-16"),
+    ).toBeInTheDocument();
   });
 
   it("uses the correct offset when a date edit crosses daylight saving time", async () => {
