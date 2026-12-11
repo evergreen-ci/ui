@@ -27,4 +27,6 @@
 
 .projectFilterItem {
   flex-basis: 20%;
+  min-width: 120px;
+  flex-shrink: 0;
 }
