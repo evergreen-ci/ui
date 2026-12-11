@@ -74,7 +74,9 @@ describe("spruce form", () => {
     expect(
       screen.queryByText("Project Cloning Method"),
     ).not.toBeInTheDocument();
-    expect(screen.getByText("Legacy SSH")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Legacy SSH/ }),
+    ).toBeInTheDocument();
     expect(screen.queryByText("Username Label")).not.toBeInTheDocument();
     expect(screen.getByTestId("add-button")).toHaveTextContent("New User");
     expect(screen.getAllByRole("heading", { level: 3 })[1]).toHaveTextContent(
@@ -418,9 +420,10 @@ describe("spruce form", () => {
             uiSchema={uiSchema}
           />,
         );
-        expect(screen.getByText("Vanilla")).toBeInTheDocument();
-        expect(screen.queryByText("Chocolate")).not.toBeInTheDocument();
-        expect(screen.queryByText("Strawberry")).not.toBeInTheDocument();
+        expect(
+          screen.getByRole("button", { name: /Vanilla/ }),
+        ).toBeInTheDocument();
+        expect(screen.queryByRole("option")).not.toBeInTheDocument();
       });
 
       it("shows three options on click", async () => {
@@ -435,9 +438,9 @@ describe("spruce form", () => {
           />,
         );
         await user.click(screen.getByRole("button"));
-        expect(screen.queryAllByText("Vanilla")).toHaveLength(2);
-        expect(screen.getByText("Chocolate")).toBeInTheDocument();
-        expect(screen.getByText("Strawberry")).toBeInTheDocument();
+        expect(
+          screen.getAllByRole("option").map((o) => o.textContent),
+        ).toStrictEqual(["Vanilla", "Chocolate", "Strawberry"]);
       });
 
       it.each([true, false])(
@@ -457,10 +460,11 @@ describe("spruce form", () => {
           await user.click(screen.getByRole("button"));
           await user.click(screen.getByRole("option", { name: "Chocolate" }));
           await waitFor(() => {
-            expect(screen.queryByText("Vanilla")).not.toBeInTheDocument();
+            expect(screen.queryByRole("option")).not.toBeInTheDocument();
           });
-          expect(screen.getByText("Chocolate")).toBeInTheDocument();
-          expect(screen.queryByText("Strawberry")).not.toBeInTheDocument();
+          expect(
+            screen.getByRole("button", { name: /Chocolate/ }),
+          ).toBeInTheDocument();
         },
       );
 
@@ -477,13 +481,9 @@ describe("spruce form", () => {
         );
         await user.click(screen.getByRole("button"));
 
-        // LeafyGreen doesn't label disabled options as such, so instead of checking for a property
-        // ensure that the disabled element is not clickable.
         expect(
-          screen.getByRole("option", {
-            name: "Strawberry",
-          }),
-        ).toHaveStyle("cursor: not-allowed");
+          screen.getByRole("option", { name: "Strawberry" }),
+        ).toHaveAttribute("aria-disabled", "true");
       });
     });
 

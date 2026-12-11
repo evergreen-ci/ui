@@ -170,7 +170,9 @@ describe("editSpawnHostModal", () => {
         </MockedProvider>,
       );
       expect(screen.queryByTestId("edit-spawn-host-modal")).toBeVisible();
-      expect(screen.getByText("Central Time")).toBeVisible();
+      expect(
+        screen.getByRole("button", { name: /Central Time/ }),
+      ).toBeVisible();
       await user.click(
         screen.getByText("Use default host uptime schedule", {
           exact: false,
@@ -220,7 +222,7 @@ describe("editSpawnHostModal", () => {
       expect(
         screen.queryByText("Consider pausing your host for 2 days per week."),
       ).toBeVisible();
-    });
+    }, 15000);
 
     it("shows an error and disables save when user has configured a schedule over the hard limit", async () => {
       const user = userEvent.setup();

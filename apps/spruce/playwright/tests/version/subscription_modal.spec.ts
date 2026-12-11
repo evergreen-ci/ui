@@ -34,9 +34,10 @@ test.describe("Version Subscription Modal", () => {
     const modal = page.getByTestId(MODAL_DATA_CY);
     await expect(modal).toBeVisible();
 
-    await selectOption(page, "Event", "This version finishes", {
-      exact: true,
-    });
+    // The selected option has no accessible name in Via, so assert the default instead of re-picking it.
+    await expect(
+      page.getByRole("button", { name: /This version finishes/ }),
+    ).toBeVisible();
     await selectOption(page, "Notification Method", "Comment on a JIRA issue");
 
     await page
@@ -165,9 +166,10 @@ test.describe("Version Subscription Modal", () => {
 
     await openSubscriptionModal(page);
     await expect(page.getByTestId(MODAL_DATA_CY)).toBeVisible();
-    await selectOption(page, "Event", "This version finishes", {
-      exact: true,
-    });
+    // The selected option has no accessible name in Via, so assert the default instead of re-picking it.
+    await expect(
+      page.getByRole("button", { name: /This version finishes/ }),
+    ).toBeVisible();
     await selectJiraComment(page);
     await page
       .getByTestId("jira-comment-input")
@@ -206,10 +208,12 @@ test.describe("Version Subscription Modal", () => {
 
     await openSubscriptionModal(page);
     await expect(page.getByTestId(MODAL_DATA_CY)).toBeVisible();
-    await expect(page.getByText("This version succeeds")).toBeVisible();
     await expect(
-      page.getByTestId("notification-method-select").getByText("Email"),
+      page.getByRole("button", { name: /This version succeeds/ }),
     ).toBeVisible();
+    await expect(
+      page.getByTestId("notification-method-select").getByRole("button"),
+    ).toContainText("Email");
 
     await context.clearCookies();
   });
@@ -245,13 +249,17 @@ test.describe("Version Subscription Modal", () => {
         name: "Add additional criteria",
       });
       await addCriteriaButton.click();
-      await expect(page.getByText("Build Variant ID")).toBeVisible();
-      await addCriteriaButton.click();
-      await expect(page.getByText("Build Variant Name")).toBeVisible();
-      await page.getByTestId("regex-select").last().click();
       await expect(
-        page.locator("#regex-select-menu").getByText("Build Variant ID"),
-      ).toHaveCSS("cursor", "not-allowed");
+        page.getByRole("button", { name: /Build Variant ID/ }),
+      ).toBeVisible();
+      await addCriteriaButton.click();
+      await expect(
+        page.getByRole("button", { name: /Build Variant Name/ }),
+      ).toBeVisible();
+      await page.getByTestId("regex-select").last().getByRole("button").click();
+      await expect(
+        page.getByRole("option", { name: "Build Variant ID" }),
+      ).toHaveAttribute("aria-disabled", "true");
     });
 
     test("Regex selectors are optional for triggers that offer them", async ({
