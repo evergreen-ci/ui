@@ -5531,6 +5531,16 @@ export type UserQuery = {
   user: { __typename?: "User"; userId: string };
 };
 
+export type ParsleyConfigQueryVariables = Exact<{ [key: string]: never }>;
+
+export type ParsleyConfigQuery = {
+  __typename?: "Query";
+  spruceConfig?: {
+    __typename?: "SpruceConfig";
+    ui: { __typename?: "UIConfig"; logUrl?: string | null };
+  } | null;
+};
+
 export type ProjectFiltersQueryVariables = Exact<{
   projectId: Scalars["String"]["input"];
 }>;
