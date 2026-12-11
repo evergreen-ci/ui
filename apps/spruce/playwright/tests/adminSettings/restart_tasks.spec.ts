@@ -36,6 +36,23 @@ test.describe("restart tasks", () => {
     });
 
     await expect(page.getByTestId("restart-tasks-button")).toBeEnabled();
+    const year = page
+      .getByTestId("end-date-picker")
+      .getByRole("spinbutton", { name: /^year,/ });
+    await year.click();
+    while ((await year.getAttribute("aria-valuenow")) !== null) {
+      await year.press("Backspace");
+    }
+    await expect(page.getByTestId("restart-tasks-button")).toBeDisabled();
+    await year.pressSequentially("2");
+    await expect(year).toHaveAttribute("aria-valuenow", "2");
+    await expect(page.getByTestId("restart-tasks-button")).toBeDisabled();
+    while ((await year.getAttribute("aria-valuenow")) !== null) {
+      await year.press("Backspace");
+    }
+    await year.pressSequentially("2021");
+    await expect(year).toHaveAttribute("aria-valuenow", "2021");
+    await expect(page.getByTestId("restart-tasks-button")).toBeEnabled();
     await page.getByTestId("restart-tasks-button").click();
 
     await expect(page.getByTestId("restart-tasks-modal")).toBeVisible();

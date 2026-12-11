@@ -23,6 +23,7 @@ const Form: React.FC<{
   bounded?: boolean;
   errors?: string[];
 }> = ({ bounded, disabled, errors, initial, readonly }) => {
+  const [hasError, setHasError] = useState(false);
   const [formData, setFormData] = useState<{ date?: string }>({
     date: initial,
   });
@@ -34,7 +35,10 @@ const Form: React.FC<{
           new ErrorSchemaBuilder().setErrors(errors ?? [], "date").ErrorSchema
         }
         formData={formData}
-        onChange={({ formData: next }) => setFormData(next)}
+        onChange={({ errors: nextErrors, formData: next }) => {
+          setFormData(next);
+          setHasError(nextErrors.length > 0);
+        }}
         readonly={readonly}
         schema={schema}
         uiSchema={{
@@ -49,6 +53,9 @@ const Form: React.FC<{
         }}
       />
       <output data-testid="serialized">{formData.date}</output>
+      <button disabled={hasError} type="button">
+        Save
+      </button>
       <button
         onClick={() => setFormData({ date: "Fri, 18 Dec 2026 00:00:00 GMT" })}
         type="button"
@@ -57,6 +64,18 @@ const Form: React.FC<{
       </button>
     </>
   );
+};
+
+const clearSegment = async (
+  user: ReturnType<typeof userEvent.setup>,
+  name: "month" | "day" | "year",
+) => {
+  const segment = screen.getByRole("spinbutton", { name: new RegExp(name) });
+  await user.click(segment);
+  while (segment.hasAttribute("aria-valuenow")) {
+    // eslint-disable-next-line no-await-in-loop
+    await user.keyboard("{Backspace}");
+  }
 };
 
 describe("DateWidget", () => {
@@ -75,12 +94,15 @@ describe("DateWidget", () => {
   it("retains partial input after clearing and responds to an external reset", async () => {
     const user = userEvent.setup();
     render(<Form initial="Fri, 18 Dec 2026 00:00:00 GMT" />);
-    await user.click(screen.getByRole("spinbutton", { name: /month/i }));
-    await user.keyboard("{Control>}a{/Control}{Backspace}");
-    await user.click(screen.getByRole("spinbutton", { name: /day/i }));
-    await user.keyboard("{Control>}a{/Control}{Backspace}");
-    await user.click(screen.getByRole("spinbutton", { name: /year/i }));
-    await user.keyboard("{Control>}a{/Control}{Backspace}");
+    await clearSegment(user, "month");
+    await clearSegment(user, "day");
+    await clearSegment(user, "year");
+    for (const segment of screen.getAllByRole("spinbutton")) {
+      expect(segment).not.toHaveAttribute("aria-valuenow");
+    }
+    await waitFor(() =>
+      expect(screen.getByTestId("serialized")).toBeEmptyDOMElement(),
+    );
     await user.click(screen.getByRole("spinbutton", { name: /month/i }));
     await user.keyboard("02");
     await user.click(screen.getByRole("spinbutton", { name: /day/i }));
@@ -114,6 +136,64 @@ describe("DateWidget", () => {
     expect(screen.getByRole("spinbutton", { name: /day/i })).toHaveAttribute(
       "aria-valuenow",
       "18",
+    );
+  });
+  it("blocks saving an incomplete draft without publishing provisional years", async () => {
+    const user = userEvent.setup();
+    render(<Form initial="Fri, 18 Dec 2026 00:00:00 GMT" />);
+    await clearSegment(user, "year");
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Save" })).toBeDisabled(),
+    );
+    await user.keyboard("2{Tab}");
+    expect(screen.getByRole("spinbutton", { name: /year/i })).toHaveAttribute(
+      "aria-valuenow",
+      "2",
+    );
+    expect(screen.getByTestId("serialized")).toHaveTextContent(
+      "Fri, 18 Dec 2026 00:00:00 GMT",
+    );
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+    await user.click(screen.getByRole("spinbutton", { name: /year/i }));
+    await user.keyboard("2026{Tab}");
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Save" })).toBeEnabled(),
+    );
+    expect(screen.getByRole("spinbutton", { name: /year/i })).toHaveAttribute(
+      "aria-valuenow",
+      "2026",
+    );
+  });
+
+  it("clears an optional date without leaving a draft error", async () => {
+    const user = userEvent.setup();
+    render(<Form initial="Fri, 18 Dec 2026 00:00:00 GMT" />);
+    await clearSegment(user, "month");
+    await clearSegment(user, "day");
+    await clearSegment(user, "year");
+    await waitFor(() =>
+      expect(screen.getByTestId("serialized")).toBeEmptyDOMElement(),
+    );
+    expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
+  });
+  it("clears the draft error when an external value replaces an incomplete edit", async () => {
+    const user = userEvent.setup();
+    render(<Form initial="Sat, 01 Feb 2020 00:00:00 GMT" />);
+    await clearSegment(user, "day");
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Save" })).toBeDisabled(),
+    );
+    await user.click(screen.getByRole("button", { name: "Reset date" }));
+    await waitFor(() =>
+      expect(screen.getByRole("spinbutton", { name: /day/i })).toHaveAttribute(
+        "aria-valuenow",
+        "18",
+      ),
+    );
+    expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
+    await clearSegment(user, "month");
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Save" })).toBeDisabled(),
     );
   });
   it("filters invisible errors and deduplicates visible errors", () => {
@@ -198,6 +278,7 @@ describe("DateWidget", () => {
     expect(
       screen.getByText("Date must be after 2026-12-10"),
     ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
     expect(screen.getAllByText("Choose a date.")).toHaveLength(1);
     expect(screen.getByText("Choose a date.")).toBeVisible();
     for (const segment of screen.getAllByRole("spinbutton")) {
@@ -223,5 +304,14 @@ describe("DateWidget", () => {
         /Date must be before 2026-12-20/,
       );
     }
+    await user.click(screen.getByRole("button", { name: "Reset date" }));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Save" })).toBeEnabled(),
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByText("Date must be before 2026-12-20"),
+      ).not.toBeInTheDocument(),
+    );
   });
 });
