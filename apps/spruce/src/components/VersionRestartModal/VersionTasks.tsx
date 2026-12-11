@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Accordion } from "@via-ds/components/accordion";
 import { Divider } from "components/styles/Divider";
 import { TaskStatusFilters } from "components/TaskStatusFilters";
 import { BuildVariantsWithChildrenQuery } from "gql/generated/types";
@@ -69,7 +70,7 @@ const VersionTasks: React.FC<VersionTasksProps> = ({
         selectedStatuses={statusFilters}
         versionId={versionId}
       />
-      <div>
+      <Accordion allowsMultipleExpanded>
         {[...buildVariants]
           .sort((a, b) => a.displayName.localeCompare(b.displayName))
           .map((patchBuildVariant) => (
@@ -82,8 +83,8 @@ const VersionTasks: React.FC<VersionTasksProps> = ({
               toggleSelectedTask={onToggleTask}
             />
           ))}
-        <Divider />
-      </div>
+      </Accordion>
+      <Divider />
     </>
   ) : null;
 };
