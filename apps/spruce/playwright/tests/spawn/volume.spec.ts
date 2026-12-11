@@ -3,8 +3,8 @@ import {
   clickCheckbox,
   mockGraphQLResponse,
   selectOption,
-  validateDatePickerDate,
   validateToast,
+  validateViaDatePickerDate,
 } from "../../helpers";
 
 const expectedVolNames = [
@@ -274,13 +274,21 @@ test.describe("Edit volume modal", () => {
       volumeToEditID,
     );
     await expect(page.getByTestId("volume-size-input")).toHaveValue("50");
-    await validateDatePickerDate(page, "date-picker", {
+    await validateViaDatePickerDate(page, "date-picker", {
       year: "2020",
       month: "06",
       day: "06",
     });
-    await expect(page.getByTestId("hour-input")).toHaveValue("15");
-    await expect(page.getByTestId("minute-input")).toHaveValue("57");
+    await expect(
+      page
+        .getByTestId("time-picker")
+        .getByRole("spinbutton", { name: /hour/i }),
+    ).toHaveAttribute("aria-valuenow", "15");
+    await expect(
+      page
+        .getByTestId("time-picker")
+        .getByRole("spinbutton", { name: /minute/i }),
+    ).toHaveAttribute("aria-valuenow", "57");
   });
 
   test("Reopening the edit volume modal should reset form input fields", async ({
