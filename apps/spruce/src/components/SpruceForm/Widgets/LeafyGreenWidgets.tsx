@@ -523,6 +523,7 @@ export const LeafyGreenTextArea: React.FC<SpruceWidgetProps> = ({
     <ElementWrapper className={elementWrapperClassName} css={elementWrapperCSS}>
       <TextArea
         ref={el}
+        className={styles.textArea}
         data-testid={dataTestId}
         description={description}
         errorMessage={hasError ? errors.join(", ") : undefined}

@@ -313,7 +313,10 @@ const textareaDef: {
     },
   },
   uiSchema: {
-    textarea: { "ui:widget": widgets.TextareaWidget },
+    textarea: {
+      "ui:focusOnMount": true,
+      "ui:widget": widgets.TextareaWidget,
+    },
     textareaRows: { "ui:widget": widgets.TextareaWidget, "ui:rows": 6 },
   },
 };
