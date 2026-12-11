@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { labelValue } from "@rjsf/utils";
-import { DatePicker, Internationalized } from "@via-ds/components";
+import { DatePicker, Description, Internationalized } from "@via-ds/components";
 import ElementWrapper from "../ElementWrapper";
 import { SpruceWidgetProps } from "./types";
 import { processErrors } from "./utils";
@@ -69,9 +69,12 @@ export const DateWidget: React.FC<
       limitMaxWidth
     >
       <DatePicker
+        aria-describedby={
+          hasError && description ? `${id}-description` : undefined
+        }
         aria-label={widgetLabel ? undefined : options.ariaLabel || label}
         data-testid={dataTestId}
-        description={description}
+        description={hasError ? undefined : description}
         errorMessage={errors.join(", ")}
         id={id}
         isDateUnavailable={(date) =>
@@ -97,6 +100,9 @@ export const DateWidget: React.FC<
         onFocus={() => onFocus?.(id, value)}
         value={selectedDate}
       />
+      {hasError && description && (
+        <Description id={`${id}-description`}>{description}</Description>
+      )}
     </ElementWrapper>
   );
 };

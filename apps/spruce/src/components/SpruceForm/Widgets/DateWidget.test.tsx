@@ -108,6 +108,10 @@ describe("DateWidget", () => {
     );
     expect(screen.queryByText("invisible")).not.toBeInTheDocument();
     expect(screen.getAllByText("Choose a valid date")).toHaveLength(1);
+    expect(screen.getByText("Choose a date.")).toBeVisible();
+    expect(
+      screen.getByRole("spinbutton", { name: /year/i }),
+    ).toHaveAccessibleDescription(/Choose a date\./);
   });
   it("edits a controlled value and preserves UTC-string serialization", async () => {
     const user = userEvent.setup();
@@ -176,6 +180,14 @@ describe("DateWidget", () => {
     expect(
       screen.getByText("Date must be after 2026-12-10"),
     ).toBeInTheDocument();
+    expect(screen.getAllByText("Choose a date.")).toHaveLength(1);
+    expect(screen.getByText("Choose a date.")).toBeVisible();
+    for (const segment of screen.getAllByRole("spinbutton")) {
+      expect(segment).toHaveAccessibleDescription(/Choose a date\./);
+      expect(segment).toHaveAccessibleDescription(
+        /Date must be after 2026-12-10/,
+      );
+    }
     await user.click(screen.getByRole("spinbutton", { name: /day/i }));
     await user.keyboard("{Control>}a{/Control}21{Tab}");
     await waitFor(() =>
@@ -186,5 +198,12 @@ describe("DateWidget", () => {
     expect(
       screen.getByText("Date must be before 2026-12-20"),
     ).toBeInTheDocument();
+    expect(screen.getAllByText("Choose a date.")).toHaveLength(1);
+    for (const segment of screen.getAllByRole("spinbutton")) {
+      expect(segment).toHaveAccessibleDescription(/Choose a date\./);
+      expect(segment).toHaveAccessibleDescription(
+        /Date must be before 2026-12-20/,
+      );
+    }
   });
 });
