@@ -6,3 +6,9 @@
 .pagination {
   margin-top: var(--via-space-200);
 }
+
+.headerCell {
+  > div {
+    gap: var(--via-space-100);
+  }
+}

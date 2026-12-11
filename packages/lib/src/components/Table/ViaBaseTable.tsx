@@ -93,6 +93,7 @@ const ViaBaseTableInner = <T extends ViaRowData>(
                   return (
                     <HeaderCell
                       key={header.id}
+                      className={styles.headerCell}
                       header={header}
                       {...(width && { style: { width } })}
                     >
