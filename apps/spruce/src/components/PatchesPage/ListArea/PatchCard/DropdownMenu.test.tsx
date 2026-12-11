@@ -1,6 +1,7 @@
 import { RenderFakeToastContext } from "@evg-ui/lib/context/toast/__mocks__";
 import {
   MockedProvider,
+  fireEvent,
   renderWithRouterMatch,
   screen,
   userEvent,
@@ -164,16 +165,17 @@ describe("patch card dropdown menu", () => {
     await user.click(screen.getByText("Ubuntu"));
     const restartButton = () => screen.getByRole("button", { name: "Restart" });
     await waitFor(() => {
-      expect(restartButton()).toHaveAttribute("aria-disabled", "false");
+      expect(restartButton()).toBeEnabled();
     });
 
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     await waitFor(() => {
       expect(screen.getByTestId("version-restart-drawer")).not.toBeVisible();
     });
+    fireEvent.transitionEnd(screen.getByTestId("version-restart-drawer"));
 
     await openRestartModal();
-    expect(restartButton()).toHaveAttribute("aria-disabled", "true");
+    expect(restartButton()).toBeDisabled();
     expect(screen.getByTestId("task-status-badge")).toHaveTextContent(
       "0 of 1 Selected",
     );
