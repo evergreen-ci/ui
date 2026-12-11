@@ -59,10 +59,7 @@ export const validateViaDatePickerDate = async (
       name: new RegExp(segment, "i"),
     });
     if (value) {
-      await expect(field).toHaveAttribute(
-        "aria-valuenow",
-        String(Number(value)),
-      );
+      await expect(field).toHaveAttribute("aria-valuenow", value);
     } else {
       await expect(field).toHaveAttribute("data-placeholder", "true");
     }

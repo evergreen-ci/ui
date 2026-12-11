@@ -15,24 +15,24 @@ test.describe("restart tasks", () => {
 
     await typeViaDatePickerDate(
       page,
-      { year: "2020", month: "02", day: "01" },
+      { year: "2020", month: "2", day: "1" },
       "start-date-picker",
     );
     await validateViaDatePickerDate(page, "start-date-picker", {
       year: "2020",
-      month: "02",
-      day: "01",
+      month: "2",
+      day: "1",
     });
 
     await typeViaDatePickerDate(
       page,
-      { year: "2021", month: "03", day: "01" },
+      { year: "2021", month: "3", day: "1" },
       "end-date-picker",
     );
     await validateViaDatePickerDate(page, "end-date-picker", {
       year: "2021",
-      month: "03",
-      day: "01",
+      month: "3",
+      day: "1",
     });
 
     await expect(page.getByTestId("restart-tasks-button")).toBeEnabled();
