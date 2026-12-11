@@ -1,10 +1,11 @@
-import { Disclaimer } from "@leafygreen-ui/typography";
+import { Content } from "@via-ds/components/structure";
+import { Disclaimer } from "@via-ds/components/typography";
 import IconWithTooltip from "@evg-ui/lib/components/IconWithTooltip";
 import { StyledLink } from "@evg-ui/lib/components/styles";
 import {
-  BaseTable,
-  LGColumnDef,
-  useLeafyGreenTable,
+  ViaBaseTable,
+  ViaColumnDef,
+  useTable,
 } from "@evg-ui/lib/components/Table";
 import { DisplayModal } from "components/DisplayModal";
 import { costDocumentationUrl } from "constants/externalResources";
@@ -39,8 +40,6 @@ interface CostModalProps extends CostFields {
   childPatchesTotalCost?: number | null;
   /** End timestamp used to bound the Honeycomb cost query time range. */
   endTs?: Date;
-  /** Display name shown in the modal title, e.g. task display name */
-  name: string;
   onClickHoneycombLink?: () => void;
   open: boolean;
   setOpen: (open: boolean) => void;
@@ -50,7 +49,7 @@ interface CostModalProps extends CostFields {
   versionId?: string;
 }
 
-const columns: LGColumnDef<CostRow>[] = [
+const columns: ViaColumnDef<CostRow>[] = [
   {
     accessorKey: "category",
     header: "Category",
@@ -99,7 +98,6 @@ export const CostModal: React.FC<CostModalProps> = ({
   adjustedS3LogStorageCost,
   childPatchesTotalCost,
   endTs,
-  name,
   onClickHoneycombLink,
   open,
   setOpen,
@@ -128,7 +126,7 @@ export const CostModal: React.FC<CostModalProps> = ({
       : []),
   ];
 
-  const table = useLeafyGreenTable<CostRow>({
+  const table = useTable<CostRow>({
     columns,
     data: rows,
     enableColumnFilters: false,
@@ -140,15 +138,20 @@ export const CostModal: React.FC<CostModalProps> = ({
       data-testid="cost-modal"
       isOpen={open}
       onOpenChange={setOpen}
-      title={`Cost breakdown for ${name}`}
+      title="Cost Breakdown"
     >
-      <div className={styles.content}>
-        <StyledLink hideExternalIcon={false} href={costDocumentationUrl}>
+      <Content>
+        <StyledLink
+          className={styles.link}
+          hideExternalIcon={false}
+          href={costDocumentationUrl}
+        >
           Evergreen cost documentation
         </StyledLink>
-        <BaseTable data-testid="cost-breakdown-table" table={table} />
+        <ViaBaseTable data-testid="cost-breakdown-table" table={table} />
         {taskId && startTs && endTs && (
           <StyledLink
+            className={styles.link}
             data-testid="task-cost-link"
             hideExternalIcon={false}
             href={getHoneycombTaskCostUrl(taskId, startTs, endTs)}
@@ -158,6 +161,7 @@ export const CostModal: React.FC<CostModalProps> = ({
         )}
         {versionId && startTs && endTs && (
           <StyledLink
+            className={styles.link}
             data-testid="version-cost-link"
             hideExternalIcon={false}
             href={getHoneycombVersionCostUrl(versionId, startTs, endTs)}
@@ -166,11 +170,11 @@ export const CostModal: React.FC<CostModalProps> = ({
             Cost breakdown in Honeycomb
           </StyledLink>
         )}
-        <Disclaimer>
+        <Disclaimer elementType="p">
           * Costs are calculated using a Finance Team formula with applicable
           discounts applied.
         </Disclaimer>
-      </div>
+      </Content>
     </DisplayModal>
   );
 };

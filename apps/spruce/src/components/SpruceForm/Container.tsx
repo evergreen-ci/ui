@@ -1,8 +1,10 @@
 import { SerializedStyles } from "@emotion/react";
+import { cx } from "@evg-ui/lib/utils/css";
 import { SettingsCard, SettingsCardTitle } from "components/SettingsCard";
 import { emotionCssToClassName, transformTitleToId } from "./utils";
 
 interface ContainerProps {
+  objectFieldClassName?: string;
   objectFieldCss?: SerializedStyles | string;
   children: React.ReactNode;
   "data-testid"?: string;
@@ -17,11 +19,14 @@ export const SpruceFormContainer: React.FC<ContainerProps> = ({
   "data-testid": dataTestId,
   description,
   id,
+  objectFieldClassName,
   objectFieldCss,
   scrollMarginTop = 0,
   title,
 }) => (
-  <div className={emotionCssToClassName(objectFieldCss)}>
+  <div
+    className={cx(emotionCssToClassName(objectFieldCss), objectFieldClassName)}
+  >
     {title && (
       <a
         href={`#${transformTitleToId(title)}`}

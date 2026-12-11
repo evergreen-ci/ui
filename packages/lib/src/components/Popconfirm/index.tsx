@@ -1,11 +1,11 @@
 import { cloneElement, useContext, useRef } from "react";
-import LeafyGreenProvider from "@leafygreen-ui/leafygreen-provider";
 import {
   Align,
   Button,
   Popover,
   PopoverContext,
-  PopoverFrameWithArrow,
+  PopoverFrame,
+  PopoverFrameVariant,
   PopoverRoot,
   PopoverRootProps,
   Side,
@@ -128,18 +128,20 @@ const Popconfirm: React.FC<PopconfirmProps> = ({
         />
       )}
       <Popover>
-        <LeafyGreenProvider darkMode>
-          <PopoverFrameWithArrow className={cx(styles.frame, className)}>
-            <div className={styles.contentWrapper} data-testid={dataTestId}>
-              {children}
-              <PopconfirmActions
-                confirmDisabled={confirmDisabled}
-                confirmText={confirmText}
-                onConfirm={onConfirm}
-              />
-            </div>
-          </PopoverFrameWithArrow>
-        </LeafyGreenProvider>
+        <PopoverFrame
+          className={cx(styles.frame, className)}
+          hasArrow
+          variant={PopoverFrameVariant.Inverse}
+        >
+          <div className={styles.contentWrapper} data-testid={dataTestId}>
+            {children}
+            <PopconfirmActions
+              confirmDisabled={confirmDisabled}
+              confirmText={confirmText}
+              onConfirm={onConfirm}
+            />
+          </div>
+        </PopoverFrame>
       </Popover>
     </PopoverRoot>
   );

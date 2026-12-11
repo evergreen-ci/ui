@@ -1,10 +1,10 @@
 import { useState } from "react";
-import styled from "@emotion/styled";
-import { StyledLink } from "@evg-ui/lib/components/styles";
+import { Button } from "@via-ds/components/button";
+import { Content } from "@via-ds/components/structure";
 import {
-  BaseTable,
-  LGColumnDef,
-  useLeafyGreenTable,
+  ViaBaseTable,
+  ViaColumnDef,
+  useTable,
 } from "@evg-ui/lib/components/Table";
 import { DisplayModal } from "components/DisplayModal";
 import { MetadataItem } from "components/MetadataCard";
@@ -17,7 +17,7 @@ interface ParametersProps {
 export const ParametersModal: React.FC<ParametersProps> = ({ parameters }) => {
   const [showModal, setShowModal] = useState<boolean>(false);
 
-  const table = useLeafyGreenTable<Parameter>({
+  const table = useTable<Parameter>({
     columns,
     data: parameters,
     enableColumnFilters: false,
@@ -27,13 +27,15 @@ export const ParametersModal: React.FC<ParametersProps> = ({ parameters }) => {
     <>
       {parameters !== undefined && parameters.length > 0 && (
         <MetadataItem>
-          {/* @ts-expect-error: Links should have hrefs. */}
-          <StyledLink
+          <Button
+            aria-haspopup="dialog"
             data-testid="parameters-link"
-            onClick={() => setShowModal(true)}
+            onPress={() => setShowModal(true)}
+            size="small"
+            variant="tertiary"
           >
             Patch Parameters
-          </StyledLink>
+          </Button>
         </MetadataItem>
       )}
       <DisplayModal
@@ -43,20 +45,15 @@ export const ParametersModal: React.FC<ParametersProps> = ({ parameters }) => {
         size="large"
         title="Patch Parameters"
       >
-        <OverflowContainer>
-          <BaseTable shouldAlternateRowColor table={table} />
-        </OverflowContainer>
+        <Content isScrollable>
+          <ViaBaseTable shouldAlternateRowColor table={table} />
+        </Content>
       </DisplayModal>
     </>
   );
 };
 
-const OverflowContainer = styled.div`
-  max-height: 600px;
-  overflow-y: scroll;
-`;
-
-const columns: LGColumnDef<Parameter>[] = [
+const columns: ViaColumnDef<Parameter>[] = [
   {
     accessorKey: "key",
     header: "Key",

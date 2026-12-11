@@ -1,8 +1,13 @@
+import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
 import pluralize from "pluralize";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useTaskAnalytics } from "analytics";
-import { ButtonDropdown, DropdownItem } from "components/ButtonDropdown";
+import {
+  ButtonDropdown,
+  DropdownItem,
+  usePopconfirmAnchor,
+} from "components/ButtonDropdown";
 import { LoadingButton } from "components/Buttons";
 import SetPriority from "components/SetPriority";
 import { PageButtonRow } from "components/styles";
@@ -11,8 +16,8 @@ import {
   AbortTaskMutationVariables,
   OverrideTaskDependenciesMutation,
   OverrideTaskDependenciesMutationVariables,
-  ScheduleTasksMutation,
-  ScheduleTasksMutationVariables,
+  ScheduleTasksByIdsMutation,
+  ScheduleTasksByIdsMutationVariables,
   SetTaskPrioritiesMutation,
   SetTaskPrioritiesMutationVariables,
   TaskQuery,
@@ -22,10 +27,11 @@ import {
 import {
   ABORT_TASK,
   OVERRIDE_TASK_DEPENDENCIES,
-  SCHEDULE_TASKS,
+  SCHEDULE_TASKS_BY_IDS,
   SET_TASK_PRIORITIES,
   UNSCHEDULE_TASK,
 } from "gql/mutations";
+import { getTaskErrorsMessage } from "utils/string";
 import { MarkReviewed } from "./MarkReviewed";
 import { NotifyMeButton } from "./NotifyMeButton";
 import { RestartButton } from "./RestartButton";
@@ -52,19 +58,23 @@ export const ActionButtons: React.FC<Props> = ({
     canSetPriority,
     canUnschedule,
     id: taskId,
-    versionMetadata,
   } = task || {};
-  const { id: versionId } = versionMetadata || {};
 
   const dispatchToast = useToastContext();
 
   const taskAnalytics = useTaskAnalytics();
 
   const [scheduleTask, { loading: loadingScheduleTask }] = useMutation<
-    ScheduleTasksMutation,
-    ScheduleTasksMutationVariables
-  >(SCHEDULE_TASKS, {
-    onCompleted: () => {
+    ScheduleTasksByIdsMutation,
+    ScheduleTasksByIdsMutationVariables
+  >(SCHEDULE_TASKS_BY_IDS, {
+    onCompleted: ({ scheduleTasksByIds }) => {
+      if (scheduleTasksByIds.taskErrors.length) {
+        dispatchToast.error(
+          getTaskErrorsMessage("scheduling", scheduleTasksByIds.taskErrors),
+        );
+        return;
+      }
       dispatchToast.success("Task marked as scheduled");
     },
     onError: (err) => {
@@ -134,12 +144,20 @@ export const ActionButtons: React.FC<Props> = ({
     loadingScheduleTask ||
     loadingOverrideTaskDependencies;
 
+  const [priorityOpen, setPriorityOpen] = useState(false);
+  const [priorityLoading, setPriorityLoading] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { anchorRef, getItemProps } = usePopconfirmAnchor({
+    isOpen: priorityOpen,
+    onClose: () => setPriorityOpen(false),
+  });
+
   const dropdownItems = [
     <DropdownItem
       key="unschedule"
       data-testid="unschedule-task"
-      disabled={disabled || !canUnschedule}
-      onClick={() => {
+      isDisabled={disabled || !canUnschedule}
+      onAction={() => {
         unscheduleTask({ variables: { taskId } });
         taskAnalytics.sendEvent({ name: "Clicked unschedule task button" });
       }}
@@ -149,8 +167,8 @@ export const ActionButtons: React.FC<Props> = ({
     <DropdownItem
       key="abort"
       data-testid="abort-task"
-      disabled={disabled || !canAbort}
-      onClick={() => {
+      isDisabled={disabled || !canAbort}
+      onAction={() => {
         abortTask({ variables: { taskId } });
         taskAnalytics.sendEvent({ name: "Clicked abort task button" });
       }}
@@ -160,8 +178,8 @@ export const ActionButtons: React.FC<Props> = ({
     <DropdownItem
       key="disable-task"
       data-testid="disable-enable"
-      disabled={disabled || !canDisable}
-      onClick={() => {
+      isDisabled={disabled || !canDisable}
+      onAction={() => {
         setTaskPriority({
           variables: {
             taskPriorities: [
@@ -176,25 +194,30 @@ export const ActionButtons: React.FC<Props> = ({
               : "Clicked disable task button",
         });
       }}
-      title={
-        initialPriority < 0
-          ? ""
-          : "Disabling a task prevents it from being run unless explicitly activated by a user."
-      }
     >
-      {initialPriority < 0 ? "Enable" : "Disable"}
+      <span
+        title={
+          initialPriority < 0
+            ? ""
+            : "Disabling a task prevents it from being run unless explicitly activated by a user."
+        }
+      >
+        {initialPriority < 0 ? "Enable" : "Disable"}
+      </span>
     </DropdownItem>,
-    <SetPriority
+    <DropdownItem
       key="set-task-priority"
-      disabled={disabled || !canSetPriority}
-      initialPriority={initialPriority}
-      taskIds={[taskId]}
-    />,
+      data-testid="set-priority-menu-item"
+      isDisabled={disabled || !canSetPriority || priorityLoading}
+      {...getItemProps("priority", () => setPriorityOpen(true), priorityOpen)}
+    >
+      Set task priority
+    </DropdownItem>,
     <DropdownItem
       key="override-dependencies"
       data-testid="override-dependencies"
-      disabled={disabled || !canOverrideDependencies}
-      onClick={() => {
+      isDisabled={disabled || !canOverrideDependencies}
+      onAction={() => {
         overrideTaskDependencies({ variables: { taskId } });
         taskAnalytics.sendEvent({
           name: "Clicked override dependencies button",
@@ -215,7 +238,7 @@ export const ActionButtons: React.FC<Props> = ({
         disabled={disabled || !canSchedule}
         loading={loadingScheduleTask}
         onClick={() => {
-          scheduleTask({ variables: { taskIds: [taskId], versionId } });
+          scheduleTask({ variables: { taskIds: [taskId] } });
           taskAnalytics.sendEvent({ name: "Clicked schedule task button" });
         }}
         size="small"
@@ -230,6 +253,25 @@ export const ActionButtons: React.FC<Props> = ({
         loading={
           loadingUnscheduleTask || loadingAbortTask || loadingSetPriority
         }
+        open={menuOpen}
+        setOpen={(isOpen) => {
+          setMenuOpen(isOpen);
+          if (!isOpen) {
+            setPriorityOpen(false);
+          }
+        }}
+      />
+      <SetPriority
+        initialPriority={initialPriority}
+        onLoadingChange={setPriorityLoading}
+        onOpenChange={setPriorityOpen}
+        onSubmit={() => {
+          setPriorityOpen(false);
+          setMenuOpen(false);
+        }}
+        open={priorityOpen}
+        refEl={anchorRef}
+        taskIds={[taskId]}
       />
     </PageButtonRow>
   );

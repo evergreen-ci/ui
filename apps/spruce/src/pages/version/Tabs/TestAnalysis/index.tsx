@@ -1,12 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { useQuery } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { BasicEmptyState } from "@leafygreen-ui/empty-state";
-import { palette } from "@leafygreen-ui/palette";
-import { ListSkeleton } from "@leafygreen-ui/skeleton-loader";
-import { Body, H3, H3Props } from "@leafygreen-ui/typography";
+import { BasicEmptyState, Body, H3, Skeleton, Text } from "@via-ds/components";
 import pluralize from "pluralize";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useErrorToast, useQueryParam } from "@evg-ui/lib/hooks";
 import { reportError } from "@evg-ui/lib/utils/errorReporting";
@@ -20,9 +15,9 @@ import { TEST_ANALYSIS } from "gql/queries";
 import { TestAnalysisQueryParams } from "types/task";
 import FilterGroup from "./FilterGroup";
 import GroupedTestMapList from "./GroupedTestMapList";
+import styles from "./index.module.css";
 import { countTotalTests, filterGroupedTests, groupTestsByName } from "./utils";
 
-const { green } = palette;
 interface TestAnalysisProps {
   versionId: string;
 }
@@ -109,16 +104,29 @@ const TestAnalysis: React.FC<TestAnalysisProps> = ({ versionId }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data]);
   return (
-    <Container>
+    <div className={styles.container}>
       {loading ? (
-        <ListSkeleton />
+        <Skeleton isLoading>
+          <div
+            aria-busy="true"
+            aria-label="Loading test analysis"
+            className={styles.loading}
+            role="status"
+          >
+            {Array.from({ length: 5 }, (_, index) => (
+              <Text key={index} aria-hidden="true">
+                Failed test
+              </Text>
+            ))}
+          </div>
+        </Skeleton>
       ) : (
         <>
-          <Title>
+          <H3 className={styles.title}>
             {numberOfTestsThatFailedOnMoreThanOneTask}{" "}
             {pluralize("test", numberOfTestsThatFailedOnMoreThanOneTask)} failed
             across more than one task
-          </Title>
+          </H3>
           <Body>
             This page provides an overview of all test failures in the current
             version. If a test fails across multiple tasks, it could suggest a
@@ -133,25 +141,16 @@ const TestAnalysis: React.FC<TestAnalysisProps> = ({ versionId }) => {
           />
           <GroupedTestMapList groupedTestsMapEntries={groupedTestsMapEntries} />
           {!hasMatchingResults && (
-            <BasicEmptyState
-              description=""
-              title={`No ${hasResults ? "matching " : ""}failed tests found`}
-            />
+            <BasicEmptyState>
+              <Text slot="title">
+                {`No ${hasResults ? "matching " : ""}failed tests found`}
+              </Text>
+            </BasicEmptyState>
           )}
         </>
       )}
-    </Container>
+    </div>
   );
 };
-
-const Container = styled.div`
-  margin-right: ${size.xl};
-  margin-left: ${size.xxs};
-`;
-
-const Title = styled(H3)<H3Props>`
-  color: ${green.dark2};
-  margin-bottom: ${size.xs};
-`;
 
 export default TestAnalysis;

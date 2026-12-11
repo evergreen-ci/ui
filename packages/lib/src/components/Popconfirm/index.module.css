@@ -3,6 +3,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--via-space-200);
+  padding-inline: var(--via-space-050);
 
   overflow-wrap: break-word;
   word-wrap: break-word;
@@ -14,9 +15,9 @@
   overflow-y: auto;
 }
 
-/* TODO(UXE-1551): remove the darkMode LeafyGreenProvider in index.tsx once Menu moves to Via. Via's frame already supplies the inverse (dark) surface; the provider only keeps LeafyGreen children readable on it. */
 .frame {
-  max-inline-size: none;
+  inline-size: max-content;
+  max-inline-size: 350px;
 }
 
 .buttonWrapper {

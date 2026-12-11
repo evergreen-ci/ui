@@ -84,13 +84,12 @@ interface CostConfig {
 }
 
 const getTaskConfig = (task: Task): CostConfig => {
-  const { displayName, finishTime, id, startTime, taskCost } = task;
+  const { finishTime, id, startTime, taskCost } = task;
   const isTaskComplete = !!finishTime;
   return {
     modalProps: {
       ...taskCost,
       endTs: finishTime ?? undefined,
-      name: displayName,
       startTs: startTime ?? undefined,
       taskId: id,
     },
@@ -99,7 +98,7 @@ const getTaskConfig = (task: Task): CostConfig => {
 };
 
 const getVersionConfig = (version: Version, totalCost: number): CostConfig => {
-  const { childVersions, cost, finishTime, id, message, startTime } = version;
+  const { childVersions, cost, finishTime, id, startTime } = version;
   const isVersionComplete = !!finishTime;
   const hasChildPatches = (childVersions?.length ?? 0) > 0;
   return {
@@ -107,7 +106,6 @@ const getVersionConfig = (version: Version, totalCost: number): CostConfig => {
       ...cost,
       childPatchesTotalCost: cost?.childPatchesTotalCost,
       endTs: finishTime ?? undefined,
-      name: message ?? id,
       startTs: startTime ?? undefined,
       total: totalCost,
       versionId: id,

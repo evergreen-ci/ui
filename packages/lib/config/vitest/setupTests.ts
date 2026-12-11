@@ -56,6 +56,9 @@ beforeEach(() => {
   });
   vi.stubGlobal("ResizeObserver", mockResizeObserver);
 
+  // Via's SegmentedControl selection indicator calls getAnimations, which jsdom lacks.
+  Element.prototype.getAnimations = vi.fn(() => []);
+
   // LeafyGreen modals require stubbing dialog
   // https://github.com/mongodb/leafygreen-ui/blob/22b4d8200b132f24b4cd1a7e4d99b0372ed6fd58/packages/modal/src/utils/getTestUtils.spec.tsx#L36-L54
   HTMLDialogElement.prototype.show = vi.fn(function mock(

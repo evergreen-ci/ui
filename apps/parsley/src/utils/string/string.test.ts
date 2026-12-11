@@ -80,6 +80,26 @@ describe("getJiraFormat", () => {
       `plain line\n{color:#BB0000}removed{color} {color:#00BB00}added{color}\n`,
     );
   });
+
+  it("should neutralize Jira block macros in copied log lines", () => {
+    const maliciousLines = [
+      "{noformat}https://attacker.example/{code:java}payload{code}{NoFormat}",
+    ];
+    const getMaliciousLine = (lineNumber: number) => maliciousLines[lineNumber];
+
+    expect(getJiraFormat([0], getMaliciousLine)).toBe(
+      `{noformat}\n{n\u200Boformat}https://attacker.example/{c\u200Bode:java}payload{c\u200Bode}{N\u200BoFormat}\n{noformat}`,
+    );
+  });
+
+  it("should neutralize Jira block macros when ANSI colors are present", () => {
+    const maliciousLine =
+      "\u001b[31mred\u001b[39m {noformat}spoofed Jira markup";
+
+    expect(getJiraFormat([0], () => maliciousLine)).toBe(
+      `{color:#BB0000}red{color} {n\u200Boformat}spoofed Jira markup\n`,
+    );
+  });
 });
 
 describe("stringIntersection", () => {

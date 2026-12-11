@@ -1,11 +1,14 @@
-import { palette } from "@leafygreen-ui/palette";
-import { Justify, Tooltip } from "@leafygreen-ui/tooltip";
 import { Align, InfoSprinkle, Side } from "@via-ds/components";
+import {
+  Tooltip,
+  TooltipRoot,
+  TooltipTrigger,
+} from "@via-ds/components/tooltip";
 import pluralize from "pluralize";
 import TaskStatusBadge from "@evg-ui/lib/components/Badge/TaskStatusBadge";
 import IconWithTooltip from "@evg-ui/lib/components/IconWithTooltip";
 import { StyledRouterLink } from "@evg-ui/lib/components/styles";
-import { LGColumnDef } from "@evg-ui/lib/components/Table";
+import { ViaColumnDef } from "@evg-ui/lib/components/Table";
 import { TreeDataEntry } from "@evg-ui/lib/components/TreeSelect";
 import { TaskStatus } from "@evg-ui/lib/types/task";
 import TaskStatusBadgeWithLink from "components/TaskStatusBadgeWithLink";
@@ -39,7 +42,7 @@ export const getColumnsTemplate = ({
   ) => void;
   showTaskExecutionLabel?: boolean;
   statusOptions?: TreeDataEntry[];
-}): LGColumnDef<TaskTableInfo>[] => [
+}): ViaColumnDef<TaskTableInfo>[] => [
   {
     header: "Name",
     accessorKey: "displayName",
@@ -83,10 +86,8 @@ export const getColumnsTemplate = ({
 
       if (dependsOn?.length && getValue() === TaskStatus.Blocked) {
         return (
-          <Tooltip
-            data-testid="depends-on-tooltip"
-            justify={Justify.Middle}
-            trigger={
+          <TooltipRoot align="center" side="top">
+            <TooltipTrigger>
               <span>
                 <TaskStatusBadgeWithLink
                   execution={execution}
@@ -95,11 +96,12 @@ export const getColumnsTemplate = ({
                   status={status as TaskStatus}
                 />
               </span>
-            }
-          >
-            Depends on {pluralize("task", dependsOn.length)}:{" "}
-            {dependsOn.map(({ name }) => `“${name}”`).join(", ")}
-          </Tooltip>
+            </TooltipTrigger>
+            <Tooltip data-testid="depends-on-tooltip">
+              Depends on {pluralize("task", dependsOn.length)}:{" "}
+              {dependsOn.map(({ name }) => `“${name}”`).join(", ")}
+            </Tooltip>
+          </TooltipRoot>
         );
       }
 
@@ -112,7 +114,7 @@ export const getColumnsTemplate = ({
             status={status as TaskStatus}
           />
           {hasErrors && (
-            <IconWithTooltip color={palette.red.base} glyph="Warning">
+            <IconWithTooltip fill="var(--via-color-icon-error)" glyph="Warning">
               {errors.join(", ")}
             </IconWithTooltip>
           )}
@@ -257,5 +259,5 @@ export const getColumnsTemplate = ({
     enableColumnFilter: false,
     size: 0,
     cell: ({ row }) => <ReviewedToggle row={row} />,
-  } as LGColumnDef<TaskTableInfo>,
+  },
 ];

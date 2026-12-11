@@ -9,13 +9,14 @@ import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useVersionAnalytics } from "analytics";
 import { TaskSchedulingWarningBanner } from "components/Banners/TaskSchedulingWarningBanner";
 import {
-  ScheduleTasksMutation,
-  ScheduleTasksMutationVariables,
+  ScheduleTasksByIdsMutation,
+  ScheduleTasksByIdsMutationVariables,
   UndispatchedTasksQuery,
   UndispatchedTasksQueryVariables,
 } from "gql/generated/types";
-import { SCHEDULE_TASKS } from "gql/mutations";
+import { SCHEDULE_TASKS_BY_IDS } from "gql/mutations";
 import { UNSCHEDULED_TASKS } from "gql/queries";
+import { getTaskErrorsMessage } from "utils/string";
 import { sumActivatedTasksInSet } from "utils/tasks/estimatedActivatedTasks";
 import styles from "./index.module.css";
 import { initialState, reducer } from "./reducer";
@@ -39,21 +40,26 @@ export const ScheduleTasksModal: React.FC<ScheduleTasksModalProps> = ({
   const dispatchToast = useToastContext();
   const { sendEvent } = useVersionAnalytics(versionId);
   const [scheduleTasks, { loading: loadingScheduleTasksMutation }] =
-    useMutation<ScheduleTasksMutation, ScheduleTasksMutationVariables>(
-      SCHEDULE_TASKS,
-      {
-        onCompleted() {
-          dispatchToast.success("Successfully scheduled tasks!");
-          closeModal();
-        },
-        onError({ message }) {
+    useMutation<
+      ScheduleTasksByIdsMutation,
+      ScheduleTasksByIdsMutationVariables
+    >(SCHEDULE_TASKS_BY_IDS, {
+      onCompleted({ scheduleTasksByIds }) {
+        const { taskErrors } = scheduleTasksByIds;
+        if (taskErrors.length) {
           dispatchToast.error(
-            `There was an error scheduling tasks: ${message}`,
+            getTaskErrorsMessage("scheduling", taskErrors, selectedTasks.size),
           );
-          closeModal();
-        },
+        } else {
+          dispatchToast.success("Successfully scheduled tasks!");
+        }
+        closeModal();
       },
-    );
+      onError({ message }) {
+        dispatchToast.error(`There was an error scheduling tasks: ${message}`);
+        closeModal();
+      },
+    });
 
   const [
     loadTaskData,
@@ -96,7 +102,7 @@ export const ScheduleTasksModal: React.FC<ScheduleTasksModalProps> = ({
             "task.scheduled_count": selectedTasks.size,
           });
           scheduleTasks({
-            variables: { taskIds: Array.from(selectedTasks), versionId },
+            variables: { taskIds: Array.from(selectedTasks) },
           });
         },
       }}

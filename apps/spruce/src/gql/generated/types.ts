@@ -120,6 +120,13 @@ export enum AccessLevel {
   View = "VIEW",
 }
 
+export type AddAnnotationIssueInput = {
+  execution: Scalars["Int"]["input"];
+  isIssue: Scalars["Boolean"]["input"];
+  issue: IssueLinkInput;
+  taskId: Scalars["String"]["input"];
+};
+
 export type AddFavoriteProjectInput = {
   projectIdentifier: Scalars["String"]["input"];
 };
@@ -430,6 +437,11 @@ export enum BannerTheme {
   Warning = "WARNING",
 }
 
+export type BbCreateTicketInput = {
+  execution: Scalars["Int"]["input"];
+  taskId: Scalars["String"]["input"];
+};
+
 export type BetaFeatures = {
   __typename?: "BetaFeatures";
   spruceWaterfallEnabled?: Maybe<Scalars["Boolean"]["output"]>;
@@ -464,7 +476,7 @@ export type BootstrapSettings = {
 export type BootstrapSettingsInput = {
   clientDir: Scalars["String"]["input"];
   communication: CommunicationMethod;
-  containerIsolation?: InputMaybe<ContainerIsolationSettingsInput>;
+  containerIsolation: ContainerIsolationSettingsInput;
   env: Array<EnvVarInput>;
   jasperBinaryDir: Scalars["String"]["input"];
   jasperCredentialsPath: Scalars["String"]["input"];
@@ -548,6 +560,7 @@ export type BuildBaronSettingsInput = {
  */
 export type BuildVariantOptions = {
   includeBaseTasks?: InputMaybe<Scalars["Boolean"]["input"]>;
+  /** Ignored by the mainlineCommits query, which always includes never-activated tasks. */
   includeNeverActivatedTasks?: InputMaybe<Scalars["Boolean"]["input"]>;
   statuses?: InputMaybe<Array<Scalars["String"]["input"]>>;
   tasks?: InputMaybe<Array<Scalars["String"]["input"]>>;
@@ -1014,6 +1027,13 @@ export type Ec2Key = {
   key: Scalars["String"]["output"];
   name: Scalars["String"]["output"];
   secret: Scalars["String"]["output"];
+};
+
+export type EditAnnotationNoteInput = {
+  execution: Scalars["Int"]["input"];
+  newMessage: Scalars["String"]["input"];
+  originalMessage: Scalars["String"]["input"];
+  taskId: Scalars["String"]["input"];
 };
 
 /**
@@ -1903,6 +1923,15 @@ export type Manifest = {
   revision: Scalars["String"]["output"];
 };
 
+export type MergeQueueStats = {
+  __typename?: "MergeQueueStats";
+  endTime: Scalars["Time"]["output"];
+  failed: Scalars["Int"]["output"];
+  invalidatedByUpstream: Scalars["Int"]["output"];
+  startTime: Scalars["Time"]["output"];
+  succeeded: Scalars["Int"]["output"];
+};
+
 export enum MetStatus {
   Met = "MET",
   Pending = "PENDING",
@@ -1942,6 +1971,13 @@ export enum MongoDbEnvironment {
   Test = "TEST",
   Uat = "UAT",
 }
+
+export type MoveAnnotationIssueInput = {
+  execution: Scalars["Int"]["input"];
+  isIssue: Scalars["Boolean"]["input"];
+  issueKey: Scalars["String"]["input"];
+  taskId: Scalars["String"]["input"];
+};
 
 /**
  * MoveProjectInput is the input to the attachProjectToNewRepo mutation.
@@ -2031,6 +2067,8 @@ export type Mutation = {
   unquarantineTest: TestResult;
   unquarantineVariant: VariantQuarantineStatus;
   unscheduleTask: Task;
+  unscheduleTasksByFilter: BulkTaskOperationResult;
+  unscheduleTasksByIds: BulkTaskOperationResult;
   unscheduleVersionTasks?: Maybe<Scalars["String"]["output"]>;
   updateBetaFeatures?: Maybe<UpdateBetaFeaturesPayload>;
   updateHostStatus: Scalars["Int"]["output"];
@@ -2045,10 +2083,11 @@ export type MutationAbortTaskArgs = {
 };
 
 export type MutationAddAnnotationIssueArgs = {
-  apiIssue: IssueLinkInput;
-  execution: Scalars["Int"]["input"];
-  isIssue: Scalars["Boolean"]["input"];
-  taskId: Scalars["String"]["input"];
+  apiIssue?: InputMaybe<IssueLinkInput>;
+  execution?: InputMaybe<Scalars["Int"]["input"]>;
+  isIssue?: InputMaybe<Scalars["Boolean"]["input"]>;
+  opts?: InputMaybe<AddAnnotationIssueInput>;
+  taskId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type MutationAddFavoriteProjectArgs = {
@@ -2069,7 +2108,8 @@ export type MutationAttachVolumeToHostArgs = {
 
 export type MutationBbCreateTicketArgs = {
   execution?: InputMaybe<Scalars["Int"]["input"]>;
-  taskId: Scalars["String"]["input"];
+  opts?: InputMaybe<BbCreateTicketInput>;
+  taskId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type MutationCopyDistroArgs = {
@@ -2125,10 +2165,11 @@ export type MutationDetachVolumeFromHostArgs = {
 };
 
 export type MutationEditAnnotationNoteArgs = {
-  execution: Scalars["Int"]["input"];
-  newMessage: Scalars["String"]["input"];
-  originalMessage: Scalars["String"]["input"];
-  taskId: Scalars["String"]["input"];
+  execution?: InputMaybe<Scalars["Int"]["input"]>;
+  newMessage?: InputMaybe<Scalars["String"]["input"]>;
+  opts?: InputMaybe<EditAnnotationNoteInput>;
+  originalMessage?: InputMaybe<Scalars["String"]["input"]>;
+  taskId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type MutationEditSpawnHostArgs = {
@@ -2145,10 +2186,11 @@ export type MutationMigrateVolumeArgs = {
 };
 
 export type MutationMoveAnnotationIssueArgs = {
-  apiIssue: IssueLinkInput;
-  execution: Scalars["Int"]["input"];
-  isIssue: Scalars["Boolean"]["input"];
-  taskId: Scalars["String"]["input"];
+  apiIssue?: InputMaybe<IssueLinkInput>;
+  execution?: InputMaybe<Scalars["Int"]["input"]>;
+  isIssue?: InputMaybe<Scalars["Boolean"]["input"]>;
+  opts?: InputMaybe<MoveAnnotationIssueInput>;
+  taskId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type MutationOverrideTaskDependenciesArgs = {
@@ -2176,10 +2218,11 @@ export type MutationRefreshGitHubStatusesArgs = {
 };
 
 export type MutationRemoveAnnotationIssueArgs = {
-  apiIssue: IssueLinkInput;
-  execution: Scalars["Int"]["input"];
-  isIssue: Scalars["Boolean"]["input"];
-  taskId: Scalars["String"]["input"];
+  apiIssue?: InputMaybe<IssueLinkInput>;
+  execution?: InputMaybe<Scalars["Int"]["input"]>;
+  isIssue?: InputMaybe<Scalars["Boolean"]["input"]>;
+  opts?: InputMaybe<RemoveAnnotationIssueInput>;
+  taskId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type MutationRemoveFavoriteProjectArgs = {
@@ -2264,9 +2307,10 @@ export type MutationScheduleUndispatchedBaseTasksArgs = {
 };
 
 export type MutationSetAnnotationMetadataLinksArgs = {
-  execution: Scalars["Int"]["input"];
-  metadataLinks: Array<MetadataLinkInput>;
-  taskId: Scalars["String"]["input"];
+  execution?: InputMaybe<Scalars["Int"]["input"]>;
+  metadataLinks?: InputMaybe<Array<MetadataLinkInput>>;
+  opts?: InputMaybe<SetAnnotationMetadataLinksInput>;
+  taskId?: InputMaybe<Scalars["String"]["input"]>;
 };
 
 export type MutationSetLastRevisionArgs = {
@@ -2318,6 +2362,17 @@ export type MutationUnquarantineVariantArgs = {
 
 export type MutationUnscheduleTaskArgs = {
   taskId: Scalars["String"]["input"];
+};
+
+export type MutationUnscheduleTasksByFilterArgs = {
+  abort: Scalars["Boolean"]["input"];
+  filter: TaskFilterOptions;
+  versionId: Scalars["String"]["input"];
+};
+
+export type MutationUnscheduleTasksByIdsArgs = {
+  abort: Scalars["Boolean"]["input"];
+  taskIds: Array<Scalars["String"]["input"]>;
 };
 
 export type MutationUnscheduleVersionTasksArgs = {
@@ -2622,6 +2677,7 @@ export type PatchTriggerAlias = {
   childProjectIdentifier: Scalars["String"]["output"];
   downstreamRevision?: Maybe<Scalars["String"]["output"]>;
   parentAsModule?: Maybe<Scalars["String"]["output"]>;
+  requiredLabels?: Maybe<Array<Scalars["String"]["output"]>>;
   status?: Maybe<Scalars["String"]["output"]>;
   taskSpecifiers?: Maybe<Array<TaskSpecifier>>;
   variantsTasks: Array<VariantTask>;
@@ -2632,6 +2688,7 @@ export type PatchTriggerAliasInput = {
   childProjectIdentifier: Scalars["String"]["input"];
   downstreamRevision?: InputMaybe<Scalars["String"]["input"]>;
   parentAsModule?: InputMaybe<Scalars["String"]["input"]>;
+  requiredLabels?: InputMaybe<Array<Scalars["String"]["input"]>>;
   status?: InputMaybe<Scalars["String"]["input"]>;
   taskSpecifiers: Array<TaskSpecifierInput>;
 };
@@ -2814,6 +2871,7 @@ export type Project = {
   identifier: Scalars["String"]["output"];
   isFavorite: Scalars["Boolean"]["output"];
   manualPrTestingEnabled?: Maybe<Scalars["Boolean"]["output"]>;
+  mergeQueueStats: Array<MergeQueueStats>;
   notifyOnBuildFailure?: Maybe<Scalars["Boolean"]["output"]>;
   oldestAllowedMergeBase: Scalars["String"]["output"];
   owner: Scalars["String"]["output"];
@@ -2841,7 +2899,6 @@ export type Project = {
   testSelection?: Maybe<TestSelectionSettings>;
   triggers?: Maybe<Array<TriggerAlias>>;
   versionControlEnabled?: Maybe<Scalars["Boolean"]["output"]>;
-  virtualTasksEnabled?: Maybe<Scalars["Boolean"]["output"]>;
   waterfallDisabled?: Maybe<Scalars["Boolean"]["output"]>;
   workstationConfig: WorkstationConfig;
 };
@@ -2849,6 +2906,11 @@ export type Project = {
 /** Project models single repository on GitHub. */
 export type ProjectCommitsArgs = {
   options: ProjectCommitsOptions;
+};
+
+/** Project models single repository on GitHub. */
+export type ProjectMergeQueueStatsArgs = {
+  days?: Scalars["Int"]["input"];
 };
 
 /** Project models single repository on GitHub. */
@@ -3017,7 +3079,6 @@ export type ProjectInput = {
   testSelection?: InputMaybe<TestSelectionSettingsInput>;
   triggers?: InputMaybe<Array<TriggerAliasInput>>;
   versionControlEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
-  virtualTasksEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   waterfallDisabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   workstationConfig?: InputMaybe<WorkstationConfigInput>;
 };
@@ -3226,6 +3287,7 @@ export type Query = {
   distroTaskQueue: Array<TaskQueueItem>;
   distros: Array<Distro>;
   githubProjectConflicts: GithubProjectConflicts;
+  /** @deprecated Use patch.version instead */
   hasVersion: Scalars["Boolean"]["output"];
   host?: Maybe<Host>;
   hosts: HostsResponse;
@@ -3452,6 +3514,13 @@ export type ReleaseModeConfigInput = {
   targetTimeSecondsOverride?: InputMaybe<Scalars["Int"]["input"]>;
 };
 
+export type RemoveAnnotationIssueInput = {
+  execution: Scalars["Int"]["input"];
+  isIssue: Scalars["Boolean"]["input"];
+  issue: IssueLinkInput;
+  taskId: Scalars["String"]["input"];
+};
+
 export type RemoveFavoriteProjectInput = {
   projectIdentifier: Scalars["String"]["input"];
 };
@@ -3525,7 +3594,6 @@ export type RepoRef = {
   testSelection?: Maybe<RepoTestSelectionSettings>;
   triggers: Array<TriggerAlias>;
   versionControlEnabled: Scalars["Boolean"]["output"];
-  virtualTasksEnabled?: Maybe<Scalars["Boolean"]["output"]>;
   waterfallDisabled: Scalars["Boolean"]["output"];
   workstationConfig: RepoWorkstationConfig;
 };
@@ -3577,7 +3645,6 @@ export type RepoRefInput = {
   testSelection?: InputMaybe<TestSelectionSettingsInput>;
   triggers?: InputMaybe<Array<TriggerAliasInput>>;
   versionControlEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
-  virtualTasksEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   waterfallDisabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   workstationConfig?: InputMaybe<WorkstationConfigInput>;
 };
@@ -3908,6 +3975,12 @@ export type ServiceFlag = {
 export type ServiceFlagInput = {
   enabled: Scalars["Boolean"]["input"];
   name: Scalars["String"]["input"];
+};
+
+export type SetAnnotationMetadataLinksInput = {
+  execution: Scalars["Int"]["input"];
+  metadataLinks: Array<MetadataLinkInput>;
+  taskId: Scalars["String"]["input"];
 };
 
 /**
@@ -4348,6 +4421,10 @@ export type TaskConfig = {
 
 /** TaskCountOptions defines the parameters that are used when counting tasks from a Version. */
 export type TaskCountOptions = {
+  /**
+   * Ignored for non-patch versions, which always include never-activated tasks. For patches, in practice this only has an
+   * effect with generated tasks.
+   */
   includeNeverActivatedTasks?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
 
@@ -4422,6 +4499,10 @@ export type TaskFiles = {
 export type TaskFilterOptions = {
   baseStatuses?: InputMaybe<Array<Scalars["String"]["input"]>>;
   excludeTaskIds?: InputMaybe<Array<Scalars["String"]["input"]>>;
+  /**
+   * Ignored for non-patch versions, which always include never-activated tasks. For patches, in practice this only has an
+   * effect with generated tasks.
+   */
   includeNeverActivatedTasks?: InputMaybe<Scalars["Boolean"]["input"]>;
   limit?: InputMaybe<Scalars["Int"]["input"]>;
   page?: InputMaybe<Scalars["Int"]["input"]>;
@@ -4743,6 +4824,7 @@ export type TestQuarantineEntry = {
 export type TestResult = {
   __typename?: "TestResult";
   baseStatus?: Maybe<Scalars["String"]["output"]>;
+  canQuarantine: Scalars["Boolean"]["output"];
   duration?: Maybe<Scalars["Float"]["output"]>;
   endTime?: Maybe<Scalars["Time"]["output"]>;
   execution?: Maybe<Scalars["Int"]["output"]>;
@@ -5654,7 +5736,6 @@ export type ProjectGeneralSettingsFragment = {
   stepbackDisabled?: boolean | null;
   stepbackPushTriggers?: boolean | null;
   versionControlEnabled?: boolean | null;
-  virtualTasksEnabled?: boolean | null;
   waterfallDisabled?: boolean | null;
 };
 
@@ -5678,7 +5759,6 @@ export type RepoGeneralSettingsFragment = {
   stepbackDisabled: boolean;
   stepbackPushTriggers: boolean;
   versionControlEnabled: boolean;
-  virtualTasksEnabled?: boolean | null;
   waterfallDisabled: boolean;
 };
 
@@ -5858,7 +5938,6 @@ export type ProjectSettingsFieldsFragment = {
     stepbackDisabled?: boolean | null;
     stepbackPushTriggers?: boolean | null;
     versionControlEnabled?: boolean | null;
-    virtualTasksEnabled?: boolean | null;
     waterfallDisabled?: boolean | null;
     notifyOnBuildFailure?: boolean | null;
     githubMQTriggerAliases?: Array<string> | null;
@@ -5883,6 +5962,7 @@ export type ProjectSettingsFieldsFragment = {
       childProjectIdentifier: string;
       downstreamRevision?: string | null;
       parentAsModule?: string | null;
+      requiredLabels?: Array<string> | null;
       status?: string | null;
       taskSpecifiers?: Array<{
         __typename?: "TaskSpecifier";
@@ -6080,7 +6160,6 @@ export type RepoSettingsFieldsFragment = {
     stepbackDisabled: boolean;
     stepbackPushTriggers: boolean;
     versionControlEnabled: boolean;
-    virtualTasksEnabled?: boolean | null;
     waterfallDisabled: boolean;
     notifyOnBuildFailure: boolean;
     githubMQTriggerAliases?: Array<string> | null;
@@ -6104,6 +6183,7 @@ export type RepoSettingsFieldsFragment = {
       childProjectIdentifier: string;
       downstreamRevision?: string | null;
       parentAsModule?: string | null;
+      requiredLabels?: Array<string> | null;
       status?: string | null;
       taskSpecifiers?: Array<{
         __typename?: "TaskSpecifier";
@@ -6340,6 +6420,7 @@ export type ProjectPatchAliasSettingsFragment = {
     childProjectIdentifier: string;
     downstreamRevision?: string | null;
     parentAsModule?: string | null;
+    requiredLabels?: Array<string> | null;
     status?: string | null;
     taskSpecifiers?: Array<{
       __typename?: "TaskSpecifier";
@@ -6361,6 +6442,7 @@ export type RepoPatchAliasSettingsFragment = {
     childProjectIdentifier: string;
     downstreamRevision?: string | null;
     parentAsModule?: string | null;
+    requiredLabels?: Array<string> | null;
     status?: string | null;
     taskSpecifiers?: Array<{
       __typename?: "TaskSpecifier";
@@ -6497,7 +6579,6 @@ export type ProjectEventSettingsFragment = {
     stepbackDisabled?: boolean | null;
     stepbackPushTriggers?: boolean | null;
     versionControlEnabled?: boolean | null;
-    virtualTasksEnabled?: boolean | null;
     waterfallDisabled?: boolean | null;
     notifyOnBuildFailure?: boolean | null;
     githubMQTriggerAliases?: Array<string> | null;
@@ -6522,6 +6603,7 @@ export type ProjectEventSettingsFragment = {
       childProjectIdentifier: string;
       downstreamRevision?: string | null;
       parentAsModule?: string | null;
+      requiredLabels?: Array<string> | null;
       status?: string | null;
       taskSpecifiers?: Array<{
         __typename?: "TaskSpecifier";
@@ -6920,10 +7002,7 @@ export type AbortTaskMutation = {
 };
 
 export type AddAnnotationIssueMutationVariables = Exact<{
-  taskId: Scalars["String"]["input"];
-  execution: Scalars["Int"]["input"];
-  apiIssue: IssueLinkInput;
-  isIssue: Scalars["Boolean"]["input"];
+  opts: AddAnnotationIssueInput;
 }>;
 
 export type AddAnnotationIssueMutation = {
@@ -7104,10 +7183,7 @@ export type DetachVolumeFromHostMutation = {
 };
 
 export type EditAnnotationNoteMutationVariables = Exact<{
-  taskId: Scalars["String"]["input"];
-  execution: Scalars["Int"]["input"];
-  originalMessage: Scalars["String"]["input"];
-  newMessage: Scalars["String"]["input"];
+  opts: EditAnnotationNoteInput;
 }>;
 
 export type EditAnnotationNoteMutation = {
@@ -7178,8 +7254,7 @@ export type EditSpawnHostMutation = {
 };
 
 export type BuildBaronCreateTicketMutationVariables = Exact<{
-  taskId: Scalars["String"]["input"];
-  execution?: InputMaybe<Scalars["Int"]["input"]>;
+  opts: BbCreateTicketInput;
 }>;
 
 export type BuildBaronCreateTicketMutation = {
@@ -7207,10 +7282,7 @@ export type MigrateVolumeMutation = {
 };
 
 export type MoveAnnotationIssueMutationVariables = Exact<{
-  taskId: Scalars["String"]["input"];
-  execution: Scalars["Int"]["input"];
-  apiIssue: IssueLinkInput;
-  isIssue: Scalars["Boolean"]["input"];
+  opts: MoveAnnotationIssueInput;
 }>;
 
 export type MoveAnnotationIssueMutation = {
@@ -7271,10 +7343,7 @@ export type RefreshGithubStatusesMutation = {
 };
 
 export type RemoveAnnotationIssueMutationVariables = Exact<{
-  taskId: Scalars["String"]["input"];
-  execution: Scalars["Int"]["input"];
-  apiIssue: IssueLinkInput;
-  isIssue: Scalars["Boolean"]["input"];
+  opts: RemoveAnnotationIssueInput;
 }>;
 
 export type RemoveAnnotationIssueMutation = {
@@ -7623,26 +7692,63 @@ export type SchedulePatchMutation = {
   };
 };
 
-export type ScheduleTasksMutationVariables = Exact<{
-  taskIds: Array<Scalars["String"]["input"]>;
+export type ScheduleTasksByFilterMutationVariables = Exact<{
   versionId: Scalars["String"]["input"];
+  filter: TaskFilterOptions;
 }>;
 
-export type ScheduleTasksMutation = {
+export type ScheduleTasksByFilterMutation = {
   __typename?: "Mutation";
-  scheduleTasks: Array<{
-    __typename?: "Task";
-    canSchedule: boolean;
-    canUnschedule: boolean;
-    status: string;
-    id: string;
-    buildVariant: string;
-    buildVariantDisplayName?: string | null;
-    displayName: string;
-    displayStatus: string;
-    execution: number;
-    revision?: string | null;
-  }>;
+  scheduleTasksByFilter: {
+    __typename?: "BulkTaskOperationResult";
+    modifiedTasks: Array<{
+      __typename?: "Task";
+      canSchedule: boolean;
+      canUnschedule: boolean;
+      status: string;
+      id: string;
+      buildVariant: string;
+      buildVariantDisplayName?: string | null;
+      displayName: string;
+      displayStatus: string;
+      execution: number;
+      revision?: string | null;
+    }>;
+    taskErrors: Array<{
+      __typename?: "TaskError";
+      reason: string;
+      taskId: string;
+    }>;
+  };
+};
+
+export type ScheduleTasksByIdsMutationVariables = Exact<{
+  taskIds: Array<Scalars["String"]["input"]>;
+}>;
+
+export type ScheduleTasksByIdsMutation = {
+  __typename?: "Mutation";
+  scheduleTasksByIds: {
+    __typename?: "BulkTaskOperationResult";
+    modifiedTasks: Array<{
+      __typename?: "Task";
+      canSchedule: boolean;
+      canUnschedule: boolean;
+      status: string;
+      id: string;
+      buildVariant: string;
+      buildVariantDisplayName?: string | null;
+      displayName: string;
+      displayStatus: string;
+      execution: number;
+      revision?: string | null;
+    }>;
+    taskErrors: Array<{
+      __typename?: "TaskError";
+      reason: string;
+      taskId: string;
+    }>;
+  };
 };
 
 export type ScheduleUndispatchedBaseTasksMutationVariables = Exact<{
@@ -8936,12 +9042,6 @@ export type GithubProjectConflictsQuery = {
   };
 };
 
-export type HasVersionQueryVariables = Exact<{
-  id: Scalars["String"]["input"];
-}>;
-
-export type HasVersionQuery = { __typename?: "Query"; hasVersion: boolean };
-
 export type HostEventsQueryVariables = Exact<{
   id: Scalars["String"]["input"];
   opts: HostEventsInput;
@@ -9459,6 +9559,25 @@ export type MainlineCommitsForHistoryQuery = {
   } | null;
 };
 
+export type MergeQueueStatsQueryVariables = Exact<{
+  projectIdentifier: Scalars["String"]["input"];
+  days: Scalars["Int"]["input"];
+}>;
+
+export type MergeQueueStatsQuery = {
+  __typename?: "Query";
+  project: {
+    __typename?: "Project";
+    id: string;
+    mergeQueueStats: Array<{
+      __typename?: "MergeQueueStats";
+      failed: number;
+      invalidatedByUpstream: number;
+      succeeded: number;
+    }>;
+  };
+};
+
 export type MyHostsQueryVariables = Exact<{ [key: string]: never }>;
 
 export type MyHostsQuery = {
@@ -9636,6 +9755,19 @@ export type ConfigurePatchQuery = {
   };
 };
 
+export type PatchVersionQueryVariables = Exact<{
+  id: Scalars["String"]["input"];
+}>;
+
+export type PatchVersionQuery = {
+  __typename?: "Query";
+  patch: {
+    __typename?: "Patch";
+    id: string;
+    version?: { __typename?: "Version"; id: string } | null;
+  };
+};
+
 export type PatchQueryVariables = Exact<{
   id: Scalars["String"]["input"];
 }>;
@@ -9697,6 +9829,49 @@ export type ProjectBuildBaronSettingsQuery = {
       __typename?: "BuildBaronSettings";
       ticketCreateProject: string;
       ticketSearchProjects?: Array<string> | null;
+    };
+  };
+};
+
+export type ProjectCommitHistoryQueryVariables = Exact<{
+  projectIdentifier: Scalars["String"]["input"];
+  options: ProjectCommitsOptions;
+}>;
+
+export type ProjectCommitHistoryQuery = {
+  __typename?: "Query";
+  project: {
+    __typename?: "Project";
+    id: string;
+    identifier: string;
+    commits: {
+      __typename?: "ProjectCommits";
+      pagination: {
+        __typename?: "ProjectCommitsPagination";
+        hasNextPage: boolean;
+        nextPageOrder: number;
+      };
+      versions: Array<{
+        __typename?: "Version";
+        id: string;
+        createTime: Date;
+        message: string;
+        order: number;
+        revision: string;
+        taskStatusStats?: {
+          __typename?: "TaskStats";
+          counts?: Array<{
+            __typename?: "StatusCount";
+            count: number;
+            status: string;
+          }> | null;
+        } | null;
+        user: {
+          __typename?: "User";
+          displayName?: string | null;
+          userId: string;
+        };
+      }>;
     };
   };
 };
@@ -9764,7 +9939,6 @@ export type ProjectEventLogsQuery = {
           stepbackDisabled?: boolean | null;
           stepbackPushTriggers?: boolean | null;
           versionControlEnabled?: boolean | null;
-          virtualTasksEnabled?: boolean | null;
           waterfallDisabled?: boolean | null;
           notifyOnBuildFailure?: boolean | null;
           githubMQTriggerAliases?: Array<string> | null;
@@ -9789,6 +9963,7 @@ export type ProjectEventLogsQuery = {
             childProjectIdentifier: string;
             downstreamRevision?: string | null;
             parentAsModule?: string | null;
+            requiredLabels?: Array<string> | null;
             status?: string | null;
             taskSpecifiers?: Array<{
               __typename?: "TaskSpecifier";
@@ -10000,7 +10175,6 @@ export type ProjectEventLogsQuery = {
           stepbackDisabled?: boolean | null;
           stepbackPushTriggers?: boolean | null;
           versionControlEnabled?: boolean | null;
-          virtualTasksEnabled?: boolean | null;
           waterfallDisabled?: boolean | null;
           notifyOnBuildFailure?: boolean | null;
           githubMQTriggerAliases?: Array<string> | null;
@@ -10025,6 +10199,7 @@ export type ProjectEventLogsQuery = {
             childProjectIdentifier: string;
             downstreamRevision?: string | null;
             parentAsModule?: string | null;
+            requiredLabels?: Array<string> | null;
             status?: string | null;
             taskSpecifiers?: Array<{
               __typename?: "TaskSpecifier";
@@ -10301,7 +10476,6 @@ export type ProjectSettingsQuery = {
       stepbackDisabled?: boolean | null;
       stepbackPushTriggers?: boolean | null;
       versionControlEnabled?: boolean | null;
-      virtualTasksEnabled?: boolean | null;
       waterfallDisabled?: boolean | null;
       notifyOnBuildFailure?: boolean | null;
       githubMQTriggerAliases?: Array<string> | null;
@@ -10326,6 +10500,7 @@ export type ProjectSettingsQuery = {
         childProjectIdentifier: string;
         downstreamRevision?: string | null;
         parentAsModule?: string | null;
+        requiredLabels?: Array<string> | null;
         status?: string | null;
         taskSpecifiers?: Array<{
           __typename?: "TaskSpecifier";
@@ -10585,7 +10760,6 @@ export type RepoEventLogsQuery = {
           stepbackDisabled?: boolean | null;
           stepbackPushTriggers?: boolean | null;
           versionControlEnabled?: boolean | null;
-          virtualTasksEnabled?: boolean | null;
           waterfallDisabled?: boolean | null;
           notifyOnBuildFailure?: boolean | null;
           githubMQTriggerAliases?: Array<string> | null;
@@ -10610,6 +10784,7 @@ export type RepoEventLogsQuery = {
             childProjectIdentifier: string;
             downstreamRevision?: string | null;
             parentAsModule?: string | null;
+            requiredLabels?: Array<string> | null;
             status?: string | null;
             taskSpecifiers?: Array<{
               __typename?: "TaskSpecifier";
@@ -10821,7 +10996,6 @@ export type RepoEventLogsQuery = {
           stepbackDisabled?: boolean | null;
           stepbackPushTriggers?: boolean | null;
           versionControlEnabled?: boolean | null;
-          virtualTasksEnabled?: boolean | null;
           waterfallDisabled?: boolean | null;
           notifyOnBuildFailure?: boolean | null;
           githubMQTriggerAliases?: Array<string> | null;
@@ -10846,6 +11020,7 @@ export type RepoEventLogsQuery = {
             childProjectIdentifier: string;
             downstreamRevision?: string | null;
             parentAsModule?: string | null;
+            requiredLabels?: Array<string> | null;
             status?: string | null;
             taskSpecifiers?: Array<{
               __typename?: "TaskSpecifier";
@@ -11063,7 +11238,6 @@ export type RepoSettingsQuery = {
       stepbackDisabled: boolean;
       stepbackPushTriggers: boolean;
       versionControlEnabled: boolean;
-      virtualTasksEnabled?: boolean | null;
       waterfallDisabled: boolean;
       notifyOnBuildFailure: boolean;
       githubMQTriggerAliases?: Array<string> | null;
@@ -11087,6 +11261,7 @@ export type RepoSettingsQuery = {
         childProjectIdentifier: string;
         downstreamRevision?: string | null;
         parentAsModule?: string | null;
+        requiredLabels?: Array<string> | null;
         status?: string | null;
         taskSpecifiers?: Array<{
           __typename?: "TaskSpecifier";
@@ -11966,6 +12141,7 @@ export type TaskTestsQuery = {
         __typename?: "TestResult";
         id: string;
         baseStatus?: string | null;
+        canQuarantine: boolean;
         duration?: number | null;
         isManuallyQuarantined: boolean;
         status: string;

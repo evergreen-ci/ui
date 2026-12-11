@@ -1,11 +1,11 @@
 import { useState } from "react";
-import styled from "@emotion/styled";
-import { Disclaimer, InlineCode } from "@leafygreen-ui/typography";
-import { StyledLink } from "@evg-ui/lib/components/styles";
+import { Button } from "@via-ds/components/button";
+import { Content } from "@via-ds/components/structure";
+import { Disclaimer, InlineCode } from "@via-ds/components/typography";
 import {
-  BaseTable,
-  LGColumnDef,
-  useLeafyGreenTable,
+  ViaBaseTable,
+  ViaColumnDef,
+  useTable,
 } from "@evg-ui/lib/components/Table";
 import { DisplayModal } from "components/DisplayModal";
 import { MetadataItem } from "components/MetadataCard";
@@ -18,7 +18,7 @@ interface Props {
 const IncludedLocalModules: React.FC<Props> = ({ includedLocalModules }) => {
   const [showModal, setShowModal] = useState<boolean>(false);
 
-  const table = useLeafyGreenTable<IncludedLocalModule>({
+  const table = useTable<IncludedLocalModule>({
     columns,
     data: includedLocalModules,
     enableColumnFilters: false,
@@ -26,18 +26,17 @@ const IncludedLocalModules: React.FC<Props> = ({ includedLocalModules }) => {
 
   return (
     <>
-      {includedLocalModules !== undefined &&
-        includedLocalModules.length > 0 && (
-          <MetadataItem>
-            {/* @ts-expect-error: Links should have hrefs. */}
-            <StyledLink
-              data-testid="included-local-modules-link"
-              onClick={() => setShowModal(true)}
-            >
-              View included modules ({includedLocalModules.length})
-            </StyledLink>
-          </MetadataItem>
-        )}
+      <MetadataItem>
+        <Button
+          aria-haspopup="dialog"
+          data-testid="included-local-modules-link"
+          onPress={() => setShowModal(true)}
+          size="small"
+          variant="tertiary"
+        >
+          View included modules ({includedLocalModules.length})
+        </Button>
+      </MetadataItem>
       <DisplayModal
         data-testid="included-local-modules-modal"
         isOpen={showModal}
@@ -45,13 +44,13 @@ const IncludedLocalModules: React.FC<Props> = ({ includedLocalModules }) => {
         size="large"
         title="Included Local Modules"
       >
-        <Disclaimer>
-          These are the local modules that were included in the patch when{" "}
-          <InlineCode>--include-modules</InlineCode> was used.
-        </Disclaimer>
-        <OverflowContainer>
-          <BaseTable shouldAlternateRowColor table={table} />
-        </OverflowContainer>
+        <Content isScrollable>
+          <Disclaimer>
+            These are the local modules that were included in the patch when{" "}
+            <InlineCode>--include-modules</InlineCode> was used.
+          </Disclaimer>
+          <ViaBaseTable shouldAlternateRowColor table={table} />
+        </Content>
       </DisplayModal>
     </>
   );
@@ -59,12 +58,7 @@ const IncludedLocalModules: React.FC<Props> = ({ includedLocalModules }) => {
 
 export default IncludedLocalModules;
 
-const OverflowContainer = styled.div`
-  max-height: 600px;
-  overflow-y: scroll;
-`;
-
-const columns: LGColumnDef<IncludedLocalModule>[] = [
+const columns: ViaColumnDef<IncludedLocalModule>[] = [
   {
     accessorKey: "module",
     header: "Module",
