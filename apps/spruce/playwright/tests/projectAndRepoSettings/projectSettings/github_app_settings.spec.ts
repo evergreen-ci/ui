@@ -39,7 +39,10 @@ test.describe("GitHub app settings", () => {
     await expect(confirmButton).toBeDisabled();
 
     await page.getByTestId("replace-app-id-input").fill("99999");
-    await page.getByTestId("replace-private-key-input").fill("new-private-key");
+    await page
+      .getByTestId("replace-private-key-input")
+      .getByRole("textbox")
+      .fill("new-private-key");
 
     await expect(confirmButton).toBeEnabled();
 
