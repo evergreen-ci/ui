@@ -10,12 +10,6 @@
   vertical-align: text-top;
 }
 
-.toggleWrapper {
-  align-items: center;
-  display: flex;
-  gap: var(--via-space-200);
-}
-
 .labelContainer {
   margin-bottom: var(--via-space-200);
 }
@@ -24,8 +18,22 @@
   margin-bottom: 0;
 }
 
-.toggleDescription.toggleDescription {
+.checkboxDescription.checkboxDescription {
+  /* Aligns with the label text, past the 24px indicator and 2px gap. */
+  margin-left: 26px;
   margin-top: var(--via-space-100);
+}
+
+.boldCheckbox.boldCheckbox {
+  font-weight: 600;
+}
+
+.copyableLabel.copyableLabel {
+  display: block;
+}
+
+.copyableDescription.copyableDescription {
+  margin-bottom: var(--via-space-100);
 }
 
 .banner.banner {

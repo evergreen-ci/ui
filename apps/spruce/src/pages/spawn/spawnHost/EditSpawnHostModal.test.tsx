@@ -153,7 +153,7 @@ describe("editSpawnHostModal", () => {
       ).not.toBeChecked();
       expect(
         screen.queryByLabelText("Run continuously for enabled days"),
-      ).toHaveAttribute("aria-disabled", "true");
+      ).toBeDisabled();
     });
   });
 

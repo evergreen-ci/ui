@@ -33,7 +33,7 @@ test.describe("distro permissions", () => {
       const settingsPage = page.getByTestId("distro-settings-page");
       await expect(
         settingsPage.locator('input[type="checkbox"]').first(),
-      ).toHaveAttribute("aria-disabled", "true");
+      ).toBeDisabled();
       await expect(settingsPage.locator("textarea").first()).toBeDisabled();
     });
 

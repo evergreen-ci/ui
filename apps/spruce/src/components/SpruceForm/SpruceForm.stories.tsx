@@ -97,6 +97,17 @@ export const TextWidgets: CustomStoryObj<typeof SpruceForm> = {
   ),
 };
 
+export const BooleanAndCopyableWidgets: CustomStoryObj<typeof SpruceForm> = {
+  render: () => (
+    <BaseForm
+      data={booleanDef.formData}
+      schema={booleanDef.schema}
+      title="Boolean and copyable widgets"
+      uiSchema={booleanDef.uiSchema}
+    />
+  ),
+};
+
 // @ts-expect-error: FIXME. This comment was added by an automated script.
 const BaseForm = ({ data, schema, title, uiSchema }) => {
   const [formState, setFormState] = useState(data);
@@ -355,6 +366,48 @@ const textDef: {
     text: { "ui:description": "Helper text", "ui:placeholder": "Placeholder" },
     textWarning: { "ui:warnings": ["This value looks unusual"] },
     textReadonly: { "ui:readonly": true },
+  },
+};
+
+const booleanDef: {
+  formData: Record<string, unknown>;
+  schema: SpruceFormProps["schema"];
+  uiSchema: SpruceFormProps["uiSchema"];
+} = {
+  formData: {
+    checkboxChecked: true,
+    toggleOn: true,
+    copyable: "mongodb+srv://cluster0.example.mongodb.net/evergreen",
+  },
+  schema: {
+    type: "object",
+    properties: {
+      checkbox: { type: "boolean", title: "Checkbox with description" },
+      checkboxChecked: { type: "boolean", title: "Bold checkbox with tooltip" },
+      checkboxWarning: { type: "boolean", title: "Checkbox with warnings" },
+      checkboxReadonly: { type: "boolean", title: "Read-only checkbox" },
+      toggle: { type: "boolean", title: "Toggle" },
+      toggleOn: { type: "boolean", title: "Toggle with description" },
+      copyable: { type: "string", title: "Copyable" },
+    },
+  },
+  uiSchema: {
+    checkbox: { "ui:description": "Extra detail about this option" },
+    checkboxChecked: {
+      "ui:bold": true,
+      "ui:tooltipDescription": "Tooltip text for the checkbox",
+    },
+    checkboxWarning: { "ui:warnings": ["Heads up about this option"] },
+    checkboxReadonly: { "ui:readonly": true },
+    toggle: { "ui:widget": widgets.ToggleWidget },
+    toggleOn: {
+      "ui:widget": widgets.ToggleWidget,
+      "ui:description": "Extra detail about this setting",
+    },
+    copyable: {
+      "ui:widget": widgets.CopyableWidget,
+      "ui:description": "Copy this connection string",
+    },
   },
 };
 

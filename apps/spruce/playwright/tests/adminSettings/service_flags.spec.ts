@@ -10,17 +10,15 @@ test.describe("service flags", () => {
   test("can interact with and save service flags", async ({ page }) => {
     await expect(page.getByTestId("save-settings-button")).toBeDisabled();
 
-    const checkedCheckboxes = page.locator(
-      'input[type="checkbox"][aria-checked="true"]',
-    );
+    const allCheckboxes = page.locator('input[type="checkbox"]');
+    const checkedCheckboxes = page.locator('input[type="checkbox"]:checked');
     const initialCheckedCount = await checkedCheckboxes.count();
 
-    // Find the first unchecked checkbox and capture a stable locator by id.
-    const uncheckedCheckbox = page
-      .locator('input[type="checkbox"]:not([aria-checked="true"])')
-      .first();
-    const checkboxId = await uncheckedCheckbox.getAttribute("id");
-    const checkbox = page.locator(`#${checkboxId}`);
+    // Via checkboxes have no stable id, so pin the first unchecked one by position.
+    const uncheckedIndex = await allCheckboxes.evaluateAll((inputs) =>
+      inputs.findIndex((input) => !(input as HTMLInputElement).checked),
+    );
+    const checkbox = allCheckboxes.nth(uncheckedIndex);
 
     await clickCheckbox(checkbox);
 
