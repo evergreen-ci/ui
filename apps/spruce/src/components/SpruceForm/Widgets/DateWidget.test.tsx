@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ErrorSchemaBuilder } from "@rjsf/utils";
 import { render, screen, userEvent, waitFor } from "@evg-ui/lib/test_utils";
 import { SpruceForm } from "..";
 import { SpruceFormProps } from "../types";
@@ -14,12 +15,18 @@ const Form: React.FC<{
   disabled?: boolean;
   readonly?: boolean;
   bounded?: boolean;
-}> = ({ bounded, disabled, initial, readonly }) => {
-  const [formData, setFormData] = useState({ date: initial });
+  errors?: string[];
+}> = ({ bounded, disabled, errors, initial, readonly }) => {
+  const [formData, setFormData] = useState<{ date?: string }>({
+    date: initial,
+  });
   return (
     <>
       <SpruceForm
         disabled={disabled}
+        extraErrors={
+          new ErrorSchemaBuilder().setErrors(errors ?? [], "date").ErrorSchema
+        }
         formData={formData}
         onChange={({ formData: next }) => setFormData(next)}
         readonly={readonly}
@@ -41,6 +48,17 @@ const Form: React.FC<{
 };
 
 describe("DateWidget", () => {
+  it("filters invisible errors and deduplicates visible errors", () => {
+    const { rerender } = render(<Form errors={["invisible"]} />);
+    expect(screen.queryByText("invisible")).not.toBeInTheDocument();
+    rerender(
+      <Form
+        errors={["invisible", "Choose a valid date", "Choose a valid date"]}
+      />,
+    );
+    expect(screen.queryByText("invisible")).not.toBeInTheDocument();
+    expect(screen.getAllByText("Choose a valid date")).toHaveLength(1);
+  });
   it("edits a controlled value and preserves UTC-string serialization", async () => {
     const user = userEvent.setup();
     render(<Form initial="Fri, 18 Dec 2026 00:00:00 GMT" />);

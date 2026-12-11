@@ -2,6 +2,7 @@ import { labelValue } from "@rjsf/utils";
 import { DatePicker, Internationalized } from "@via-ds/components";
 import ElementWrapper from "../ElementWrapper";
 import { SpruceWidgetProps } from "./types";
+import { processErrors } from "./utils";
 
 const { fromDate, toCalendarDate } = Internationalized;
 
@@ -39,6 +40,7 @@ export const DateWidget: React.FC<
     elementWrapperClassName,
   } = options;
   const widgetLabel = labelValue(label, hideLabel);
+  const { errors, hasError } = processErrors(rawErrors ?? []);
   const minValue = calendarDate(disableBefore);
   const maxValue = calendarDate(disableAfter);
   return (
@@ -51,10 +53,10 @@ export const DateWidget: React.FC<
         aria-label={widgetLabel ? undefined : options.ariaLabel || label}
         data-testid={dataTestId}
         description={description}
-        errorMessage={rawErrors?.join(", ")}
+        errorMessage={errors.join(", ")}
         id={id}
         isDisabled={disabled || readonly}
-        isInvalid={!!rawErrors?.length}
+        isInvalid={hasError}
         label={widgetLabel}
         maxValue={maxValue ?? undefined}
         minValue={minValue ?? undefined}
