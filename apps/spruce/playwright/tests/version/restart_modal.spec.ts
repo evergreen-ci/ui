@@ -12,15 +12,11 @@ test.describe("version/restart_modal", () => {
       await page.getByTestId("restart-version").click();
       const toggle = page
         .getByTestId("select-downstream")
-        .getByTestId("accordion-toggle")
+        .getByRole("button")
         .first();
-      const collapseContainer = page
-        .getByTestId("select-downstream")
-        .getByTestId("accordion-collapse-container")
-        .first();
-      await expect(collapseContainer).toHaveAttribute("aria-expanded", "false");
+      await expect(toggle).toHaveAttribute("aria-expanded", "false");
       await toggle.click();
-      await expect(collapseContainer).toHaveAttribute("aria-expanded", "true");
+      await expect(toggle).toHaveAttribute("aria-expanded", "true");
     });
   });
 
@@ -35,7 +31,10 @@ test.describe("version/restart_modal", () => {
     test("Clicking on a variant should toggle an accordion dropdown of tasks", async ({
       page,
     }) => {
-      await page.getByTestId("variant-accordion").first().click();
+      await page
+        .getByTestId("variant-accordion")
+        .getByRole("button", { name: /^Toggle .* tasks$/ })
+        .click();
       await expect(
         page.getByTestId("version-restart-modal").getByText("dist"),
       ).toBeVisible();
@@ -47,7 +46,10 @@ test.describe("version/restart_modal", () => {
       const taskStatusBadge = page
         .getByTestId("version-restart-modal")
         .getByTestId("task-status-badge");
-      await page.getByTestId("variant-accordion").first().click();
+      await page
+        .getByTestId("variant-accordion")
+        .getByRole("button", { name: /^Toggle .* tasks$/ })
+        .click();
       await expect(taskStatusBadge).toContainText("0 of 1 Selected");
       const selectUbuntuCheckbox = page
         .getByTestId("version-restart-modal")
@@ -61,7 +63,10 @@ test.describe("version/restart_modal", () => {
     test("Clicking on a task should toggle its check box and select the task", async ({
       page,
     }) => {
-      await page.getByTestId("variant-accordion").first().click();
+      await page
+        .getByTestId("variant-accordion")
+        .getByRole("button", { name: /^Toggle .* tasks$/ })
+        .click();
       const taskCheckbox = page
         .getByTestId("version-restart-modal")
         .getByRole("checkbox", { name: "dist" });
@@ -119,7 +124,10 @@ test.describe("version/restart_modal", () => {
       page,
     }) => {
       const modal = page.getByTestId("version-restart-modal");
-      await modal.getByTestId("variant-accordion").first().click();
+      await modal
+        .getByTestId("variant-accordion")
+        .getByRole("button", { name: /^Toggle .* tasks$/ })
+        .click();
       const taskCheckbox = page
         .getByTestId("version-restart-modal")
         .getByRole("checkbox", { name: "dist" });
@@ -147,7 +155,7 @@ test.describe("version/restart_modal", () => {
       await restartButton.click();
       await expect(page.getByTestId("version-restart-modal")).toBeVisible();
       const modal = page.getByTestId("version-restart-modal");
-      await modal.getByTestId("accordion-toggle").click();
+      await modal.getByRole("button", { name: /^Toggle .* tasks$/ }).click();
       const taskCheckbox = modal.getByRole("checkbox", {
         name: "check_codegen",
       });

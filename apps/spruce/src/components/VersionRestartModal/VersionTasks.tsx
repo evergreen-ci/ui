@@ -5,7 +5,6 @@ import { BuildVariantsWithChildrenQuery } from "gql/generated/types";
 import { BuildVariantAccordion } from "./BuildVariantAccordion";
 import { SelectedTasksMap } from "./types";
 import { useSelectRestartTasks } from "./useSelectRestartTasks";
-import styles from "./VersionTasks.module.css";
 
 interface VersionTasksProps {
   version: BuildVariantsWithChildrenQuery["version"];
@@ -70,7 +69,7 @@ const VersionTasks: React.FC<VersionTasksProps> = ({
         selectedStatuses={statusFilters}
         versionId={versionId}
       />
-      <div className={styles.contentWrapper}>
+      <div>
         {[...buildVariants]
           .sort((a, b) => a.displayName.localeCompare(b.displayName))
           .map((patchBuildVariant) => (
