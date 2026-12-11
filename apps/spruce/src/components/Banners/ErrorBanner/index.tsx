@@ -1,8 +1,12 @@
 import { useState } from "react";
 import { Callout, Text } from "@via-ds/components";
-import { Content } from "@via-ds/components/structure";
+import {
+  Drawer,
+  DrawerCloseButton,
+  DrawerRoot,
+} from "@via-ds/components/drawer";
+import { Content, Header } from "@via-ds/components/structure";
 import Warning from "@via-ds/icons/Warning";
-import { DisplayModal } from "components/DisplayModal";
 import {
   BannerContainer,
   ListItem,
@@ -40,25 +44,24 @@ export const ErrorBanner: React.FC<ErrorBannerProps> = ({ errors }) => {
           </>
         )}
       </Callout>
-      <DisplayModal
-        data-testid="configuration-errors-modal"
-        isOpen={showModal}
-        onOpenChange={setShowModal}
-        title={
-          <TitleWrapper>
-            <Warning size="xlarge" />
-            <span>{errorTitle}</span>
-          </TitleWrapper>
-        }
-      >
-        <Content isScrollable>
-          <OrderedList>
-            {errors.map((e) => (
-              <ListItem key={e}>{e}</ListItem>
-            ))}
-          </OrderedList>
-        </Content>
-      </DisplayModal>
+      <DrawerRoot isOpen={showModal} onOpenChange={setShowModal}>
+        <Drawer data-testid="configuration-errors-drawer">
+          <Header>
+            <TitleWrapper>
+              <Warning size="xlarge" />
+              <Text slot="title">{errorTitle}</Text>
+            </TitleWrapper>
+            <DrawerCloseButton />
+          </Header>
+          <Content isScrollable>
+            <OrderedList>
+              {errors.map((e) => (
+                <ListItem key={e}>{e}</ListItem>
+              ))}
+            </OrderedList>
+          </Content>
+        </Drawer>
+      </DrawerRoot>
     </BannerContainer>
   );
 };
