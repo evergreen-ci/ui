@@ -1,6 +1,6 @@
 /* Via's CodeSnippet sets `overscroll-behavior: contain` on both axes, so the
    page stops scrolling when the cursor is over the block even though it only
-   scrolls horizontally. Remove once Via contains only the x axis. */
+   scrolls horizontally. Remove once UXE-1713 ships in Via. */
 .legacyEvent pre {
   overscroll-behavior-y: auto;
 }
