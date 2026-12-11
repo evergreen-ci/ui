@@ -276,8 +276,8 @@ test.describe("Edit volume modal", () => {
     await expect(page.getByTestId("volume-size-input")).toHaveValue("50");
     await validateViaDatePickerDate(page, "date-picker", {
       year: "2020",
-      month: "06",
-      day: "06",
+      month: "6",
+      day: "6",
     });
     await expect(
       page

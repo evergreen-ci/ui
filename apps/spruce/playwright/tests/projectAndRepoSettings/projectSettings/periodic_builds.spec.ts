@@ -25,33 +25,33 @@ test.describe("Periodic Builds page", () => {
     await page.getByRole("button", { name: "Add periodic build" }).click();
     await validateViaDatePickerDate(page, "date-picker", {
       year: "2025",
-      month: "09",
+      month: "9",
       day: "16",
     });
     await clearViaDatePickerInput(page);
 
-    await typeViaDatePickerDate(page, { year: "2025", month: "01", day: "01" });
+    await typeViaDatePickerDate(page, { year: "2025", month: "1", day: "1" });
     await validateViaDatePickerDate(page, "date-picker", {
       year: "2025",
-      month: "01",
-      day: "01",
+      month: "1",
+      day: "1",
     });
     await expect(page.getByText("Date must be after")).toBeVisible();
     await clearViaDatePickerInput(page);
 
-    await typeViaDatePickerDate(page, { year: "2025", month: "09", day: "20" });
+    await typeViaDatePickerDate(page, { year: "2025", month: "9", day: "20" });
     await validateViaDatePickerDate(page, "date-picker", {
       year: "2025",
-      month: "09",
+      month: "9",
       day: "20",
     });
     await expect(page.getByText("Date must be after")).toHaveCount(0);
     await clearViaDatePickerInput(page);
 
-    await typeViaDatePickerDate(page, { year: "2025", month: "09", day: "16" });
+    await typeViaDatePickerDate(page, { year: "2025", month: "9", day: "16" });
     await validateViaDatePickerDate(page, "date-picker", {
       year: "2025",
-      month: "09",
+      month: "9",
       day: "16",
     });
     await expect(page.getByText("Date must be after")).toHaveCount(0);
