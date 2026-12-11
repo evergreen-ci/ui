@@ -130,7 +130,7 @@ export const VersionRestartModal: React.FC<VersionRestartModalProps> = ({
     >
       <AlertDialog data-testid="version-restart-modal">
         <Text slot="title">Modify Version</Text>
-        <Content>
+        <Content className={styles.content}>
           <TaskSchedulingWarningBanner
             totalTasks={estimatedActivatedTasksCount}
           />
