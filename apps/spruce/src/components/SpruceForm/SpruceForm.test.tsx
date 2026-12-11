@@ -531,8 +531,8 @@ describe("spruce form", () => {
             uiSchema={uiSchema}
           />,
         );
-        expect(screen.getByRole("tab", { name: "Small" })).toHaveAttribute(
-          "aria-selected",
+        expect(screen.getByRole("radio", { name: "Small" })).toHaveAttribute(
+          "aria-checked",
           "true",
         );
       });
@@ -555,7 +555,7 @@ describe("spruce form", () => {
               uiSchema={uiSchema}
             />,
           );
-          await user.click(screen.getByRole("tab", { name: "Medium" }));
+          await user.click(screen.getByRole("radio", { name: "Medium" }));
           expect(onChange).toHaveBeenCalled();
           expect(data).toStrictEqual({ size: "medium" });
         },
