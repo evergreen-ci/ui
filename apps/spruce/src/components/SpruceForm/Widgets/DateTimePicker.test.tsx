@@ -14,12 +14,14 @@ const schema: SpruceFormProps<{ scheduled: string }>["schema"] = {
 };
 
 const Form: React.FC<{
+  bounded?: boolean;
   initial?: string;
   disabled?: boolean;
   errors?: string[];
   readonly?: boolean;
   timeOnly?: boolean;
 }> = ({
+  bounded,
   disabled,
   errors,
   initial = "2025-09-16T15:19:27.000Z",
@@ -43,10 +45,19 @@ const Form: React.FC<{
           scheduled: {
             "ui:widget": timeOnly ? widgets.TimeWidget : widgets.DateTimeWidget,
             "ui:description": "Choose when to run.",
+            ...(bounded && {
+              "ui:disableBefore": new Date("2025-09-16T00:00:00Z"),
+            }),
           },
         }}
       />
       <output data-testid="serialized">{formData.scheduled}</output>
+      <button
+        onClick={() => setFormData({ scheduled: "2026-12-18T15:30:00Z" })}
+        type="button"
+      >
+        Reset schedule
+      </button>
     </>
   );
 };
@@ -54,6 +65,47 @@ const Form: React.FC<{
 describe("date and time widgets", () => {
   beforeEach(() => {
     vi.mocked(useUserTimeZone).mockReturnValue("America/New_York");
+  });
+
+  it("retains a cleared date draft while retyping and follows an external reset", async () => {
+    const user = userEvent.setup();
+    render(<Form />);
+    await user.click(screen.getByRole("spinbutton", { name: /month/i }));
+    await user.keyboard("{Control>}a{/Control}{Backspace}");
+    await user.click(screen.getByRole("spinbutton", { name: /day/i }));
+    await user.keyboard("{Control>}a{/Control}{Backspace}");
+    await user.click(screen.getByRole("spinbutton", { name: /year/i }));
+    await user.keyboard("{Control>}a{/Control}{Backspace}");
+    await user.click(screen.getByRole("spinbutton", { name: /month/i }));
+    await user.keyboard("02");
+    await user.click(screen.getByRole("spinbutton", { name: /day/i }));
+    await user.keyboard("01");
+    await user.click(screen.getByRole("spinbutton", { name: /year/i }));
+    await user.keyboard("2020{Tab}");
+    await waitFor(() =>
+      expect(screen.getByTestId("serialized")).toHaveTextContent(
+        new Date("2020-02-01T16:19:00Z").toString(),
+      ),
+    );
+    await user.click(screen.getByRole("button", { name: "Reset schedule" }));
+    await waitFor(() =>
+      expect(screen.getByRole("spinbutton", { name: /year/i })).toHaveAttribute(
+        "aria-valuenow",
+        "2026",
+      ),
+    );
+    expect(screen.getByRole("spinbutton", { name: /month/i })).toHaveAttribute(
+      "aria-valuenow",
+      "12",
+    );
+    expect(screen.getByRole("spinbutton", { name: /day/i })).toHaveAttribute(
+      "aria-valuenow",
+      "18",
+    );
+    expect(screen.getByRole("spinbutton", { name: /hour/i })).toHaveAttribute(
+      "aria-valuenow",
+      "10",
+    );
   });
 
   it.each([false, true])(
@@ -104,6 +156,20 @@ describe("date and time widgets", () => {
     await waitFor(() =>
       expect(screen.getByTestId("serialized")).toHaveTextContent(
         new Date("2025-09-16T15:56:27Z").toString(),
+      ),
+    );
+  });
+
+  it("allows a typed date before the calendar bound to reach form validation", async () => {
+    const user = userEvent.setup();
+    render(<Form bounded />);
+    const month = screen.getByRole("spinbutton", { name: /month/i });
+    await user.click(month);
+    await user.keyboard("{Control>}a{/Control}01{Tab}");
+    expect(month).toHaveAttribute("aria-valuenow", "1");
+    await waitFor(() =>
+      expect(screen.getByTestId("serialized")).toHaveTextContent(
+        new Date("2025-01-16T16:19:00Z").toString(),
       ),
     );
   });
