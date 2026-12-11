@@ -102,7 +102,7 @@ export const ScheduleTasksModal: React.FC<ScheduleTasksModalProps> = ({
         }
       }}
     >
-      <Dialog data-testid="schedule-tasks-modal">
+      <Dialog className={styles.dialog} data-testid="schedule-tasks-modal">
         <Header>
           <Text slot="title">Schedule Tasks</Text>
         </Header>
