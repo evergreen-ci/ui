@@ -46,7 +46,6 @@ export const DateTimePicker: React.FC<
   } = options;
   const shouldShowLabel = showLabel ?? !hideLabel;
   const widgetLabel = labelValue(label, !shouldShowLabel);
-  const { errors, hasError } = processErrors(rawErrors ?? []);
   const timezone = useUserTimeZone() || getLocalTimeZone();
   const incoming = useMemo(() => {
     const current = zonedDate(value, timezone);
@@ -65,6 +64,19 @@ export const DateTimePicker: React.FC<
     ? toCalendarDate(fromDate(disableAfter, "UTC"))
     : undefined;
   const isDisabled = disabled || readonly;
+  const boundErrors: string[] = [];
+  if (selectedDate && selectedDate.year >= 1000) {
+    if (minValue && selectedDate.compare(minValue) < 0) {
+      boundErrors.push(`Date must be after ${minValue.toString()}`);
+    }
+    if (maxValue && selectedDate.compare(maxValue) > 0) {
+      boundErrors.push(`Date must be before ${maxValue.toString()}`);
+    }
+  }
+  const { errors, hasError } = processErrors([
+    ...(rawErrors ?? []),
+    ...boundErrors,
+  ]);
   return (
     <ElementWrapper className={elementWrapperClassName} css={elementWrapperCSS}>
       {shouldShowLabel && (
