@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { DatePicker, Internationalized } from "@via-ds/components";
+import { useEffect, useRef, useState } from "react";
+import { Button, DatePicker, Internationalized } from "@via-ds/components";
 import { Size } from "@via-ds/components/types";
 import { StringMap } from "@evg-ui/lib/types/utils";
 import { isProduction } from "utils/environmentVariables";
@@ -33,37 +33,74 @@ export const DateFilter: React.FC<DateFilterProps> = ({
   // the field, wiping the month and day while the year is still being typed.
   const [draftDate, setDraftDate] =
     useState<Internationalized.DateValue | null>(() => toCalendarDate(value));
+  const [hasIncompleteSegments, setHasIncompleteSegments] = useState(
+    value.length === 0,
+  );
   const [syncedValue, setSyncedValue] = useState(value);
+  const dateFilterRef = useRef<HTMLDivElement>(null);
   if (value !== syncedValue) {
     setSyncedValue(value);
     setDraftDate(toCalendarDate(value));
+    setHasIncompleteSegments(value.length === 0);
   }
 
-  const handleChange = (updatedValue: Internationalized.DateValue | null) => {
-    setDraftDate(updatedValue);
-    if (updatedValue && isSelectable(updatedValue, minDate, maxDate)) {
-      onChange(updatedValue.toString());
-    }
-  };
+  useEffect(() => {
+    const dateFilter = dateFilterRef.current;
+    if (!dateFilter) return;
+
+    const updateIncompleteSegments = () => {
+      setHasIncompleteSegments(
+        dateFilter.querySelector('[role="spinbutton"][data-placeholder]') !==
+          null,
+      );
+    };
+    const observer = new MutationObserver(updateIncompleteSegments);
+    observer.observe(dateFilter, {
+      attributes: true,
+      attributeFilter: ["data-placeholder"],
+      subtree: true,
+    });
+    updateIncompleteSegments();
+    return () => observer.disconnect();
+  }, []);
+
+  const canApply =
+    !hasIncompleteSegments &&
+    draftDate !== null &&
+    isSelectable(draftDate, minDate, maxDate);
 
   return (
-    <DatePicker
-      aria-label="Go to date"
-      className={
-        size === Size.Small
-          ? `${styles.datePicker} ${styles.small}`
-          : styles.datePicker
-      }
-      data-testid="date-picker"
-      firstDayOfWeek="mon"
-      label={showLabel ? "Go to Date" : undefined}
-      maxValue={maxDate}
-      minValue={minDate}
-      onChange={handleChange}
-      size={size}
-      value={draftDate}
-      {...dataProps}
-    />
+    <div ref={dateFilterRef} className={styles.container}>
+      <DatePicker
+        aria-label="Go to date"
+        className={
+          size === Size.Small
+            ? `${styles.datePicker} ${styles.small}`
+            : styles.datePicker
+        }
+        data-testid="date-picker"
+        firstDayOfWeek="mon"
+        label={showLabel ? "Go to Date" : undefined}
+        maxValue={maxDate}
+        minValue={minDate}
+        onChange={(nextDate) => {
+          setDraftDate(nextDate);
+          setHasIncompleteSegments(nextDate === null);
+        }}
+        size={size}
+        value={draftDate}
+        {...dataProps}
+      />
+      <Button
+        isDisabled={!canApply}
+        onPress={() => {
+          if (draftDate && canApply) onChange(draftDate.toString());
+        }}
+        size={size}
+      >
+        Apply date
+      </Button>
+    </div>
   );
 };
 
