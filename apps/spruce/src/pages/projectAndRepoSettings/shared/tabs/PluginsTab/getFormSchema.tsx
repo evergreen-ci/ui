@@ -222,9 +222,7 @@ export const getFormSchema = (
       ticketCreateIssueType: {
         "ui:description":
           "Specify a JIRA issue type for tickets created by the File Ticket button.",
-        issueType: {
-          "ui:allowDeselect": false,
-        },
+        issueType: {},
       },
       ticketCreateProject: {
         "ui:description": (

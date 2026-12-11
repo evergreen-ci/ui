@@ -348,23 +348,18 @@ export const scheduler = {
   },
   uiSchema: {
     taskFinder: {
-      "ui:allowDeselect": false,
       "ui:fieldCss": fullWidthCss,
     },
     hostAllocator: {
-      "ui:allowDeselect": false,
       "ui:fieldCss": fullWidthCss,
     },
     hostAllocatorRoundingRule: {
-      "ui:allowDeselect": false,
       "ui:fieldCss": fullWidthCss,
     },
     hostAllocatorFeedbackRule: {
-      "ui:allowDeselect": false,
       "ui:fieldCss": fullWidthCss,
     },
     hostsOverallocatedRule: {
-      "ui:allowDeselect": false,
       "ui:fieldCss": fullWidthCss,
     },
     mergeQueueTargetTimeSeconds: {
