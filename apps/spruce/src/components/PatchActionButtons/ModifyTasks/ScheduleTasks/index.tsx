@@ -1,8 +1,5 @@
 import { useMutation } from "@apollo/client/react";
-import { Button, MenuItem, Size, Text } from "@via-ds/components";
-import { ColorScheme } from "@via-ds/components/types";
-import pluralize from "pluralize";
-import { useToastContext } from "@evg-ui/lib/context/toast";
+import { MenuItem, Text } from "@via-ds/components";
 import {
   ScheduleTasksByFilterMutation,
   ScheduleTasksByFilterMutationVariables,
@@ -12,12 +9,7 @@ import {
 } from "gql/generated/types";
 import { SCHEDULE_TASKS_BY_FILTER, SCHEDULE_TASKS_BY_IDS } from "gql/mutations";
 import { SelectedMode, SelectionState } from "pages/version/TaskSelection";
-import styles from "./styles.module.css";
-
-interface BulkOperationResult {
-  modifiedTasks: unknown[];
-  taskErrors: TaskError[];
-}
+import { useBulkTaskResult } from "../useBulkTaskResult";
 
 interface ScheduleTasksProps {
   selectTasks: (taskIds: string[]) => void;
@@ -34,40 +26,12 @@ export const ScheduleTasks: React.FC<ScheduleTasksProps> = ({
   taskSelection,
   versionId,
 }) => {
-  const dispatchToast = useToastContext();
-
-  const onCompleted = ({ modifiedTasks, taskErrors }: BulkOperationResult) => {
-    if (modifiedTasks.length > 0) {
-      dispatchToast.success(
-        `Scheduled ${modifiedTasks.length} ${pluralize("task", modifiedTasks.length)}`,
-      );
-    }
-    if (taskErrors.length > 0) {
-      selectTasks(taskErrors.map(({ taskId }) => taskId)); // Keep failed tasks selected.
-      setTaskErrors(taskErrors);
-      dispatchToast.warning(
-        <div className={styles.warningToast}>
-          <span>
-            {`Unable to schedule ${taskErrors.length} ${pluralize("task", taskErrors.length)}`}
-          </span>
-          {/* The toast is always dark, so the button doesn't get the right color mode. Fix this in Via */}
-          <Button
-            colorScheme={ColorScheme.Dark}
-            onPress={() => setModalOpen(true)}
-            size={Size.Small}
-          >
-            View details
-          </Button>
-        </div>,
-      );
-    } else {
-      selectTasks([]);
-    }
-  };
-
-  const onError = (err: Error) => {
-    dispatchToast.error(`Unable to schedule tasks: ${err.message}`);
-  };
+  const { onCompleted, onError } = useBulkTaskResult({
+    operation: "schedule",
+    selectTasks,
+    setModalOpen,
+    setTaskErrors,
+  });
 
   const [scheduleTasksByIds] = useMutation<
     ScheduleTasksByIdsMutation,

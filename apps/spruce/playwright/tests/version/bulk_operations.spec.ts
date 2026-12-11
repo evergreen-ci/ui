@@ -3,6 +3,7 @@ import { validateToast } from "../../helpers";
 
 const versionTasksPath =
   "/version/spruce_e695f654c8b4b959d3e12e71696c3e318bcd4c33/tasks";
+const unscheduleVersionTasksPath = "/version/5e4ff3abe3c3317e352062e4/tasks";
 
 const waitForTaskTable = async (page: Page) => {
   const table = page.getByTestId("tasks-table");
@@ -79,11 +80,50 @@ test.describe("Bulk operations", () => {
       await expect(modifyTasks).toHaveText("Modify tasks (1)");
 
       await modifyTasks.click();
-      await page.getByRole("menuitem", { name: "Schedule tasks" }).click();
+      await page
+        .getByRole("menuitem", { name: "Schedule tasks", exact: true })
+        .click();
 
       await validateToast(page, "success", "Scheduled 1 task");
       await expect(modifyTasks).toBeDisabled();
       await expect(modifyTasks).toHaveText("Modify tasks");
     });
+  });
+});
+
+test.describe("unscheduling", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto(unscheduleVersionTasksPath);
+    await waitForTaskTable(page);
+  });
+
+  test("Unscheduling selected tasks shows a toast and clears the selection", async ({
+    page,
+  }) => {
+    const modifyTasks = page.getByRole("button", { name: "Modify tasks" });
+
+    await page
+      .getByTestId("select-row")
+      .filter({
+        has: page.getByRole("checkbox", {
+          name: "Select task test-annotation",
+        }),
+      })
+      .click();
+    await expect(modifyTasks).toHaveText("Modify tasks (1)");
+
+    await modifyTasks.click();
+    await page.getByRole("menuitem", { name: "Unschedule tasks" }).click();
+
+    await expect(
+      page.getByRole("checkbox", {
+        name: "Abort tasks that have already started",
+      }),
+    ).toBeChecked();
+    await page.getByTestId("popconfirm-confirm-button").click();
+
+    await validateToast(page, "success", "Unscheduled and aborted 1 task");
+    await expect(modifyTasks).toBeDisabled();
+    await expect(modifyTasks).toHaveText("Modify tasks");
   });
 });

@@ -7893,6 +7893,67 @@ export type UnscheduleTaskMutation = {
   };
 };
 
+export type UnscheduleTasksByFilterMutationVariables = Exact<{
+  versionId: Scalars["String"]["input"];
+  filter: TaskFilterOptions;
+  abort: Scalars["Boolean"]["input"];
+}>;
+
+export type UnscheduleTasksByFilterMutation = {
+  __typename?: "Mutation";
+  unscheduleTasksByFilter: {
+    __typename?: "BulkTaskOperationResult";
+    modifiedTasks: Array<{
+      __typename?: "Task";
+      canSchedule: boolean;
+      canUnschedule: boolean;
+      status: string;
+      id: string;
+      buildVariant: string;
+      buildVariantDisplayName?: string | null;
+      displayName: string;
+      displayStatus: string;
+      execution: number;
+      revision?: string | null;
+    }>;
+    taskErrors: Array<{
+      __typename?: "TaskError";
+      reason: string;
+      taskId: string;
+    }>;
+  };
+};
+
+export type UnscheduleTasksByIdsMutationVariables = Exact<{
+  taskIds: Array<Scalars["String"]["input"]>;
+  abort: Scalars["Boolean"]["input"];
+}>;
+
+export type UnscheduleTasksByIdsMutation = {
+  __typename?: "Mutation";
+  unscheduleTasksByIds: {
+    __typename?: "BulkTaskOperationResult";
+    modifiedTasks: Array<{
+      __typename?: "Task";
+      canSchedule: boolean;
+      canUnschedule: boolean;
+      status: string;
+      id: string;
+      buildVariant: string;
+      buildVariantDisplayName?: string | null;
+      displayName: string;
+      displayStatus: string;
+      execution: number;
+      revision?: string | null;
+    }>;
+    taskErrors: Array<{
+      __typename?: "TaskError";
+      reason: string;
+      taskId: string;
+    }>;
+  };
+};
+
 export type UnscheduleVersionTasksMutationVariables = Exact<{
   versionId: Scalars["String"]["input"];
   abort: Scalars["Boolean"]["input"];
