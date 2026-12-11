@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { Header, Text } from "@via-ds/components";
 import {
   Combobox,
@@ -37,6 +38,7 @@ export const StatusFilter = () => {
   return (
     <Combobox<object, "multiple">
       data-testid="status-filter"
+      defaultValue={statuses}
       dropdownWidthBasis="option"
       formatSelectionCount={summarize}
       label="Task Status"
@@ -47,9 +49,9 @@ export const StatusFilter = () => {
       showChips={false}
     >
       {options.map(([section, s], i) => (
-        <>
+        <Fragment key={section}>
           {i !== 0 ? <ComboboxSeparator /> : null}
-          <ComboboxSection key={section}>
+          <ComboboxSection>
             {Object.values(TaskStatusUmbrella).includes(
               section as TaskStatusUmbrella,
             ) ? (
@@ -72,7 +74,7 @@ export const StatusFilter = () => {
               </ComboboxItem>
             ))}
           </ComboboxSection>
-        </>
+        </Fragment>
       ))}
     </Combobox>
   );
