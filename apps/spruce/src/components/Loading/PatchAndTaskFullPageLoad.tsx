@@ -1,4 +1,3 @@
-import { List, ListItem } from "@via-ds/components/list";
 import { Skeleton } from "@via-ds/components/skeleton";
 import { Body, H2 } from "@via-ds/components/typography";
 import {
@@ -11,11 +10,11 @@ import {
 import styles from "./PatchAndTaskFullPageLoad.module.css";
 
 const LoadingList: React.FC<{ numItems: number }> = ({ numItems }) => (
-  <List>
+  <div className={styles.loadingList}>
     {Array.from({ length: numItems }, (_, index) => (
-      <ListItem key={index}>Loading details</ListItem>
+      <Body key={index}>Loading details</Body>
     ))}
-  </List>
+  </div>
 );
 
 export const PatchAndTaskFullPageLoad: React.FC = () => (
