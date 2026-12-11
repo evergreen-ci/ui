@@ -1,11 +1,11 @@
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
-import { ToggleWithLabel } from ".";
+import { SwitchWithLabel } from ".";
 
 export default {
-  component: ToggleWithLabel,
-} satisfies CustomMeta<typeof ToggleWithLabel>;
+  component: SwitchWithLabel,
+} satisfies CustomMeta<typeof SwitchWithLabel>;
 
-export const Default: CustomStoryObj<typeof ToggleWithLabel> = {
+export const Default: CustomStoryObj<typeof SwitchWithLabel> = {
   args: {
     checked: false,
     description: "This is a toggle description.",

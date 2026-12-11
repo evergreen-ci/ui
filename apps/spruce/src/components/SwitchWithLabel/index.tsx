@@ -10,7 +10,7 @@ interface Props {
   onChange: NonNullable<SwitchProps["onChange"]>;
 }
 
-export const ToggleWithLabel: React.FC<Props> = ({
+export const SwitchWithLabel: React.FC<Props> = ({
   checked,
   description,
   disabled,
@@ -18,7 +18,7 @@ export const ToggleWithLabel: React.FC<Props> = ({
   label,
   onChange,
 }) => (
-  <div className={styles.toggleContainer}>
+  <div className={styles.switchContainer}>
     <Switch
       description={description}
       id={id}
