@@ -7,6 +7,7 @@ import { AliasFormType, ProjectType } from "../utils";
 export interface MergeQueueFormState {
   mergeQueue: {
     enabled: boolean | null;
+    trunkEnabled: boolean | null;
     patchDefinitions: {
       mergeQueueAliasesOverride: boolean;
       mergeQueueAliases: Array<AliasFormType>;

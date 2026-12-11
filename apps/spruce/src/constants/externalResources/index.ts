@@ -38,6 +38,8 @@ export const pullRequestAliasesDocumentationUrl = `${projectDistroSettingsDocume
 
 export const mergeQueueAliasesDocumentationUrl = `${projectDistroSettingsDocumentationUrl}#merge-queue-aliases`;
 
+export const trunkMergeQueueDocumentationUrl = `${projectSettingsDocumentationUrl}/Merge-Queue#trunk-merge-queue`;
+
 export const gitTagAliasesDocumentationUrl = `${projectDistroSettingsDocumentationUrl}#git-tag-aliases`;
 
 export const runEveryMainlineCommitDocumentationUrl = `${projectDistroSettingsDocumentationUrl}#run-every-mainline-commit`;
