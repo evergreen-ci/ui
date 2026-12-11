@@ -1,14 +1,15 @@
 import { useEffect, useReducer } from "react";
 import { useLazyQuery, useMutation } from "@apollo/client/react";
+import {
+  Accordion,
+  AccordionItem,
+  AccordionItemHeader,
+  AccordionItemPanel,
+  AccordionItemTrigger,
+} from "@via-ds/components/accordion";
 import { Button } from "@via-ds/components/button";
 import { Checkbox } from "@via-ds/components/checkbox";
 import { Dialog, DialogRoot } from "@via-ds/components/dialog";
-import {
-  Disclosure,
-  DisclosureHeader,
-  DisclosurePanel,
-  DisclosureTrigger,
-} from "@via-ds/components/disclosure";
 import { Skeleton } from "@via-ds/components/skeleton";
 import { Content, Footer, Header } from "@via-ds/components/structure";
 import { Body, Text } from "@via-ds/components/typography";
@@ -138,60 +139,68 @@ export const ScheduleTasksModal: React.FC<ScheduleTasksModalProps> = ({
                     Select all tasks
                   </Checkbox>
                 ) : null}
-                {sortedBuildVariantGroups.map(
-                  ({ buildVariant, buildVariantDisplayName, tasks }) => {
-                    const allTasksSelected = tasks.every(({ id }) =>
-                      selectedTasks.has(id),
-                    );
-                    const someTasksSelected = tasks.some(({ id }) =>
-                      selectedTasks.has(id),
-                    );
-                    return (
-                      <div key={buildVariant} className={styles.wrapper}>
-                        <Disclosure data-testid="build-variant-accordion">
-                          <DisclosureHeader>
-                            <DisclosureTrigger
-                              aria-label={`Toggle ${buildVariantDisplayName} tasks`}
-                            />
-                            <Checkbox
-                              data-testid={`${buildVariant}-variant-checkbox`}
-                              isIndeterminate={
-                                !allTasksSelected && someTasksSelected
-                              }
-                              isSelected={allTasksSelected}
-                              name={buildVariant}
-                              onChange={() => {
-                                dispatch({
-                                  type: "toggleBuildVariant",
-                                  buildVariant,
-                                });
-                              }}
-                            >
-                              {buildVariantDisplayName}
-                            </Checkbox>
-                          </DisclosureHeader>
-                          <DisclosurePanel>
-                            {tasks.map(({ displayName, id }) => (
+                <Accordion allowsMultipleExpanded>
+                  {sortedBuildVariantGroups.map(
+                    ({ buildVariant, buildVariantDisplayName, tasks }) => {
+                      const allTasksSelected = tasks.every(({ id }) =>
+                        selectedTasks.has(id),
+                      );
+                      const someTasksSelected = tasks.some(({ id }) =>
+                        selectedTasks.has(id),
+                      );
+                      return (
+                        <div key={buildVariant} className={styles.wrapper}>
+                          <AccordionItem
+                            data-testid="build-variant-accordion"
+                            id={buildVariant}
+                          >
+                            <AccordionItemHeader>
+                              <AccordionItemTrigger
+                                aria-label={`Toggle ${buildVariantDisplayName} tasks`}
+                              />
                               <Checkbox
-                                key={id}
-                                data-testid={`${buildVariant}-${displayName}-task-checkbox`}
-                                isSelected={selectedTasks.has(id)}
-                                name={id}
+                                data-testid={`${buildVariant}-variant-checkbox`}
+                                isIndeterminate={
+                                  !allTasksSelected && someTasksSelected
+                                }
+                                isSelected={allTasksSelected}
+                                name={buildVariant}
                                 onChange={() => {
-                                  dispatch({ type: "toggleTask", taskId: id });
+                                  dispatch({
+                                    type: "toggleBuildVariant",
+                                    buildVariant,
+                                  });
                                 }}
                               >
-                                <span data-testid="task-checkbox-label">
-                                  {displayName}
-                                </span>
+                                {buildVariantDisplayName}
                               </Checkbox>
-                            ))}
-                          </DisclosurePanel>
-                        </Disclosure>
-                      </div>
-                    );
-                  },
-                )}
+                            </AccordionItemHeader>
+                            <AccordionItemPanel>
+                              {tasks.map(({ displayName, id }) => (
+                                <Checkbox
+                                  key={id}
+                                  data-testid={`${buildVariant}-${displayName}-task-checkbox`}
+                                  isSelected={selectedTasks.has(id)}
+                                  name={id}
+                                  onChange={() => {
+                                    dispatch({
+                                      type: "toggleTask",
+                                      taskId: id,
+                                    });
+                                  }}
+                                >
+                                  <span data-testid="task-checkbox-label">
+                                    {displayName}
+                                  </span>
+                                </Checkbox>
+                              ))}
+                            </AccordionItemPanel>
+                          </AccordionItem>
+                        </div>
+                      );
+                    },
+                  )}
+                </Accordion>
               </>
             )}
             {!loadingTaskData && !sortedBuildVariantGroups.length && (
