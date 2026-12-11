@@ -17,7 +17,7 @@ test.describe("Project Settings when not defaulting to repo", () => {
 
   test("Shows two radio boxes", async ({ page }) => {
     await expect(
-      page.getByTestId("enabled-radio-box").locator("> *"),
+      page.getByTestId("enabled-radio-box").getByRole("radio"),
     ).toHaveCount(2);
   });
 

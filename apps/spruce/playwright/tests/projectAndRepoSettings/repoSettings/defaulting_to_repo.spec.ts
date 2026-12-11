@@ -54,7 +54,7 @@ test.describe("Project Settings when defaulting to repo", () => {
       page,
     }) => {
       await expect(
-        page.getByTestId("enabled-radio-box").locator("> *"),
+        page.getByTestId("enabled-radio-box").getByRole("radio"),
       ).toHaveCount(2);
     });
 
@@ -383,7 +383,7 @@ test.describe("Project Settings when defaulting to repo", () => {
       const defaultToRepoRadio = page.getByRole("radio", {
         name: "Default to Repo Patch Aliases",
       });
-      await expect(defaultToRepoRadio).toHaveAttribute("checked");
+      await expect(defaultToRepoRadio).toBeChecked();
     });
 
     test("Patch aliases added before defaulting to repo patch aliases are cleared", async ({
@@ -393,10 +393,7 @@ test.describe("Project Settings when defaulting to repo", () => {
         name: "Override Repo Patch Aliases",
       });
       await clickRadio(overrideRepoPatchAliasesRadio);
-      await expect(overrideRepoPatchAliasesRadio).toHaveAttribute(
-        "aria-checked",
-        "true",
-      );
+      await expect(overrideRepoPatchAliasesRadio).toBeChecked();
       await expectSaveButtonEnabled(page, false);
 
       await page.getByRole("button", { name: "Add patch alias" }).click();
