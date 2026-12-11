@@ -67,26 +67,44 @@ describe("date and time widgets", () => {
     vi.mocked(useUserTimeZone).mockReturnValue("America/New_York");
   });
 
-  it("retains a cleared date draft while retyping and follows an external reset", async () => {
+  it("retains a cleared date draft while retyping", async () => {
     const user = userEvent.setup();
     render(<Form />);
-    await user.click(screen.getByRole("spinbutton", { name: /month/i }));
-    await user.keyboard("{Control>}a{/Control}{Backspace}");
-    await user.click(screen.getByRole("spinbutton", { name: /day/i }));
-    await user.keyboard("{Control>}a{/Control}{Backspace}");
-    await user.click(screen.getByRole("spinbutton", { name: /year/i }));
-    await user.keyboard("{Control>}a{/Control}{Backspace}");
-    await user.click(screen.getByRole("spinbutton", { name: /month/i }));
-    await user.keyboard("02");
-    await user.click(screen.getByRole("spinbutton", { name: /day/i }));
-    await user.keyboard("01");
-    await user.click(screen.getByRole("spinbutton", { name: /year/i }));
-    await user.keyboard("2020{Tab}");
-    await waitFor(() =>
-      expect(screen.getByTestId("serialized")).toHaveTextContent(
-        new Date("2020-02-01T16:19:00Z").toString(),
-      ),
+    const month = screen.getByRole("spinbutton", { name: /month/i });
+    const day = screen.getByRole("spinbutton", { name: /day/i });
+    const year = screen.getByRole("spinbutton", { name: /year/i });
+    await user.click(month);
+    await user.keyboard(
+      "{Backspace}".repeat((month.getAttribute("aria-valuenow") ?? "").length),
     );
+    expect(month).not.toHaveAttribute("aria-valuenow");
+    await user.click(day);
+    await user.keyboard(
+      "{Backspace}".repeat((day.getAttribute("aria-valuenow") ?? "").length),
+    );
+    expect(day).not.toHaveAttribute("aria-valuenow");
+    await user.click(year);
+    await user.keyboard(
+      "{Backspace}".repeat((year.getAttribute("aria-valuenow") ?? "").length),
+    );
+    expect(year).not.toHaveAttribute("aria-valuenow");
+    await user.click(month);
+    await user.keyboard("02");
+    await user.click(day);
+    await user.keyboard("01");
+    await user.click(year);
+    await user.keyboard("2020{Tab}");
+    expect(year).toHaveAttribute("aria-valuenow", "2020");
+    expect(month).toHaveAttribute("aria-valuenow", "2");
+    expect(day).toHaveAttribute("aria-valuenow", "1");
+    expect(screen.getByTestId("serialized")).toHaveTextContent(
+      new Date("2020-02-01T16:19:00Z").toString(),
+    );
+  });
+
+  it("follows an external date and time reset", async () => {
+    const user = userEvent.setup();
+    render(<Form />);
     await user.click(screen.getByRole("button", { name: "Reset schedule" }));
     await waitFor(() =>
       expect(screen.getByRole("spinbutton", { name: /year/i })).toHaveAttribute(
@@ -105,6 +123,10 @@ describe("date and time widgets", () => {
     expect(screen.getByRole("spinbutton", { name: /hour/i })).toHaveAttribute(
       "aria-valuenow",
       "10",
+    );
+    expect(screen.getByRole("spinbutton", { name: /minute/i })).toHaveAttribute(
+      "aria-valuenow",
+      "30",
     );
   });
 
