@@ -58,7 +58,9 @@ describe("new distro button", () => {
       route: `/distro/${distroId}/settings/general`,
     });
 
-    expect(screen.queryByTestId("new-distro-button")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "New distro" }),
+    ).not.toBeInTheDocument();
   });
 
   describe("when user has create distro permissions", () => {
@@ -71,9 +73,9 @@ describe("new distro button", () => {
       });
 
       await screen.findByText("New distro");
-      await user.click(screen.getByTestId("new-distro-button"));
+      await user.click(screen.getByRole("button", { name: "New distro" }));
       await waitFor(() => {
-        expect(screen.queryByTestId("new-distro-menu")).toBeVisible();
+        expect(screen.getByRole("menu")).toBeVisible();
       });
     });
 
@@ -86,16 +88,18 @@ describe("new distro button", () => {
       });
 
       await screen.findByText("New distro");
-      await user.click(screen.getByTestId("new-distro-button"));
+      await user.click(screen.getByRole("button", { name: "New distro" }));
       await waitFor(() => {
-        expect(screen.queryByTestId("new-distro-menu")).toBeVisible();
+        expect(screen.getByRole("menu")).toBeVisible();
       });
-      await user.click(screen.getByTestId("create-distro-button"));
+      await user.click(
+        screen.getByRole("menuitem", { name: "Create new distro" }),
+      );
       await waitFor(() => {
         expect(screen.queryByTestId("create-distro-modal")).toBeVisible();
       });
       await waitFor(() => {
-        expect(screen.queryByTestId("new-distro-menu")).not.toBeInTheDocument();
+        expect(screen.queryByRole("menu")).not.toBeInTheDocument();
       });
     });
 
@@ -108,16 +112,16 @@ describe("new distro button", () => {
       });
 
       await screen.findByText("New distro");
-      await user.click(screen.getByTestId("new-distro-button"));
+      await user.click(screen.getByRole("button", { name: "New distro" }));
       await waitFor(() => {
-        expect(screen.queryByTestId("new-distro-menu")).toBeVisible();
+        expect(screen.getByRole("menu")).toBeVisible();
       });
-      await user.click(screen.getByTestId("copy-distro-button"));
+      await user.click(screen.getByRole("menuitem", { name: "Copy distro" }));
       await waitFor(() => {
         expect(screen.queryByTestId("copy-distro-modal")).toBeVisible();
       });
       await waitFor(() => {
-        expect(screen.queryByTestId("new-distro-menu")).not.toBeInTheDocument();
+        expect(screen.queryByRole("menu")).not.toBeInTheDocument();
       });
     });
   });

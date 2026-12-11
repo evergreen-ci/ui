@@ -8,7 +8,7 @@ test.describe("distroSettings/navigation", () => {
     });
 
     test("navigates to distro when clicked", async ({ page }) => {
-      await page.getByTestId("distro-select").click();
+      await page.getByRole("combobox", { name: "Distro", exact: true }).click();
       const listbox = page.getByRole("listbox");
       await expect(listbox.getByText("Admin-only")).toBeVisible();
       await expect(listbox.getByRole("option").last()).toContainText(
@@ -112,7 +112,7 @@ test.describe("distroSettings/navigation", () => {
       await expect(page.getByTestId("save-settings-button")).toBeEnabled();
 
       // Switch to another distro and leave past the unsaved-changes guard.
-      await page.getByTestId("distro-select").click();
+      await page.getByRole("combobox", { name: "Distro", exact: true }).click();
       await page.getByRole("listbox").getByText("rhel71-power8-large").click();
       await expect(page.getByTestId("navigation-warning-modal")).toBeVisible();
       await page.getByRole("button", { name: "Leave" }).click();
