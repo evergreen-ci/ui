@@ -172,7 +172,7 @@ describe("patch card dropdown menu", () => {
     });
   });
 
-  it("clears the restart selection when the modal is cancelled and reopened", async () => {
+  it("clears the restart selection when the drawer is cancelled and reopened", async () => {
     const user = userEvent.setup();
     renderMenu();
 
@@ -194,7 +194,7 @@ describe("patch card dropdown menu", () => {
 
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     await waitFor(() => {
-      expect(screen.getByTestId("version-restart-modal")).not.toBeVisible();
+      expect(screen.getByTestId("version-restart-drawer")).not.toBeVisible();
     });
 
     await openRestartModal();

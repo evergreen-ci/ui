@@ -9,7 +9,11 @@ import {
 } from "@via-ds/components/accordion";
 import { Button } from "@via-ds/components/button";
 import { Checkbox } from "@via-ds/components/checkbox";
-import { Dialog, DialogRoot } from "@via-ds/components/dialog";
+import {
+  Drawer,
+  DrawerCloseButton,
+  DrawerRoot,
+} from "@via-ds/components/drawer";
 import { Skeleton } from "@via-ds/components/skeleton";
 import { Content, Footer, Header } from "@via-ds/components/structure";
 import { Body, Text } from "@via-ds/components/typography";
@@ -32,7 +36,7 @@ import styles from "./index.module.css";
 import { SelectedTasksMap } from "./types";
 import VersionTasks from "./VersionTasks";
 
-interface VersionRestartModalProps {
+interface VersionRestartDrawerProps {
   onCancel: () => void;
   onOk: () => void;
   refetchQueries: string[];
@@ -40,7 +44,7 @@ interface VersionRestartModalProps {
   visible: boolean;
 }
 
-export const VersionRestartModal: React.FC<VersionRestartModalProps> = ({
+export const VersionRestartDrawer: React.FC<VersionRestartDrawerProps> = ({
   onCancel,
   onOk,
   refetchQueries,
@@ -61,7 +65,7 @@ export const VersionRestartModal: React.FC<VersionRestartModalProps> = ({
     new Map(),
   );
 
-  // The modal body unmounts on close but this state lives in the parent, so
+  // The drawer body unmounts on close but this state lives in the parent, so
   // clear it or the next open starts with the previous selection.
   if (!visible && (selectedTasksMap.size > 0 || shouldAbortInProgressTasks)) {
     setSelectedTasksMap(new Map());
@@ -126,7 +130,7 @@ export const VersionRestartModal: React.FC<VersionRestartModalProps> = ({
   );
 
   return (
-    <DialogRoot
+    <DrawerRoot
       isOpen={visible}
       onOpenChange={(isOpen) => {
         if (!isOpen) {
@@ -134,9 +138,10 @@ export const VersionRestartModal: React.FC<VersionRestartModalProps> = ({
         }
       }}
     >
-      <Dialog className={styles.dialog} data-testid="version-restart-modal">
+      <Drawer data-testid="version-restart-drawer">
         <Header>
           <Text slot="title">Modify Version</Text>
+          <DrawerCloseButton />
         </Header>
         <Content isScrollable>
           <TaskSchedulingWarningBanner
@@ -210,8 +215,8 @@ export const VersionRestartModal: React.FC<VersionRestartModalProps> = ({
             Restart
           </Button>
         </Footer>
-      </Dialog>
-    </DialogRoot>
+      </Drawer>
+    </DrawerRoot>
   );
 };
 
