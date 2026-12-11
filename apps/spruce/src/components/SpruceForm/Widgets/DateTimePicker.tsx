@@ -91,8 +91,10 @@ export const DateTimePicker: React.FC<
         <DatePicker
           aria-describedby={description ? `${id}-description` : undefined}
           aria-label={`${label} date`}
+          className={styles.datePicker}
           data-testid="date-picker"
           errorMessage={errors.join(", ")}
+          firstDayOfWeek="mon"
           id={id}
           isDateUnavailable={(date) =>
             !!(

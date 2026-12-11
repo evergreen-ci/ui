@@ -326,7 +326,9 @@ describe("editSpawnHostModal", () => {
         "During a temporary exemption, the uptime schedule will not take effect at all, so Evergreen will not stop/start your host unless you do so manually. This is useful if you have a one-off need to keep your host on without interruption.";
       expect(screen.getAllByText(description)).toHaveLength(1);
       expect(screen.getByText(description)).toBeVisible();
-      for (const segment of screen.getAllByRole("spinbutton")) {
+      for (const segment of within(
+        screen.getByTestId("date-picker"),
+      ).getAllByRole("spinbutton")) {
         expect(segment).toHaveAccessibleDescription(
           /During a temporary exemption,.*without interruption\./,
         );

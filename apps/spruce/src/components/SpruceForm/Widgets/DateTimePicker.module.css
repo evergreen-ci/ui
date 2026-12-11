@@ -4,3 +4,8 @@
   flex-wrap: wrap;
   gap: var(--via-space-200);
 }
+
+.datePicker {
+  width: 140px;
+  flex-shrink: 0;
+}
