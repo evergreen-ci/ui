@@ -1,5 +1,4 @@
 import { css } from "@emotion/react";
-import { palette } from "@leafygreen-ui/palette";
 import { size } from "@evg-ui/lib/constants/tokens";
 
 export const radioCSS = css`
@@ -43,10 +42,8 @@ export const nestedObjectGridCss = css`
   }
 `;
 
-const { gray } = palette;
-
 export const arrayItemCSS = css`
-  border: 1px solid ${gray.light2};
+  border: 1px solid var(--via-color-border-tertiary);
   border-radius: ${size.m};
   padding: ${size.m};
   margin-bottom: ${size.s};

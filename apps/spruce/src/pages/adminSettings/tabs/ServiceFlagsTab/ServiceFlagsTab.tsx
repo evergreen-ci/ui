@@ -1,9 +1,8 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery } from "@apollo/client/react";
 import styled from "@emotion/styled";
-import { Button, Variant as ButtonVariant } from "@leafygreen-ui/button";
-import { FormSkeleton } from "@leafygreen-ui/skeleton-loader";
-import { InlineCode } from "@leafygreen-ui/typography";
+import { Button, ButtonVariant } from "@via-ds/components/button";
+import { InlineCode } from "@via-ds/components/typography";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { SpruceForm } from "components/SpruceForm";
@@ -16,6 +15,7 @@ import {
 } from "gql/generated/types";
 import { SET_SERVICE_FLAGS } from "gql/mutations";
 import { SERVICE_FLAGS_LIST } from "gql/queries";
+import { AdminSettingsSkeleton } from "../AdminSettingsSkeleton";
 import { getFormSchema } from "./getFormSchema";
 
 type ServiceFlag = NonNullable<
@@ -29,7 +29,7 @@ export const ServiceFlagsTab: React.FC = () => {
   >(SERVICE_FLAGS_LIST);
 
   if (loading) {
-    return <FormSkeleton data-testid="admin-settings-skeleton" />;
+    return <AdminSettingsSkeleton />;
   }
 
   return (
@@ -83,9 +83,9 @@ const ServiceFlagsForm: React.FC<{ serviceFlagsList: ServiceFlag[] }> = ({
         </em>
         <Button
           data-testid="save-settings-button"
-          disabled={changedFlags.length === 0 || loading}
-          isLoading={loading}
-          onClick={() =>
+          isDisabled={changedFlags.length === 0 || loading}
+          isPending={loading}
+          onPress={() =>
             setServiceFlags({ variables: { updatedFlags: changedFlags } })
           }
           variant={ButtonVariant.Primary}

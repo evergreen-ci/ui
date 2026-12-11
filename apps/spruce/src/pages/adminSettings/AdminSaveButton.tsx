@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@apollo/client/react";
-import { Button, Variant as ButtonVariant } from "@leafygreen-ui/button";
+import { Button, ButtonVariant } from "@via-ds/components/button";
 import { useParams } from "react-router-dom";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { AdminSettingsTabRoutes, slugs } from "constants/routes";
@@ -12,6 +12,7 @@ import {
 } from "gql/generated/types";
 import { SAVE_ADMIN_SETTINGS } from "gql/mutations";
 import { ADMIN_SETTINGS } from "gql/queries";
+import styles from "./AdminSaveButton.module.css";
 import { useAdminSettingsContext } from "./Context";
 import { formToGqlMap } from "./tabs/transformers";
 import { AnyFormToGqlFunction } from "./tabs/types";
@@ -91,11 +92,11 @@ export const AdminSaveButton: React.FC = () => {
 
   return saveable ? (
     <Button
+      className={styles.saveButton}
       data-testid="save-settings-button"
-      disabled={!hasUnsavedChanges || loading}
-      isLoading={loading}
-      onClick={handleSave}
-      style={{ alignSelf: "flex-end" }}
+      isDisabled={!hasUnsavedChanges || loading}
+      isPending={loading}
+      onPress={handleSave}
       variant={ButtonVariant.Primary}
     >
       Save changes on page

@@ -1,4 +1,4 @@
-import { H2 } from "@leafygreen-ui/typography";
+import { H2 } from "@via-ds/components/typography";
 import { AdminSettingsGeneralSection } from "constants/routes";
 import { BaseTab } from "../../BaseTab";
 import { formSchema } from "./getFormSchema";

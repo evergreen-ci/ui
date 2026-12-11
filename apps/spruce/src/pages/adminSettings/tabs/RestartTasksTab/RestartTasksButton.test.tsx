@@ -51,7 +51,7 @@ describe("restartTasksButton", () => {
     render(<Component />);
     const restartTasksButton = screen.getByTestId("restart-tasks-button");
     expect(restartTasksButton).toBeInTheDocument();
-    expect(restartTasksButton).toHaveAttribute("aria-disabled", "true");
+    expect(restartTasksButton).toBeDisabled();
   });
 
   it("when there are tasks to restart", async () => {
@@ -62,7 +62,7 @@ describe("restartTasksButton", () => {
     render(<Component />);
     const restartTasksButton = screen.getByTestId("restart-tasks-button");
     expect(restartTasksButton).toBeInTheDocument();
-    expect(restartTasksButton).toHaveAttribute("aria-disabled", "false");
+    expect(restartTasksButton).toBeEnabled();
     await user.click(restartTasksButton);
     expect(screen.getByTestId("restart-tasks-modal")).toBeInTheDocument();
 
@@ -72,7 +72,7 @@ describe("restartTasksButton", () => {
     expect(screen.getByText("task-2")).toBeInTheDocument();
     const confirmButton = screen.getByRole("button", { name: "Confirm" });
     await waitFor(() => {
-      expect(confirmButton).toHaveAttribute("aria-disabled", "false");
+      expect(confirmButton).toBeEnabled();
     });
   });
 
@@ -84,7 +84,7 @@ describe("restartTasksButton", () => {
     render(<Component />);
     const restartTasksButton = screen.getByTestId("restart-tasks-button");
     expect(restartTasksButton).toBeInTheDocument();
-    expect(restartTasksButton).toHaveAttribute("aria-disabled", "false");
+    expect(restartTasksButton).toBeEnabled();
     await user.click(restartTasksButton);
     expect(screen.getByTestId("restart-tasks-modal")).toBeInTheDocument();
 
@@ -92,10 +92,10 @@ describe("restartTasksButton", () => {
       expect(screen.getByText("No tasks found.")).toBeInTheDocument();
     });
     const confirmButton = screen.getByRole("button", { name: "Confirm" });
-    expect(confirmButton).toHaveAttribute("aria-disabled", "true");
+    expect(confirmButton).toBeDisabled();
   });
 
-  it("restarting tasks is successful and dispatches toast", async () => {
+  it("restarting tasks is successful, closes the modal, and dispatches toast", async () => {
     const user = userEvent.setup();
     const { Component, dispatchToast } = RenderFakeToastContext(
       <RestartTasks disabled={false} hasTasksToRestart />,
@@ -103,15 +103,18 @@ describe("restartTasksButton", () => {
     render(<Component />);
     const restartTasksButton = screen.getByTestId("restart-tasks-button");
     expect(restartTasksButton).toBeInTheDocument();
-    expect(restartTasksButton).toHaveAttribute("aria-disabled", "false");
+    expect(restartTasksButton).toBeEnabled();
     await user.click(restartTasksButton);
     expect(screen.getByTestId("restart-tasks-modal")).toBeInTheDocument();
 
     const confirmButton = screen.getByRole("button", { name: "Confirm" });
     await waitFor(() => {
-      expect(confirmButton).toHaveAttribute("aria-disabled", "false");
+      expect(confirmButton).toBeEnabled();
     });
     await user.click(confirmButton);
+    await waitFor(() => {
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    });
     await waitFor(() => {
       expect(dispatchToast.success).toHaveBeenCalledTimes(1);
     });
