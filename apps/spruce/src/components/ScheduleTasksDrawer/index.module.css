@@ -1,7 +1,3 @@
-.dialog {
-  block-size: min(600px, 100dvh - var(--via-space-1200));
-}
-
 .wrapper {
   margin: var(--via-space-200) 0;
 }

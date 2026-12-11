@@ -12,13 +12,13 @@ test.describe("Restarting and scheduling mainline commits", () => {
     await expect(schedulePatchButton).toBeEnabled();
     await schedulePatchButton.click();
 
-    const modal = page.getByTestId("schedule-tasks-modal");
-    await expect(modal).toBeVisible();
-    await modal.getByRole("button", { name: /^Toggle .* tasks$/ }).click();
-    const taskCheckbox = modal.getByText("check_codegen");
+    const drawer = page.getByTestId("schedule-tasks-drawer");
+    await expect(drawer).toBeVisible();
+    await drawer.getByRole("button", { name: /^Toggle .* tasks$/ }).click();
+    const taskCheckbox = drawer.getByText("check_codegen");
     await taskCheckbox.click();
 
-    const confirmButton = modal.getByRole("button", { name: "Schedule" });
+    const confirmButton = drawer.getByRole("button", { name: "Schedule" });
     await expect(confirmButton).toBeEnabled();
     await confirmButton.click();
     await validateToast(page, "success", "Successfully scheduled tasks!");

@@ -23,7 +23,7 @@ test.describe("Dropdown Menu of Patch Actions", () => {
     await expect(page).toHaveURL(/\/configure/);
   });
 
-  test("'Schedule' link opens modal and clicking on 'Cancel' closes it.", async ({
+  test("'Schedule' link opens drawer and clicking on 'Cancel' closes it.", async ({
     page,
   }) => {
     const patchCard = page
@@ -31,9 +31,9 @@ test.describe("Dropdown Menu of Patch Actions", () => {
       .filter({ hasText: patchWithVersion });
     await patchCard.getByTestId("patch-card-dropdown").click();
     await page.getByTestId("schedule-patch").click();
-    await expect(page.getByTestId("schedule-tasks-modal")).toBeVisible();
+    await expect(page.getByTestId("schedule-tasks-drawer")).toBeVisible();
     await page.getByRole("button", { name: "Cancel" }).click();
-    await expect(page.getByTestId("schedule-tasks-modal")).toBeHidden();
+    await expect(page.getByTestId("schedule-tasks-drawer")).toBeHidden();
   });
 
   test("'Schedule' link is disabled for unfinalized patch", async ({

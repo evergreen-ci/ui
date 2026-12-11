@@ -9,7 +9,11 @@ import {
 } from "@via-ds/components/accordion";
 import { Button } from "@via-ds/components/button";
 import { Checkbox } from "@via-ds/components/checkbox";
-import { Dialog, DialogRoot } from "@via-ds/components/dialog";
+import {
+  Drawer,
+  DrawerCloseButton,
+  DrawerRoot,
+} from "@via-ds/components/drawer";
 import { Skeleton } from "@via-ds/components/skeleton";
 import { Content, Footer, Header } from "@via-ds/components/structure";
 import { Body, Text, TextStyle } from "@via-ds/components/typography";
@@ -29,19 +33,19 @@ import { sumActivatedTasksInSet } from "utils/tasks/estimatedActivatedTasks";
 import styles from "./index.module.css";
 import { initialState, reducer } from "./reducer";
 
-interface ScheduleTasksModalProps {
+interface ScheduleTasksDrawerProps {
   open: boolean;
   setOpen: (open: boolean) => void;
   versionId: string;
 }
-export const ScheduleTasksModal: React.FC<ScheduleTasksModalProps> = ({
+export const ScheduleTasksDrawer: React.FC<ScheduleTasksDrawerProps> = ({
   open,
   setOpen,
   versionId,
 }) => {
   const [{ allTasks, selectedTasks, sortedBuildVariantGroups }, dispatch] =
     useReducer(reducer, initialState);
-  const closeModal = () => {
+  const closeDrawer = () => {
     dispatch({ type: "reset" });
     setOpen(false);
   };
@@ -61,11 +65,11 @@ export const ScheduleTasksModal: React.FC<ScheduleTasksModalProps> = ({
         } else {
           dispatchToast.success("Successfully scheduled tasks!");
         }
-        closeModal();
+        closeDrawer();
       },
       onError({ message }) {
         dispatchToast.error(`There was an error scheduling tasks: ${message}`);
-        closeModal();
+        closeDrawer();
       },
     });
 
@@ -94,17 +98,18 @@ export const ScheduleTasksModal: React.FC<ScheduleTasksModalProps> = ({
   );
 
   return (
-    <DialogRoot
+    <DrawerRoot
       isOpen={open}
       onOpenChange={(isOpen) => {
         if (!isOpen) {
-          closeModal();
+          closeDrawer();
         }
       }}
     >
-      <Dialog className={styles.dialog} data-testid="schedule-tasks-modal">
+      <Drawer data-testid="schedule-tasks-drawer">
         <Header>
           <Text slot="title">Schedule Tasks</Text>
+          <DrawerCloseButton />
         </Header>
         <Content isScrollable>
           <TaskSchedulingWarningBanner
@@ -238,7 +243,7 @@ export const ScheduleTasksModal: React.FC<ScheduleTasksModalProps> = ({
             Schedule{selectedTasks.size > 0 && ` (${selectedTasks.size})`}
           </Button>
         </Footer>
-      </Dialog>
-    </DialogRoot>
+      </Drawer>
+    </DrawerRoot>
   );
 };
