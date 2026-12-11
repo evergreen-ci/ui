@@ -27,6 +27,8 @@ export const SegmentedControlWidget: React.FC<EnumSpruceWidgetProps> = ({
     sizeVariant,
   } = options;
   const widgetLabel = labelValue(label, hideLabel);
+  const valueMap = enumOptions.map(({ value: optionValue }) => optionValue);
+  const size = sizeVariant === "xsmall" ? "small" : sizeVariant;
   return (
     <ElementWrapper className={elementWrapperClassName} css={elementWrapperCSS}>
       <SegmentedControl
@@ -36,15 +38,17 @@ export const SegmentedControlWidget: React.FC<EnumSpruceWidgetProps> = ({
         data-testid={dataTestId}
         isDisabled={disabled || readonly}
         label={widgetLabel}
-        onChange={(key) => onChange(String(key))}
-        size={sizeVariant as SegmentedControlProps["size"]}
-        value={value}
+        onChange={(key) => onChange(valueMap[Number(key)])}
+        size={size as SegmentedControlProps["size"]}
+        value={
+          valueMap.includes(value) ? String(valueMap.indexOf(value)) : undefined
+        }
       >
-        {enumOptions.map((option) => (
+        {enumOptions.map((option, index) => (
           <SegmentedControlItem
-            key={option.value}
+            key={`${typeof option.value}:${option.value}`}
             isDisabled={enumDisabled?.includes(option.value)}
-            value={option.value}
+            value={String(index)}
           >
             {option.label}
           </SegmentedControlItem>
