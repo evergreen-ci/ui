@@ -13,3 +13,24 @@
   line-clamp: 3;
   -webkit-line-clamp: 3;
 }
+
+.bottomLabel {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--via-space-100);
+}
+
+.author {
+  flex-shrink: 0;
+}
+
+.toggleButton {
+  all: unset;
+  cursor: pointer;
+  color: var(--via-color-blue-500);
+  text-decoration: underline;
+  margin-left: var(--via-space-100);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+}
