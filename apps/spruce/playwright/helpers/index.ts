@@ -48,6 +48,44 @@ export const clearDatePickerInput = async (
  * @param opts.month - The expected month value
  * @param opts.day - The expected day value
  */
+export const validateViaDatePickerDate = async (
+  page: Page | Locator,
+  testId: string,
+  { year = "", month = "", day = "" } = {},
+): Promise<void> => {
+  const picker = page.getByTestId(testId);
+  for (const [segment, value] of Object.entries({ year, month, day })) {
+    const field = picker.getByRole("spinbutton", {
+      name: new RegExp(segment, "i"),
+    });
+    if (value) {
+      await expect(field).toHaveAttribute(
+        "aria-valuenow",
+        String(Number(value)),
+      );
+    } else {
+      await expect(field).toHaveAttribute("data-placeholder", "true");
+    }
+  }
+};
+
+export const typeViaDatePickerDate = async (
+  page: Page | Locator,
+  { year = "", month = "", day = "" } = {},
+  testId = "date-picker",
+): Promise<void> => {
+  const picker = page.getByTestId(testId);
+  for (const [segment, value] of Object.entries({ month, day, year })) {
+    const field = picker.getByRole("spinbutton", {
+      name: new RegExp(segment, "i"),
+    });
+    await field.click();
+    await field.press("ControlOrMeta+A");
+    await field.pressSequentially(value);
+  }
+  await picker.getByRole("spinbutton", { name: /year/i }).press("Tab");
+};
+
 export const validateDatePickerDate = async (
   page: Page | Locator,
   testId: string,

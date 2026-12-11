@@ -3,7 +3,6 @@ import { Banner } from "@leafygreen-ui/banner";
 import { Checkbox } from "@leafygreen-ui/checkbox";
 import { Combobox, ComboboxOption } from "@leafygreen-ui/combobox";
 import { Copyable } from "@leafygreen-ui/copyable";
-import { DatePicker } from "@leafygreen-ui/date-picker";
 import { RadioBox, RadioBoxGroup } from "@leafygreen-ui/radio-box-group";
 import { Radio, RadioGroup } from "@leafygreen-ui/radio-group";
 import {
@@ -580,54 +579,6 @@ export const LeafyGreenSegmentedControl: React.FC<EnumSpruceWidgetProps> = ({
           );
         })}
       </SegmentedControl>
-    </ElementWrapper>
-  );
-};
-
-export const LeafyGreenDatePicker: React.FC<
-  {
-    options: {
-      disableBefore?: Date;
-      disableAfter?: Date;
-    };
-  } & SpruceWidgetProps
-> = ({
-  disabled,
-  hideLabel,
-  label,
-  onChange,
-  options,
-  readonly,
-  value = "",
-}) => {
-  const {
-    "data-testid": dataTestId = "date-picker",
-    description,
-    disableAfter,
-    disableBefore,
-    elementWrapperCSS,
-    elementWrapperClassName,
-  } = options;
-
-  const isDisabled = disabled || readonly;
-  const widgetLabel = labelValue(label, hideLabel);
-
-  return (
-    <ElementWrapper
-      className={elementWrapperClassName}
-      css={elementWrapperCSS}
-      limitMaxWidth
-    >
-      <DatePicker
-        data-testid={dataTestId}
-        description={description}
-        disabled={isDisabled}
-        label={widgetLabel}
-        max={disableAfter}
-        min={disableBefore}
-        onDateChange={(v) => onChange(v?.toUTCString())}
-        value={new Date(value)}
-      />
     </ElementWrapper>
   );
 };
