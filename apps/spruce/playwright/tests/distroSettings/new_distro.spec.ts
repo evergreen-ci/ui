@@ -25,14 +25,20 @@ test.describe("Creating a new distro", () => {
     );
     await expect(page).toHaveURL(`/distro/${newDistroId}/settings/general`);
 
-    await expect(page.getByTestId("delete-distro-button")).toBeEnabled();
-    await page.getByTestId("delete-distro-button").click();
-    await expect(page.getByTestId("delete-distro-modal")).toBeVisible();
-    await page
-      .getByTestId("delete-distro-modal")
-      .locator("input")
-      .fill(newDistroId);
-    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    const deleteButton = page.getByRole("button", {
+      name: "Delete distro",
+      exact: true,
+    });
+    await expect(deleteButton).toBeEnabled();
+    await deleteButton.click();
+    const deleteModal = page.getByRole("alertdialog", {
+      name: `Delete “${newDistroId}”?`,
+    });
+    await expect(deleteModal).toBeVisible();
+    await deleteModal.getByRole("textbox").fill(newDistroId);
+    await deleteModal
+      .getByRole("button", { name: "Delete", exact: true })
+      .click();
     await validateToast(
       page,
       "success",
@@ -63,14 +69,20 @@ test.describe("Copying a distro", () => {
     );
     await expect(page).toHaveURL(`/distro/${copyDistroId}/settings/general`);
 
-    await expect(page.getByTestId("delete-distro-button")).toBeEnabled();
-    await page.getByTestId("delete-distro-button").click();
-    await expect(page.getByTestId("delete-distro-modal")).toBeVisible();
-    await page
-      .getByTestId("delete-distro-modal")
-      .locator("input")
-      .fill(copyDistroId);
-    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    const deleteButton = page.getByRole("button", {
+      name: "Delete distro",
+      exact: true,
+    });
+    await expect(deleteButton).toBeEnabled();
+    await deleteButton.click();
+    const deleteModal = page.getByRole("alertdialog", {
+      name: `Delete “${copyDistroId}”?`,
+    });
+    await expect(deleteModal).toBeVisible();
+    await deleteModal.getByRole("textbox").fill(copyDistroId);
+    await deleteModal
+      .getByRole("button", { name: "Delete", exact: true })
+      .click();
     await validateToast(
       page,
       "success",

@@ -13,8 +13,8 @@ export const save = async (page: Page, onSaveValue?: onSaveOptions) => {
     await clickRadio(radio);
   }
 
-  const modal = page.getByTestId("save-modal");
+  const modal = page.getByRole("alertdialog", { name: "Save page" });
   const confirmButton = modal.getByRole("button", { name: "Save" });
-  await expect(confirmButton).toHaveAttribute("aria-disabled", "false");
+  await expect(confirmButton).toBeEnabled();
   await confirmButton.click();
 };
