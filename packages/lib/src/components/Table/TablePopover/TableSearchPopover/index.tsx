@@ -21,6 +21,7 @@ const TableSearchPopover: React.FC<TableSearchPopoverProps> = ({
   value,
 }) => {
   const [input, setInput] = useState(value);
+  const [active, setActive] = useState(false);
   const [inputRef, setInputRef] = useState<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -28,8 +29,19 @@ const TableSearchPopover: React.FC<TableSearchPopoverProps> = ({
     inputRef?.select();
   }, [inputRef]);
 
+  const onOpenChange = (isOpen: boolean) => {
+    setInput(value);
+    setActive(isOpen);
+  };
+
   return (
-    <PopoverRoot isDismissable isNonModal triggerType="dialog">
+    <PopoverRoot
+      isDismissable
+      isNonModal
+      isOpen={active}
+      onOpenChange={onOpenChange}
+      triggerType="dialog"
+    >
       <Button
         aria-label="Table Search Popover Icon"
         data-testid={dataTestId}
@@ -55,6 +67,7 @@ const TableSearchPopover: React.FC<TableSearchPopoverProps> = ({
             onChange={setInput}
             onSubmit={(search) => {
               onConfirm(search);
+              setActive(false);
             }}
             placeholder={placeholder}
             value={input}

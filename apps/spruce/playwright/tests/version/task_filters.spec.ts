@@ -206,6 +206,9 @@ test.describe("Tasks filters", () => {
       await expect(page.getByTestId("pagination").first()).toContainText(
         /[1-9]\d* items?/,
       );
+      await expect
+        .poll(() => page.getByTestId("via-table-row").count())
+        .toBeGreaterThan(0);
     });
   });
 
