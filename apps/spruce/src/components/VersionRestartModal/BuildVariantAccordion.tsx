@@ -1,11 +1,11 @@
+import {
+  AccordionItem,
+  AccordionItemHeader,
+  AccordionItemPanel,
+  AccordionItemTrigger,
+} from "@via-ds/components/accordion";
 import { Badge } from "@via-ds/components/badge";
 import { Checkbox } from "@via-ds/components/checkbox";
-import {
-  Disclosure,
-  DisclosureHeader,
-  DisclosurePanel,
-  DisclosureTrigger,
-} from "@via-ds/components/disclosure";
 import styles from "./BuildVariantAccordion.module.css";
 import { TaskStatusCheckboxContainer } from "./TaskStatusCheckboxContainer";
 
@@ -30,9 +30,9 @@ export const BuildVariantAccordion: React.FC<BuildVariantAccordionProps> = ({
   const matchingTasks = countMatchingTasks(tasks, selectedTasks);
   return (
     <div className={styles.wrapper} data-testid="variant-accordion">
-      <Disclosure>
-        <DisclosureHeader>
-          <DisclosureTrigger aria-label={`Toggle ${displayName} tasks`} />
+      <AccordionItem id={displayName}>
+        <AccordionItemHeader>
+          <AccordionItemTrigger aria-label={`Toggle ${displayName} tasks`} />
           <Checkbox
             data-testid="variant-checkbox-select-all"
             isIndeterminate={matchingTasks > 0 && matchingTasks !== taskLength}
@@ -51,8 +51,8 @@ export const BuildVariantAccordion: React.FC<BuildVariantAccordionProps> = ({
               </Badge>
             </span>
           </Checkbox>
-        </DisclosureHeader>
-        <DisclosurePanel>
+        </AccordionItemHeader>
+        <AccordionItemPanel>
           <TaskStatusCheckboxContainer
             selectedTasks={selectedTasks}
             tasks={tasks}
@@ -60,8 +60,8 @@ export const BuildVariantAccordion: React.FC<BuildVariantAccordionProps> = ({
               toggleSelectedTask([taskId], false)
             }
           />
-        </DisclosurePanel>
-      </Disclosure>
+        </AccordionItemPanel>
+      </AccordionItem>
     </div>
   );
 };

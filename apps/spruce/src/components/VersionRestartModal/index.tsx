@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { skipToken, useMutation, useQuery } from "@apollo/client/react";
+import {
+  Accordion,
+  AccordionItem,
+  AccordionItemHeader,
+  AccordionItemPanel,
+  AccordionItemTrigger,
+} from "@via-ds/components/accordion";
 import { Button } from "@via-ds/components/button";
 import { Checkbox } from "@via-ds/components/checkbox";
 import { Dialog, DialogRoot } from "@via-ds/components/dialog";
-import {
-  Disclosure,
-  DisclosureHeader,
-  DisclosurePanel,
-  DisclosureTrigger,
-} from "@via-ds/components/disclosure";
 import { Skeleton } from "@via-ds/components/skeleton";
 import { Content, Footer, Header } from "@via-ds/components/structure";
 import { Body, Text } from "@via-ds/components/typography";
@@ -161,23 +162,25 @@ export const VersionRestartModal: React.FC<VersionRestartModalProps> = ({
                   >
                     Downstream Tasks
                   </Body>
-                  {childVersions?.map((v) => (
-                    <Disclosure key={v?.id}>
-                      <DisclosureHeader>
-                        <DisclosureTrigger>
-                          {v?.projectMetadata?.identifier}
-                        </DisclosureTrigger>
-                      </DisclosureHeader>
-                      <DisclosurePanel>
-                        <div className={styles.downstreamTasksContainer}>
-                          <VersionTasks
-                            setSelectedTasksMap={setSelectedTasksMap}
-                            version={v}
-                          />
-                        </div>
-                      </DisclosurePanel>
-                    </Disclosure>
-                  ))}
+                  <Accordion allowsMultipleExpanded>
+                    {childVersions?.map((v) => (
+                      <AccordionItem key={v?.id} id={v?.id}>
+                        <AccordionItemHeader>
+                          <AccordionItemTrigger>
+                            {v?.projectMetadata?.identifier}
+                          </AccordionItemTrigger>
+                        </AccordionItemHeader>
+                        <AccordionItemPanel>
+                          <div className={styles.downstreamTasksContainer}>
+                            <VersionTasks
+                              setSelectedTasksMap={setSelectedTasksMap}
+                              version={v}
+                            />
+                          </div>
+                        </AccordionItemPanel>
+                      </AccordionItem>
+                    ))}
+                  </Accordion>
                   <br />
                 </div>
               )}
