@@ -48,7 +48,7 @@ export const StatusFilter = () => {
       selectionMode="multiple"
       showChips={false}
     >
-      {options.map(([section, s], i) => (
+      {orderedStatusGroups.map(([section, umbrellaStatuses], i) => (
         <Fragment key={section}>
           {i !== 0 ? <ComboboxSeparator /> : null}
           <ComboboxSection>
@@ -60,7 +60,7 @@ export const StatusFilter = () => {
               </Header>
             ) : null}
 
-            {s.map((ts) => (
+            {umbrellaStatuses.map((ts) => (
               <ComboboxItem
                 key={`${ts}-option`}
                 data-testid={`${ts}-option`}
@@ -80,7 +80,8 @@ export const StatusFilter = () => {
   );
 };
 
-const options: [TaskStatus | TaskStatusUmbrella, TaskStatus[]][] = [
+// Umbrella status list that matches the order of SortedTaskStatus
+const orderedStatusGroups: [TaskStatus | TaskStatusUmbrella, TaskStatus[]][] = [
   [
     TaskStatusUmbrella.Failed,
     [
