@@ -14,7 +14,7 @@ test.describe("Restarting and scheduling mainline commits", () => {
 
     const modal = page.getByTestId("schedule-tasks-modal");
     await expect(modal).toBeVisible();
-    await modal.getByTestId("accordion-toggle").click();
+    await modal.getByRole("button", { name: /^Toggle .* tasks$/ }).click();
     const taskCheckbox = modal.getByText("check_codegen");
     await taskCheckbox.click();
 

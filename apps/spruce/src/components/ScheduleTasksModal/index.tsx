@@ -2,11 +2,16 @@ import { useEffect, useReducer } from "react";
 import { useLazyQuery, useMutation } from "@apollo/client/react";
 import { Button } from "@via-ds/components/button";
 import { Checkbox } from "@via-ds/components/checkbox";
-import { AlertDialog, DialogRoot } from "@via-ds/components/dialog";
+import { Dialog, DialogRoot } from "@via-ds/components/dialog";
+import {
+  Disclosure,
+  DisclosureHeader,
+  DisclosurePanel,
+  DisclosureTrigger,
+} from "@via-ds/components/disclosure";
 import { Skeleton } from "@via-ds/components/skeleton";
-import { Content } from "@via-ds/components/structure";
+import { Content, Footer, Header } from "@via-ds/components/structure";
 import { Body, Text } from "@via-ds/components/typography";
-import Accordion from "@evg-ui/lib/components/Accordion";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useVersionAnalytics } from "analytics";
 import { TaskSchedulingWarningBanner } from "components/Banners/TaskSchedulingWarningBanner";
@@ -96,13 +101,15 @@ export const ScheduleTasksModal: React.FC<ScheduleTasksModalProps> = ({
         }
       }}
     >
-      <AlertDialog data-testid="schedule-tasks-modal">
-        <Text slot="title">Schedule Tasks</Text>
-        <Content>
+      <Dialog data-testid="schedule-tasks-modal">
+        <Header>
+          <Text slot="title">Schedule Tasks</Text>
+        </Header>
+        <Content isScrollable>
           <TaskSchedulingWarningBanner
             totalTasks={estimatedActivatedTasksCount}
           />
-          <div className={styles.contentWrapper}>
+          <div>
             {loadingTaskData ? (
               <Skeleton isLoading>
                 <div data-testid="loading-skeleton">
@@ -141,9 +148,11 @@ export const ScheduleTasksModal: React.FC<ScheduleTasksModalProps> = ({
                     );
                     return (
                       <div key={buildVariant} className={styles.wrapper}>
-                        <Accordion
-                          data-testid="build-variant-accordion"
-                          title={
+                        <Disclosure data-testid="build-variant-accordion">
+                          <DisclosureHeader>
+                            <DisclosureTrigger
+                              aria-label={`Toggle ${buildVariantDisplayName} tasks`}
+                            />
                             <Checkbox
                               data-testid={`${buildVariant}-variant-checkbox`}
                               isIndeterminate={
@@ -160,24 +169,25 @@ export const ScheduleTasksModal: React.FC<ScheduleTasksModalProps> = ({
                             >
                               {buildVariantDisplayName}
                             </Checkbox>
-                          }
-                        >
-                          {tasks.map(({ displayName, id }) => (
-                            <Checkbox
-                              key={id}
-                              data-testid={`${buildVariant}-${displayName}-task-checkbox`}
-                              isSelected={selectedTasks.has(id)}
-                              name={id}
-                              onChange={() => {
-                                dispatch({ type: "toggleTask", taskId: id });
-                              }}
-                            >
-                              <span data-testid="task-checkbox-label">
-                                {displayName}
-                              </span>
-                            </Checkbox>
-                          ))}
-                        </Accordion>
+                          </DisclosureHeader>
+                          <DisclosurePanel>
+                            {tasks.map(({ displayName, id }) => (
+                              <Checkbox
+                                key={id}
+                                data-testid={`${buildVariant}-${displayName}-task-checkbox`}
+                                isSelected={selectedTasks.has(id)}
+                                name={id}
+                                onChange={() => {
+                                  dispatch({ type: "toggleTask", taskId: id });
+                                }}
+                              >
+                                <span data-testid="task-checkbox-label">
+                                  {displayName}
+                                </span>
+                              </Checkbox>
+                            ))}
+                          </DisclosurePanel>
+                        </Disclosure>
                       </div>
                     );
                   },
@@ -189,27 +199,29 @@ export const ScheduleTasksModal: React.FC<ScheduleTasksModalProps> = ({
             )}
           </div>
         </Content>
-        <Button slot="cancel">Cancel</Button>
-        <Button
-          isDisabled={
-            loadingTaskData ||
-            loadingScheduleTasksMutation ||
-            !selectedTasks.size
-          }
-          onPress={() => {
-            sendEvent({
-              name: "Clicked schedule tasks button",
-              "task.scheduled_count": selectedTasks.size,
-            });
-            scheduleTasks({
-              variables: { taskIds: Array.from(selectedTasks) },
-            });
-          }}
-          slot="action"
-        >
-          Schedule
-        </Button>
-      </AlertDialog>
+        <Footer>
+          <Button slot="close">Cancel</Button>
+          <Button
+            isDisabled={
+              loadingTaskData ||
+              loadingScheduleTasksMutation ||
+              !selectedTasks.size
+            }
+            onPress={() => {
+              sendEvent({
+                name: "Clicked schedule tasks button",
+                "task.scheduled_count": selectedTasks.size,
+              });
+              scheduleTasks({
+                variables: { taskIds: Array.from(selectedTasks) },
+              });
+            }}
+            variant="primary"
+          >
+            Schedule
+          </Button>
+        </Footer>
+      </Dialog>
     </DialogRoot>
   );
 };
