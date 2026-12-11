@@ -54,3 +54,41 @@ it("preserves a selected option when it is pressed again and disables enum optio
   expect(onChange.mock.lastCall?.[0].formData).toEqual({ schedule: "daily" });
   expect(screen.getByRole("radio", { name: "weekly" })).toBeDisabled();
 });
+
+it.each([
+  { type: "boolean" as const, values: [false, true] },
+  { type: "number" as const, values: [1, 2] },
+])("preserves $type enum values on selection", async ({ type, values }) => {
+  const user = userEvent.setup();
+  const onChange = vi.fn();
+  render(
+    <SpruceForm
+      formData={{ exactMatch: values[0] }}
+      onChange={onChange}
+      schema={{
+        type: "object",
+        properties: {
+          exactMatch: {
+            type,
+            title: "Match type",
+            oneOf: values.map((value, index) => ({
+              const: value,
+              title: index === 0 ? "Inverse match" : "Exact match",
+            })),
+          },
+        },
+      }}
+      uiSchema={{
+        exactMatch: {
+          "ui:widget": "SegmentedControlWidget",
+          "ui:sizeVariant": "xsmall",
+        },
+      }}
+    />,
+  );
+  const inverse = screen.getByRole("radio", { name: "Inverse match" });
+  expect(inverse).toHaveAttribute("aria-checked", "true");
+  expect(inverse).toHaveAttribute("data-size", "small");
+  await user.click(screen.getByRole("radio", { name: "Exact match" }));
+  expect(onChange.mock.lastCall?.[0].formData.exactMatch).toBe(values[1]);
+});
