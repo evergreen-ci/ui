@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Banner } from "@leafygreen-ui/banner";
 import { Checkbox } from "@leafygreen-ui/checkbox";
-import { Combobox, ComboboxOption } from "@leafygreen-ui/combobox";
 import { Copyable } from "@leafygreen-ui/copyable";
 import { DatePicker } from "@leafygreen-ui/date-picker";
 import { Option, Select, Size as SelectSize } from "@leafygreen-ui/select";
@@ -410,50 +409,6 @@ export const LeafyGreenDatePicker: React.FC<
         onDateChange={(v) => onChange(v?.toUTCString())}
         value={new Date(value)}
       />
-    </ElementWrapper>
-  );
-};
-
-export const LeafyGreenCombobox: React.FC<EnumSpruceWidgetProps> = ({
-  disabled,
-  hideLabel,
-  label,
-  onChange,
-  options,
-  readonly,
-  value,
-}) => {
-  const {
-    "data-testid": dataTestId = "combobox",
-    description,
-    elementWrapperCSS,
-    elementWrapperClassName,
-    enumOptions = [],
-  } = options;
-
-  const isDisabled = disabled || readonly;
-  const widgetLabel = labelValue(label, hideLabel);
-
-  return (
-    <ElementWrapper
-      className={elementWrapperClassName}
-      css={elementWrapperCSS}
-      limitMaxWidth
-    >
-      <Combobox
-        clearable={false}
-        data-testid={dataTestId}
-        description={description}
-        disabled={isDisabled}
-        label={widgetLabel}
-        // @ts-expect-error: onChange types are not compatible.
-        onChange={(v: string) => onChange(v)}
-        value={value}
-      >
-        {enumOptions.map((o) => (
-          <ComboboxOption key={o.value} displayName={o.label} value={o.value} />
-        ))}
-      </Combobox>
     </ElementWrapper>
   );
 };
