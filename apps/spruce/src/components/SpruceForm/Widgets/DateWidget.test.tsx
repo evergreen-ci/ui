@@ -173,5 +173,18 @@ describe("DateWidget", () => {
         "Wed, 09 Dec 2026 00:00:00 GMT",
       ),
     );
+    expect(
+      screen.getByText("Date must be after 2026-12-10"),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("spinbutton", { name: /day/i }));
+    await user.keyboard("{Control>}a{/Control}21{Tab}");
+    await waitFor(() =>
+      expect(screen.getByTestId("serialized")).toHaveTextContent(
+        "Mon, 21 Dec 2026 00:00:00 GMT",
+      ),
+    );
+    expect(
+      screen.getByText("Date must be before 2026-12-20"),
+    ).toBeInTheDocument();
   });
 });

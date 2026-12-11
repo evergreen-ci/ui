@@ -41,7 +41,6 @@ export const DateWidget: React.FC<
     elementWrapperClassName,
   } = options;
   const widgetLabel = labelValue(label, hideLabel);
-  const { errors, hasError } = processErrors(rawErrors ?? []);
   const minValue = calendarDate(disableBefore);
   const maxValue = calendarDate(disableAfter);
   const incoming = useMemo(() => ({ date: calendarDate(value) }), [value]);
@@ -50,6 +49,19 @@ export const DateWidget: React.FC<
     date: incoming.date,
   }));
   const selectedDate = draft.source === incoming ? draft.date : incoming.date;
+  const boundErrors: string[] = [];
+  if (selectedDate && selectedDate.year >= 1000) {
+    if (minValue && selectedDate.compare(minValue) < 0) {
+      boundErrors.push(`Date must be after ${minValue.toString()}`);
+    }
+    if (maxValue && selectedDate.compare(maxValue) > 0) {
+      boundErrors.push(`Date must be before ${maxValue.toString()}`);
+    }
+  }
+  const { errors, hasError } = processErrors([
+    ...(rawErrors ?? []),
+    ...boundErrors,
+  ]);
   return (
     <ElementWrapper
       className={elementWrapperClassName}
