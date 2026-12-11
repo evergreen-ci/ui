@@ -1,9 +1,9 @@
 import { expect, test } from "../../../fixtures";
 import {
-  clearDatePickerInput,
-  typeDatePickerDate,
-  validateDatePickerDate,
+  clearViaDatePickerInput,
+  typeViaDatePickerDate,
   validateToast,
+  validateViaDatePickerDate,
 } from "../../../helpers";
 import { getProjectSettingsRoute, project } from "../constants";
 import { expectSaveButtonEnabled, save } from "../utils";
@@ -23,35 +23,35 @@ test.describe("Periodic Builds page", () => {
     await page.reload();
     await page.getByTestId("navitem-periodic-builds").click();
     await page.getByRole("button", { name: "Add periodic build" }).click();
-    await validateDatePickerDate(page, "date-picker", {
+    await validateViaDatePickerDate(page, "date-picker", {
       year: "2025",
-      month: "09",
+      month: "9",
       day: "16",
     });
-    await clearDatePickerInput(page);
+    await clearViaDatePickerInput(page);
 
-    await typeDatePickerDate(page, { year: "2025", month: "01", day: "01" });
-    await validateDatePickerDate(page, "date-picker", {
+    await typeViaDatePickerDate(page, { year: "2025", month: "1", day: "1" });
+    await validateViaDatePickerDate(page, "date-picker", {
       year: "2025",
-      month: "01",
-      day: "01",
+      month: "1",
+      day: "1",
     });
     await expect(page.getByText("Date must be after")).toBeVisible();
-    await clearDatePickerInput(page);
+    await clearViaDatePickerInput(page);
 
-    await typeDatePickerDate(page, { year: "2025", month: "09", day: "20" });
-    await validateDatePickerDate(page, "date-picker", {
+    await typeViaDatePickerDate(page, { year: "2025", month: "9", day: "20" });
+    await validateViaDatePickerDate(page, "date-picker", {
       year: "2025",
-      month: "09",
+      month: "9",
       day: "20",
     });
     await expect(page.getByText("Date must be after")).toHaveCount(0);
-    await clearDatePickerInput(page);
+    await clearViaDatePickerInput(page);
 
-    await typeDatePickerDate(page, { year: "2025", month: "09", day: "16" });
-    await validateDatePickerDate(page, "date-picker", {
+    await typeViaDatePickerDate(page, { year: "2025", month: "9", day: "16" });
+    await validateViaDatePickerDate(page, "date-picker", {
       year: "2025",
-      month: "09",
+      month: "9",
       day: "16",
     });
     await expect(page.getByText("Date must be after")).toHaveCount(0);
