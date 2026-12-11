@@ -21,15 +21,15 @@ import {
   SetTaskPrioritiesMutation,
   SetTaskPrioritiesMutationVariables,
   TaskQuery,
-  UnscheduleTaskMutation,
-  UnscheduleTaskMutationVariables,
+  UnscheduleTasksByIdsMutation,
+  UnscheduleTasksByIdsMutationVariables,
 } from "gql/generated/types";
 import {
   ABORT_TASK,
   OVERRIDE_TASK_DEPENDENCIES,
   SCHEDULE_TASKS_BY_IDS,
   SET_TASK_PRIORITIES,
-  UNSCHEDULE_TASK,
+  UNSCHEDULE_TASKS_BY_IDS,
 } from "gql/mutations";
 import { getTaskErrorsMessage } from "utils/string";
 import { MarkReviewed } from "./MarkReviewed";
@@ -83,10 +83,16 @@ export const ActionButtons: React.FC<Props> = ({
   });
 
   const [unscheduleTask, { loading: loadingUnscheduleTask }] = useMutation<
-    UnscheduleTaskMutation,
-    UnscheduleTaskMutationVariables
-  >(UNSCHEDULE_TASK, {
-    onCompleted: () => {
+    UnscheduleTasksByIdsMutation,
+    UnscheduleTasksByIdsMutationVariables
+  >(UNSCHEDULE_TASKS_BY_IDS, {
+    onCompleted: ({ unscheduleTasksByIds }) => {
+      if (unscheduleTasksByIds.taskErrors.length) {
+        dispatchToast.error(
+          getTaskErrorsMessage("unscheduling", unscheduleTasksByIds.taskErrors),
+        );
+        return;
+      }
       dispatchToast.success("Task marked as unscheduled");
     },
     onError: (err) => {
@@ -158,7 +164,7 @@ export const ActionButtons: React.FC<Props> = ({
       data-testid="unschedule-task"
       isDisabled={disabled || !canUnschedule}
       onAction={() => {
-        unscheduleTask({ variables: { taskId } });
+        unscheduleTask({ variables: { taskIds: [taskId], abort: false } });
         taskAnalytics.sendEvent({ name: "Clicked unschedule task button" });
       }}
     >
