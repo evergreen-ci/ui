@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { SplitButton } from "@leafygreen-ui/split-button";
 import { Align, Justify, Tooltip } from "@leafygreen-ui/tooltip";
-import { VersionRestartModal } from "components/VersionRestartModal";
+import { VersionRestartDrawer } from "components/VersionRestartDrawer";
 import { RestartFailedTasks } from "./RestartFailedTasks";
 
 interface RestartPatchProps {
@@ -51,7 +51,7 @@ export const RestartPatch: React.FC<RestartPatchProps> = ({
       >
         {message}
       </Tooltip>
-      <VersionRestartModal
+      <VersionRestartDrawer
         onCancel={() => setIsVisible(false)}
         onOk={() => setIsVisible(false)}
         refetchQueries={refetchQueries}

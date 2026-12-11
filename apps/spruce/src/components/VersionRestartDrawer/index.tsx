@@ -1,10 +1,22 @@
 import { useState } from "react";
 import { skipToken, useMutation, useQuery } from "@apollo/client/react";
-import { Checkbox } from "@leafygreen-ui/checkbox";
-import { ConfirmationModal } from "@leafygreen-ui/confirmation-modal";
-import { FormSkeleton } from "@leafygreen-ui/skeleton-loader";
-import { Body } from "@leafygreen-ui/typography";
-import Accordion from "@evg-ui/lib/components/Accordion";
+import {
+  Accordion,
+  AccordionItem,
+  AccordionItemHeader,
+  AccordionItemPanel,
+  AccordionItemTrigger,
+} from "@via-ds/components/accordion";
+import { Button } from "@via-ds/components/button";
+import { Checkbox } from "@via-ds/components/checkbox";
+import {
+  Drawer,
+  DrawerCloseButton,
+  DrawerRoot,
+} from "@via-ds/components/drawer";
+import { Skeleton } from "@via-ds/components/skeleton";
+import { Content, Footer, Header } from "@via-ds/components/structure";
+import { Body, Text } from "@via-ds/components/typography";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { TaskStatus } from "@evg-ui/lib/types/task";
 import { useVersionAnalytics } from "analytics";
@@ -24,7 +36,7 @@ import styles from "./index.module.css";
 import { SelectedTasksMap } from "./types";
 import VersionTasks from "./VersionTasks";
 
-interface VersionRestartModalProps {
+interface VersionRestartDrawerProps {
   onCancel: () => void;
   onOk: () => void;
   refetchQueries: string[];
@@ -32,7 +44,7 @@ interface VersionRestartModalProps {
   visible: boolean;
 }
 
-export const VersionRestartModal: React.FC<VersionRestartModalProps> = ({
+export const VersionRestartDrawer: React.FC<VersionRestartDrawerProps> = ({
   onCancel,
   onOk,
   refetchQueries,
@@ -53,7 +65,7 @@ export const VersionRestartModal: React.FC<VersionRestartModalProps> = ({
     new Map(),
   );
 
-  // The modal body unmounts on close but this state lives in the parent, so
+  // The drawer body unmounts on close but this state lives in the parent, so
   // clear it or the next open starts with the previous selection.
   if (!visible && (selectedTasksMap.size > 0 || shouldAbortInProgressTasks)) {
     setSelectedTasksMap(new Map());
@@ -118,71 +130,93 @@ export const VersionRestartModal: React.FC<VersionRestartModalProps> = ({
   );
 
   return (
-    <ConfirmationModal
-      cancelButtonProps={{
-        onClick: onCancel,
+    <DrawerRoot
+      isOpen={visible}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          onCancel();
+        }
       }}
-      confirmButtonProps={{
-        children: "Restart",
-        disabled: selectedTotal === 0 || mutationLoading,
-        onClick: handlePatchRestart,
-      }}
-      data-testid="version-restart-modal"
-      open={visible}
-      title="Modify Version"
     >
-      <TaskSchedulingWarningBanner totalTasks={estimatedActivatedTasksCount} />
-      {!version || loading ? (
-        <FormSkeleton />
-      ) : (
-        <>
-          <VersionTasks
-            setSelectedTasksMap={setSelectedTasksMap}
-            version={version}
+      <Drawer data-testid="version-restart-drawer">
+        <Header>
+          <Text slot="title">Modify Version</Text>
+          <DrawerCloseButton />
+        </Header>
+        <Content isScrollable>
+          <TaskSchedulingWarningBanner
+            totalTasks={estimatedActivatedTasksCount}
           />
-          {childVersions && (
-            <div data-testid="select-downstream">
+          {!version || loading ? (
+            <Skeleton isLoading>
+              {Array.from({ length: 3 }, (_, index) => (
+                <Text key={index}>Placeholder build variant name</Text>
+              ))}
+            </Skeleton>
+          ) : (
+            <>
+              <VersionTasks
+                setSelectedTasksMap={setSelectedTasksMap}
+                version={version}
+              />
+              {childVersions && (
+                <div data-testid="select-downstream">
+                  <Body
+                    className={styles.confirmationMessage}
+                    data-testid="confirmation-message"
+                  >
+                    Downstream Tasks
+                  </Body>
+                  <Accordion allowsMultipleExpanded>
+                    {childVersions?.map((v) => (
+                      <AccordionItem key={v?.id} id={v?.id}>
+                        <AccordionItemHeader>
+                          <AccordionItemTrigger>
+                            {v?.projectMetadata?.identifier}
+                          </AccordionItemTrigger>
+                        </AccordionItemHeader>
+                        <AccordionItemPanel>
+                          <div className={styles.downstreamTasksContainer}>
+                            <VersionTasks
+                              setSelectedTasksMap={setSelectedTasksMap}
+                              version={v}
+                            />
+                          </div>
+                        </AccordionItemPanel>
+                      </AccordionItem>
+                    ))}
+                  </Accordion>
+                  <br />
+                </div>
+              )}
               <Body
                 className={styles.confirmationMessage}
                 data-testid="confirmation-message"
-                weight="medium"
               >
-                Downstream Tasks
+                Are you sure you want to restart the {selectedTotal} selected
+                tasks?
               </Body>
-              {childVersions?.map((v) => (
-                <Accordion
-                  key={v?.id}
-                  title={<b>{v?.projectMetadata?.identifier}</b>}
-                >
-                  <div className={styles.downstreamTasksContainer}>
-                    <VersionTasks
-                      setSelectedTasksMap={setSelectedTasksMap}
-                      version={v}
-                    />
-                  </div>
-                </Accordion>
-              ))}
-              <br />
-            </div>
+              <Checkbox
+                isSelected={shouldAbortInProgressTasks}
+                onChange={setShouldAbortInProgressTasks}
+              >
+                Abort in progress tasks
+              </Checkbox>
+            </>
           )}
-          <Body
-            className={styles.confirmationMessage}
-            data-testid="confirmation-message"
-            weight="medium"
+        </Content>
+        <Footer>
+          <Button slot="close">Cancel</Button>
+          <Button
+            isDisabled={selectedTotal === 0 || mutationLoading}
+            onPress={handlePatchRestart}
+            variant="primary"
           >
-            Are you sure you want to restart the {selectedTotal} selected tasks?
-          </Body>
-          <Checkbox
-            bold={false}
-            checked={shouldAbortInProgressTasks}
-            label="Abort in progress tasks"
-            onChange={() =>
-              setShouldAbortInProgressTasks(!shouldAbortInProgressTasks)
-            }
-          />
-        </>
-      )}
-    </ConfirmationModal>
+            Restart
+          </Button>
+        </Footer>
+      </Drawer>
+    </DrawerRoot>
   );
 };
 

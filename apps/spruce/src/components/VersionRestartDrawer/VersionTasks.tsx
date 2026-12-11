@@ -1,11 +1,11 @@
 import { useState } from "react";
+import { Accordion } from "@via-ds/components/accordion";
 import { Divider } from "components/styles/Divider";
 import { TaskStatusFilters } from "components/TaskStatusFilters";
 import { BuildVariantsWithChildrenQuery } from "gql/generated/types";
-import { BuildVariantAccordion } from "./BuildVariantAccordion";
+import { BuildVariantAccordionItem } from "./BuildVariantAccordionItem";
 import { SelectedTasksMap } from "./types";
 import { useSelectRestartTasks } from "./useSelectRestartTasks";
-import styles from "./VersionTasks.module.css";
 
 interface VersionTasksProps {
   version: BuildVariantsWithChildrenQuery["version"];
@@ -70,21 +70,22 @@ const VersionTasks: React.FC<VersionTasksProps> = ({
         selectedStatuses={statusFilters}
         versionId={versionId}
       />
-      <div className={styles.contentWrapper}>
+      <Accordion allowsMultipleExpanded>
         {[...buildVariants]
           .sort((a, b) => a.displayName.localeCompare(b.displayName))
           .map((patchBuildVariant) => (
-            <BuildVariantAccordion
-              key={`accordion_${patchBuildVariant.variant}`}
+            <BuildVariantAccordionItem
+              key={patchBuildVariant.variant}
               displayName={patchBuildVariant.displayName}
+              id={patchBuildVariant.variant}
               selectedTasks={selectedTasks}
               // @ts-expect-error: FIXME. This comment was added by an automated script.
               tasks={patchBuildVariant.tasks}
               toggleSelectedTask={onToggleTask}
             />
           ))}
-        <Divider />
-      </div>
+      </Accordion>
+      <Divider />
     </>
   ) : null;
 };

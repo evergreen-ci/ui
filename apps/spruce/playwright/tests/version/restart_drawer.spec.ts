@@ -3,7 +3,7 @@ import { clickCheckbox } from "../../helpers";
 
 const path = "/version/5ecedafb562343215a7ff297";
 
-test.describe("version/restart_modal", () => {
+test.describe("version/restart_drawer", () => {
   test.describe("Restarting a patch with Downstream Tasks", () => {
     test("Clicking on the Select Downstream Tasks should show the downstream projects", async ({
       page,
@@ -12,32 +12,31 @@ test.describe("version/restart_modal", () => {
       await page.getByTestId("restart-version").click();
       const toggle = page
         .getByTestId("select-downstream")
-        .getByTestId("accordion-toggle")
+        .getByRole("button")
         .first();
-      const collapseContainer = page
-        .getByTestId("select-downstream")
-        .getByTestId("accordion-collapse-container")
-        .first();
-      await expect(collapseContainer).toHaveAttribute("aria-expanded", "false");
+      await expect(toggle).toHaveAttribute("aria-expanded", "false");
       await toggle.click();
-      await expect(collapseContainer).toHaveAttribute("aria-expanded", "true");
+      await expect(toggle).toHaveAttribute("aria-expanded", "true");
     });
   });
 
   test.describe("Restarting a patch", () => {
     test.beforeEach(async ({ page }) => {
       await page.goto(path);
-      await expect(page.getByTestId("version-restart-modal")).toBeHidden();
+      await expect(page.getByTestId("version-restart-drawer")).toBeHidden();
       await page.getByTestId("restart-version").click();
-      await expect(page.getByTestId("version-restart-modal")).toBeVisible();
+      await expect(page.getByTestId("version-restart-drawer")).toBeVisible();
     });
 
     test("Clicking on a variant should toggle an accordion dropdown of tasks", async ({
       page,
     }) => {
-      await page.getByTestId("variant-accordion").first().click();
+      await page
+        .getByTestId("variant-accordion")
+        .getByRole("button", { name: /^Toggle .* tasks$/ })
+        .click();
       await expect(
-        page.getByTestId("version-restart-modal").getByText("dist"),
+        page.getByTestId("version-restart-drawer").getByText("dist"),
       ).toBeVisible();
     });
 
@@ -45,12 +44,15 @@ test.describe("version/restart_modal", () => {
       page,
     }) => {
       const taskStatusBadge = page
-        .getByTestId("version-restart-modal")
+        .getByTestId("version-restart-drawer")
         .getByTestId("task-status-badge");
-      await page.getByTestId("variant-accordion").first().click();
+      await page
+        .getByTestId("variant-accordion")
+        .getByRole("button", { name: /^Toggle .* tasks$/ })
+        .click();
       await expect(taskStatusBadge).toContainText("0 of 1 Selected");
       const selectUbuntuCheckbox = page
-        .getByTestId("version-restart-modal")
+        .getByTestId("version-restart-drawer")
         .getByRole("checkbox", { name: "Ubuntu 16.04" });
       await clickCheckbox(selectUbuntuCheckbox);
       await expect(taskStatusBadge).toContainText("1 of 1 Selected");
@@ -61,14 +63,17 @@ test.describe("version/restart_modal", () => {
     test("Clicking on a task should toggle its check box and select the task", async ({
       page,
     }) => {
-      await page.getByTestId("variant-accordion").first().click();
+      await page
+        .getByTestId("variant-accordion")
+        .getByRole("button", { name: /^Toggle .* tasks$/ })
+        .click();
       const taskCheckbox = page
-        .getByTestId("version-restart-modal")
+        .getByTestId("version-restart-drawer")
         .getByRole("checkbox", { name: "dist" });
       await clickCheckbox(taskCheckbox);
       await expect(
         page
-          .getByTestId("version-restart-modal")
+          .getByTestId("version-restart-drawer")
           .getByTestId("task-status-badge"),
       ).toContainText("1 of 1 Selected");
     });
@@ -84,7 +89,7 @@ test.describe("version/restart_modal", () => {
       await clickCheckbox(allCheckbox);
       await page.getByTestId("task-status-filter").click();
 
-      await expect(page.getByTestId("version-restart-modal")).toContainText(
+      await expect(page.getByTestId("version-restart-drawer")).toContainText(
         "Are you sure you want to restart the 1 selected tasks?",
       );
       await page.getByTestId("task-status-filter").click();
@@ -96,36 +101,39 @@ test.describe("version/restart_modal", () => {
     test("Selecting on the base status filter should toggle the tasks that have matching statuses to it", async ({
       page,
     }) => {
-      const modal = page.getByTestId("version-restart-modal");
-      await modal.getByTestId("base-task-status-filter").click();
+      const drawer = page.getByTestId("version-restart-drawer");
+      await drawer.getByTestId("base-task-status-filter").click();
       const options = page.getByTestId("tree-select-options");
       await expect(options).toBeVisible();
       const succeededCheckbox = options.getByRole("checkbox", {
         name: "Succeeded",
       });
       await clickCheckbox(succeededCheckbox);
-      await modal.getByTestId("base-task-status-filter").click();
+      await drawer.getByTestId("base-task-status-filter").click();
 
-      await expect(modal.getByTestId("confirmation-message")).toContainText(
+      await expect(drawer.getByTestId("confirmation-message")).toContainText(
         "Are you sure you want to restart the 1 selected tasks?",
       );
-      await modal.getByTestId("base-task-status-filter").click();
+      await drawer.getByTestId("base-task-status-filter").click();
       await expect(options).toBeVisible();
       await clickCheckbox(succeededCheckbox);
-      await modal.getByTestId("base-task-status-filter").click();
+      await drawer.getByTestId("base-task-status-filter").click();
     });
 
-    test("Restarting a task should close the modal and display a success message if it occurs successfully.", async ({
+    test("Restarting a task should close the drawer and display a success message if it occurs successfully.", async ({
       page,
     }) => {
-      const modal = page.getByTestId("version-restart-modal");
-      await modal.getByTestId("variant-accordion").first().click();
+      const drawer = page.getByTestId("version-restart-drawer");
+      await drawer
+        .getByTestId("variant-accordion")
+        .getByRole("button", { name: /^Toggle .* tasks$/ })
+        .click();
       const taskCheckbox = page
-        .getByTestId("version-restart-modal")
+        .getByTestId("version-restart-drawer")
         .getByRole("checkbox", { name: "dist" });
       await clickCheckbox(taskCheckbox);
-      await modal.getByRole("button", { name: "Restart" }).click();
-      await expect(page.getByTestId("version-restart-modal")).toBeHidden();
+      await drawer.getByRole("button", { name: "Restart" }).click();
+      await expect(page.getByTestId("version-restart-drawer")).toBeHidden();
       await expect(
         page
           .getByRole("region", { name: "Notifications" })
@@ -145,15 +153,15 @@ test.describe("version/restart_modal", () => {
       const restartButton = page.getByRole("button", { name: "Restart" });
       await expect(restartButton).toBeEnabled();
       await restartButton.click();
-      await expect(page.getByTestId("version-restart-modal")).toBeVisible();
-      const modal = page.getByTestId("version-restart-modal");
-      await modal.getByTestId("accordion-toggle").click();
-      const taskCheckbox = modal.getByRole("checkbox", {
+      await expect(page.getByTestId("version-restart-drawer")).toBeVisible();
+      const drawer = page.getByTestId("version-restart-drawer");
+      await drawer.getByRole("button", { name: /^Toggle .* tasks$/ }).click();
+      const taskCheckbox = drawer.getByRole("checkbox", {
         name: "check_codegen",
       });
       await clickCheckbox(taskCheckbox);
-      const confirmButton = modal.getByRole("button", { name: "Restart" });
-      await expect(confirmButton).toHaveAttribute("aria-disabled", "false");
+      const confirmButton = drawer.getByRole("button", { name: "Restart" });
+      await expect(confirmButton).toBeEnabled();
       await confirmButton.click();
       await expect(
         page
