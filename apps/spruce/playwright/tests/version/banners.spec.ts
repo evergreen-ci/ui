@@ -19,11 +19,11 @@ test.describe("banners", () => {
       ).toBeVisible();
     });
 
-    test("should be able to open the modal and see all errors", async ({
+    test("should be able to open the drawer and see all errors", async ({
       page,
     }) => {
       await page.getByTestId("configuration-errors-modal-trigger").click();
-      const modal = page.getByTestId("configuration-errors-modal");
+      const modal = page.getByTestId("configuration-errors-drawer");
       await expect(modal).toBeVisible();
       await expect(modal.locator("li")).toHaveCount(4);
     });

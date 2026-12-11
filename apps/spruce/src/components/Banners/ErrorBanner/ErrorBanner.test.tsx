@@ -18,12 +18,12 @@ describe("errorBanner", () => {
     ).toBeInTheDocument();
   });
 
-  it("opens modal when clicking on trigger text", async () => {
+  it("opens drawer when clicking on trigger text", async () => {
     const user = userEvent.setup();
     render(<ErrorBanner errors={errors} />);
     await user.click(screen.getByTestId("configuration-errors-modal-trigger"));
     await waitFor(() => {
-      expect(screen.getByTestId("configuration-errors-modal")).toBeVisible();
+      expect(screen.getByTestId("configuration-errors-drawer")).toBeVisible();
     });
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
   });
