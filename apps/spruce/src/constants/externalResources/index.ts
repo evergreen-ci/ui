@@ -32,6 +32,8 @@ export const versionControlDocumentationUrl = `${projectDistroSettingsDocumentat
 
 export const patchAliasesDocumentationUrl = `${projectDistroSettingsDocumentationUrl}#patch-aliases`;
 
+export const githubTriggerAliasesDocumentationUrl = `${projectDistroSettingsDocumentationUrl}#github-trigger-aliases`;
+
 export const pullRequestAliasesDocumentationUrl = `${projectDistroSettingsDocumentationUrl}#pr-aliases`;
 
 export const mergeQueueAliasesDocumentationUrl = `${projectDistroSettingsDocumentationUrl}#merge-queue-aliases`;

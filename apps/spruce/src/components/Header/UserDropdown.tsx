@@ -22,17 +22,17 @@ export const UserDropdown = () => {
   const menuItems: MenuItemType[] = [
     {
       text: "Profile",
-      to: getPreferencesRoute(PreferencesTabRoutes.Profile),
+      href: getPreferencesRoute(PreferencesTabRoutes.Profile),
       onClick: () => sendEvent({ name: "Clicked profile link" }),
     },
     {
       text: "Notifications",
-      to: getPreferencesRoute(PreferencesTabRoutes.Notifications),
+      href: getPreferencesRoute(PreferencesTabRoutes.Notifications),
       onClick: () => sendEvent({ name: "Clicked notifications link" }),
     },
     {
       text: "UI Settings",
-      to: getPreferencesRoute(PreferencesTabRoutes.UISettings),
+      href: getPreferencesRoute(PreferencesTabRoutes.UISettings),
       onClick: () => sendEvent({ name: "Clicked UI settings link" }),
     },
     {
@@ -45,7 +45,7 @@ export const UserDropdown = () => {
     menuItems.splice(-1, 0, {
       "data-testid": "admin-link",
       text: "Admin",
-      to: getAdminSettingsRoute(AdminSettingsTabRoutes.ServiceFlags),
+      href: getAdminSettingsRoute(AdminSettingsTabRoutes.ServiceFlags),
       onClick: () => sendEvent({ name: "Clicked admin settings link" }),
     });
   }

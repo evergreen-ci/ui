@@ -1,4 +1,4 @@
-import { InlineCode } from "@leafygreen-ui/typography";
+import { InlineCode } from "@via-ds/components/typography";
 import { shortenGithash } from "@evg-ui/lib/utils/string";
 import { MetadataItem } from "components/MetadataCard";
 import { RevisionLink } from "components/RevisionLink";

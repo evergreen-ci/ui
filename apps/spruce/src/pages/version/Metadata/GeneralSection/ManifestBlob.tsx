@@ -1,4 +1,4 @@
-import { StyledLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components/typography";
 import { MetadataItem } from "components/MetadataCard";
 import { Manifest } from "gql/generated/types";
 import { omitTypename } from "utils/object";
@@ -14,13 +14,14 @@ const ManifestBlob: React.FC<Props> = ({ manifest }) => {
   });
   return (
     <MetadataItem>
-      <StyledLink
+      <Link
         data-testid="manifest-link"
         href={URL.createObjectURL(blob)}
+        linkStyle="internal"
         target="_blank"
       >
         Version Manifest
-      </StyledLink>
+      </Link>
     </MetadataItem>
   );
 };

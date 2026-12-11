@@ -15,6 +15,7 @@ import {
 
 export { BaseTable } from "./BaseTable";
 export { ViaBaseTable } from "./ViaBaseTable";
+export { useTableDetailsPanel } from "./useTableDetailsPanel";
 export { default as TableWrapper } from "./TableWrapper";
 export { onChangeHandler } from "./utils";
 export { default as TableControl } from "./TableControl";

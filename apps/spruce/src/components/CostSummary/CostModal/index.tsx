@@ -1,6 +1,7 @@
+import { Content } from "@via-ds/components/structure";
 import { Disclaimer } from "@via-ds/components/typography";
 import IconWithTooltip from "@evg-ui/lib/components/IconWithTooltip";
-import { StyledLink, WordBreak } from "@evg-ui/lib/components/styles";
+import { StyledLink } from "@evg-ui/lib/components/styles";
 import {
   ViaBaseTable,
   ViaColumnDef,
@@ -39,8 +40,6 @@ interface CostModalProps extends CostFields {
   childPatchesTotalCost?: number | null;
   /** End timestamp used to bound the Honeycomb cost query time range. */
   endTs?: Date;
-  /** Display name shown in the modal title, e.g. task display name */
-  name: string;
   onClickHoneycombLink?: () => void;
   open: boolean;
   setOpen: (open: boolean) => void;
@@ -99,7 +98,6 @@ export const CostModal: React.FC<CostModalProps> = ({
   adjustedS3LogStorageCost,
   childPatchesTotalCost,
   endTs,
-  name,
   onClickHoneycombLink,
   open,
   setOpen,
@@ -140,19 +138,20 @@ export const CostModal: React.FC<CostModalProps> = ({
       data-testid="cost-modal"
       isOpen={open}
       onOpenChange={setOpen}
-      title={
-        <>
-          Cost breakdown for <WordBreak>{name}</WordBreak>
-        </>
-      }
+      title="Cost Breakdown"
     >
-      <div className={styles.content}>
-        <StyledLink hideExternalIcon={false} href={costDocumentationUrl}>
+      <Content>
+        <StyledLink
+          className={styles.link}
+          hideExternalIcon={false}
+          href={costDocumentationUrl}
+        >
           Evergreen cost documentation
         </StyledLink>
         <ViaBaseTable data-testid="cost-breakdown-table" table={table} />
         {taskId && startTs && endTs && (
           <StyledLink
+            className={styles.link}
             data-testid="task-cost-link"
             hideExternalIcon={false}
             href={getHoneycombTaskCostUrl(taskId, startTs, endTs)}
@@ -162,6 +161,7 @@ export const CostModal: React.FC<CostModalProps> = ({
         )}
         {versionId && startTs && endTs && (
           <StyledLink
+            className={styles.link}
             data-testid="version-cost-link"
             hideExternalIcon={false}
             href={getHoneycombVersionCostUrl(versionId, startTs, endTs)}
@@ -174,7 +174,7 @@ export const CostModal: React.FC<CostModalProps> = ({
           * Costs are calculated using a Finance Team formula with applicable
           discounts applied.
         </Disclaimer>
-      </div>
+      </Content>
     </DisplayModal>
   );
 };
