@@ -134,7 +134,7 @@ export const VersionRestartModal: React.FC<VersionRestartModalProps> = ({
         }
       }}
     >
-      <Dialog data-testid="version-restart-modal">
+      <Dialog className={styles.dialog} data-testid="version-restart-modal">
         <Header>
           <Text slot="title">Modify Version</Text>
         </Header>

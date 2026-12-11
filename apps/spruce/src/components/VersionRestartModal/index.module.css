@@ -1,3 +1,7 @@
+.dialog {
+  block-size: min(600px, 100dvh - var(--via-space-1200));
+}
+
 .confirmationMessage {
   padding: var(--via-space-400) 0;
 }
