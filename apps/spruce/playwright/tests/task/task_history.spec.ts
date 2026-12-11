@@ -442,7 +442,6 @@ test.describe("task history", () => {
         month: "2",
         day: "28",
       });
-      await page.getByRole("button", { name: "Apply date" }).click();
       await expect(page).toHaveURL(/2025-02-28/);
       await validateViaDatePickerDate(page, "date-picker", {
         year: "2025",
@@ -475,7 +474,6 @@ test.describe("task history", () => {
         month: "2",
         day: "28",
       });
-      await page.getByRole("button", { name: "Apply date" }).click();
       await expect(page).toHaveURL(/2025-02-28/);
       await validateViaDatePickerDate(page, "date-picker", {
         year: "2025",
@@ -550,7 +548,6 @@ test.describe("task history", () => {
         month: "2",
         day: "28",
       });
-      await page.getByRole("button", { name: "Apply date" }).click();
       await expect(firstTaskCard.getByText("Order: 12306")).toBeHidden();
 
       await page.getByTestId("jump-to-this-task-button").click();
