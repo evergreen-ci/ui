@@ -3,7 +3,10 @@ import { StyledLink, StyledRouterLink } from "@evg-ui/lib/components/styles";
 import { GetFormSchema } from "components/SpruceForm";
 import { CardFieldTemplate } from "components/SpruceForm/FieldTemplates";
 import widgets from "components/SpruceForm/Widgets";
-import { mergeQueueAliasesDocumentationUrl } from "constants/externalResources";
+import {
+  mergeQueueAliasesDocumentationUrl,
+  trunkMergeQueueDocumentationUrl,
+} from "constants/externalResources";
 import {
   ProjectSettingsTabRoutes,
   getProjectSettingsRoute,
@@ -54,10 +57,6 @@ export const getFormSchema = (
         mergeQueue: {
           type: "object" as const,
           title: "",
-          ...(projectType === ProjectType.Repo && {
-            description:
-              "If enabled, these settings can only apply to one branch project that also has this feature enabled. They do not apply to untracked branches.",
-          }),
           properties: {
             webhooksStatus: {
               type: "null" as const,
@@ -69,6 +68,10 @@ export const getFormSchema = (
             enabledTitle: {
               type: "null" as const,
               title: "Merge Queue",
+              ...(projectType === ProjectType.Repo && {
+                description:
+                  "If enabled, the GitHub merge queue settings can only apply to one branch project that also has this feature enabled. They do not apply to untracked branches.",
+              }),
             },
             enabled: {
               type: ["boolean", "null"],
@@ -76,6 +79,14 @@ export const getFormSchema = (
               oneOf: radioBoxOptions(
                 ["Enabled", "Disabled"],
                 repoData?.mergeQueue?.enabled ?? undefined,
+              ),
+            },
+            trunkEnabled: {
+              type: ["boolean", "null"],
+              title: "Trunk Merge Queue",
+              oneOf: radioBoxOptions(
+                ["Enabled", "Disabled"],
+                repoData?.mergeQueue?.trunkEnabled ?? undefined,
               ),
             },
             patchDefinitions: {
@@ -117,6 +128,14 @@ export const getFormSchema = (
             repoData?.mergeQueue?.enabled ?? false,
             "the Merge Queue",
           ),
+        },
+        trunkEnabled: {
+          "ui:description": (
+            <TrunkEnabledDescription
+              isRepo={projectType === ProjectType.Repo}
+            />
+          ),
+          "ui:widget": widgets.RadioBoxWidget,
         },
         patchDefinitions: {
           ...hideIf(
@@ -210,5 +229,16 @@ const MergeQueueAliasesDescription = (
     </StyledLink>{" "}
     in this project&rsquo;s config YAML instead if Version Control is enabled
     and no aliases are defined on the project or repo page.
+  </>
+);
+
+const TrunkEnabledDescription: React.FC<{ isRepo: boolean }> = ({ isRepo }) => (
+  <>
+    When enabled, PRs that Trunk opens to test queued PRs run as merge queue
+    tasks.{isRepo && " This does not apply to untracked branches."} Read the{" "}
+    <StyledLink href={trunkMergeQueueDocumentationUrl}>
+      Trunk merge queue documentation
+    </StyledLink>{" "}
+    before enabling.
   </>
 );
