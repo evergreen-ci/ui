@@ -93,8 +93,9 @@ export const clearViaDatePickerInput = async (
       name: new RegExp(segment, "i"),
     });
     await field.click();
-    await field.press("ControlOrMeta+A");
-    await field.press("Backspace");
+    while ((await field.getAttribute("aria-valuenow")) !== null) {
+      await field.press("Backspace");
+    }
   }
 };
 

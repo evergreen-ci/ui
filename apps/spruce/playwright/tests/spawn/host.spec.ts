@@ -5,6 +5,7 @@ import {
   clickCheckbox,
   clickRadio,
   typeViaDatePickerDate,
+  validateViaDatePickerDate,
 } from "../../helpers";
 
 const ascendingSortSpawnHostOrderByHostId = [
@@ -453,20 +454,23 @@ test.describe("Spawn Host page", () => {
     const saveButton = page.getByRole("button", { name: "Save" });
 
     // Set a valid near-future date
-    await typeViaDatePickerDate(page, toDatePickerDate(addDays(new Date(), 7)));
+    const validDate = toDatePickerDate(addDays(new Date(), 7));
+    await typeViaDatePickerDate(page, validDate);
+    await validateViaDatePickerDate(page, "date-picker", validDate);
     await expect(saveButton).toHaveAttribute("aria-disabled", "false");
 
     // Set a date in the past
     await clearViaDatePickerInput(page);
-    await typeViaDatePickerDate(page, toDatePickerDate(subDays(new Date(), 1)));
+    const pastDate = toDatePickerDate(subDays(new Date(), 1));
+    await typeViaDatePickerDate(page, pastDate);
+    await validateViaDatePickerDate(page, "date-picker", pastDate);
     await expect(saveButton).toHaveAttribute("aria-disabled", "true");
 
     // Set a date too far in the future
     await clearViaDatePickerInput(page);
-    await typeViaDatePickerDate(
-      page,
-      toDatePickerDate(addMonths(new Date(), 2)),
-    );
+    const farFutureDate = toDatePickerDate(addMonths(new Date(), 2));
+    await typeViaDatePickerDate(page, farFutureDate);
+    await validateViaDatePickerDate(page, "date-picker", farFutureDate);
     await expect(saveButton).toHaveAttribute("aria-disabled", "true");
   });
 });
