@@ -25,10 +25,6 @@ import { ReviewedToggle } from "./ReviewedToggle";
 import { TaskLink } from "./TaskLink";
 import { TaskTableInfo } from "./types";
 
-const getDisplayStatuses = (
-  tasks: { displayStatus: string }[] | null | undefined,
-) => tasks?.map(({ displayStatus }) => displayStatus) ?? [];
-
 export const getColumnsTemplate = ({
   baseStatusOptions = [],
   isPatch = false,
@@ -83,15 +79,7 @@ export const getColumnsTemplate = ({
       column,
       getValue,
       row: {
-        original: {
-          dependsOn,
-          details,
-          displayOnly,
-          errors,
-          execution,
-          executionTasksFull,
-          id,
-        },
+        original: { dependsOn, errors, execution, id },
       },
     }) => {
       const status = getValue() as string;
@@ -121,11 +109,9 @@ export const getColumnsTemplate = ({
       return (
         <div className={styles.flexWrapper}>
           <FailureDetailsTooltip
-            details={details}
-            executionTaskStatuses={
-              displayOnly ? getDisplayStatuses(executionTasksFull) : undefined
-            }
+            execution={execution}
             status={status}
+            taskId={id}
           >
             <TaskStatusBadgeWithLink
               execution={execution}
@@ -165,13 +151,9 @@ export const getColumnsTemplate = ({
       const status = getValue() as TaskStatus;
       return baseTask ? (
         <FailureDetailsTooltip
-          details={baseTask.details}
-          executionTaskStatuses={
-            baseTask.displayOnly
-              ? getDisplayStatuses(baseTask.executionTasksFull)
-              : undefined
-          }
+          execution={baseTask.execution}
           status={status}
+          taskId={baseTask.id}
         >
           <TaskStatusBadgeWithLink
             execution={baseTask.execution}
