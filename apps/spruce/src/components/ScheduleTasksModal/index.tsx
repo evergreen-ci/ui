@@ -218,6 +218,7 @@ export const ScheduleTasksModal: React.FC<ScheduleTasksModalProps> = ({
         <Footer>
           <Button slot="close">Cancel</Button>
           <Button
+            className={styles.scheduleButton}
             isDisabled={
               loadingTaskData ||
               loadingScheduleTasksMutation ||
@@ -234,7 +235,7 @@ export const ScheduleTasksModal: React.FC<ScheduleTasksModalProps> = ({
             }}
             variant="primary"
           >
-            Schedule
+            Schedule{selectedTasks.size > 0 && ` (${selectedTasks.size})`}
           </Button>
         </Footer>
       </Dialog>

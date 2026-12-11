@@ -9,3 +9,7 @@
 .panel {
   padding-inline-start: var(--via-space-800);
 }
+
+.scheduleButton {
+  font-variant-numeric: tabular-nums;
+}
