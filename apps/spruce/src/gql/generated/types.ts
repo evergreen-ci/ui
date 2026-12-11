@@ -11653,6 +11653,33 @@ export type TaskEventLogsQuery = {
   } | null;
 };
 
+export type TaskFailureDetailsQueryVariables = Exact<{
+  taskId: Scalars["String"]["input"];
+  execution?: InputMaybe<Scalars["Int"]["input"]>;
+}>;
+
+export type TaskFailureDetailsQuery = {
+  __typename?: "Query";
+  task?: {
+    __typename?: "Task";
+    id: string;
+    displayOnly?: boolean | null;
+    execution: number;
+    details?: {
+      __typename?: "TaskEndDetail";
+      description?: string | null;
+      failingCommand?: string | null;
+      systemFailureReason?: string | null;
+    } | null;
+    executionTasksFull?: Array<{
+      __typename?: "Task";
+      id: string;
+      displayStatus: string;
+      execution: number;
+    }> | null;
+  } | null;
+};
+
 export type TaskFilesQueryVariables = Exact<{
   taskId: Scalars["String"]["input"];
   execution?: InputMaybe<Scalars["Int"]["input"]>;
