@@ -3,10 +3,15 @@ import { skipToken, useMutation, useQuery } from "@apollo/client/react";
 import { Button } from "@via-ds/components/button";
 import { Checkbox } from "@via-ds/components/checkbox";
 import { Dialog, DialogRoot } from "@via-ds/components/dialog";
+import {
+  Disclosure,
+  DisclosureHeader,
+  DisclosurePanel,
+  DisclosureTrigger,
+} from "@via-ds/components/disclosure";
 import { Skeleton } from "@via-ds/components/skeleton";
 import { Content, Footer, Header } from "@via-ds/components/structure";
 import { Body, Text } from "@via-ds/components/typography";
-import Accordion from "@evg-ui/lib/components/Accordion";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { TaskStatus } from "@evg-ui/lib/types/task";
 import { useVersionAnalytics } from "analytics";
@@ -157,17 +162,21 @@ export const VersionRestartModal: React.FC<VersionRestartModalProps> = ({
                     Downstream Tasks
                   </Body>
                   {childVersions?.map((v) => (
-                    <Accordion
-                      key={v?.id}
-                      title={<b>{v?.projectMetadata?.identifier}</b>}
-                    >
-                      <div className={styles.downstreamTasksContainer}>
-                        <VersionTasks
-                          setSelectedTasksMap={setSelectedTasksMap}
-                          version={v}
-                        />
-                      </div>
-                    </Accordion>
+                    <Disclosure key={v?.id}>
+                      <DisclosureHeader>
+                        <DisclosureTrigger>
+                          {v?.projectMetadata?.identifier}
+                        </DisclosureTrigger>
+                      </DisclosureHeader>
+                      <DisclosurePanel>
+                        <div className={styles.downstreamTasksContainer}>
+                          <VersionTasks
+                            setSelectedTasksMap={setSelectedTasksMap}
+                            version={v}
+                          />
+                        </div>
+                      </DisclosurePanel>
+                    </Disclosure>
                   ))}
                   <br />
                 </div>
@@ -193,6 +202,7 @@ export const VersionRestartModal: React.FC<VersionRestartModalProps> = ({
           <Button
             isDisabled={selectedTotal === 0 || mutationLoading}
             onPress={handlePatchRestart}
+            variant="primary"
           >
             Restart
           </Button>

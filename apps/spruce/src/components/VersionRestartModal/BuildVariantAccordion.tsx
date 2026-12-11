@@ -1,6 +1,11 @@
 import { Badge } from "@via-ds/components/badge";
 import { Checkbox } from "@via-ds/components/checkbox";
-import Accordion from "@evg-ui/lib/components/Accordion";
+import {
+  Disclosure,
+  DisclosureHeader,
+  DisclosurePanel,
+  DisclosureTrigger,
+} from "@via-ds/components/disclosure";
 import styles from "./BuildVariantAccordion.module.css";
 import { TaskStatusCheckboxContainer } from "./TaskStatusCheckboxContainer";
 
@@ -23,39 +28,40 @@ export const BuildVariantAccordion: React.FC<BuildVariantAccordionProps> = ({
 }) => {
   const taskLength = tasks.length;
   const matchingTasks = countMatchingTasks(tasks, selectedTasks);
-  const variantTitle = (
-    <>
-      <Checkbox
-        data-testid="variant-checkbox-select-all"
-        isIndeterminate={matchingTasks > 0 && matchingTasks !== taskLength}
-        isSelected={matchingTasks === taskLength}
-        onChange={() =>
-          toggleSelectedTask(
-            tasks.map((task) => task.id),
-            true,
-          )
-        }
-      >
-        {displayName}
-      </Checkbox>
-      <div className={styles.badgeWrapper}>
-        <Badge data-testid="task-status-badge">
-          {matchingTasks} of {taskLength} Selected
-        </Badge>
-      </div>
-    </>
-  );
   return (
     <div className={styles.wrapper} data-testid="variant-accordion">
-      <Accordion title={variantTitle} titleTag={FlexContainer}>
-        <TaskStatusCheckboxContainer
-          selectedTasks={selectedTasks}
-          tasks={tasks}
-          toggleSelectedTask={(taskId: string) =>
-            toggleSelectedTask([taskId], false)
-          }
-        />
-      </Accordion>
+      <Disclosure>
+        <DisclosureHeader>
+          <DisclosureTrigger aria-label={`Toggle ${displayName} tasks`} />
+          <Checkbox
+            data-testid="variant-checkbox-select-all"
+            isIndeterminate={matchingTasks > 0 && matchingTasks !== taskLength}
+            isSelected={matchingTasks === taskLength}
+            onChange={() =>
+              toggleSelectedTask(
+                tasks.map((task) => task.id),
+                true,
+              )
+            }
+          >
+            {displayName}
+            <span className={styles.badgeWrapper}>
+              <Badge data-testid="task-status-badge">
+                {matchingTasks} of {taskLength} Selected
+              </Badge>
+            </span>
+          </Checkbox>
+        </DisclosureHeader>
+        <DisclosurePanel>
+          <TaskStatusCheckboxContainer
+            selectedTasks={selectedTasks}
+            tasks={tasks}
+            toggleSelectedTask={(taskId: string) =>
+              toggleSelectedTask([taskId], false)
+            }
+          />
+        </DisclosurePanel>
+      </Disclosure>
     </div>
   );
 };
@@ -72,7 +78,3 @@ const countMatchingTasks = (
   });
   return matchingTasks;
 };
-
-const FlexContainer: React.FC<{ children?: React.ReactNode }> = ({
-  children,
-}) => <div className={styles.flexContainer}>{children}</div>;
