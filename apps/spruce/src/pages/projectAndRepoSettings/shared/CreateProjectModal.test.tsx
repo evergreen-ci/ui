@@ -8,6 +8,7 @@ import {
   stubGetClientRects,
   userEvent,
   waitFor,
+  within,
 } from "@evg-ui/lib/test_utils";
 import { ApolloMock } from "@evg-ui/lib/test_utils/types";
 import {
@@ -109,7 +110,9 @@ describe("createProjectField", () => {
     expect(screen.queryByTestId("new-owner-select")).toHaveTextContent(
       defaultOwner,
     );
-    expect(screen.queryByTestId("new-repo-input")).toHaveValue(defaultRepo);
+    expect(
+      within(screen.getByTestId("new-repo-input")).getByRole("textbox"),
+    ).toHaveValue(defaultRepo);
   });
 
   it("disables the confirm button when repo field is missing", async () => {
@@ -119,10 +122,12 @@ describe("createProjectField", () => {
     await waitForModalLoad();
 
     await user.type(
-      screen.getByTestId("project-name-input"),
+      within(screen.getByTestId("project-name-input")).getByRole("textbox"),
       "new-project-name-input",
     );
-    await user.clear(screen.getByTestId("new-repo-input"));
+    await user.clear(
+      within(screen.getByTestId("new-repo-input")).getByRole("textbox"),
+    );
     expect(
       screen.getByRole("button", {
         name: "Create project",
@@ -135,7 +140,9 @@ describe("createProjectField", () => {
     render(<Component />);
     await waitForModalLoad();
 
-    expect(screen.queryByTestId("project-name-input")).toHaveValue("");
+    expect(
+      within(screen.getByTestId("project-name-input")).getByRole("textbox"),
+    ).toHaveValue("");
     expect(
       screen.getByRole("button", {
         name: "Create project",
@@ -149,7 +156,10 @@ describe("createProjectField", () => {
     render(<Component />);
     await waitForModalLoad();
 
-    await user.type(screen.getByTestId("project-name-input"), "my test");
+    await user.type(
+      within(screen.getByTestId("project-name-input")).getByRole("textbox"),
+      "my test",
+    );
     expect(
       screen.getByRole("button", {
         name: "Create project",
@@ -190,10 +200,18 @@ describe("createProjectField", () => {
     const { router } = render(<Component />);
     await waitForModalLoad();
 
-    await user.type(screen.getByTestId("project-name-input"), "new-project-id");
+    await user.type(
+      within(screen.getByTestId("project-name-input")).getByRole("textbox"),
+      "new-project-id",
+    );
     await selectLGOption("new-owner-select", "10gen");
-    await user.clear(screen.getByTestId("new-repo-input"));
-    await user.type(screen.getByTestId("new-repo-input"), "new-repo-name");
+    await user.clear(
+      within(screen.getByTestId("new-repo-input")).getByRole("textbox"),
+    );
+    await user.type(
+      within(screen.getByTestId("new-repo-input")).getByRole("textbox"),
+      "new-repo-name",
+    );
 
     const confirmButton = screen.getByText("Create project");
     expect(confirmButton).toBeEnabled();
@@ -248,12 +266,17 @@ describe("createProjectField", () => {
     await waitForModalLoad();
 
     await user.type(
-      screen.getByTestId("project-name-input"),
+      within(screen.getByTestId("project-name-input")).getByRole("textbox"),
       "new-project-name",
     );
     await selectLGOption("new-owner-select", "10gen");
-    await user.clear(screen.getByTestId("new-repo-input"));
-    await user.type(screen.getByTestId("new-repo-input"), "new-repo-name");
+    await user.clear(
+      within(screen.getByTestId("new-repo-input")).getByRole("textbox"),
+    );
+    await user.type(
+      within(screen.getByTestId("new-repo-input")).getByRole("textbox"),
+      "new-repo-name",
+    );
 
     const confirmButton = screen.getByText("Create project");
     expect(confirmButton).toBeEnabled();

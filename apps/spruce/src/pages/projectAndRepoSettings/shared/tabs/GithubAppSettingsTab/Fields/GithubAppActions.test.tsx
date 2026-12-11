@@ -88,7 +88,10 @@ describe("githubAppActions", () => {
       expect(replaceButton).toHaveAttribute("aria-disabled", "true");
 
       // Fill in new credentials
-      await user.type(screen.getByTestId("replace-app-id-input"), "99999");
+      await user.type(
+        within(screen.getByTestId("replace-app-id-input")).getByRole("textbox"),
+        "99999",
+      );
       await user.type(
         within(screen.getByTestId("replace-private-key-input")).getByRole(
           "textbox",

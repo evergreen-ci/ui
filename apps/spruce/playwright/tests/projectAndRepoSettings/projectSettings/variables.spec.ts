@@ -23,7 +23,10 @@ test.describe("Variables page", () => {
     page,
   }) => {
     await page.getByRole("button", { name: "Add variables" }).click();
-    await page.getByTestId("var-name-input").fill("sample_name");
+    await page
+      .getByTestId("var-name-input")
+      .getByRole("textbox")
+      .fill("sample_name");
     await expectSaveButtonEnabled(page, false);
     await page
       .getByTestId("var-value-input")
@@ -45,7 +48,9 @@ test.describe("Variables page", () => {
     await expect(
       page.getByTestId("var-value-input").getByRole("textbox"),
     ).toHaveValue("{REDACTED}");
-    await expect(page.getByTestId("var-name-input")).toBeDisabled();
+    await expect(
+      page.getByTestId("var-name-input").getByRole("textbox"),
+    ).toBeDisabled();
     await expect(
       page.getByTestId("var-value-input").getByRole("textbox"),
     ).toBeDisabled();
@@ -60,7 +65,10 @@ test.describe("Variables page", () => {
     page,
   }) => {
     await page.getByRole("button", { name: "Add variables" }).click();
-    await page.getByTestId("var-name-input").fill("sample_name");
+    await page
+      .getByTestId("var-name-input")
+      .getByRole("textbox")
+      .fill("sample_name");
     await page
       .getByTestId("var-value-input")
       .getByRole("textbox")
@@ -68,7 +76,11 @@ test.describe("Variables page", () => {
     await save(page);
     await validateToast(page, "success", "Successfully updated project");
     await page.getByRole("button", { name: "Add variables" }).click();
-    await page.getByTestId("var-name-input").first().fill("sample_name");
+    await page
+      .getByTestId("var-name-input")
+      .first()
+      .getByRole("textbox")
+      .fill("sample_name");
     await page
       .getByTestId("var-value-input")
       .first()
@@ -80,14 +92,22 @@ test.describe("Variables page", () => {
     await expect(errorMessage).toBeVisible();
     await expectSaveButtonEnabled(page, false);
 
-    await page.getByTestId("var-name-input").first().fill("sample_name_2");
+    await page
+      .getByTestId("var-name-input")
+      .first()
+      .getByRole("textbox")
+      .fill("sample_name_2");
     await expectSaveButtonEnabled(page, true);
     await expect(errorMessage).toHaveCount(0);
   });
 
   test("Should correctly save an admin only variable", async ({ page }) => {
     await page.getByRole("button", { name: "Add variables" }).click();
-    await page.getByTestId("var-name-input").first().fill("admin_var");
+    await page
+      .getByTestId("var-name-input")
+      .first()
+      .getByRole("textbox")
+      .fill("admin_var");
     await page
       .getByTestId("var-value-input")
       .first()
@@ -106,7 +126,10 @@ test.describe("Variables page", () => {
     page,
   }) => {
     await page.getByRole("button", { name: "Add variables" }).click();
-    await page.getByTestId("var-name-input").fill("sample_name");
+    await page
+      .getByTestId("var-name-input")
+      .getByRole("textbox")
+      .fill("sample_name");
     await page
       .getByTestId("var-value-input")
       .getByRole("textbox")
@@ -116,7 +139,11 @@ test.describe("Variables page", () => {
       .getByRole("textbox")
       .fill("Description for sample_name");
     await page.getByRole("button", { name: "Add variables" }).click();
-    await page.getByTestId("var-name-input").first().fill("sample_name_2");
+    await page
+      .getByTestId("var-name-input")
+      .first()
+      .getByRole("textbox")
+      .fill("sample_name_2");
     await page
       .getByTestId("var-value-input")
       .first()
@@ -128,7 +155,11 @@ test.describe("Variables page", () => {
       .getByRole("textbox")
       .fill("Description for sample_name_2");
     await page.getByRole("button", { name: "Add variables" }).click();
-    await page.getByTestId("var-name-input").first().fill("admin_var");
+    await page
+      .getByTestId("var-name-input")
+      .first()
+      .getByRole("textbox")
+      .fill("admin_var");
     await page
       .getByTestId("var-value-input")
       .first()
@@ -143,21 +174,21 @@ test.describe("Variables page", () => {
     await validateToast(page, "success", "Successfully updated project");
 
     await page.reload();
-    await expect(page.getByTestId("var-name-input").nth(0)).toHaveValue(
-      "admin_var",
-    );
+    await expect(
+      page.getByTestId("var-name-input").nth(0).getByRole("textbox"),
+    ).toHaveValue("admin_var");
     await expect(
       page.getByTestId("var-description-input").nth(0).getByRole("textbox"),
     ).toHaveValue("Description for admin_var");
-    await expect(page.getByTestId("var-name-input").nth(1)).toHaveValue(
-      "sample_name",
-    );
+    await expect(
+      page.getByTestId("var-name-input").nth(1).getByRole("textbox"),
+    ).toHaveValue("sample_name");
     await expect(
       page.getByTestId("var-description-input").nth(1).getByRole("textbox"),
     ).toHaveValue("Description for sample_name");
-    await expect(page.getByTestId("var-name-input").nth(2)).toHaveValue(
-      "sample_name_2",
-    );
+    await expect(
+      page.getByTestId("var-name-input").nth(2).getByRole("textbox"),
+    ).toHaveValue("sample_name_2");
     await expect(
       page.getByTestId("var-description-input").nth(2).getByRole("textbox"),
     ).toHaveValue("Description for sample_name_2");

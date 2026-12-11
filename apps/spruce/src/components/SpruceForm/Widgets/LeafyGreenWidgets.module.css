@@ -24,11 +24,6 @@
   margin-bottom: 0;
 }
 
-.textInput.textInput p {
-  /* Fixes positioning of "Optional" label */
-  margin: 0;
-}
-
 .textArea > div > div:has(> textarea):focus-within {
   border-color: var(--via-color-background-primary);
   box-shadow: 0 0 0 3px var(--via-color-border-focus);

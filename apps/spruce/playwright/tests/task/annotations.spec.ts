@@ -71,6 +71,7 @@ test.describe("Task Annotation Tab", () => {
     await page.getByTestId("add-suspected-issue-button").click();
     await page
       .getByTestId("issue-url")
+      .getByRole("textbox")
       .fill("https://jira.example.com/browse/SERVER-1234");
     const modal = page.getByTestId("add-issue-modal");
     await modal.getByRole("button", { name: "Add suspected issue" }).click();

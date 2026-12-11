@@ -61,9 +61,14 @@ test.describe("Periodic Builds page", () => {
     page,
   }) => {
     await page.getByRole("button", { name: "Add periodic build" }).click();
-    const intervalInput = page.getByTestId("interval-input");
+    const intervalInput = page
+      .getByTestId("interval-input")
+      .getByRole("textbox");
     await intervalInput.fill("NaN");
-    await page.getByTestId("config-file-input").fill("config.yml");
+    await page
+      .getByTestId("config-file-input")
+      .getByRole("textbox")
+      .fill("config.yml");
     await expectSaveButtonEnabled(page, false);
     await expect(page.getByText("Value should be a number.")).toBeVisible();
     await intervalInput.clear();

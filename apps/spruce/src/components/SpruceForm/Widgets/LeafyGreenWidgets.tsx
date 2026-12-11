@@ -12,19 +12,19 @@ import {
   SegmentedControlProps,
 } from "@leafygreen-ui/segmented-control";
 import { Option, Select, Size as SelectSize } from "@leafygreen-ui/select";
-import { TextInput, State as TextInputState } from "@leafygreen-ui/text-input";
 import { Toggle } from "@leafygreen-ui/toggle";
 import { Tooltip } from "@leafygreen-ui/tooltip";
 import { Description, Label } from "@leafygreen-ui/typography";
 import { labelValue } from "@rjsf/utils";
 import { TextArea } from "@via-ds/components/text-area";
+import { TextField } from "@via-ds/components/text-field";
 import InfoWithCircle from "@via-ds/icons/InfoWithCircle";
 import { OneOf } from "@evg-ui/lib/types/utils";
 import { cx } from "@evg-ui/lib/utils/css";
 import ElementWrapper from "../ElementWrapper";
 import styles from "./LeafyGreenWidgets.module.css";
 import { EnumSpruceWidgetProps, SpruceWidgetProps } from "./types";
-import { isNullish, processErrors } from "./utils";
+import { processErrors } from "./utils";
 
 export const LeafyGreenTextInput: React.FC<
   { options: { optional?: boolean } } & SpruceWidgetProps
@@ -37,7 +37,6 @@ export const LeafyGreenTextInput: React.FC<
   placeholder,
   rawErrors,
   readonly,
-  schema,
   value,
 }) => {
   const {
@@ -56,35 +55,27 @@ export const LeafyGreenTextInput: React.FC<
   const emptyValue = options.emptyValue ?? "";
   const widgetLabel = labelValue(label, hideLabel, "") ?? "";
 
-  const inputProps = {
-    ...(!isNullish(schema.maximum) && { max: schema.maximum }),
-    ...(!isNullish(schema.minimum) && { min: schema.minimum }),
-    errorMessage: hasError ? errors.join(", ") : null,
-    state: hasError ? TextInputState.Error : TextInputState.None,
-  };
   return (
     <ElementWrapper
       className={elementWrapperClassName}
       css={elementWrapperCSS}
       limitMaxWidth
     >
-      <TextInput
+      <TextField
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
         autoComplete="off"
-        className={styles.textInput}
         data-testid={dataTestId}
         description={description}
-        disabled={disabled || readonly}
-        label={widgetLabel}
-        onChange={({ target }) =>
-          target.value === "" ? onChange(emptyValue) : onChange(target.value)
-        }
-        optional={optional}
+        errorMessage={hasError ? errors.join(", ") : undefined}
+        isDisabled={disabled || readonly}
+        isInvalid={hasError}
+        isOptional={optional}
+        label={widgetLabel || undefined}
+        onChange={(v) => (v === "" ? onChange(emptyValue) : onChange(v))}
         placeholder={placeholder || undefined}
         type={inputType as "email" | "number" | "password" | "tel" | "text"}
         value={value === null || value === undefined ? "" : `${value}`}
-        {...inputProps}
       />
       {!!warnings?.length && (
         <p className={styles.warningText} data-testid="input-warning">
@@ -512,6 +503,7 @@ export const LeafyGreenTextArea: React.FC<SpruceWidgetProps> = ({
     }
   }, [focusOnMount]);
 
+  // TODO: Pass `rows` directly once https://github.com/10gen/via/pull/1009 is published.
   // Via's TextArea doesn't accept `rows`, so set it on the underlying element.
   useEffect(() => {
     if (rows && el.current) {
