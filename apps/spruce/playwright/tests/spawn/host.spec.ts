@@ -1,10 +1,11 @@
 import { addDays, addMonths, format, subDays } from "date-fns";
 import { expect, test } from "../../fixtures";
 import {
-  clearDatePickerInput,
+  clearViaDatePickerInput,
   clickCheckbox,
   clickRadio,
-  typeDatePickerDate,
+  typeViaDatePickerDate,
+  validateViaDatePickerDate,
 } from "../../helpers";
 
 const ascendingSortSpawnHostOrderByHostId = [
@@ -39,8 +40,8 @@ const startHostsCheckboxLabel =
 const loadDataCheckboxLabel = "Load data for dist";
 
 const toDatePickerDate = (date: Date) => ({
-  day: format(date, "dd"),
-  month: format(date, "MM"),
+  day: format(date, "d"),
+  month: format(date, "M"),
   year: format(date, "yyyy"),
 });
 
@@ -453,17 +454,23 @@ test.describe("Spawn Host page", () => {
     const saveButton = page.getByRole("button", { name: "Save" });
 
     // Set a valid near-future date
-    await typeDatePickerDate(page, toDatePickerDate(addDays(new Date(), 7)));
+    const validDate = toDatePickerDate(addDays(new Date(), 7));
+    await typeViaDatePickerDate(page, validDate);
+    await validateViaDatePickerDate(page, "date-picker", validDate);
     await expect(saveButton).toHaveAttribute("aria-disabled", "false");
 
     // Set a date in the past
-    await clearDatePickerInput(page);
-    await typeDatePickerDate(page, toDatePickerDate(subDays(new Date(), 1)));
+    await clearViaDatePickerInput(page);
+    const pastDate = toDatePickerDate(subDays(new Date(), 1));
+    await typeViaDatePickerDate(page, pastDate);
+    await validateViaDatePickerDate(page, "date-picker", pastDate);
     await expect(saveButton).toHaveAttribute("aria-disabled", "true");
 
     // Set a date too far in the future
-    await clearDatePickerInput(page);
-    await typeDatePickerDate(page, toDatePickerDate(addMonths(new Date(), 2)));
+    await clearViaDatePickerInput(page);
+    const farFutureDate = toDatePickerDate(addMonths(new Date(), 2));
+    await typeViaDatePickerDate(page, farFutureDate);
+    await validateViaDatePickerDate(page, "date-picker", farFutureDate);
     await expect(saveButton).toHaveAttribute("aria-disabled", "true");
   });
 });
