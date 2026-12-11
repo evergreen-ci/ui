@@ -1,5 +1,5 @@
-.content {
-  padding: var(--via-space-100) 0;
+.link {
+  align-self: start;
 }
 
 .tabularNum {

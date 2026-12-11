@@ -634,12 +634,14 @@ export type CommitQueueParams = {
   enabled?: Maybe<Scalars["Boolean"]["output"]>;
   mergeMethod: Scalars["String"]["output"];
   message: Scalars["String"]["output"];
+  trunkEnabled?: Maybe<Scalars["Boolean"]["output"]>;
 };
 
 export type CommitQueueParamsInput = {
   enabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   mergeMethod?: InputMaybe<Scalars["String"]["input"]>;
   message?: InputMaybe<Scalars["String"]["input"]>;
+  trunkEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
 
 export enum CommunicationMethod {
@@ -3530,6 +3532,7 @@ export type RepoCommitQueueParams = {
   enabled: Scalars["Boolean"]["output"];
   mergeMethod: Scalars["String"]["output"];
   message: Scalars["String"]["output"];
+  trunkEnabled: Scalars["Boolean"]["output"];
 };
 
 export type RepoPermissions = {
@@ -5775,7 +5778,11 @@ export type ProjectGithubSettingsFragment = {
   manualPrTestingEnabled?: boolean | null;
   oldestAllowedMergeBase: string;
   prTestingEnabled?: boolean | null;
-  commitQueue: { __typename?: "CommitQueueParams"; enabled?: boolean | null };
+  commitQueue: {
+    __typename?: "CommitQueueParams";
+    enabled?: boolean | null;
+    trunkEnabled?: boolean | null;
+  };
   githubDynamicTokenPermissionGroups: Array<{
     __typename?: "GitHubDynamicTokenPermissionGroup";
     name: string;
@@ -5796,7 +5803,11 @@ export type RepoGithubSettingsFragment = {
   manualPrTestingEnabled: boolean;
   oldestAllowedMergeBase: string;
   prTestingEnabled: boolean;
-  commitQueue: { __typename?: "RepoCommitQueueParams"; enabled: boolean };
+  commitQueue: {
+    __typename?: "RepoCommitQueueParams";
+    enabled: boolean;
+    trunkEnabled: boolean;
+  };
   githubDynamicTokenPermissionGroups: Array<{
     __typename?: "GitHubDynamicTokenPermissionGroup";
     name: string;
@@ -5825,7 +5836,11 @@ export type ProjectGithubSectionsFragment = {
     manualPrTestingEnabled?: boolean | null;
     oldestAllowedMergeBase: string;
     prTestingEnabled?: boolean | null;
-    commitQueue: { __typename?: "CommitQueueParams"; enabled?: boolean | null };
+    commitQueue: {
+      __typename?: "CommitQueueParams";
+      enabled?: boolean | null;
+      trunkEnabled?: boolean | null;
+    };
     githubDynamicTokenPermissionGroups: Array<{
       __typename?: "GitHubDynamicTokenPermissionGroup";
       name: string;
@@ -5860,7 +5875,11 @@ export type RepoGithubSectionsFragment = {
       name: string;
       permissions: { [key: string]: any };
     }>;
-    commitQueue: { __typename?: "RepoCommitQueueParams"; enabled: boolean };
+    commitQueue: {
+      __typename?: "RepoCommitQueueParams";
+      enabled: boolean;
+      trunkEnabled: boolean;
+    };
   } | null;
 };
 
@@ -5885,7 +5904,11 @@ export type ProjectEventGithubSectionsFragment = {
     manualPrTestingEnabled?: boolean | null;
     oldestAllowedMergeBase: string;
     prTestingEnabled?: boolean | null;
-    commitQueue: { __typename?: "CommitQueueParams"; enabled?: boolean | null };
+    commitQueue: {
+      __typename?: "CommitQueueParams";
+      enabled?: boolean | null;
+      trunkEnabled?: boolean | null;
+    };
     githubDynamicTokenPermissionGroups: Array<{
       __typename?: "GitHubDynamicTokenPermissionGroup";
       name: string;
@@ -6044,7 +6067,11 @@ export type ProjectSettingsFieldsFragment = {
         directory: string;
       }> | null;
     };
-    commitQueue: { __typename?: "CommitQueueParams"; enabled?: boolean | null };
+    commitQueue: {
+      __typename?: "CommitQueueParams";
+      enabled?: boolean | null;
+      trunkEnabled?: boolean | null;
+    };
     githubDynamicTokenPermissionGroups: Array<{
       __typename?: "GitHubDynamicTokenPermissionGroup";
       name: string;
@@ -6265,7 +6292,11 @@ export type RepoSettingsFieldsFragment = {
         directory: string;
       }> | null;
     };
-    commitQueue: { __typename?: "RepoCommitQueueParams"; enabled: boolean };
+    commitQueue: {
+      __typename?: "RepoCommitQueueParams";
+      enabled: boolean;
+      trunkEnabled: boolean;
+    };
   } | null;
   subscriptions?: Array<{
     __typename?: "GeneralSubscription";
@@ -6685,7 +6716,11 @@ export type ProjectEventSettingsFragment = {
         directory: string;
       }> | null;
     };
-    commitQueue: { __typename?: "CommitQueueParams"; enabled?: boolean | null };
+    commitQueue: {
+      __typename?: "CommitQueueParams";
+      enabled?: boolean | null;
+      trunkEnabled?: boolean | null;
+    };
     githubDynamicTokenPermissionGroups: Array<{
       __typename?: "GitHubDynamicTokenPermissionGroup";
       name: string;
@@ -7749,28 +7784,6 @@ export type ScheduleTasksByIdsMutation = {
       taskId: string;
     }>;
   };
-};
-
-export type ScheduleTasksMutationVariables = Exact<{
-  taskIds: Array<Scalars["String"]["input"]>;
-  versionId: Scalars["String"]["input"];
-}>;
-
-export type ScheduleTasksMutation = {
-  __typename?: "Mutation";
-  scheduleTasks: Array<{
-    __typename?: "Task";
-    canSchedule: boolean;
-    canUnschedule: boolean;
-    status: string;
-    id: string;
-    buildVariant: string;
-    buildVariantDisplayName?: string | null;
-    displayName: string;
-    displayStatus: string;
-    execution: number;
-    revision?: string | null;
-  }>;
 };
 
 export type ScheduleUndispatchedBaseTasksMutationVariables = Exact<{
@@ -10070,6 +10083,7 @@ export type ProjectEventLogsQuery = {
           commitQueue: {
             __typename?: "CommitQueueParams";
             enabled?: boolean | null;
+            trunkEnabled?: boolean | null;
           };
           githubDynamicTokenPermissionGroups: Array<{
             __typename?: "GitHubDynamicTokenPermissionGroup";
@@ -10306,6 +10320,7 @@ export type ProjectEventLogsQuery = {
           commitQueue: {
             __typename?: "CommitQueueParams";
             enabled?: boolean | null;
+            trunkEnabled?: boolean | null;
           };
           githubDynamicTokenPermissionGroups: Array<{
             __typename?: "GitHubDynamicTokenPermissionGroup";
@@ -10607,6 +10622,7 @@ export type ProjectSettingsQuery = {
       commitQueue: {
         __typename?: "CommitQueueParams";
         enabled?: boolean | null;
+        trunkEnabled?: boolean | null;
       };
       githubDynamicTokenPermissionGroups: Array<{
         __typename?: "GitHubDynamicTokenPermissionGroup";
@@ -10891,6 +10907,7 @@ export type RepoEventLogsQuery = {
           commitQueue: {
             __typename?: "CommitQueueParams";
             enabled?: boolean | null;
+            trunkEnabled?: boolean | null;
           };
           githubDynamicTokenPermissionGroups: Array<{
             __typename?: "GitHubDynamicTokenPermissionGroup";
@@ -11127,6 +11144,7 @@ export type RepoEventLogsQuery = {
           commitQueue: {
             __typename?: "CommitQueueParams";
             enabled?: boolean | null;
+            trunkEnabled?: boolean | null;
           };
           githubDynamicTokenPermissionGroups: Array<{
             __typename?: "GitHubDynamicTokenPermissionGroup";
@@ -11365,7 +11383,11 @@ export type RepoSettingsQuery = {
           directory: string;
         }> | null;
       };
-      commitQueue: { __typename?: "RepoCommitQueueParams"; enabled: boolean };
+      commitQueue: {
+        __typename?: "RepoCommitQueueParams";
+        enabled: boolean;
+        trunkEnabled: boolean;
+      };
     } | null;
     subscriptions?: Array<{
       __typename?: "GeneralSubscription";

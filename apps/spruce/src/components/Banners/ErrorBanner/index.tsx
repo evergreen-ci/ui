@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Callout, Text } from "@via-ds/components";
+import { Content } from "@via-ds/components/structure";
 import Warning from "@via-ds/icons/Warning";
 import { DisplayModal } from "components/DisplayModal";
 import {
@@ -50,11 +51,13 @@ export const ErrorBanner: React.FC<ErrorBannerProps> = ({ errors }) => {
           </TitleWrapper>
         }
       >
-        <OrderedList>
-          {errors.map((e) => (
-            <ListItem key={e}>{e}</ListItem>
-          ))}
-        </OrderedList>
+        <Content isScrollable>
+          <OrderedList>
+            {errors.map((e) => (
+              <ListItem key={e}>{e}</ListItem>
+            ))}
+          </OrderedList>
+        </Content>
       </DisplayModal>
     </BannerContainer>
   );

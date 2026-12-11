@@ -197,3 +197,16 @@ export const getDisplayRevision = ({
   revision: string;
   upstreamProject?: { revision: string } | null;
 }) => upstreamProject?.revision ?? revision;
+
+export const getTaskErrorsMessage = (
+  action: string,
+  taskErrors: { reason: string }[],
+  totalCount = 1,
+) => {
+  const subject =
+    totalCount > 1 ? `${taskErrors.length}/${totalCount} tasks` : "task";
+  const reasons = Array.from(
+    new Set(taskErrors.map(({ reason }) => reason)),
+  ).join(", ");
+  return `There was an error ${action} ${subject}: ${reasons}`;
+};
