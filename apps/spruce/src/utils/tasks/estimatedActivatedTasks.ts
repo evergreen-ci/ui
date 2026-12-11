@@ -7,7 +7,7 @@ import { VariantTasksState } from "pages/configurePatch/configurePatchCore/useCo
  */
 
 /**
- * `sumActivatedTasksInSet` Computes activated tasks for the "Schedule Tasks" modal. 
+ * `sumActivatedTasksInSet` Computes activated tasks for the "Schedule Tasks" drawer. 
  * Sums the input set size with the `estimatedTasks` values from the `GeneratedTaskCounts` array for tasks that are present in the provided `Set`.
  * @param taskIdSet - A set of task ID strings. This set defines which tasks to include in the sum.
  * @param generatedTaskCounts - An array of objects containing info on the estimated number of tasks that each generator task (a task that calls generate.tasks)

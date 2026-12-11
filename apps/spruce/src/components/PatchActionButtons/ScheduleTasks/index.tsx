@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@leafygreen-ui/button";
 import { useVersionAnalytics } from "analytics";
-import { ScheduleTasksModal } from "components/ScheduleTasksModal";
+import { ScheduleTasksDrawer } from "components/ScheduleTasksDrawer";
 
 interface ScheduleTasksProps {
   versionId: string;
@@ -27,7 +27,11 @@ export const ScheduleTasks: React.FC<ScheduleTasksProps> = ({
       >
         Schedule
       </Button>
-      <ScheduleTasksModal open={open} setOpen={setOpen} versionId={versionId} />
+      <ScheduleTasksDrawer
+        open={open}
+        setOpen={setOpen}
+        versionId={versionId}
+      />
     </>
   );
 };
