@@ -20,7 +20,10 @@ test.describe("Virtual Workstation page", () => {
       .getByTestId("command-input")
       .getByRole("textbox")
       .fill("command 1");
-    await page.getByTestId("directory-input").fill("mongodb.user.directory");
+    await page
+      .getByTestId("directory-input")
+      .getByRole("textbox")
+      .fill("mongodb.user.directory");
 
     await addCommandButton.click();
     await page

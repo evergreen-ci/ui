@@ -18,7 +18,10 @@ test.describe("projectSettings/admin_actions", () => {
         page.getByTestId("performance-tooling-banner"),
       ).toBeVisible();
 
-      await page.getByTestId("project-name-input").fill("copied-project");
+      await page
+        .getByTestId("project-name-input")
+        .getByRole("textbox")
+        .fill("copied-project");
 
       await page.getByRole("button", { name: "Duplicate" }).click();
       await validateToast(
@@ -44,13 +47,21 @@ test.describe("projectSettings/admin_actions", () => {
         page.getByTestId("performance-tooling-banner"),
       ).toBeVisible();
 
-      await page.getByTestId("project-name-input").fill("my-new-project");
+      await page
+        .getByTestId("project-name-input")
+        .getByRole("textbox")
+        .fill("my-new-project");
       await expect(page.getByTestId("new-owner-select")).toContainText(
         "evergreen-ci",
       );
-      await expect(page.getByTestId("new-repo-input")).toHaveValue("spruce");
-      await page.getByTestId("new-repo-input").clear();
-      await page.getByTestId("new-repo-input").fill("new-repo");
+      await expect(
+        page.getByTestId("new-repo-input").getByRole("textbox"),
+      ).toHaveValue("spruce");
+      await page.getByTestId("new-repo-input").getByRole("textbox").clear();
+      await page
+        .getByTestId("new-repo-input")
+        .getByRole("textbox")
+        .fill("new-repo");
 
       await page.getByRole("button", { name: "Create project" }).click();
       await validateToast(

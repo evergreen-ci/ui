@@ -24,11 +24,6 @@
   margin-bottom: 0;
 }
 
-.textInput.textInput p {
-  /* Fixes positioning of "Optional" label */
-  margin: 0;
-}
-
 .toggleDescription.toggleDescription {
   margin-top: var(--via-space-100);
 }
