@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ErrorSchemaBuilder } from "@rjsf/utils";
 import { render, screen, userEvent, waitFor } from "@evg-ui/lib/test_utils";
 import { useUserTimeZone } from "hooks/useUserTimeZone";
 import { SpruceForm } from "..";
@@ -15,10 +16,12 @@ const schema: SpruceFormProps<{ scheduled: string }>["schema"] = {
 const Form: React.FC<{
   initial?: string;
   disabled?: boolean;
+  errors?: string[];
   readonly?: boolean;
   timeOnly?: boolean;
 }> = ({
   disabled,
+  errors,
   initial = "2025-09-16T15:19:27.000Z",
   readonly,
   timeOnly,
@@ -28,6 +31,10 @@ const Form: React.FC<{
     <>
       <SpruceForm
         disabled={disabled}
+        extraErrors={
+          new ErrorSchemaBuilder().setErrors(errors ?? [], "scheduled")
+            .ErrorSchema
+        }
         formData={formData}
         onChange={({ formData: next }) => setFormData(next)}
         readonly={readonly}
@@ -48,6 +55,24 @@ describe("date and time widgets", () => {
   beforeEach(() => {
     vi.mocked(useUserTimeZone).mockReturnValue("America/New_York");
   });
+
+  it.each([false, true])(
+    "filters invisible errors and deduplicates visible errors (timeOnly=%s)",
+    (timeOnly) => {
+      const { rerender } = render(
+        <Form errors={["invisible"]} timeOnly={timeOnly} />,
+      );
+      expect(screen.queryByText("invisible")).not.toBeInTheDocument();
+      rerender(
+        <Form
+          errors={["invisible", "Choose a valid time", "Choose a valid time"]}
+          timeOnly={timeOnly}
+        />,
+      );
+      expect(screen.queryByText("invisible")).not.toBeInTheDocument();
+      expect(screen.getAllByText("Choose a valid time")).toHaveLength(1);
+    },
+  );
 
   it("renders the user's wall time and edits the date without changing hour or minute", async () => {
     const user = userEvent.setup();

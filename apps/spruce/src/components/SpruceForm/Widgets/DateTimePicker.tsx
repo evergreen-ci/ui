@@ -10,6 +10,7 @@ import { useUserTimeZone } from "hooks/useUserTimeZone";
 import ElementWrapper from "../ElementWrapper";
 import styles from "./DateTimePicker.module.css";
 import { SpruceWidgetProps } from "./types";
+import { processErrors } from "./utils";
 
 const { fromDate, getLocalTimeZone, toCalendarDate, toTime } =
   Internationalized;
@@ -44,6 +45,7 @@ export const DateTimePicker: React.FC<
   } = options;
   const shouldShowLabel = showLabel ?? !hideLabel;
   const widgetLabel = labelValue(label, !shouldShowLabel);
+  const { errors, hasError } = processErrors(rawErrors ?? []);
   const timezone = useUserTimeZone() || getLocalTimeZone();
   const current = zonedDate(value, timezone);
   const minValue = disableBefore
@@ -68,10 +70,10 @@ export const DateTimePicker: React.FC<
           aria-describedby={description ? `${id}-description` : undefined}
           aria-label={`${label} date`}
           data-testid="date-picker"
-          errorMessage={rawErrors?.join(", ")}
+          errorMessage={errors.join(", ")}
           id={id}
           isDisabled={isDisabled}
-          isInvalid={!!rawErrors?.length}
+          isInvalid={hasError}
           maxValue={maxValue}
           minValue={minValue}
           onBlur={() => onBlur?.(id, value)}
@@ -140,18 +142,19 @@ export const TimePicker: React.FC<SpruceWidgetProps> = ({
   } = options;
   const current = zonedDate(value, getLocalTimeZone());
   const widgetLabel = labelValue(label, hideLabel);
+  const { errors, hasError } = processErrors(rawErrors ?? []);
   return (
     <ElementWrapper className={elementWrapperClassName} css={elementWrapperCSS}>
       <TimeField
         aria-label={widgetLabel ? undefined : options.ariaLabel || label}
         data-testid={dataTestId}
         description={description}
-        errorMessage={rawErrors?.join(", ")}
+        errorMessage={errors.join(", ")}
         granularity="minute"
         hourCycle={24}
         id={id}
         isDisabled={disabled || readonly}
-        isInvalid={!!rawErrors?.length}
+        isInvalid={hasError}
         label={widgetLabel}
         onBlur={() => onBlur?.(id, value)}
         onChange={(time) => {
