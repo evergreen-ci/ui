@@ -1,6 +1,12 @@
 import { useState } from "react";
 import { ErrorSchemaBuilder } from "@rjsf/utils";
-import { render, screen, userEvent, waitFor } from "@evg-ui/lib/test_utils";
+import {
+  render,
+  screen,
+  userEvent,
+  waitFor,
+  within,
+} from "@evg-ui/lib/test_utils";
 import { SpruceForm } from "..";
 import { SpruceFormProps } from "../types";
 import widgets from ".";
@@ -54,6 +60,18 @@ const Form: React.FC<{
 };
 
 describe("DateWidget", () => {
+  it("starts calendar weeks on Monday", async () => {
+    const user = userEvent.setup();
+    render(<Form initial="Fri, 18 Dec 2026 00:00:00 GMT" />);
+    await user.click(screen.getByRole("button", { name: /calendar/i }));
+    const firstCell = screen.getAllByRole("gridcell")[0];
+    expect(
+      within(firstCell).getByRole("button", {
+        name: "Monday, November 30, 2026",
+      }),
+    ).toBeInTheDocument();
+  });
+
   it("retains partial input after clearing and responds to an external reset", async () => {
     const user = userEvent.setup();
     render(<Form initial="Fri, 18 Dec 2026 00:00:00 GMT" />);

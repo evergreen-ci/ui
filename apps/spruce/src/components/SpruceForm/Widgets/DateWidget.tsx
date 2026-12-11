@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { labelValue } from "@rjsf/utils";
 import { DatePicker, Description, Internationalized } from "@via-ds/components";
 import ElementWrapper from "../ElementWrapper";
+import styles from "./DateWidget.module.css";
 import { SpruceWidgetProps } from "./types";
 import { processErrors } from "./utils";
 
@@ -73,9 +74,11 @@ export const DateWidget: React.FC<
           hasError && description ? `${id}-description` : undefined
         }
         aria-label={widgetLabel ? undefined : options.ariaLabel || label}
+        className={styles.datePicker}
         data-testid={dataTestId}
         description={hasError ? undefined : description}
         errorMessage={errors.join(", ")}
+        firstDayOfWeek="mon"
         id={id}
         isDateUnavailable={(date) =>
           !!(

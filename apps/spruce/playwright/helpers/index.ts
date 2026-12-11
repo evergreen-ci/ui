@@ -39,6 +39,19 @@ export const clearDatePickerInput = async (
   await dayInput.press("Backspace");
 };
 
+export const clearViaDatePickerInput = async (
+  page: Page | Locator,
+  testId = "date-picker",
+) => {
+  for (const segment of ["month", "day", "year"] as const) {
+    const field = getViaDateSegment(page, testId, segment);
+    await field.click();
+    while ((await field.getAttribute("aria-valuenow")) !== null) {
+      await field.press("Backspace");
+    }
+  }
+};
+
 /**
  * Validates the values in a date picker component
  * @param page - The Playwright page object
@@ -48,57 +61,6 @@ export const clearDatePickerInput = async (
  * @param opts.month - The expected month value
  * @param opts.day - The expected day value
  */
-export const validateViaDatePickerDate = async (
-  page: Page | Locator,
-  testId: string,
-  { year = "", month = "", day = "" } = {},
-): Promise<void> => {
-  const picker = page.getByTestId(testId);
-  for (const [segment, value] of Object.entries({ year, month, day })) {
-    const field = picker.getByRole("spinbutton", {
-      name: new RegExp(segment, "i"),
-    });
-    if (value) {
-      await expect(field).toHaveAttribute("aria-valuenow", value);
-    } else {
-      await expect(field).toHaveAttribute("data-placeholder", "true");
-    }
-  }
-};
-
-export const typeViaDatePickerDate = async (
-  page: Page | Locator,
-  { year = "", month = "", day = "" } = {},
-  testId = "date-picker",
-): Promise<void> => {
-  const picker = page.getByTestId(testId);
-  for (const [segment, value] of Object.entries({ year, month, day })) {
-    const field = picker.getByRole("spinbutton", {
-      name: new RegExp(segment, "i"),
-    });
-    await field.click();
-    await field.press("ControlOrMeta+A");
-    await field.pressSequentially(value);
-  }
-  await picker.getByRole("spinbutton", { name: /year/i }).press("Tab");
-};
-
-export const clearViaDatePickerInput = async (
-  page: Page | Locator,
-  testId = "date-picker",
-) => {
-  const picker = page.getByTestId(testId);
-  for (const segment of ["month", "day", "year"]) {
-    const field = picker.getByRole("spinbutton", {
-      name: new RegExp(segment, "i"),
-    });
-    await field.click();
-    while ((await field.getAttribute("aria-valuenow")) !== null) {
-      await field.press("Backspace");
-    }
-  }
-};
-
 export const validateDatePickerDate = async (
   page: Page | Locator,
   testId: string,
