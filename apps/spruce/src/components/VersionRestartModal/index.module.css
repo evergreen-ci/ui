@@ -5,8 +5,3 @@
 .downstreamTasksContainer {
   margin-top: var(--via-space-100);
 }
-
-.content {
-  max-block-size: calc(100vh - 307px);
-  overflow-y: auto;
-}
