@@ -1,0 +1,9 @@
+.selectableSection {
+  flex-direction: row !important;
+  justify-content: space-between;
+
+  /* Align section checkbox with child checkboxes */
+  > label > div {
+    justify-content: right;
+  }
+}
