@@ -24,7 +24,6 @@
   margin-bottom: var(--via-space-400);
 }
 
-.legendPopover.legendPopover {
-  border-radius: var(--via-space-600);
+.legendPopover {
   padding: var(--via-space-600);
 }
