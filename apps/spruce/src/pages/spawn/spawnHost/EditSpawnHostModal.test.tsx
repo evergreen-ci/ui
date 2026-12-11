@@ -138,15 +138,17 @@ describe("editSpawnHostModal", () => {
       );
       expect(screen.queryByTestId("edit-spawn-host-modal")).toBeVisible();
 
-      const hourInputs = screen.getAllByTestId("hour-input");
+      const hourInputs = screen.getAllByRole("spinbutton", { name: /hour/i });
       expect(hourInputs).toHaveLength(2);
-      expect(hourInputs[0]).toBeDisabled();
-      expect(hourInputs[1]).toBeDisabled();
+      expect(hourInputs[0]).toHaveAttribute("aria-disabled", "true");
+      expect(hourInputs[1]).toHaveAttribute("aria-disabled", "true");
 
-      const minuteInputs = screen.getAllByTestId("minute-input");
+      const minuteInputs = screen.getAllByRole("spinbutton", {
+        name: /minute/i,
+      });
       expect(minuteInputs).toHaveLength(2);
-      expect(minuteInputs[0]).toBeDisabled();
-      expect(minuteInputs[1]).toBeDisabled();
+      expect(minuteInputs[0]).toHaveAttribute("aria-disabled", "true");
+      expect(minuteInputs[1]).toHaveAttribute("aria-disabled", "true");
 
       expect(
         screen.queryByLabelText("Run continuously for enabled days"),
@@ -182,15 +184,11 @@ describe("editSpawnHostModal", () => {
           expect(day).not.toBeDisabled();
         });
 
-      await user.click(screen.getAllByTestId("hour-input")[0]);
-      await waitFor(() => {
-        expect(screen.getByTestId("hour-options")).toBeVisible();
-      });
-      await user.click(
-        within(screen.getByTestId("hour-options")).getByText("07"),
-      );
+      const hour = screen.getAllByRole("spinbutton", { name: /hour/i })[0];
+      await user.click(hour);
+      await user.keyboard("{Control>}a{/Control}07{Tab}");
       await user.click(screen.getByTestId("edit-spawn-host-modal"));
-      expect(screen.getAllByTestId("hour-input")[0]).toHaveValue("07");
+      expect(hour).toHaveAttribute("aria-valuenow", "7");
       expect(screen.queryByTestId("host-uptime-details")).toHaveTextContent(
         "65",
       );

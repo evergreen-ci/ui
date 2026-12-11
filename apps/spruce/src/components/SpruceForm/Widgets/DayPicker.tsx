@@ -1,5 +1,5 @@
-import { Description, Label } from "@leafygreen-ui/typography";
 import { labelValue } from "@rjsf/utils";
+import { Description, Label } from "@via-ds/components";
 import { DayPicker } from "components/DayPicker";
 import ElementWrapper from "../ElementWrapper";
 import { SpruceWidgetProps } from "./types";
@@ -25,7 +25,7 @@ export const DayPickerWidget: React.FC<SpruceWidgetProps> = ({
     <ElementWrapper className={elementWrapperClassName} css={elementWrapperCSS}>
       {shouldShowLabel && (
         <div>
-          <Label disabled={isDisabled} htmlFor={id}>
+          <Label htmlFor={id} isDisabled={isDisabled}>
             {widgetLabel}
           </Label>
         </div>

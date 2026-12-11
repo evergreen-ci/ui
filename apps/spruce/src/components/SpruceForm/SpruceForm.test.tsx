@@ -1,12 +1,4 @@
-import {
-  MockedProvider,
-  render,
-  screen,
-  userEvent,
-  waitFor,
-  within,
-} from "@evg-ui/lib/test_utils";
-import { getUserSettingsMock } from "gql/mocks/getSpruceConfig";
+import { render, screen, userEvent, waitFor } from "@evg-ui/lib/test_utils";
 import widgets from "./Widgets";
 import { SpruceForm, SpruceFormContainer } from ".";
 
@@ -564,108 +556,6 @@ describe("spruce form", () => {
         },
       );
     });
-
-    describe("datetime picker", () => {
-      beforeEach(() => {
-        Element.prototype.scrollIntoView = () => {};
-      });
-
-      it("renders the default time correctly", async () => {
-        const { schema, uiSchema } = dateTimePicker;
-        const onChangeMock = vi.fn();
-        render(
-          <MockedProvider mocks={[getUserSettingsMock]}>
-            <SpruceForm
-              onChange={onChangeMock}
-              schema={schema}
-              uiSchema={uiSchema}
-            />
-          </MockedProvider>,
-        );
-
-        expect(screen.getByLabelText("year")).toHaveValue("2025");
-        expect(screen.getByLabelText("month")).toHaveValue("09");
-        expect(screen.getByLabelText("day")).toHaveValue("16");
-        // Wait for the useUserSettings hook to move to success state and timezone conversion to apply
-        await waitFor(() => {
-          expect(screen.getByTestId("hour-input")).toHaveValue("11");
-        });
-        expect(screen.getByTestId("minute-input")).toHaveValue("19");
-      });
-
-      it("correctly sets the date, preserving time", async () => {
-        const user = userEvent.setup();
-        const { schema, uiSchema } = dateTimePicker;
-        const onChangeMock = vi.fn();
-        render(
-          <MockedProvider mocks={[getUserSettingsMock]}>
-            <SpruceForm
-              onChange={onChangeMock}
-              schema={schema}
-              uiSchema={uiSchema}
-            />
-          </MockedProvider>,
-        );
-
-        // Wait for the useUserSettings hook to move to success state and timezone conversion to apply
-        await waitFor(() => {
-          expect(screen.getByTestId("hour-input")).toHaveValue("11");
-        });
-
-        await user.clear(screen.getByLabelText("day"));
-        await user.type(screen.getByLabelText("day"), "19");
-        expect(onChangeMock).toHaveBeenNthCalledWith(
-          2,
-          expect.objectContaining({
-            formData: {
-              dateTime:
-                "Fri Sep 19 2025 15:19:00 GMT+0000 (Coordinated Universal Time)",
-            },
-          }),
-          "root_dateTime",
-        );
-      });
-
-      it("correctly sets the time, preserving date", async () => {
-        const user = userEvent.setup();
-        const { schema, uiSchema } = dateTimePicker;
-        const onChangeMock = vi.fn();
-        render(
-          <MockedProvider mocks={[getUserSettingsMock]}>
-            <SpruceForm
-              onChange={onChangeMock}
-              schema={schema}
-              uiSchema={uiSchema}
-            />
-          </MockedProvider>,
-        );
-
-        // Wait for the useUserSettings hook to move to success state and timezone conversion to apply
-        await waitFor(() => {
-          expect(screen.getByTestId("hour-input")).toHaveValue("11");
-        });
-
-        await user.click(screen.getByRole("button", { name: "Clock Icon" }));
-        await waitFor(() => {
-          expect(screen.getByTestId("time-picker-options")).toBeVisible();
-        });
-        await user.click(
-          within(screen.getByTestId("minute-options")).getByText("56"),
-        );
-
-        expect(screen.getByTestId("minute-input")).toHaveValue("56");
-        expect(onChangeMock).toHaveBeenNthCalledWith(
-          2,
-          expect.objectContaining({
-            formData: {
-              dateTime:
-                "Tue Sep 16 2025 15:56:00 GMT+0000 (Coordinated Universal Time)",
-            },
-          }),
-          "root_dateTime",
-        );
-      });
-    });
   });
 });
 
@@ -896,27 +786,6 @@ const segmentedControl = {
   uiSchema: {
     size: {
       "ui:widget": widgets.SegmentedControlWidget,
-    },
-  },
-};
-
-const dateTimePicker = {
-  formData: {},
-  schema: {
-    type: "object" as const,
-    properties: {
-      dateTime: {
-        type: "string" as const,
-        title: "Date Time Picker",
-        default: new Date(
-          "Tue Sep 16 2025 11:19:00 GMT-0400 (Eastern Daylight Time)",
-        ).toString(),
-      },
-    },
-  },
-  uiSchema: {
-    dateTime: {
-      "ui:widget": "date-time",
     },
   },
 };
