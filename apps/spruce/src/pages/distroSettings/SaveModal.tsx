@@ -160,7 +160,7 @@ export const SaveModal: React.FC<SaveModalProps> = ({
           >
             {onSaveOptions.map(({ description, label, value }) => (
               <Radio key={value} value={value}>
-                {label}
+                <span className={styles.radioLabel}>{label}</span>
                 <Text slot="description">{description}</Text>
               </Radio>
             ))}

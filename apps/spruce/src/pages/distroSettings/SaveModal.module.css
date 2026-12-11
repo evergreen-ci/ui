@@ -5,3 +5,7 @@
 .body {
   margin-block-end: var(--via-space-200);
 }
+
+.radioLabel {
+  font-weight: bold;
+}
