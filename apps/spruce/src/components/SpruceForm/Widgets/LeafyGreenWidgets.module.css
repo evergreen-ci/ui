@@ -29,8 +29,10 @@
   margin-bottom: var(--via-space-400);
 }
 
-.radioBoxGroup.radioBoxGroup {
-  flex-wrap: wrap;
+.radioBoxGroup.radioBoxGroup div:has(> label) {
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  grid-template-columns: none;
 }
 
 .segmentedControl.segmentedControl {

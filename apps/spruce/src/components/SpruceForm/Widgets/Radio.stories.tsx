@@ -1,4 +1,5 @@
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
+import { getExpirationDetailsSchema } from "components/Spawn/getFormSchema";
 import { SpruceForm, SpruceFormContainer } from "..";
 
 export default {
@@ -52,4 +53,26 @@ export const HostPreferences: CustomStoryObj<typeof SpruceForm> = {
       </SpruceFormContainer>
     </div>
   ),
+};
+
+export const ExpirationDetails: CustomStoryObj<typeof SpruceForm> = {
+  render: () => {
+    const { schema, uiSchema } = getExpirationDetailsSchema({
+      disableExpirationCheckbox: false,
+      isEditModal: false,
+      timeZone: "America/New_York",
+    });
+    return (
+      <div style={{ width: 380 }}>
+        <SpruceForm
+          schema={{
+            title: schema.title,
+            type: schema.type,
+            properties: schema.properties,
+          }}
+          uiSchema={uiSchema}
+        />
+      </div>
+    );
+  },
 };

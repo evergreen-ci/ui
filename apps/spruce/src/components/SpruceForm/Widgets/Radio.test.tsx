@@ -21,6 +21,47 @@ const schema = {
 
 for (const widget of ["RadioWidget", "RadioBoxWidget"]) {
   describe(widget, () => {
+    it.each([
+      { type: "number" as const, values: [0, 2], initial: 0, selected: 2 },
+      {
+        type: "string" as const,
+        values: ["0", "2"],
+        initial: "0",
+        selected: "2",
+      },
+    ])(
+      "preserves $type enum values",
+      async ({ initial, selected, type, values }) => {
+        const onChange = vi.fn();
+        const user = userEvent.setup();
+        render(
+          <SpruceForm
+            formData={{ choice: initial }}
+            onChange={onChange}
+            schema={{
+              type: "object",
+              properties: {
+                choice: {
+                  type,
+                  title: "Choice",
+                  oneOf: [
+                    { const: values[0], title: "First" },
+                    { const: values[1], title: "Second" },
+                  ],
+                },
+              },
+            }}
+            uiSchema={{ choice: { "ui:widget": widget } }}
+          />,
+        );
+        expect(screen.getByRole("radio", { name: "First" })).toBeChecked();
+        await user.click(screen.getByRole("radio", { name: "Second" }));
+        expect(onChange.mock.lastCall?.[0].formData).toEqual({
+          choice: selected,
+        });
+      },
+    );
+
     it("keeps boolean form values when selecting an option", async () => {
       const onChange = vi.fn();
       const user = userEvent.setup();

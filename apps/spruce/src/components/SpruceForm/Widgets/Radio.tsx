@@ -1,5 +1,9 @@
 import { Banner } from "@leafygreen-ui/banner";
-import { labelValue } from "@rjsf/utils";
+import {
+  enumOptionSelectedValue,
+  enumOptionsValueForIndex,
+  labelValue,
+} from "@rjsf/utils";
 import { Radio, RadioGroup } from "@via-ds/components/radio-group";
 import {
   SelectionBox,
@@ -31,8 +35,6 @@ export const RadioWidget: React.FC<EnumSpruceWidgetProps> = ({
     enumOptions,
     inline,
   } = options;
-  // Group values are strings; indices preserve boolean and string form values.
-  const valueMap = enumOptions.map(({ value: optionValue }) => optionValue);
   const { errors, hasError } = processErrors(rawErrors ?? []);
   const widgetLabel = labelValue(label, hideLabel);
   return (
@@ -47,11 +49,15 @@ export const RadioWidget: React.FC<EnumSpruceWidgetProps> = ({
         isInvalid={hasError}
         label={widgetLabel}
         name={id}
-        onChange={(key) => onChange(valueMap[Number(key)])}
+        onChange={(key) => onChange(enumOptionsValueForIndex(key, enumOptions))}
         orientation={inline ? "horizontal" : "vertical"}
-        value={
-          valueMap.includes(value) ? String(valueMap.indexOf(value)) : null
-        }
+        value={enumOptionSelectedValue(
+          value,
+          enumOptions,
+          false,
+          "indexed",
+          null,
+        )}
       >
         {enumOptions.map((option, index) => (
           <Radio
@@ -103,7 +109,6 @@ export const RadioBoxWidget: React.FC<
   if (uiSchema?.["ui:hide"]) {
     return null;
   }
-  const valueMap = enumOptions.map(({ value: optionValue }) => optionValue);
   const validation = processErrors(rawErrors ?? []);
   return (
     <ElementWrapper className={elementWrapperClassName} css={elementWrapperCSS}>
@@ -126,6 +131,7 @@ export const RadioBoxWidget: React.FC<
         </Banner>
       )}
       <SelectionBoxGroup
+        alignment="left"
         aria-label={widgetLabel ? undefined : label}
         className={styles.radioBoxGroup}
         data-testid={dataTestId}
@@ -140,13 +146,11 @@ export const RadioBoxWidget: React.FC<
         name={id}
         onChange={(keys) => {
           if (keys.length) {
-            onChange(valueMap[Number(keys[0])]);
+            onChange(enumOptionsValueForIndex(keys[0], enumOptions));
           }
         }}
         selectionMode="single"
-        value={
-          valueMap.includes(value) ? [String(valueMap.indexOf(value))] : []
-        }
+        value={enumOptionSelectedValue([value], enumOptions, true)}
       >
         {enumOptions.map((option, index) => (
           <SelectionBox
