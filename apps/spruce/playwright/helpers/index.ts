@@ -72,7 +72,7 @@ export const typeViaDatePickerDate = async (
   testId = "date-picker",
 ): Promise<void> => {
   const picker = page.getByTestId(testId);
-  for (const [segment, value] of Object.entries({ month, day, year })) {
+  for (const [segment, value] of Object.entries({ year, month, day })) {
     const field = picker.getByRole("spinbutton", {
       name: new RegExp(segment, "i"),
     });
@@ -81,6 +81,21 @@ export const typeViaDatePickerDate = async (
     await field.pressSequentially(value);
   }
   await picker.getByRole("spinbutton", { name: /year/i }).press("Tab");
+};
+
+export const clearViaDatePickerInput = async (
+  page: Page | Locator,
+  testId = "date-picker",
+) => {
+  const picker = page.getByTestId(testId);
+  for (const segment of ["month", "day", "year"]) {
+    const field = picker.getByRole("spinbutton", {
+      name: new RegExp(segment, "i"),
+    });
+    await field.click();
+    await field.press("ControlOrMeta+A");
+    await field.press("Backspace");
+  }
 };
 
 export const validateDatePickerDate = async (

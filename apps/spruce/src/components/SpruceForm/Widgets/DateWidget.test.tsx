@@ -43,11 +43,61 @@ const Form: React.FC<{
         }}
       />
       <output data-testid="serialized">{formData.date}</output>
+      <button
+        onClick={() => setFormData({ date: "Fri, 18 Dec 2026 00:00:00 GMT" })}
+        type="button"
+      >
+        Reset date
+      </button>
     </>
   );
 };
 
 describe("DateWidget", () => {
+  it("retains partial input after clearing and responds to an external reset", async () => {
+    const user = userEvent.setup();
+    render(<Form initial="Fri, 18 Dec 2026 00:00:00 GMT" />);
+    await user.click(screen.getByRole("spinbutton", { name: /month/i }));
+    await user.keyboard("{Control>}a{/Control}{Backspace}");
+    await user.click(screen.getByRole("spinbutton", { name: /day/i }));
+    await user.keyboard("{Control>}a{/Control}{Backspace}");
+    await user.click(screen.getByRole("spinbutton", { name: /year/i }));
+    await user.keyboard("{Control>}a{/Control}{Backspace}");
+    await user.click(screen.getByRole("spinbutton", { name: /month/i }));
+    await user.keyboard("02");
+    await user.click(screen.getByRole("spinbutton", { name: /day/i }));
+    await user.keyboard("01");
+    await user.click(screen.getByRole("spinbutton", { name: /year/i }));
+    await user.keyboard("2020{Tab}");
+    expect(screen.getByRole("spinbutton", { name: /month/i })).toHaveAttribute(
+      "aria-valuenow",
+      "2",
+    );
+    expect(screen.getByRole("spinbutton", { name: /day/i })).toHaveAttribute(
+      "aria-valuenow",
+      "1",
+    );
+    await waitFor(() =>
+      expect(screen.getByTestId("serialized")).toHaveTextContent(
+        "Sat, 01 Feb 2020 00:00:00 GMT",
+      ),
+    );
+    await user.click(screen.getByRole("button", { name: "Reset date" }));
+    await waitFor(() =>
+      expect(screen.getByRole("spinbutton", { name: /year/i })).toHaveAttribute(
+        "aria-valuenow",
+        "2026",
+      ),
+    );
+    expect(screen.getByRole("spinbutton", { name: /month/i })).toHaveAttribute(
+      "aria-valuenow",
+      "12",
+    );
+    expect(screen.getByRole("spinbutton", { name: /day/i })).toHaveAttribute(
+      "aria-valuenow",
+      "18",
+    );
+  });
   it("filters invisible errors and deduplicates visible errors", () => {
     const { rerender } = render(<Form errors={["invisible"]} />);
     expect(screen.queryByText("invisible")).not.toBeInTheDocument();
@@ -111,5 +161,17 @@ describe("DateWidget", () => {
     expect(
       screen.getByRole("button", { name: /December 21, 2026/i }),
     ).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("propagates typed dates below the bound for form validation", async () => {
+    const user = userEvent.setup();
+    render(<Form bounded initial="Fri, 18 Dec 2026 00:00:00 GMT" />);
+    await user.click(screen.getByRole("spinbutton", { name: /day/i }));
+    await user.keyboard("{Control>}a{/Control}09{Tab}");
+    await waitFor(() =>
+      expect(screen.getByTestId("serialized")).toHaveTextContent(
+        "Wed, 09 Dec 2026 00:00:00 GMT",
+      ),
+    );
   });
 });

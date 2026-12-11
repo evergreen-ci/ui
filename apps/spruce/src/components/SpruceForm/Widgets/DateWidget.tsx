@@ -1,3 +1,4 @@
+import { useMemo, useState } from "react";
 import { labelValue } from "@rjsf/utils";
 import { DatePicker, Internationalized } from "@via-ds/components";
 import ElementWrapper from "../ElementWrapper";
@@ -43,6 +44,12 @@ export const DateWidget: React.FC<
   const { errors, hasError } = processErrors(rawErrors ?? []);
   const minValue = calendarDate(disableBefore);
   const maxValue = calendarDate(disableAfter);
+  const incoming = useMemo(() => ({ date: calendarDate(value) }), [value]);
+  const [draft, setDraft] = useState(() => ({
+    source: incoming,
+    date: incoming.date,
+  }));
+  const selectedDate = draft.source === incoming ? draft.date : incoming.date;
   return (
     <ElementWrapper
       className={elementWrapperClassName}
@@ -55,25 +62,28 @@ export const DateWidget: React.FC<
         description={description}
         errorMessage={errors.join(", ")}
         id={id}
+        isDateUnavailable={(date) =>
+          !!(
+            (minValue && date.compare(minValue) < 0) ||
+            (maxValue && date.compare(maxValue) > 0)
+          )
+        }
         isDisabled={disabled || readonly}
         isInvalid={hasError}
         label={widgetLabel}
-        maxValue={maxValue ?? undefined}
-        minValue={minValue ?? undefined}
         onBlur={() => onBlur?.(id, value)}
         onChange={(date) => {
-          if (
-            date &&
-            (date.year < 1000 ||
-              (minValue && date.compare(minValue) < 0) ||
-              (maxValue && date.compare(maxValue) > 0))
-          ) {
+          setDraft({
+            source: incoming,
+            date: date ? toCalendarDate(date) : null,
+          });
+          if (date && date.year < 1000) {
             return;
           }
           onChange(date?.toDate("UTC").toUTCString());
         }}
         onFocus={() => onFocus?.(id, value)}
-        value={calendarDate(value)}
+        value={selectedDate}
       />
     </ElementWrapper>
   );
