@@ -1,3 +1,4 @@
+import { useMemo, useState } from "react";
 import { labelValue } from "@rjsf/utils";
 import {
   DatePicker,
@@ -47,7 +48,16 @@ export const DateTimePicker: React.FC<
   const widgetLabel = labelValue(label, !shouldShowLabel);
   const { errors, hasError } = processErrors(rawErrors ?? []);
   const timezone = useUserTimeZone() || getLocalTimeZone();
-  const current = zonedDate(value, timezone);
+  const incoming = useMemo(() => {
+    const current = zonedDate(value, timezone);
+    return { current, date: current ? toCalendarDate(current) : null };
+  }, [value, timezone]);
+  const { current } = incoming;
+  const [draft, setDraft] = useState(() => ({
+    source: incoming,
+    date: incoming.date,
+  }));
+  const selectedDate = draft.source === incoming ? draft.date : incoming.date;
   const minValue = disableBefore
     ? toCalendarDate(fromDate(disableBefore, "UTC"))
     : undefined;
@@ -72,12 +82,20 @@ export const DateTimePicker: React.FC<
           data-testid="date-picker"
           errorMessage={errors.join(", ")}
           id={id}
+          isDateUnavailable={(date) =>
+            !!(
+              (minValue && date.compare(minValue) < 0) ||
+              (maxValue && date.compare(maxValue) > 0)
+            )
+          }
           isDisabled={isDisabled}
           isInvalid={hasError}
-          maxValue={maxValue}
-          minValue={minValue}
           onBlur={() => onBlur?.(id, value)}
           onChange={(date) => {
+            setDraft({
+              source: incoming,
+              date: date ? toCalendarDate(date) : null,
+            });
             if (!date || !current || date.year < 1000) return;
             onChange(
               current
@@ -93,7 +111,7 @@ export const DateTimePicker: React.FC<
             );
           }}
           onFocus={() => onFocus?.(id, value)}
-          value={current ? toCalendarDate(current) : null}
+          value={selectedDate}
         />
         <TimeField
           aria-describedby={description ? `${id}-description` : undefined}
