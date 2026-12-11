@@ -1,4 +1,4 @@
-import { Checkbox, Header, Text } from "@via-ds/components";
+import { Header, Text } from "@via-ds/components";
 import {
   Combobox,
   ComboboxItem,
@@ -7,8 +7,10 @@ import {
 } from "@via-ds/components/combobox";
 import { taskStatusToCopy } from "@evg-ui/lib/constants/task";
 import { useQueryParam } from "@evg-ui/lib/hooks";
+import { useDebouncedCallback } from "@evg-ui/lib/hooks/useDebouncedCallback";
 import { TaskStatus, TaskStatusUmbrella } from "@evg-ui/lib/types/task";
 import { useWaterfallAnalytics } from "analytics";
+import { TaskBox } from "components/TaskBox";
 import { WaterfallFilterOptions } from "../types";
 import { summarizeSelection } from "../utils";
 
@@ -25,6 +27,9 @@ export const StatusFilter = () => {
     sendEvent({ name: "Filtered by task status", statuses: value });
   };
 
+  // Batch clicks so we aren't making extra backend queries when a user selects multiple statuses.
+  const debounceOnChange = useDebouncedCallback(handleChange, 500);
+
   // Via keeps the input placeholder while focused or open, so mirror the
   // selection summary there too or "All" shows next to an active filter.
   const summarize = () => summarizeSelection(statuses, taskStatusToCopy);
@@ -36,11 +41,10 @@ export const StatusFilter = () => {
       formatSelectionCount={summarize}
       label="Task Status"
       menuTriggerAriaLabel="Task Status"
-      onChange={handleChange}
+      onChange={debounceOnChange}
       placeholder={statuses.length ? summarize() : "All"}
       selectionMode="multiple"
       showChips={false}
-      value={statuses}
     >
       {options.map(([section, s], i) => (
         <>
@@ -51,21 +55,6 @@ export const StatusFilter = () => {
             ) ? (
               <Header>
                 <Text slot="heading">{taskStatusToCopy[section]}</Text>
-                <Checkbox
-                  defaultSelected={statuses.some((d) => s.includes(d))}
-                  isIndeterminate={
-                    statuses.some((d) => s.includes(d)) &&
-                    !s.every((d) => statuses.includes(d))
-                  }
-                  onChange={(isSelected) => {
-                    if (isSelected) {
-                      handleChange([...statuses, ...s]);
-                    } else {
-                      const removed = statuses.filter((o) => !s.includes(o));
-                      handleChange(removed);
-                    }
-                  }}
-                />
               </Header>
             ) : null}
 
@@ -76,7 +65,10 @@ export const StatusFilter = () => {
                 id={ts}
                 textValue={taskStatusToCopy[ts]}
               >
-                {taskStatusToCopy[ts]}
+                <div style={{ display: "flex", gap: "4px" }}>
+                  <TaskBox status={ts} />
+                  {taskStatusToCopy[ts]}
+                </div>
               </ComboboxItem>
             ))}
           </ComboboxSection>
