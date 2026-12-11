@@ -46,7 +46,7 @@ export const RadioWidget: React.FC<EnumSpruceWidgetProps> = ({
         isDisabled={disabled || readonly}
         isInvalid={hasError}
         label={widgetLabel}
-        name={label}
+        name={id}
         onChange={(key) => onChange(valueMap[Number(key)])}
         orientation={inline ? "horizontal" : "vertical"}
         value={
@@ -137,7 +137,7 @@ export const RadioBoxWidget: React.FC<
         isDisabled={disabled || readonly}
         isInvalid={validation.hasError}
         label={widgetLabel}
-        name={label}
+        name={id}
         onChange={(keys) => {
           if (keys.length) {
             onChange(valueMap[Number(keys[0])]);

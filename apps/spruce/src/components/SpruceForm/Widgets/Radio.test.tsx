@@ -1,4 +1,4 @@
-import { render, screen, userEvent } from "@evg-ui/lib/test_utils";
+import { render, screen, userEvent, within } from "@evg-ui/lib/test_utils";
 import { SpruceForm } from "..";
 
 const schema = {
@@ -73,6 +73,56 @@ for (const widget of ["RadioWidget", "RadioBoxWidget"]) {
       );
       expect(screen.getByRole("radio", { name: "Persistent" })).toBeDisabled();
       expect(screen.getByRole("radio", { name: /Temporary/ })).toBeEnabled();
+    });
+    it("keeps separate groups independent when their labels match", async () => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+      const choice = {
+        type: "boolean" as const,
+        title: "Override aliases",
+        oneOf: [
+          { const: false, title: "Default" },
+          { const: true, title: "Override" },
+        ],
+      };
+      render(
+        <SpruceForm
+          formData={{ aliases: false, triggers: true }}
+          onChange={onChange}
+          schema={{
+            type: "object",
+            properties: { aliases: choice, triggers: choice },
+          }}
+          uiSchema={{
+            aliases: { "ui:widget": widget, "ui:data-testid": "alias-choice" },
+            triggers: {
+              "ui:widget": widget,
+              "ui:data-testid": "trigger-choice",
+            },
+          }}
+        />,
+      );
+      const aliases = screen.getByTestId("alias-choice");
+      const triggers = screen.getByTestId("trigger-choice");
+      expect(
+        within(aliases).getByRole("radio", { name: "Default" }),
+      ).toBeChecked();
+      expect(
+        within(triggers).getByRole("radio", { name: "Override" }),
+      ).toBeChecked();
+      await user.click(
+        within(aliases).getByRole("radio", { name: "Override" }),
+      );
+      expect(
+        within(aliases).getByRole("radio", { name: "Override" }),
+      ).toBeChecked();
+      expect(
+        within(triggers).getByRole("radio", { name: "Override" }),
+      ).toBeChecked();
+      expect(onChange.mock.lastCall?.[0].formData).toEqual({
+        aliases: true,
+        triggers: true,
+      });
     });
   });
 }
