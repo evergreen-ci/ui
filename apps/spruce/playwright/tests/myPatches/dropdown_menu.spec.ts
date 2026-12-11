@@ -69,26 +69,26 @@ test.describe("Dropdown Menu of Patch Actions", () => {
     await expect(page.getByTestId("unschedule-patch")).toBeDisabled();
   });
 
-  test("'Restart' link shows restart patch modal", async ({ page }) => {
+  test("'Restart' link shows restart patch drawer", async ({ page }) => {
     const patchCard = page
       .getByTestId("patch-card")
       .filter({ hasText: patchWithVersion });
     await patchCard.getByTestId("patch-card-dropdown").click();
     await page.getByTestId("restart-version").click();
 
-    const modal = page.getByTestId("version-restart-modal");
-    await expect(modal).toBeVisible();
-    await modal
+    const drawer = page.getByTestId("version-restart-drawer");
+    await expect(drawer).toBeVisible();
+    await drawer
       .getByTestId("variant-accordion")
       .first()
       .getByTestId("accordion-toggle")
       .click();
-    await clickCheckbox(modal.getByRole("checkbox", { name: "asdf" }));
+    await clickCheckbox(drawer.getByRole("checkbox", { name: "asdf" }));
 
-    const restartButton = modal.getByRole("button", { name: "Restart" });
+    const restartButton = drawer.getByRole("button", { name: "Restart" });
     await expect(restartButton).toBeEnabled();
     await restartButton.click();
-    await expect(modal).toBeHidden();
+    await expect(drawer).toBeHidden();
     await expect(
       page
         .getByRole("region", { name: "Notifications" })

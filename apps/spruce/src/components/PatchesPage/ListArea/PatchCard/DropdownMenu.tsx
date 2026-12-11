@@ -13,7 +13,7 @@ import {
   useUnscheduleVersionTasks,
 } from "components/PatchActionPopovers";
 import { ScheduleTasksDrawer } from "components/ScheduleTasksDrawer";
-import { VersionRestartModal } from "components/VersionRestartModal";
+import { VersionRestartDrawer } from "components/VersionRestartDrawer";
 
 interface Props {
   hasVersion: boolean;
@@ -139,7 +139,7 @@ export const DropdownMenu: React.FC<Props> = ({
         />
       )}
       {restartModalMounted && (
-        <VersionRestartModal
+        <VersionRestartDrawer
           onCancel={() => setRestartModalOpen(false)}
           onOk={() => setRestartModalOpen(false)}
           refetchQueries={refetchQueries}
