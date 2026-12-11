@@ -1,3 +1,7 @@
 .wrapper {
   margin: var(--via-space-200) 0;
 }
+
+.panel {
+  padding-inline-start: var(--via-space-800);
+}

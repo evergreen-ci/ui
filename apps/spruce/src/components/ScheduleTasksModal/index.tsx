@@ -12,7 +12,7 @@ import { Checkbox } from "@via-ds/components/checkbox";
 import { Dialog, DialogRoot } from "@via-ds/components/dialog";
 import { Skeleton } from "@via-ds/components/skeleton";
 import { Content, Footer, Header } from "@via-ds/components/structure";
-import { Body, Text } from "@via-ds/components/typography";
+import { Body, Text, TextStyle } from "@via-ds/components/typography";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useVersionAnalytics } from "analytics";
 import { TaskSchedulingWarningBanner } from "components/Banners/TaskSchedulingWarningBanner";
@@ -136,7 +136,9 @@ export const ScheduleTasksModal: React.FC<ScheduleTasksModalProps> = ({
                       });
                     }}
                   >
-                    Select all tasks
+                    <Text elementType="span" textStyle={TextStyle.heading6}>
+                      Select all tasks
+                    </Text>
                   </Checkbox>
                 ) : null}
                 <Accordion allowsMultipleExpanded>
@@ -172,10 +174,15 @@ export const ScheduleTasksModal: React.FC<ScheduleTasksModalProps> = ({
                                   });
                                 }}
                               >
-                                {buildVariantDisplayName}
+                                <Text
+                                  elementType="span"
+                                  textStyle={TextStyle.heading6}
+                                >
+                                  {buildVariantDisplayName}
+                                </Text>
                               </Checkbox>
                             </AccordionItemHeader>
-                            <AccordionItemPanel>
+                            <AccordionItemPanel className={styles.panel}>
                               {tasks.map(({ displayName, id }) => (
                                 <Checkbox
                                   key={id}
