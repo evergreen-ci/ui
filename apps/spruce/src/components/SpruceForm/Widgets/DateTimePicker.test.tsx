@@ -1,6 +1,12 @@
 import { useState } from "react";
 import { ErrorSchemaBuilder } from "@rjsf/utils";
-import { render, screen, userEvent, waitFor } from "@evg-ui/lib/test_utils";
+import {
+  render,
+  screen,
+  userEvent,
+  waitFor,
+  within,
+} from "@evg-ui/lib/test_utils";
 import { useUserTimeZone } from "hooks/useUserTimeZone";
 import { SpruceForm } from "..";
 import { SpruceFormProps } from "../types";
@@ -63,6 +69,18 @@ const Form: React.FC<{
 };
 
 describe("date and time widgets", () => {
+  it("starts calendar weeks on Monday", async () => {
+    const user = userEvent.setup();
+    render(<Form />);
+    await user.click(screen.getByRole("button", { name: /calendar/i }));
+    const firstCell = screen.getAllByRole("gridcell")[0];
+    expect(
+      within(firstCell).getByRole("button", {
+        name: "Monday, September 1, 2025",
+      }),
+    ).toBeInTheDocument();
+  });
+
   beforeEach(() => {
     vi.mocked(useUserTimeZone).mockReturnValue("America/New_York");
   });
