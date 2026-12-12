@@ -19,7 +19,10 @@ type Action =
       type: "cancelNewTag";
     };
 
-export const getInitialState = (tag: Tag, isNewTag: boolean) => ({
+export const getInitialState = (
+  tag: Tag | undefined,
+  isNewTag: boolean,
+): State => ({
   key: tag ? tag.key : "",
   value: tag ? tag.value : "",
   canSave: false,
@@ -27,7 +30,7 @@ export const getInitialState = (tag: Tag, isNewTag: boolean) => ({
   shouldShowNewTag: !isNewTag,
 });
 
-export const reducer = (state: State, action: Action) => {
+export const reducer = (state: State, action: Action): State => {
   switch (action.type) {
     case "newTag":
       return {
@@ -41,8 +44,8 @@ export const reducer = (state: State, action: Action) => {
       const { type, ...a } = action;
       const update = { ...state, ...a };
       const canSave =
-        (action.key && state.value !== "") ||
-        (action.value && state.key !== "");
+        (!!action.key && state.value !== "") ||
+        (!!action.value && state.key !== "");
       return {
         ...update,
         canSave,
@@ -52,7 +55,6 @@ export const reducer = (state: State, action: Action) => {
     case "inActive":
       return { ...state, canSave: false };
     case "cancelNewTag":
-      // @ts-expect-error: FIXME. This comment was added by an automated script.
       return getInitialState(undefined, true);
     default:
       throw new Error("Unknown action type");

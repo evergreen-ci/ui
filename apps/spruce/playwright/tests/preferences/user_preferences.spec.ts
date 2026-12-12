@@ -42,7 +42,7 @@ test.describe("user preferences pages", () => {
 
     const toggle = page.getByLabel("Task review");
     await expect(toggle).toBeChecked();
-    await toggle.click();
+    await page.getByText("Task review", { exact: true }).click();
     await expect(toggle).not.toBeChecked();
 
     await page.goBack();
