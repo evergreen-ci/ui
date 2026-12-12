@@ -342,8 +342,8 @@ importers:
         specifier: 18.3.1
         version: 18.3.1
       '@via-ds/components':
-        specifier: 0.24.0
-        version: 0.24.0(@react-spectrum/provider@3.11.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@types/react-dom@18.3.1)(@types/react@18.3.12)(@typescript/typescript6@6.0.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(yjs@13.6.33)
+        specifier: 0.25.1
+        version: 0.25.1(@react-spectrum/provider@3.11.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@types/react-dom@18.3.1)(@types/react@18.3.12)(@typescript/typescript6@6.0.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(yjs@13.6.33)
       '@via-ds/icons':
         specifier: 0.3.0
         version: 0.3.0(@types/react@18.3.12)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -685,8 +685,8 @@ importers:
         specifier: 18.3.1
         version: 18.3.1
       '@via-ds/components':
-        specifier: 0.24.0
-        version: 0.24.0(@react-spectrum/provider@3.11.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@types/react-dom@18.3.1)(@types/react@18.3.12)(@typescript/typescript6@6.0.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(yjs@13.6.33)
+        specifier: 0.25.1
+        version: 0.25.1(@react-spectrum/provider@3.11.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@types/react-dom@18.3.1)(@types/react@18.3.12)(@typescript/typescript6@6.0.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(yjs@13.6.33)
       '@via-ds/icons':
         specifier: 0.3.0
         version: 0.3.0(@types/react@18.3.12)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -1141,8 +1141,8 @@ importers:
         specifier: 18.3.1
         version: 18.3.1
       '@via-ds/components':
-        specifier: 0.24.0
-        version: 0.24.0(@react-spectrum/provider@3.11.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@types/react-dom@18.3.1)(@types/react@18.3.12)(@typescript/typescript6@6.0.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(yjs@13.6.33)
+        specifier: 0.25.1
+        version: 0.25.1(@react-spectrum/provider@3.11.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@types/react-dom@18.3.1)(@types/react@18.3.12)(@typescript/typescript6@6.0.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(yjs@13.6.33)
       '@via-ds/icons':
         specifier: 0.3.0
         version: 0.3.0(@types/react@18.3.12)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -2296,6 +2296,12 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@formatjs/icu-messageformat-parser@3.5.23':
+    resolution: {integrity: sha512-iB1fYfhtSGd8uH9A8b1m01Ujcv6QtQnJasefP3jPApmz72L/zNipzf3BdoinTMd1xuviVChjUJWL60iTwjUQ+w==}
+
+  '@formatjs/icu-skeleton-parser@2.1.13':
+    resolution: {integrity: sha512-IdAJ9NrHn7AF0zqncD9UpxQozTYyJtbwwrZnJMEKVxTcOOXtVkUb2XYTpNOGTAv58NCsk0rjRB9G+i2SvBmGAQ==}
 
   '@graphql-codegen/add@6.0.1':
     resolution: {integrity: sha512-MSylSekjpVWbOBw2A/2ssk1fPY54sYb6Qk2C4AX5u7s2R+2pMQ9ws7DTXo8VU9qwTgWwVp6vGfdQ0AMpAn4Iug==}
@@ -5525,8 +5531,8 @@ packages:
     resolution: {integrity: sha512-UycprH3T6n3jH0k44NHMa7pnFHGu/N05MjojYr+Mc6I7obkoLIJujSWwin1pCvdy/eOxrI/l3uDLQsmcrOb4ug==}
     engines: {node: '>= 20'}
 
-  '@via-ds/components@0.24.0':
-    resolution: {integrity: sha512-QjSCd92Oty29fgQJES+qMLhDp6Vsp7J5TcKC2i7CeZKLE/JxFk5u0QVMVG9vgPwgokGtUpJOsq+/t5v5el6pkQ==}
+  '@via-ds/components@0.25.1':
+    resolution: {integrity: sha512-0ea54ipTvYM2wEYYimE7NERCu20xeTzWuvnGAq9HvqUONZsLnTVhG5O7K7OrDAzaT+sPKTYXpOwDtPxDAGYLVw==}
     peerDependencies:
       '@types/react': ^18 || ^19
       '@types/react-dom': ^18 || ^19
@@ -5550,11 +5556,20 @@ packages:
       '@types/react': '*'
       react: ^18 || ^19
 
+  '@via-ds/icons@0.3.1':
+    resolution: {integrity: sha512-XcfS9VC4mA+X0Berq1TS7ScsxFw0XKjBF8qiyMwOQ4+gVFr1tjokkAxs2ZNCOjMF7az0yXJsLK4eSb0St/ZddQ==}
+    peerDependencies:
+      '@types/react': '*'
+      react: ^18 || ^19
+
   '@via-ds/tokens@0.3.1':
     resolution: {integrity: sha512-8RFKgcFH+6zBxtAXeb4PJ6Gh2tFychsauV7mywJiDAVs3Wr7v6+IFgj+kxY4VQ8wWWlEMkX/tdUM/uhWUadioA==}
 
   '@via-ds/tokens@0.3.6':
     resolution: {integrity: sha512-7igzkob0U9rxFqmNoXlWHTaHGaS9ECGhfpJi1coZmAw5/b8kzVt7fGWZwi93ToxQ0f1NN8pzon9mfZ6LRrmxvQ==}
+
+  '@via-ds/tokens@0.3.7':
+    resolution: {integrity: sha512-EFua9N45VwO3Gya/Ug2mCDGoQUL8/MRSolFV9f74d/WYXXUp4LR3DM1V/A2y9rBg8+cd7BFHiZsMh+hw14EliA==}
 
   '@via-ds/types@0.0.1':
     resolution: {integrity: sha512-AwR55vxMSbN9tFb+YQIVNVMv+2bxlPZcc0OWFdyY969r0NjwfGsws3Lz1XwfC54fFHHbQZSArtJ6/CrigtAAgw==}
@@ -10631,6 +10646,12 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
+  '@formatjs/icu-messageformat-parser@3.5.23':
+    dependencies:
+      '@formatjs/icu-skeleton-parser': 2.1.13
+
+  '@formatjs/icu-skeleton-parser@2.1.13': {}
+
   '@graphql-codegen/add@6.0.1(graphql@16.12.0)':
     dependencies:
       '@graphql-codegen/plugin-helpers': 6.3.0(graphql@16.12.0)
@@ -15048,11 +15069,12 @@ snapshots:
 
   '@vercel/oidc@3.2.0': {}
 
-  '@via-ds/components@0.24.0(@react-spectrum/provider@3.11.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@types/react-dom@18.3.1)(@types/react@18.3.12)(@typescript/typescript6@6.0.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(yjs@13.6.33)':
+  '@via-ds/components@0.25.1(@react-spectrum/provider@3.11.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@types/react-dom@18.3.1)(@types/react@18.3.12)(@typescript/typescript6@6.0.2)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(yjs@13.6.33)':
     dependencies:
       '@codemirror/legacy-modes': 6.5.5
       '@floating-ui/react': 0.26.28(@types/react-dom@18.3.1)(@types/react@18.3.12)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@floating-ui/react-dom': 2.1.9(@types/react-dom@18.3.1)(@types/react@18.3.12)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      '@formatjs/icu-messageformat-parser': 3.5.23
       '@internationalized/date': 3.12.4
       '@lexical/history': 0.52.0(@typescript/typescript6@6.0.2)
       '@lexical/plain-text': 0.52.0(@typescript/typescript6@6.0.2)
@@ -15082,8 +15104,8 @@ snapshots:
       '@tanstack/react-virtual': 3.14.26(@types/react-dom@18.3.1)(@types/react@18.3.12)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@types/react': 18.3.12
       '@types/react-dom': 18.3.1
-      '@via-ds/icons': 0.3.0(@types/react@18.3.12)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@via-ds/tokens': 0.3.6
+      '@via-ds/icons': 0.3.1(@types/react@18.3.12)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      '@via-ds/tokens': 0.3.7
       '@via-ds/types': 0.0.1
       clsx: 2.1.1
       entities: 6.0.1
@@ -15136,12 +15158,23 @@ snapshots:
     transitivePeerDependencies:
       - react-dom
 
+  '@via-ds/icons@0.3.1(@types/react@18.3.12)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+    dependencies:
+      '@react-aria/utils': 3.34.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      '@types/react': 18.3.12
+      clsx: 2.1.1
+      react: 18.3.1
+    transitivePeerDependencies:
+      - react-dom
+
   '@via-ds/tokens@0.3.1':
     dependencies:
       '@types/lodash-es': 4.17.12
       lodash-es: 4.17.22
 
   '@via-ds/tokens@0.3.6': {}
+
+  '@via-ds/tokens@0.3.7': {}
 
   '@via-ds/types@0.0.1': {}
 
