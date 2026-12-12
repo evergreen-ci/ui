@@ -1,10 +1,10 @@
 import { useState } from "react";
+import { Button } from "@via-ds/components/button";
 import { Card } from "@via-ds/components/card";
 import { ProgressCircle } from "@via-ds/components/progress-circle";
 import { SearchField } from "@via-ds/components/search-field";
 import { H4 } from "@via-ds/components/typography";
 import { useImageAnalytics } from "analytics";
-import { LoadingButton } from "components/Buttons";
 import { useEvents } from "components/Settings/EventLog/useEvents";
 import { ImageEvent } from "gql/generated/types";
 import styles from "./EventLogTab.module.css";
@@ -73,18 +73,18 @@ export const ImageEventLog: React.FC<ImageEventLogProps> = ({
         );
       })}
       {!allEventsFetched && events.length > 0 && (
-        <LoadingButton
+        <Button
           className={styles.centered}
           data-testid="load-more-button"
-          loading={loading}
-          onClick={() => {
+          isPending={loading}
+          onPress={() => {
             sendEvent({ name: "Clicked 'Load more events' button" });
             handleFetchMore();
           }}
           variant="primary"
         >
           Load more events
-        </LoadingButton>
+        </Button>
       )}
       {allEventsFetched && (
         <H4 className={styles.centered} elementType="p">

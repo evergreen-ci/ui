@@ -261,9 +261,9 @@ test.describe("Version Subscription Modal", () => {
       const addCriteriaButton = page.getByRole("button", {
         name: "Add additional criteria",
       });
-      await expect(addCriteriaButton).toHaveAttribute("aria-disabled", "false");
+      await expect(addCriteriaButton).toBeEnabled();
       await addCriteriaButton.click();
-      await expect(addCriteriaButton).toHaveAttribute("aria-disabled", "false");
+      await expect(addCriteriaButton).toBeEnabled();
       await addCriteriaButton.click();
       await expect(addCriteriaButton).toBeHidden();
     });

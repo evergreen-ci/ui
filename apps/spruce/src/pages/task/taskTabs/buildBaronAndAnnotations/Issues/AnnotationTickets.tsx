@@ -50,15 +50,18 @@ const AnnotationTickets: React.FC<AnnotationTicketsProps> = ({
       <Tooltip
         enabled={!userCanModify}
         trigger={
-          <StyledButton
-            data-testid={
-              isIssue ? "add-issue-button" : "add-suspected-issue-button"
-            }
-            disabled={!userCanModify}
-            onClick={handleAdd}
-          >
-            {buttonText}
-          </StyledButton>
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The disabled button cannot receive focus for its tooltip.
+          <span tabIndex={!userCanModify ? 0 : undefined}>
+            <StyledButton
+              data-testid={
+                isIssue ? "add-issue-button" : "add-suspected-issue-button"
+              }
+              isDisabled={!userCanModify}
+              onPress={handleAdd}
+            >
+              {buttonText}
+            </StyledButton>
+          </span>
         }
       >
         You are not authorized to edit failure details

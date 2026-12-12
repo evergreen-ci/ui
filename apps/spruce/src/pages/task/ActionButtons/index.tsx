@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
+import { Button } from "@via-ds/components/button";
 import pluralize from "pluralize";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useTaskAnalytics } from "analytics";
@@ -8,7 +9,6 @@ import {
   DropdownItem,
   usePopconfirmAnchor,
 } from "components/ButtonDropdown";
-import { LoadingButton } from "components/Buttons";
 import SetPriority from "components/SetPriority";
 import { PageButtonRow } from "components/styles";
 import {
@@ -232,19 +232,19 @@ export const ActionButtons: React.FC<Props> = ({
     <PageButtonRow>
       <MarkReviewed execution={task.execution} taskId={task.id} />
       {!isExecutionTask && <StepbackMenu task={task} />}
-      <LoadingButton
+      <Button
         key="schedule"
         data-testid="schedule-task"
-        disabled={disabled || !canSchedule}
-        loading={loadingScheduleTask}
-        onClick={() => {
+        isDisabled={disabled || !canSchedule}
+        isPending={loadingScheduleTask}
+        onPress={() => {
           scheduleTask({ variables: { taskIds: [taskId] } });
           taskAnalytics.sendEvent({ name: "Clicked schedule task button" });
         }}
         size="small"
       >
         Schedule
-      </LoadingButton>
+      </Button>
       <RestartButton isDisplayTask={isDisplayTask} task={task} />
       <NotifyMeButton taskId={taskId} />
       <ButtonDropdown
