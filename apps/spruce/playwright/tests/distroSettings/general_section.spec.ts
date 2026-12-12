@@ -10,9 +10,7 @@ test.describe("general section", () => {
 
   test("can update fields and those changes will persist", async ({ page }) => {
     await expect(page.getByTestId("save-settings-button")).toBeDisabled();
-    await expect(
-      page.getByRole("button", { name: "Add alias" }),
-    ).toHaveAttribute("aria-disabled", "false");
+    await expect(page.getByRole("button", { name: "Add alias" })).toBeEnabled();
     await page.getByRole("button", { name: "Add alias" }).click();
     await page.getByLabel("Alias").fill("localhost-alias");
     await page.getByLabel("Notes").fill("this is a note");
