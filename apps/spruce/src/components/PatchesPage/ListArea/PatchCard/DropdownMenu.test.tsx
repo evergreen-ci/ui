@@ -58,17 +58,20 @@ const buildVariantsMock = {
   },
 };
 
-const renderMenu = () => {
+const renderMenu = (otherMenu?: React.ReactNode) => {
   const { Component } = RenderFakeToastContext(
     <MockedProvider
       mocks={[unscheduleMock, buildVariantsMock, buildVariantsMock]}
     >
-      <DropdownMenu
-        hasVersion
-        isMergeQueuePatch={false}
-        isPatchHidden={false}
-        patchId="patch_id"
-      />
+      <>
+        {otherMenu}
+        <DropdownMenu
+          hasVersion
+          isMergeQueuePatch={false}
+          isPatchHidden={false}
+          patchId="patch_id"
+        />
+      </>
     </MockedProvider>,
   );
   return renderWithRouterMatch(<Component />);
@@ -85,6 +88,32 @@ const openUnschedulePopconfirm = async (
 };
 
 describe("patch card dropdown menu", () => {
+  it("anchors the popconfirm to the selected item when another menu uses the same item ID", async () => {
+    const user = userEvent.setup();
+    renderMenu(
+      <div hidden role="menu">
+        <div data-key="unschedule" role="menuitem">
+          Unschedule another patch
+        </div>
+      </div>,
+    );
+    const measureOtherItem = vi.spyOn(
+      screen.getByText("Unschedule another patch"),
+      "getBoundingClientRect",
+    );
+    await user.click(screen.getByTestId("patch-card-dropdown"));
+    const selectedItem = await screen.findByTestId("unschedule-patch");
+    const measureAnchor = vi.spyOn(selectedItem, "getBoundingClientRect");
+
+    await user.click(selectedItem);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("unschedule-patch-popconfirm")).toBeVisible();
+      expect(measureAnchor).toHaveBeenCalled();
+      expect(measureOtherItem).not.toHaveBeenCalled();
+    });
+  });
+
   it("keeps the menu open when a popconfirm item is selected", async () => {
     const user = userEvent.setup();
     renderMenu();

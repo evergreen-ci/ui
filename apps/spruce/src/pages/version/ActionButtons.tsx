@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   ButtonDropdown,
   DropdownItem,
-  usePopconfirmAnchor,
+  usePopconfirmMenuItemProps,
 } from "components/ButtonDropdown";
 import { LinkToReconfigurePage } from "components/LinkToReconfigurePage";
 import {
@@ -57,7 +57,11 @@ export const ActionButtons: React.FC<ActionButtonProps> = ({
     setPopconfirm(null);
     setMenuOpen(false);
   };
-  const { anchorRef, getItemProps } = usePopconfirmAnchor({
+  const disableItemRef = useRef<HTMLDivElement>(null);
+  const priorityItemRef = useRef<HTMLDivElement>(null);
+  const scheduleBaseTasksItemRef = useRef<HTMLDivElement>(null);
+  const unscheduleItemRef = useRef<HTMLDivElement>(null);
+  const getItemProps = usePopconfirmMenuItemProps({
     isOpen: popconfirm !== null,
     onClose: () => setPopconfirm(null),
   });
@@ -80,6 +84,7 @@ export const ActionButtons: React.FC<ActionButtonProps> = ({
     />,
     <DropdownItem
       key="unschedule-tasks"
+      ref={unscheduleItemRef}
       data-testid="unschedule-patch"
       isDisabled={unscheduling}
       {...getItemProps(
@@ -92,6 +97,7 @@ export const ActionButtons: React.FC<ActionButtonProps> = ({
     </DropdownItem>,
     <DropdownItem
       key="disable-tasks"
+      ref={disableItemRef}
       data-testid="disable"
       isDisabled={disabling}
       {...getItemProps(
@@ -104,6 +110,7 @@ export const ActionButtons: React.FC<ActionButtonProps> = ({
     </DropdownItem>,
     <DropdownItem
       key="schedule-undispatched-base-tasks"
+      ref={scheduleBaseTasksItemRef}
       isDisabled={!isPatch || schedulingBaseTasks}
       {...getItemProps(
         "scheduleBaseTasks",
@@ -115,6 +122,7 @@ export const ActionButtons: React.FC<ActionButtonProps> = ({
     </DropdownItem>,
     <DropdownItem
       key="priority"
+      ref={priorityItemRef}
       data-testid="set-priority-menu-item"
       isDisabled={priorityLoading}
       {...getItemProps(
@@ -166,7 +174,7 @@ export const ActionButtons: React.FC<ActionButtonProps> = ({
             closeMenu();
           }}
           open
-          refEl={anchorRef}
+          refEl={unscheduleItemRef}
           setOpen={setOpenFor("unschedule")}
         />
       )}
@@ -177,7 +185,7 @@ export const ActionButtons: React.FC<ActionButtonProps> = ({
             closeMenu();
           }}
           open
-          refEl={anchorRef}
+          refEl={disableItemRef}
           setOpen={setOpenFor("disable")}
         />
       )}
@@ -188,7 +196,7 @@ export const ActionButtons: React.FC<ActionButtonProps> = ({
             closeMenu();
           }}
           open
-          refEl={anchorRef}
+          refEl={scheduleBaseTasksItemRef}
           setOpen={setOpenFor("scheduleBaseTasks")}
         />
       )}
@@ -198,7 +206,7 @@ export const ActionButtons: React.FC<ActionButtonProps> = ({
         onOpenChange={setOpenFor("priority")}
         onSubmit={closeMenu}
         open={popconfirm === "priority"}
-        refEl={anchorRef}
+        refEl={priorityItemRef}
       />
     </PageButtonRow>
   );
