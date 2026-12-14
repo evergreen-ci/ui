@@ -65,12 +65,7 @@ describe("taskStatusIconLegend", () => {
 
   it("closes on outside click", async () => {
     const user = userEvent.setup();
-    render(
-      <>
-        <button type="button">Outside</button>
-        <TaskStatusIconLegend />
-      </>,
-    );
+    render(<TaskStatusIconLegend />);
     await user.click(
       screen.getByRole("button", { name: "Task status icon legend" }),
     );

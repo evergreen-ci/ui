@@ -6,10 +6,6 @@ export default {
   component: TaskStatusIconLegend,
 } satisfies CustomMeta<typeof TaskStatusIconLegend>;
 
-export const LegendWithButton: CustomStoryObj<typeof TaskStatusIconLegend> = {
-  render: () => <TaskStatusIconLegend />,
-};
-
 export const LegendOpen: CustomStoryObj<typeof TaskStatusIconLegend> = {
   render: () => <TaskStatusIconLegend />,
   parameters: { layout: "centered" },
