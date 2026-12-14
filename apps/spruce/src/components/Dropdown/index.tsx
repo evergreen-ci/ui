@@ -76,11 +76,9 @@ const Dropdown: React.FC<DropdownProps> = ({
         </Button>
         <Popover>
           <PopoverFrame style={{ width: menuWidth }}>
-            {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- Stops option clicks from reaching handlers outside the menu through the React tree. */}
             <div
               className={styles.menu}
               data-testid={`${dataTestId}-options`}
-              onClick={(e) => e.stopPropagation()}
               style={{
                 padding: useHorizontalPadding ? size.xs : `${size.xs} 0`,
               }}
