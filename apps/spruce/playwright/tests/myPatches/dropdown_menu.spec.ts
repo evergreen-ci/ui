@@ -81,7 +81,7 @@ test.describe("Dropdown Menu of Patch Actions", () => {
     await drawer
       .getByTestId("variant-accordion")
       .first()
-      .getByTestId("accordion-toggle")
+      .getByRole("button", { name: /^Toggle .* tasks$/ })
       .click();
     await clickCheckbox(drawer.getByRole("checkbox", { name: "asdf" }));
 
