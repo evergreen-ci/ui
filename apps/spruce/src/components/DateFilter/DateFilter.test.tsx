@@ -5,7 +5,7 @@ const getSegment = (name: string) =>
   screen.getByRole("spinbutton", { name: new RegExp(`^${name},`) });
 
 describe("date filter", () => {
-  it("applies a date selected from the calendar", async () => {
+  it("calls onChange when a date is selected from the calendar", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     render(<DateFilter onChange={onChange} value="2023-12-25" />);
@@ -18,8 +18,6 @@ describe("date filter", () => {
     });
     await user.click(cell);
 
-    expect(onChange).not.toHaveBeenCalled();
-    await user.click(screen.getByRole("button", { name: "Apply date" }));
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenCalledWith("2023-12-28");
   });
@@ -52,13 +50,11 @@ describe("date filter", () => {
     expect(onChange).not.toHaveBeenCalled();
 
     await user.keyboard("2");
-    expect(onChange).not.toHaveBeenCalled();
-    await user.click(screen.getByRole("button", { name: "Apply date" }));
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenCalledWith("2022-12-25");
   });
 
-  it("only calls onChange when a complete date is applied", async () => {
+  it("only calls onChange once the typed year is complete", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     render(<DateFilter onChange={onChange} value="2023-12-25" />);
@@ -66,8 +62,6 @@ describe("date filter", () => {
     await user.click(getSegment("year"));
     await user.keyboard("2022");
 
-    expect(onChange).not.toHaveBeenCalled();
-    await user.click(screen.getByRole("button", { name: "Apply date" }));
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenCalledWith("2022-12-25");
   });
@@ -81,7 +75,6 @@ describe("date filter", () => {
     await user.keyboard("2099");
 
     expect(onChange).not.toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: "Apply date" })).toBeDisabled();
   });
 
   it("renders value", () => {

@@ -348,7 +348,6 @@ test.describe("date filter", () => {
       month: "2",
       day: "28",
     });
-    await page.getByRole("button", { name: "Apply date" }).click();
     await expect(page).toHaveURL(/date=2022-02-28/);
     await validateViaDatePickerDate(page, "date-picker", {
       year: "2022",
