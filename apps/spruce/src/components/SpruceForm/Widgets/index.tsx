@@ -1,11 +1,11 @@
 import { ChipInput } from "./ChipInput";
 import { DateTimePicker, TimePicker } from "./DateTimePicker";
+import { DateWidget } from "./DateWidget";
 import { DayPickerWidget } from "./DayPicker";
 import {
   LeafyGreenCheckBox,
   LeafyGreenCombobox,
   LeafyGreenCopyable,
-  LeafyGreenDatePicker,
   LeafyGreenSegmentedControl,
   LeafyGreenSelect,
   LeafyGreenTextArea,
@@ -20,7 +20,7 @@ const widgets = {
   ChipInputWidget: ChipInput,
   ComboboxWidget: LeafyGreenCombobox,
   CopyableWidget: LeafyGreenCopyable,
-  DateWidget: LeafyGreenDatePicker,
+  DateWidget,
   DateTimeWidget: DateTimePicker,
   DayPickerWidget,
   MultiSelectWidget: MultiSelect,

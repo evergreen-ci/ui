@@ -104,4 +104,33 @@ describe("table search popover", () => {
     const input = screen.getByPlaceholderText("Search");
     expect(input).toHaveSelection("test_value");
   });
+
+  it("closes the current popover and opens another on an outside trigger click", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <TableSearchPopover
+          data-testid="first-popover"
+          onConfirm={vi.fn()}
+          value=""
+        />
+        <TableSearchPopover
+          data-testid="second-popover"
+          onConfirm={vi.fn()}
+          value=""
+        />
+      </>,
+    );
+
+    await user.click(screen.getByTestId("first-popover"));
+    await waitFor(() => {
+      expect(screen.getByTestId("first-popover-wrapper")).toBeVisible();
+    });
+
+    await user.click(screen.getByTestId("second-popover"));
+    await waitFor(() => {
+      expect(screen.queryByTestId("first-popover-wrapper")).toBeNull();
+      expect(screen.getByTestId("second-popover-wrapper")).toBeVisible();
+    });
+  });
 });

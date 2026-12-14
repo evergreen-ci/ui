@@ -11,6 +11,7 @@ test.describe("runners", () => {
     await expect(page.getByTestId("save-settings-button")).toBeDisabled();
 
     // Notify section.
+    await expect(page.getByLabel("SES Email")).toHaveCount(1);
     await page.getByLabel("SES Email").clear();
     await page.getByLabel("SES Email").fill("new_email@email.com");
 
@@ -40,6 +41,7 @@ test.describe("runners", () => {
     await save(page);
     await validateToast(page, "success", "Settings saved successfully");
     await page.reload();
+    await expect(page.getByLabel("SES Email")).toHaveCount(1);
 
     await expect(page.getByLabel("SES Email")).toHaveValue(
       "new_email@email.com",
