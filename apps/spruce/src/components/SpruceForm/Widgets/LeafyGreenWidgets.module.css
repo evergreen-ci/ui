@@ -24,7 +24,7 @@
   margin-bottom: 0;
 }
 
-.textInput.textInput p {
+.textInput p {
   /* Fixes positioning of "Optional" label */
   margin: 0;
 }
@@ -39,7 +39,7 @@
   margin-top: var(--via-space-100);
 }
 
-.banner.banner {
+.banner {
   margin-bottom: var(--via-space-400);
 }
 
@@ -49,15 +49,15 @@
   gap: var(--via-space-800);
 }
 
-.radioBox.radioBox {
+.radioBox {
   line-height: 1.25;
 }
 
-.radioBoxGroup.radioBoxGroup {
+.radioBoxGroup {
   flex-wrap: wrap;
 }
 
-.segmentedControl.segmentedControl {
+.segmentedControl {
   box-sizing: border-box;
   margin-bottom: var(--via-space-400);
 }

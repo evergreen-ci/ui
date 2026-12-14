@@ -6,7 +6,7 @@
   font-family: inherit;
 }
 
-.menuList.menuList {
+.menuList {
   display: flex;
   flex-direction: row;
 

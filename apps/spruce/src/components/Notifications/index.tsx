@@ -1,11 +1,9 @@
-import { forwardRef, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQuery } from "@apollo/client/react";
-import { Button, ButtonProps } from "@leafygreen-ui/button";
 import { Checkbox } from "@leafygreen-ui/checkbox";
 import { ConfirmationModal } from "@leafygreen-ui/confirmation-modal";
 import Cookies from "js-cookie";
 import { useToastContext } from "@evg-ui/lib/context/toast";
-import { cx } from "@evg-ui/lib/utils/css";
 import { SpruceForm } from "components/SpruceForm";
 import {
   SUBSCRIPTION_METHOD,
@@ -238,10 +236,3 @@ const getRegexEnumsToDisable = (regexForm: FormRegexSelector[]) => {
   ];
   return regexEnumsToDisable;
 };
-
-export const LeftButton = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, ...rest }, ref) => (
-    <Button ref={ref} className={cx(styles.leftButton, className)} {...rest} />
-  ),
-);
-LeftButton.displayName = "LeftButton";
