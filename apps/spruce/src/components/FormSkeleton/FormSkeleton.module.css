@@ -7,3 +7,7 @@
 .bar {
   height: var(--via-space-800);
 }
+
+.bar:last-child {
+  width: 70%;
+}
