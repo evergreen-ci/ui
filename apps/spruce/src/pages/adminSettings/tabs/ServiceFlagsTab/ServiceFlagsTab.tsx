@@ -5,6 +5,7 @@ import { Button, ButtonVariant } from "@via-ds/components/button";
 import { InlineCode } from "@via-ds/components/typography";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { useToastContext } from "@evg-ui/lib/context/toast";
+import { FormSkeleton } from "components/FormSkeleton";
 import { SpruceForm } from "components/SpruceForm";
 import {
   ServiceFlagInput,
@@ -15,7 +16,6 @@ import {
 } from "gql/generated/types";
 import { SET_SERVICE_FLAGS } from "gql/mutations";
 import { SERVICE_FLAGS_LIST } from "gql/queries";
-import { AdminSettingsSkeleton } from "../AdminSettingsSkeleton";
 import { getFormSchema } from "./getFormSchema";
 
 type ServiceFlag = NonNullable<
@@ -29,7 +29,7 @@ export const ServiceFlagsTab: React.FC = () => {
   >(SERVICE_FLAGS_LIST);
 
   if (loading) {
-    return <AdminSettingsSkeleton />;
+    return <FormSkeleton />;
   }
 
   return (

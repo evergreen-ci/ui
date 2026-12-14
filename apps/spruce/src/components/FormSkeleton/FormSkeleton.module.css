@@ -4,16 +4,10 @@
   gap: var(--via-space-400);
 }
 
-.row {
-  display: flex;
-  gap: var(--via-space-400);
-}
-
 .bar {
-  flex: 1;
   height: var(--via-space-800);
 }
 
-.halfRow {
-  width: 50%;
+.bar:last-child {
+  width: 70%;
 }
