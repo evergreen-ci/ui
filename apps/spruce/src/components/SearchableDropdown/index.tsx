@@ -121,7 +121,6 @@ const SearchableDropdown = <T extends {}>({
             aria-labelledby={label ? `searchable-dropdown-${label}` : undefined}
             autoFocus // eslint-disable-line jsx-a11y/no-autofocus
             className={styles.searchInput}
-            data-testid={`${dataTestId}-search-input`}
             onChange={setSearch}
             placeholder={searchPlaceholder}
             value={search}

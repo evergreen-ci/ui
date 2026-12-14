@@ -139,6 +139,28 @@ describe("editableTagField", () => {
     ]);
   });
 
+  it("renaming a tag key to an existing key should disable saving", async () => {
+    const updateData = vi.fn();
+
+    const user = userEvent.setup();
+    render(
+      <EditableTagField
+        buttonText="Add Tag"
+        inputTags={editableTags}
+        onChange={updateData}
+      />,
+    );
+
+    const keyInput = screen.getAllByRole("textbox", { name: "Key" })[0];
+    await user.clear(keyInput);
+    await user.type(keyInput, "keyB");
+
+    const updateButton = screen.getByRole("button", { name: "Update tag" });
+    expect(updateButton).toBeDisabled();
+    await user.click(updateButton);
+    expect(updateData).not.toHaveBeenCalled();
+  });
+
   it("should be able to add an new tag with the add tag button", async () => {
     let data = [...defaultData];
     const updateData = vi.fn((x) => {
