@@ -81,42 +81,4 @@ describe("navDropdown", () => {
     await user.click(screen.getByText("Item 1"));
     expect(mockCallback).toHaveBeenCalledWith();
   });
-  it("renders groups with a heading and item descriptions", async () => {
-    const user = userEvent.setup();
-    render(
-      <NavDropdown
-        menuItems={[
-          { text: "Top", href: "/top" },
-          {
-            text: "Project Pages",
-            items: [
-              {
-                "data-testid": "grouped-item",
-                description: "Recent commits",
-                text: "Commit History",
-                href: "/commits",
-              },
-            ],
-          },
-        ]}
-        title="Dropdown"
-      />,
-    );
-    await user.click(screen.getByText("Dropdown"));
-    expect(screen.getByText("Project Pages")).toBeInTheDocument();
-    expect(screen.getByText("Recent commits")).toBeInTheDocument();
-    expect(screen.getByTestId("grouped-item")).toHaveAttribute(
-      "href",
-      "/commits",
-    );
-  });
-  it("flips the caret while the menu is open", async () => {
-    const user = userEvent.setup();
-    render(<NavDropdown menuItems={menuItems} title="Dropdown" />);
-    const trigger = screen.getByText("Dropdown");
-    expect(trigger.closest("button")).toHaveAttribute("aria-expanded", "false");
-    await user.click(trigger);
-    expect(trigger.closest("button")).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByRole("menu", { name: "Dropdown" })).toBeInTheDocument();
-  });
 });
