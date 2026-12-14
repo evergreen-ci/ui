@@ -1,7 +1,9 @@
+import { useRef, useState } from "react";
 import { Button } from "@via-ds/components/button";
 import { Popover, PopoverRoot } from "@via-ds/components/popover";
 import { Body } from "@via-ds/components/typography";
 import Filter from "@via-ds/icons/Filter";
+import { useOnClickOutside } from "../../../../hooks";
 import { PopoverContainer } from "../../../styles/Popover";
 import { TreeDataEntry, TreeSelect } from "../../../TreeSelect";
 import styles from "../constants.module.css";
@@ -19,11 +21,23 @@ const TableFilterPopover: React.FC<TableFilterPopoverProps> = ({
   options,
   value,
 }) => {
+  const [active, setActive] = useState(false);
   const hasFilters = value.length > 0;
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
+
+  useOnClickOutside([buttonRef, popoverRef], () => setActive(false));
 
   return (
-    <PopoverRoot isDismissable isNonModal triggerType="dialog">
+    <PopoverRoot
+      isDismissable={false}
+      isNonModal
+      isOpen={active}
+      onOpenChange={setActive}
+      triggerType="dialog"
+    >
       <Button
+        ref={buttonRef}
         aria-label="Table Filter Popover Icon"
         data-highlighted={hasFilters}
         data-testid={dataTestId}
@@ -35,7 +49,10 @@ const TableFilterPopover: React.FC<TableFilterPopoverProps> = ({
         />
       </Button>
       <Popover>
-        <PopoverContainer data-testid={`${dataTestId}-wrapper`}>
+        <PopoverContainer
+          ref={popoverRef}
+          data-testid={`${dataTestId}-wrapper`}
+        >
           {options.length > 0 ? (
             <TreeSelect onChange={onConfirm} state={value} tData={options} />
           ) : (

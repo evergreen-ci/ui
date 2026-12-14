@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@via-ds/components/button";
 import { Popover, PopoverRoot } from "@via-ds/components/popover";
 import { SearchField } from "@via-ds/components/search-field";
 import MagnifyingGlass from "@via-ds/icons/MagnifyingGlass";
+import { useOnClickOutside } from "../../../../hooks";
 import { PopoverContainer } from "../../../styles/Popover";
 import constantStyles from "../constants.module.css";
 import styles from "./index.module.css";
@@ -23,7 +24,10 @@ const TableSearchPopover: React.FC<TableSearchPopoverProps> = ({
   const [input, setInput] = useState(value);
   const [active, setActive] = useState(false);
   const [inputRef, setInputRef] = useState<HTMLInputElement | null>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
 
+  useOnClickOutside([buttonRef, popoverRef], () => setActive(false));
   useEffect(() => {
     inputRef?.focus();
     inputRef?.select();
@@ -36,13 +40,14 @@ const TableSearchPopover: React.FC<TableSearchPopoverProps> = ({
 
   return (
     <PopoverRoot
-      isDismissable
+      isDismissable={false}
       isNonModal
       isOpen={active}
       onOpenChange={onOpenChange}
       triggerType="dialog"
     >
       <Button
+        ref={buttonRef}
         aria-label="Table Search Popover Icon"
         data-testid={dataTestId}
         size="small"
@@ -57,7 +62,10 @@ const TableSearchPopover: React.FC<TableSearchPopoverProps> = ({
         />
       </Button>
       <Popover>
-        <PopoverContainer data-testid={`${dataTestId}-wrapper`}>
+        <PopoverContainer
+          ref={popoverRef}
+          data-testid={`${dataTestId}-wrapper`}
+        >
           <SearchField
             ref={setInputRef}
             aria-label="Search table"

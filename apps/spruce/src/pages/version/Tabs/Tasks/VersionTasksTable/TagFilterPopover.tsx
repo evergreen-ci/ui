@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@via-ds/components/button";
 import { Chip, ChipGroup, TruncationLocation } from "@via-ds/components/chip";
 import { Popover, PopoverRoot } from "@via-ds/components/popover";
@@ -6,6 +6,7 @@ import { TextArea } from "@via-ds/components/text-area";
 import Tag from "@via-ds/icons/Tag";
 import { PopoverContainer } from "@evg-ui/lib/components/styles/Popover";
 import constantStyles from "@evg-ui/lib/components/Table/TablePopover/constants.module.css";
+import { useOnClickOutside } from "@evg-ui/lib/hooks";
 import styles from "./styles.module.css";
 
 interface TagFilterPopoverProps {
@@ -22,11 +23,16 @@ export const TagFilterPopover: React.FC<TagFilterPopoverProps> = ({
   value,
 }) => {
   const [input, setInput] = useState("");
+  const [active, setActive] = useState(false);
   const [inputRef, setInputRef] = useState<HTMLTextAreaElement | null>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
   const label =
     kind === "task" ? "Filter by Task Tag" : "Filter by Variant Tag";
   const tagKind = kind === "task" ? "task" : "variant";
   const testId = `${kind}-tag-filter`;
+
+  useOnClickOutside([buttonRef, popoverRef], () => setActive(false));
 
   useEffect(() => {
     inputRef?.focus();
@@ -34,8 +40,18 @@ export const TagFilterPopover: React.FC<TagFilterPopoverProps> = ({
   }, [inputRef]);
 
   return (
-    <PopoverRoot isDismissable isNonModal triggerType="dialog">
+    <PopoverRoot
+      isDismissable={false}
+      isNonModal
+      isOpen={active}
+      onOpenChange={(isOpen) => {
+        setInput("");
+        setActive(isOpen);
+      }}
+      triggerType="dialog"
+    >
       <Button
+        ref={buttonRef}
         aria-label={label}
         data-testid={testId}
         size="small"
@@ -51,6 +67,7 @@ export const TagFilterPopover: React.FC<TagFilterPopoverProps> = ({
       </Button>
       <Popover>
         <PopoverContainer
+          ref={popoverRef}
           className={styles.popover}
           data-testid={`${testId}-wrapper`}
         >

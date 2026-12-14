@@ -86,6 +86,48 @@ describe("TagFilterPopover", () => {
     ).toBeVisible();
   });
 
+  it("lets an outside clear action run while the popover is open", async () => {
+    const user = userEvent.setup();
+    const onConfirm = vi.fn();
+    const ClearAll: React.FC = () => {
+      const [tags, setTags] = useState(["linux"]);
+      return (
+        <>
+          <TagFilterPopover
+            kind="variant"
+            onConfirm={(nextTags) => {
+              setTags(nextTags);
+              onConfirm(nextTags);
+            }}
+            value={tags}
+          />
+          <button
+            onClick={() => {
+              setTags([]);
+              onConfirm([]);
+            }}
+            type="button"
+          >
+            Clear all filters
+          </button>
+        </>
+      );
+    };
+
+    render(<ClearAll />);
+    await user.click(
+      screen.getByRole("button", { name: "Filter by Variant Tag" }),
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId("variant-tag-filter-chip")).toBeVisible();
+    });
+
+    await user.click(screen.getByRole("button", { name: "Clear all filters" }));
+
+    expect(onConfirm).toHaveBeenCalledExactlyOnceWith([]);
+    expect(screen.queryByTestId("variant-tag-filter-chip")).toBeNull();
+  });
+
   it("does not change the filters when only blank or existing tags are submitted", async () => {
     const user = userEvent.setup();
     const onConfirm = vi.fn();
