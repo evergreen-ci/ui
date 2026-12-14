@@ -6,3 +6,9 @@
 .progressCircle {
   color: var(--via-color-icon-brand);
 }
+
+/* TODO(UXE-1745): Remove once Via AlertDialog lets a nested scrollable Content shrink. */
+[slot="content"]:has(> .body),
+.body {
+  min-block-size: 0;
+}

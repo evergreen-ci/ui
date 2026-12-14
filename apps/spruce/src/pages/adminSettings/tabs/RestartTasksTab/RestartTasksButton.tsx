@@ -77,7 +77,7 @@ const RestartTasksModal: React.FC<RestartTasksModalProps> = ({
     >
       <AlertDialog data-testid="restart-tasks-modal">
         <Text slot="title">Submit Restart Tasks</Text>
-        <Content>
+        <Content className={styles.body} isScrollable>
           {loading ? (
             <div className={styles.loadingIndicator}>
               <ProgressCircle
