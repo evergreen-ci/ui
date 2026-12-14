@@ -1,4 +1,4 @@
-import { type ComponentProps, useState } from "react";
+import { type ComponentProps, useMemo, useState } from "react";
 import {
   Internationalized,
   DatePicker as ViaDatePicker,
@@ -22,14 +22,11 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   ...props
 }) => {
   // Keep partial and out-of-range input visible without sending it upstream.
-  const [draftDate, setDraftDate] =
-    useState<Internationalized.DateValue | null>(() => toCalendarDate(value));
-  const [syncedValue, setSyncedValue] = useState(value);
-
-  if (value !== syncedValue) {
-    setSyncedValue(value);
-    setDraftDate(toCalendarDate(value));
-  }
+  const incoming = useMemo(() => ({ date: toCalendarDate(value) }), [value]);
+  const [draft, setDraft] = useState<{
+    source: typeof incoming;
+    date: Internationalized.DateValue | null;
+  }>();
 
   return (
     <ViaDatePicker
@@ -37,12 +34,12 @@ export const DatePicker: React.FC<DatePickerProps> = ({
       maxValue={maxValue}
       minValue={minValue}
       onChange={(nextDate) => {
-        setDraftDate(nextDate);
+        setDraft({ source: incoming, date: nextDate });
         if (nextDate && isSelectable(nextDate, minValue, maxValue)) {
           onChange(nextDate.toString());
         }
       }}
-      value={draftDate}
+      value={draft?.source === incoming ? draft.date : incoming.date}
     />
   );
 };

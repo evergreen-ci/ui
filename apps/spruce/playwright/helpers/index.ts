@@ -39,6 +39,19 @@ export const clearDatePickerInput = async (
   await dayInput.press("Backspace");
 };
 
+export const clearViaDatePickerInput = async (
+  page: Page | Locator,
+  testId = "date-picker",
+) => {
+  for (const segment of ["month", "day", "year"] as const) {
+    const field = getViaDateSegment(page, testId, segment);
+    await field.click();
+    while ((await field.getAttribute("aria-valuenow")) !== null) {
+      await field.press("Backspace");
+    }
+  }
+};
+
 /**
  * Validates the values in a date picker component
  * @param page - The Playwright page object
