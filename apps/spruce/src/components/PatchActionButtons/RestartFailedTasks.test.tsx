@@ -254,7 +254,8 @@ describe("restartFailedTasks", () => {
     });
   });
 
-  it("disables both restart actions for merge queue patches", () => {
+  it("disables both restart actions for merge queue patches and explains why", async () => {
+    const user = userEvent.setup();
     const { Component } = RenderFakeToastContext(
       <MockedProvider mocks={[buildVariantsQueryMock, getUserSettingsMock]}>
         <RestartPatch
@@ -274,6 +275,16 @@ describe("restartFailedTasks", () => {
     expect(
       screen.getByRole("button", { name: "More restart options" }),
     ).toBeDisabled();
+
+    await user.tab();
+    const group = screen.getByRole("group", { name: "Restart actions" });
+    expect(group).toHaveFocus();
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "GitHub merge queue patches cannot be restarted.",
+    );
+    expect(group).toHaveAccessibleDescription(
+      "GitHub merge queue patches cannot be restarted.",
+    );
   });
 });
 

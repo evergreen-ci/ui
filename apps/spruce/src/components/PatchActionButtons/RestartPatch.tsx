@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Button,
   ButtonGroup,
@@ -28,6 +28,8 @@ export const RestartPatch: React.FC<RestartPatchProps> = ({
   refetchQueries,
 }) => {
   const [isVisible, setIsVisible] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const menuTriggerRef = useRef<HTMLButtonElement>(null);
 
   const { isRestarting, restartFailedTasks } = useRestartFailedTasks(
     patchId,
@@ -45,6 +47,15 @@ export const RestartPatch: React.FC<RestartPatchProps> = ({
           <ButtonGroup
             aria-label="Restart actions"
             isDisabled={disabled}
+            onKeyDownCapture={(event) => {
+              if (
+                event.key === "Escape" &&
+                event.target instanceof Node &&
+                menuRef.current?.contains(event.target)
+              ) {
+                menuTriggerRef.current?.focus();
+              }
+            }}
             tabIndex={disabled ? 0 : undefined}
           >
             <Button
@@ -55,15 +66,22 @@ export const RestartPatch: React.FC<RestartPatchProps> = ({
               Restart
             </Button>
             <MenuRoot>
-              <Button aria-label="More restart options" size="small">
+              <Button
+                ref={menuTriggerRef}
+                aria-label="More restart options"
+                size="small"
+              >
                 <CaretDown aria-hidden="true" />
               </Button>
               <MenuPopover>
-                <Menu aria-label="More restart options">
+                <Menu ref={menuRef} aria-label="More restart options">
                   <MenuItem
                     id="restart-failed-tasks"
                     isDisabled={isRestarting}
-                    onAction={restartFailedTasks}
+                    onAction={() => {
+                      menuTriggerRef.current?.focus();
+                      return restartFailedTasks();
+                    }}
                   >
                     Restart failed tasks
                   </MenuItem>

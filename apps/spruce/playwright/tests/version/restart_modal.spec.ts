@@ -17,6 +17,36 @@ test.describe("version/restart_modal", () => {
     await expect(restartButton).toBeFocused();
   });
 
+  test("Keyboard focus returns to the restart menu button after Escape and selection", async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const trigger = page.getByRole("button", { name: "More restart options" });
+    const item = page.getByRole("menuitem", { name: "Restart failed tasks" });
+
+    for (const key of ["Escape", "Enter"]) {
+      await trigger.press("ArrowDown");
+      await expect(item).toBeFocused();
+      await page.keyboard.press(key);
+      await expect(item).toBeHidden();
+      await expect(trigger).toBeFocused();
+    }
+  });
+
+  test("Clicking away from the restart menu keeps focus on the clicked control", async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const restartButton = page.getByTestId("restart-version");
+    await page.getByRole("button", { name: "More restart options" }).click();
+    const item = page.getByRole("menuitem", { name: "Restart failed tasks" });
+    await expect(item).toBeVisible();
+
+    await restartButton.click();
+    await expect(item).toBeHidden();
+    await expect(restartButton).toBeFocused();
+  });
+
   test.describe("Restarting a patch with Downstream Tasks", () => {
     test("Clicking on the Select Downstream Tasks should show the downstream projects", async ({
       page,
