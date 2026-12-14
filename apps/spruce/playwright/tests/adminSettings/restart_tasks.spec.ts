@@ -38,10 +38,9 @@ test.describe("restart tasks", () => {
     await expect(page.getByTestId("restart-tasks-button")).toBeEnabled();
     await page.getByTestId("restart-tasks-button").click();
 
-    await expect(page.getByTestId("restart-tasks-modal")).toBeVisible();
-    await expect(
-      page.getByTestId("restart-tasks-list").locator("li"),
-    ).toHaveCount(4);
+    const drawer = page.getByRole("dialog", { name: "Submit Restart Tasks" });
+    await expect(drawer).toBeVisible();
+    await expect(drawer.getByRole("listitem")).toHaveCount(4);
     await page.getByRole("button", { name: "Confirm" }).click();
     await validateToast(page, "success", "Created job to restart 4 tasks.");
   });

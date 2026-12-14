@@ -64,7 +64,9 @@ describe("restartTasksButton", () => {
     expect(restartTasksButton).toBeInTheDocument();
     expect(restartTasksButton).toBeEnabled();
     await user.click(restartTasksButton);
-    expect(screen.getByTestId("restart-tasks-modal")).toBeInTheDocument();
+    expect(
+      screen.getByRole("dialog", { name: "Submit Restart Tasks" }),
+    ).toBeInTheDocument();
 
     await waitFor(() => {
       expect(screen.getByText("task-1")).toBeInTheDocument();
@@ -86,7 +88,9 @@ describe("restartTasksButton", () => {
     expect(restartTasksButton).toBeInTheDocument();
     expect(restartTasksButton).toBeEnabled();
     await user.click(restartTasksButton);
-    expect(screen.getByTestId("restart-tasks-modal")).toBeInTheDocument();
+    expect(
+      screen.getByRole("dialog", { name: "Submit Restart Tasks" }),
+    ).toBeInTheDocument();
 
     await waitFor(() => {
       expect(screen.getByText("No tasks found.")).toBeInTheDocument();
@@ -95,7 +99,7 @@ describe("restartTasksButton", () => {
     expect(confirmButton).toBeDisabled();
   });
 
-  it("restarting tasks is successful, closes the modal, and dispatches toast", async () => {
+  it("restarting tasks is successful, closes the drawer, and dispatches toast", async () => {
     const user = userEvent.setup();
     const { Component, dispatchToast } = RenderFakeToastContext(
       <RestartTasks disabled={false} hasTasksToRestart />,
@@ -105,7 +109,9 @@ describe("restartTasksButton", () => {
     expect(restartTasksButton).toBeInTheDocument();
     expect(restartTasksButton).toBeEnabled();
     await user.click(restartTasksButton);
-    expect(screen.getByTestId("restart-tasks-modal")).toBeInTheDocument();
+    expect(
+      screen.getByRole("dialog", { name: "Submit Restart Tasks" }),
+    ).toBeInTheDocument();
 
     const confirmButton = screen.getByRole("button", { name: "Confirm" });
     await waitFor(() => {
@@ -113,7 +119,7 @@ describe("restartTasksButton", () => {
     });
     await user.click(confirmButton);
     await waitFor(() => {
-      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
     await waitFor(() => {
       expect(dispatchToast.success).toHaveBeenCalledTimes(1);
