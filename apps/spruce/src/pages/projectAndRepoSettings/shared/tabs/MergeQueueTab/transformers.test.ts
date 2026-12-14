@@ -26,6 +26,12 @@ describe("project data", () => {
     ).toStrictEqual(projectForm);
   });
 
+  it("loads unset merge queue toggles as false for an unattached project", () => {
+    const form = gqlToForm(projectBase, { projectType: ProjectType.Project });
+    expect(form?.mergeQueue.enabled).toBe(false);
+    expect(form?.mergeQueue.trunkEnabled).toBe(false);
+  });
+
   it("correctly converts from a form to GQL and omits empty strings", () => {
     expect(formToGql(projectForm, false, "project")).toStrictEqual(
       projectResult,
@@ -39,7 +45,8 @@ describe("project data", () => {
 
 const projectForm: MergeQueueFormState = {
   mergeQueue: {
-    enabled: false,
+    enabled: null,
+    trunkEnabled: null,
     patchDefinitions: {
       mergeQueueAliasesOverride: true,
       mergeQueueAliases: [
@@ -75,7 +82,8 @@ const projectResult: Pick<
   projectRef: {
     id: "project",
     commitQueue: {
-      enabled: false,
+      enabled: null,
+      trunkEnabled: null,
     },
   },
   aliases: [
@@ -97,6 +105,7 @@ const projectResult: Pick<
 const repoForm: MergeQueueFormState = {
   mergeQueue: {
     enabled: true,
+    trunkEnabled: true,
     patchDefinitions: {
       mergeQueueAliasesOverride: true,
       mergeQueueAliases: [],
@@ -131,6 +140,7 @@ const repoResult: Pick<RepoSettingsInput, "repoId" | "projectRef" | "aliases"> =
       id: "repo",
       commitQueue: {
         enabled: true,
+        trunkEnabled: true,
       },
     },
     aliases: [],
@@ -138,7 +148,8 @@ const repoResult: Pick<RepoSettingsInput, "repoId" | "projectRef" | "aliases"> =
 
 const mergedForm: MergeQueueFormState = {
   mergeQueue: {
-    enabled: false,
+    enabled: null,
+    trunkEnabled: null,
     patchDefinitions: {
       mergeQueueAliasesOverride: true,
       mergeQueueAliases: [

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button } from "@via-ds/components/button";
+import { Content } from "@via-ds/components/structure";
 import { Disclaimer, InlineCode } from "@via-ds/components/typography";
 import {
   ViaBaseTable,
@@ -9,7 +10,6 @@ import {
 import { DisplayModal } from "components/DisplayModal";
 import { MetadataItem } from "components/MetadataCard";
 import { IncludedLocalModule } from "gql/generated/types";
-import styles from "./IncludedLocalModules.module.css";
 
 interface Props {
   includedLocalModules: IncludedLocalModule[];
@@ -44,13 +44,13 @@ const IncludedLocalModules: React.FC<Props> = ({ includedLocalModules }) => {
         size="large"
         title="Included Local Modules"
       >
-        <Disclaimer>
-          These are the local modules that were included in the patch when{" "}
-          <InlineCode>--include-modules</InlineCode> was used.
-        </Disclaimer>
-        <div className={styles.overflowContainer}>
+        <Content isScrollable>
+          <Disclaimer>
+            These are the local modules that were included in the patch when{" "}
+            <InlineCode>--include-modules</InlineCode> was used.
+          </Disclaimer>
           <ViaBaseTable shouldAlternateRowColor table={table} />
-        </div>
+        </Content>
       </DisplayModal>
     </>
   );

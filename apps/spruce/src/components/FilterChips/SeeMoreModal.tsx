@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button, Size, Variant } from "@leafygreen-ui/button";
 import { Link } from "@leafygreen-ui/typography";
+import { Content } from "@via-ds/components/structure";
 import { DisplayModal } from "components/DisplayModal";
 import FilterChip, { FilterChipType } from "./FilterChip";
 import styles from "./SeeMoreModal.module.css";
@@ -34,24 +35,26 @@ export const SeeMoreModal: React.FC<SeeMoreModalProps> = ({
         size="large"
         title="Applied Filters"
       >
-        <div className={styles.chipContainer}>
-          {chips.map((c) => (
-            <FilterChip
-              key={`filter_chip_${c.key}_${c.value}`}
-              chip={c}
-              onClose={() => onRemoveChip(c)}
-              showValueOnly={showValueOnly}
-              truncateChipLength={truncateChipLength}
-            />
-          ))}
-        </div>
-        <Button
-          onClick={onClearAll}
-          size={Size.XSmall}
-          variant={Variant.Default}
-        >
-          Clear all
-        </Button>
+        <Content>
+          <div className={styles.chipContainer}>
+            {chips.map((c) => (
+              <FilterChip
+                key={`filter_chip_${c.key}_${c.value}`}
+                chip={c}
+                onClose={() => onRemoveChip(c)}
+                showValueOnly={showValueOnly}
+                truncateChipLength={truncateChipLength}
+              />
+            ))}
+          </div>
+          <Button
+            onClick={onClearAll}
+            size={Size.XSmall}
+            variant={Variant.Default}
+          >
+            Clear all
+          </Button>
+        </Content>
       </DisplayModal>
     </>
   );

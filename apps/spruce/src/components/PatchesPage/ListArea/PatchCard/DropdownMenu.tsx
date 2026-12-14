@@ -12,7 +12,7 @@ import {
   UnscheduleTasksPopover,
   useUnscheduleVersionTasks,
 } from "components/PatchActionPopovers";
-import { ScheduleTasksModal } from "components/ScheduleTasksModal";
+import { ScheduleTasksDrawer } from "components/ScheduleTasksDrawer";
 import { VersionRestartModal } from "components/VersionRestartModal";
 
 interface Props {
@@ -34,8 +34,8 @@ export const DropdownMenu: React.FC<Props> = ({
   );
   // Modals mount on first open and then stay, so their mutation callbacks still
   // run after they close while patch cards that were never opened carry no dialog.
-  const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
-  const [scheduleModalMounted, setScheduleModalMounted] = useState(false);
+  const [scheduleDrawerOpen, setScheduleDrawerOpen] = useState(false);
+  const [scheduleDrawerMounted, setScheduleDrawerMounted] = useState(false);
   const [restartModalOpen, setRestartModalOpen] = useState(false);
   const [restartModalMounted, setRestartModalMounted] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -64,8 +64,8 @@ export const DropdownMenu: React.FC<Props> = ({
       isDisabled={!hasVersion}
       onAction={() => {
         sendEvent({ name: "Viewed schedule tasks modal" });
-        setScheduleModalMounted(true);
-        setScheduleModalOpen(true);
+        setScheduleDrawerMounted(true);
+        setScheduleDrawerOpen(true);
       }}
     >
       Schedule
@@ -119,10 +119,10 @@ export const DropdownMenu: React.FC<Props> = ({
           }
         }}
       />
-      {scheduleModalMounted && (
-        <ScheduleTasksModal
-          open={scheduleModalOpen}
-          setOpen={setScheduleModalOpen}
+      {scheduleDrawerMounted && (
+        <ScheduleTasksDrawer
+          open={scheduleDrawerOpen}
+          setOpen={setScheduleDrawerOpen}
           versionId={patchId}
         />
       )}

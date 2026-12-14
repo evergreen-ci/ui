@@ -637,12 +637,14 @@ export type CommitQueueParams = {
   enabled?: Maybe<Scalars["Boolean"]["output"]>;
   mergeMethod: Scalars["String"]["output"];
   message: Scalars["String"]["output"];
+  trunkEnabled?: Maybe<Scalars["Boolean"]["output"]>;
 };
 
 export type CommitQueueParamsInput = {
   enabled?: InputMaybe<Scalars["Boolean"]["input"]>;
   mergeMethod?: InputMaybe<Scalars["String"]["input"]>;
   message?: InputMaybe<Scalars["String"]["input"]>;
+  trunkEnabled?: InputMaybe<Scalars["Boolean"]["input"]>;
 };
 
 export enum CommunicationMethod {
@@ -3533,6 +3535,7 @@ export type RepoCommitQueueParams = {
   enabled: Scalars["Boolean"]["output"];
   mergeMethod: Scalars["String"]["output"];
   message: Scalars["String"]["output"];
+  trunkEnabled: Scalars["Boolean"]["output"];
 };
 
 export type RepoPermissions = {
