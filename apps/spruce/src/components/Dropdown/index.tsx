@@ -7,6 +7,9 @@ import { size } from "@evg-ui/lib/constants/tokens";
 import { useDimensions } from "hooks/useDimensions";
 import styles from "./index.module.css";
 
+// Matches Via's Select and Combobox list cap.
+const MENU_MAX_HEIGHT = 384;
+
 interface DropdownProps {
   buttonRenderer?: () => React.ReactNode;
   buttonText?: string;
@@ -48,8 +51,8 @@ const Dropdown: React.FC<DropdownProps> = ({
       <PopoverRoot
         align="start"
         isDismissable
-        isNonModal
         isOpen={isOpen}
+        maxHeight={MENU_MAX_HEIGHT}
         onOpenChange={handleOpenChange}
         side="bottom"
         triggerType="dialog"
@@ -75,16 +78,15 @@ const Dropdown: React.FC<DropdownProps> = ({
           <CaretDown role="presentation" />
         </Button>
         <Popover>
-          <PopoverFrame style={{ width: menuWidth }}>
-            <div
-              className={styles.menu}
-              data-testid={`${dataTestId}-options`}
-              style={{
-                padding: useHorizontalPadding ? size.xs : `${size.xs} 0`,
-              }}
-            >
-              {children}
-            </div>
+          <PopoverFrame
+            className={styles.menu}
+            data-testid={`${dataTestId}-options`}
+            style={{
+              padding: useHorizontalPadding ? size.xs : `${size.xs} 0`,
+              width: menuWidth,
+            }}
+          >
+            {children}
           </PopoverFrame>
         </Popover>
       </PopoverRoot>

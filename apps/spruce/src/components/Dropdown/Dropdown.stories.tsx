@@ -20,3 +20,14 @@ export const CustomButtonRender: CustomStoryObj<typeof Dropdown> = {
   ),
   args: Default.args,
 };
+
+export const LongList: CustomStoryObj<typeof Dropdown> = {
+  render: (args) => (
+    <Dropdown {...args} buttonText="Many options">
+      {Array.from({ length: 40 }, (_, i) => (
+        <div key={i}>Option {i + 1}</div>
+      ))}
+    </Dropdown>
+  ),
+  args: Default.args,
+};

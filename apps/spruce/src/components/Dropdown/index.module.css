@@ -20,6 +20,5 @@
 }
 
 .menu {
-  min-block-size: 0;
   overflow: auto;
 }
