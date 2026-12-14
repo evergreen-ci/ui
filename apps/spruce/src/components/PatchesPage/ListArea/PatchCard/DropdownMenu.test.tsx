@@ -7,6 +7,7 @@ import {
   waitFor,
 } from "@evg-ui/lib/test_utils";
 import { TaskStatus } from "@evg-ui/lib/types/task";
+import * as PatchActionPopovers from "components/PatchActionPopovers";
 import { finishedTaskStatuses } from "constants/task";
 import { UNSCHEDULE_VERSION_TASKS } from "gql/mutations";
 import { BUILD_VARIANTS_WITH_CHILDREN } from "gql/queries";
@@ -90,6 +91,7 @@ const openUnschedulePopconfirm = async (
 describe("patch card dropdown menu", () => {
   it("anchors the popconfirm to the selected item when another menu uses the same item ID", async () => {
     const user = userEvent.setup();
+    using popover = vi.spyOn(PatchActionPopovers, "UnscheduleTasksPopover");
     renderMenu(
       <div hidden role="menu">
         <div data-key="unschedule" role="menuitem">
@@ -97,20 +99,14 @@ describe("patch card dropdown menu", () => {
         </div>
       </div>,
     );
-    const measureOtherItem = vi.spyOn(
-      screen.getByText("Unschedule another patch"),
-      "getBoundingClientRect",
-    );
     await user.click(screen.getByTestId("patch-card-dropdown"));
     const selectedItem = await screen.findByTestId("unschedule-patch");
-    const measureAnchor = vi.spyOn(selectedItem, "getBoundingClientRect");
 
     await user.click(selectedItem);
 
     await waitFor(() => {
       expect(screen.getByTestId("unschedule-patch-popconfirm")).toBeVisible();
-      expect(measureAnchor).toHaveBeenCalled();
-      expect(measureOtherItem).not.toHaveBeenCalled();
+      expect(popover.mock.calls.at(-1)?.[0].refEl?.current).toBe(selectedItem);
     });
   });
 
