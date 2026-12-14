@@ -79,13 +79,11 @@ const getFailureDetails = ({
   displayOnly,
   executionTasksFull,
 }: NonNullable<TaskFailureDetailsQuery["task"]>): React.ReactNode => {
-  const executionTasksSummary = displayOnly
-    ? getExecutionTasksSummary(
-        executionTasksFull?.map(({ displayStatus }) => displayStatus) ?? [],
-      )
-    : null;
-  if (executionTasksSummary) {
-    return executionTasksSummary;
+  if (displayOnly) {
+    const executionTasksSummary = getExecutionTasksSummary(executionTasksFull?.map(({ displayStatus }) => displayStatus) ?? []);
+    if (executionTasksSummary) {
+      return executionTasksSummary;
+    }
   }
   if (details?.systemFailureReason) {
     return details.systemFailureReason;
