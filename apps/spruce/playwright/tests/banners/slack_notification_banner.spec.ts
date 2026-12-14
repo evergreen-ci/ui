@@ -38,7 +38,7 @@ test.describe("Slack notification banner", () => {
 
     await page.goto("/version/5ecedafb562343215a7ff297/tasks");
     await expect(banner).toBeVisible();
-    await page.getByTestId("subscribe-to-notifications").click();
+    await page.getByRole("button", { name: "Subscribe" }).click();
     await page
       .getByRole("textbox", { name: "Slack Username" })
       .fill(slackUsername);
