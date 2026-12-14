@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@apollo/client/react";
 import styled from "@emotion/styled";
-import { Tooltip } from "@leafygreen-ui/tooltip";
+import { InfoSprinkle } from "@via-ds/components/info-sprinkle";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { useQueryParam } from "@evg-ui/lib/hooks";
 import { useSpawnAnalytics } from "analytics";
@@ -36,33 +36,23 @@ export const SpawnHostButton: React.FC = () => {
 
   return (
     <PaddedContainer>
-      <Tooltip
-        align="top"
-        enabled={reachedMaxNumHosts}
-        justify="middle"
-        trigger={
-          <span
-            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The disabled button cannot receive focus for its tooltip.
-            tabIndex={reachedMaxNumHosts ? 0 : undefined}
-          >
-            <PlusButton
-              data-testid="spawn-host-button"
-              isDisabled={reachedMaxNumHosts}
-              onPress={() => {
-                setOpenModal(true);
-                spawnAnalytics.sendEvent({
-                  name: "Viewed spawn host modal",
-                });
-              }}
-            >
-              Spawn a host
-            </PlusButton>
-          </span>
-        }
-        triggerEvent="hover"
+      <PlusButton
+        data-testid="spawn-host-button"
+        isDisabled={reachedMaxNumHosts}
+        onPress={() => {
+          setOpenModal(true);
+          spawnAnalytics.sendEvent({
+            name: "Viewed spawn host modal",
+          });
+        }}
       >
-        {`You have reached the maximum number of hosts (${maxHosts}). Delete some hosts to spawn more.`}
-      </Tooltip>
+        Spawn a host
+      </PlusButton>
+      {reachedMaxNumHosts && (
+        <InfoSprinkle aria-label="Why spawning a host is unavailable">
+          {`You have reached the maximum number of hosts (${maxHosts}). Delete some hosts to spawn more.`}
+        </InfoSprinkle>
+      )}
       {openModal && (
         <SpawnHostModal
           open={openModal}
@@ -81,4 +71,5 @@ const PaddedContainer = styled.div`
   padding: ${size.l} 0;
   display: flex;
   align-items: center;
+  gap: ${size.xxs};
 `;

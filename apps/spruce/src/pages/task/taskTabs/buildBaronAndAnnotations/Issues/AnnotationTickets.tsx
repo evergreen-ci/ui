@@ -1,7 +1,7 @@
 import { useState } from "react";
 import styled from "@emotion/styled";
-import { Tooltip } from "@leafygreen-ui/tooltip";
 import { Description } from "@leafygreen-ui/typography";
+import { InfoSprinkle } from "@via-ds/components/info-sprinkle";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { PlusButton } from "components/Buttons";
 import { Divider } from "components/styles";
@@ -47,25 +47,24 @@ const AnnotationTickets: React.FC<AnnotationTicketsProps> = ({
     <>
       <TicketsTitle>{title}</TicketsTitle>
       <Description>{description}</Description>
-      <Tooltip
-        enabled={!userCanModify}
-        trigger={
-          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The disabled button cannot receive focus for its tooltip.
-          <span tabIndex={!userCanModify ? 0 : undefined}>
-            <StyledButton
-              data-testid={
-                isIssue ? "add-issue-button" : "add-suspected-issue-button"
-              }
-              isDisabled={!userCanModify}
-              onPress={handleAdd}
-            >
-              {buttonText}
-            </StyledButton>
-          </span>
-        }
-      >
-        You are not authorized to edit failure details
-      </Tooltip>
+      <ButtonContainer>
+        <PlusButton
+          data-testid={
+            isIssue ? "add-issue-button" : "add-suspected-issue-button"
+          }
+          isDisabled={!userCanModify}
+          onPress={handleAdd}
+        >
+          {buttonText}
+        </PlusButton>
+        {!userCanModify && (
+          <InfoSprinkle
+            aria-label={`Why ${buttonText.toLowerCase()} is unavailable`}
+          >
+            You are not authorized to edit failure details.
+          </InfoSprinkle>
+        )}
+      </ButtonContainer>
       {tickets.length > 0 && (
         <AnnotationTicketsList
           execution={execution}
@@ -92,7 +91,10 @@ const AnnotationTickets: React.FC<AnnotationTicketsProps> = ({
   );
 };
 
-const StyledButton = styled(PlusButton)`
+const ButtonContainer = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${size.xxs};
   margin: ${size.xs} 0;
 `;
 
