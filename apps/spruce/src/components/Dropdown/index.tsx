@@ -8,7 +8,7 @@ import { useDimensions } from "hooks/useDimensions";
 import styles from "./index.module.css";
 
 // Matches Via's Select and Combobox list cap.
-const MENU_MAX_HEIGHT = 384;
+const MAX_HEIGHT = 384;
 
 interface DropdownProps {
   buttonRenderer?: () => React.ReactNode;
@@ -52,7 +52,7 @@ const Dropdown: React.FC<DropdownProps> = ({
         align="start"
         isDismissable
         isOpen={isOpen}
-        maxHeight={MENU_MAX_HEIGHT}
+        maxHeight={MAX_HEIGHT}
         onOpenChange={handleOpenChange}
         side="bottom"
         triggerType="dialog"
