@@ -176,6 +176,22 @@ describe("DateWidget", () => {
     );
     expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
   });
+  it("clears the draft error when the original date is reentered", async () => {
+    const user = userEvent.setup();
+    const initial = "Sat, 01 Feb 2020 00:00:00 GMT";
+    render(<Form initial={initial} />);
+    await clearSegment(user, "month");
+    expect(await screen.findByText("Enter a complete date.")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+    await user.keyboard("2{Tab}");
+    expect(screen.getByTestId("serialized")).toHaveTextContent(initial);
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Save" })).toBeEnabled(),
+    );
+    expect(
+      screen.queryByText("Enter a complete date."),
+    ).not.toBeInTheDocument();
+  });
   it("clears the draft error when an external value replaces an incomplete edit", async () => {
     const user = userEvent.setup();
     render(<Form initial="Sat, 01 Feb 2020 00:00:00 GMT" />);
@@ -261,6 +277,12 @@ describe("DateWidget", () => {
       screen.getByRole("button", { name: /December 9, 2026/i }),
     ).toHaveAttribute("aria-disabled", "true");
     expect(
+      screen.getByRole("button", { name: /December 10, 2026/i }),
+    ).not.toHaveAttribute("aria-disabled", "true");
+    expect(
+      screen.getByRole("button", { name: /December 20, 2026/i }),
+    ).not.toHaveAttribute("aria-disabled", "true");
+    expect(
       screen.getByRole("button", { name: /December 21, 2026/i }),
     ).toHaveAttribute("aria-disabled", "true");
   });
@@ -276,7 +298,7 @@ describe("DateWidget", () => {
       ),
     );
     expect(
-      screen.getByText("Date must be after 2026-12-10"),
+      screen.getByText("Date must be on or after 2026-12-10"),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
     expect(screen.getAllByText("Choose a date.")).toHaveLength(1);
@@ -284,7 +306,7 @@ describe("DateWidget", () => {
     for (const segment of screen.getAllByRole("spinbutton")) {
       expect(segment).toHaveAccessibleDescription(/Choose a date\./);
       expect(segment).toHaveAccessibleDescription(
-        /Date must be after 2026-12-10/,
+        /Date must be on or after 2026-12-10/,
       );
     }
     await user.click(screen.getByRole("spinbutton", { name: /day/i }));
@@ -295,13 +317,13 @@ describe("DateWidget", () => {
       ),
     );
     expect(
-      screen.getByText("Date must be before 2026-12-20"),
+      screen.getByText("Date must be on or before 2026-12-20"),
     ).toBeInTheDocument();
     expect(screen.getAllByText("Choose a date.")).toHaveLength(1);
     for (const segment of screen.getAllByRole("spinbutton")) {
       expect(segment).toHaveAccessibleDescription(/Choose a date\./);
       expect(segment).toHaveAccessibleDescription(
-        /Date must be before 2026-12-20/,
+        /Date must be on or before 2026-12-20/,
       );
     }
     await user.click(screen.getByRole("button", { name: "Reset date" }));
@@ -310,7 +332,7 @@ describe("DateWidget", () => {
     );
     await waitFor(() =>
       expect(
-        screen.queryByText("Date must be before 2026-12-20"),
+        screen.queryByText("Date must be on or before 2026-12-20"),
       ).not.toBeInTheDocument(),
     );
   });

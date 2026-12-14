@@ -8,6 +8,11 @@ import { processErrors } from "./utils";
 
 const { fromDate, toCalendarDate } = Internationalized;
 const incompleteDateError = "Enter a complete date.";
+const MIN_COMPLETE_YEAR = 1000;
+const minDateError = (date: Internationalized.CalendarDate) =>
+  `Date must be on or after ${date.toString()}`;
+const maxDateError = (date: Internationalized.CalendarDate) =>
+  `Date must be on or before ${date.toString()}`;
 
 const calendarDate = (value?: string | Date) => {
   if (!value) return null;
@@ -23,12 +28,12 @@ const getDateErrors = (
   maxValue: Internationalized.CalendarDate | null,
 ) => {
   const errors: string[] = [];
-  if (date && date.year >= 1000) {
+  if (date && date.year >= MIN_COMPLETE_YEAR) {
     if (minValue && date.compare(minValue) < 0) {
-      errors.push(`Date must be after ${minValue.toString()}`);
+      errors.push(minDateError(minValue));
     }
     if (maxValue && date.compare(maxValue) > 0) {
-      errors.push(`Date must be before ${maxValue.toString()}`);
+      errors.push(maxDateError(maxValue));
     }
   }
   return errors;
@@ -60,17 +65,14 @@ export const DateWidget: React.FC<
     elementWrapperClassName,
   } = options;
   const widgetLabel = labelValue(label, hideLabel);
-  const minValue = calendarDate(disableBefore);
-  const maxValue = calendarDate(disableAfter);
+  const minValue = useMemo(() => calendarDate(disableBefore), [disableBefore]);
+  const maxValue = useMemo(() => calendarDate(disableAfter), [disableAfter]);
   const incoming = useMemo(() => ({ date: calendarDate(value) }), [value]);
-  const [draft, setDraft] = useState(() => ({
-    source: incoming,
-    date: incoming.date,
-  }));
-  const selectedDate = draft.source === incoming ? draft.date : incoming.date;
-  if (draft.source !== incoming) {
-    setDraft({ source: incoming, date: incoming.date });
-  }
+  const [draft, setDraft] = useState<{
+    source: typeof incoming;
+    date: Internationalized.CalendarDate | null;
+  }>();
+  const selectedDate = draft?.source === incoming ? draft.date : incoming.date;
   const pickerRef = useRef<HTMLDivElement>(null);
   const previousIncoming = useRef(incoming);
   useEffect(() => {
@@ -95,13 +97,17 @@ export const DateWidget: React.FC<
         );
       }
     }
+  }, [id, incoming, maxValue, minValue, onChange, rawErrors, value]);
+
+  useEffect(() => {
     const picker = pickerRef.current;
     if (!picker) return;
-    // Clearing one React Aria segment retains its last complete date value.
+    // React Aria skips onChange when a segment is cleared or restored to its original value.
     const observer = new MutationObserver(() => {
       const segments = Array.from(
         picker.querySelectorAll('[role="spinbutton"]'),
       );
+      if (!segments.length) return;
       const blankSegments = segments.filter((segment) =>
         segment.hasAttribute("data-placeholder"),
       );
@@ -117,6 +123,17 @@ export const DateWidget: React.FC<
           new ErrorSchemaBuilder().setErrors([incompleteDateError]).ErrorSchema,
           id,
         );
+      } else if (
+        rawErrors?.includes(incompleteDateError) &&
+        selectedDate &&
+        selectedDate.year >= MIN_COMPLETE_YEAR
+      ) {
+        const dateErrors = getDateErrors(selectedDate, minValue, maxValue);
+        onChange(
+          value,
+          new ErrorSchemaBuilder().setErrors(dateErrors).ErrorSchema,
+          id,
+        );
       }
     });
     observer.observe(picker, {
@@ -125,14 +142,14 @@ export const DateWidget: React.FC<
       subtree: true,
     });
     return () => observer.disconnect();
-  }, [id, incoming, maxValue, minValue, onChange, rawErrors, value]);
+  }, [id, maxValue, minValue, onChange, rawErrors, selectedDate, value]);
   const boundErrors = getDateErrors(selectedDate, minValue, maxValue);
   const { errors, hasError } = processErrors([
     ...(rawErrors ?? []).filter(
       (error) =>
         !(
-          (minValue && error === `Date must be after ${minValue.toString()}`) ||
-          (maxValue && error === `Date must be before ${maxValue.toString()}`)
+          (minValue && error === minDateError(minValue)) ||
+          (maxValue && error === maxDateError(maxValue))
         ),
     ),
     ...boundErrors,
@@ -170,7 +187,7 @@ export const DateWidget: React.FC<
             source: incoming,
             date: date ? toCalendarDate(date) : null,
           });
-          if (date && date.year < 1000) {
+          if (date && date.year < MIN_COMPLETE_YEAR) {
             onChange(
               value,
               new ErrorSchemaBuilder().setErrors([incompleteDateError])
