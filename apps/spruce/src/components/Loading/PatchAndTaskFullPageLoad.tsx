@@ -35,7 +35,7 @@ export const PatchAndTaskFullPageLoad: React.FC = () => (
           </SiderCard>
         </PageSider>
         <PageContent>
-          <Table numSkeletonColumns={NUM_TABLE_COLUMNS} numSkeletonRows={10}>
+          <Table numSkeletonColumns={NUM_TABLE_COLUMNS} numSkeletonRows={20}>
             <TableBody />
           </Table>
         </PageContent>
