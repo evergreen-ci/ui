@@ -1,8 +1,12 @@
 import { useState } from "react";
 import { Banner, Text } from "@via-ds/components";
-import { Content } from "@via-ds/components/structure";
+import {
+  Drawer,
+  DrawerCloseButton,
+  DrawerRoot,
+} from "@via-ds/components/drawer";
+import { Content, Header } from "@via-ds/components/structure";
 import ImportantWithCircle from "@via-ds/icons/ImportantWithCircle";
-import { DisplayModal } from "components/DisplayModal";
 import {
   BannerContainer,
   ListItem,
@@ -16,7 +20,7 @@ interface WarningBannerProps {
 }
 
 export const WarningBanner: React.FC<WarningBannerProps> = ({ warnings }) => {
-  const [showModal, setShowModal] = useState(false);
+  const [showDrawer, setShowDrawer] = useState(false);
   const [showBanner, setShowBanner] = useState(true);
 
   const warningTitle =
@@ -32,31 +36,30 @@ export const WarningBanner: React.FC<WarningBannerProps> = ({ warnings }) => {
           See all warnings{" "}
           <ModalTriggerText
             data-testid="configuration-warnings-modal-trigger"
-            onClick={() => setShowModal(true)}
+            onClick={() => setShowDrawer(true)}
           >
             here
           </ModalTriggerText>
         </Text>
       </Banner>
-      <DisplayModal
-        data-testid="configuration-warnings-modal"
-        isOpen={showModal}
-        onOpenChange={setShowModal}
-        title={
-          <TitleWrapper>
-            <ImportantWithCircle size="xlarge" />
-            <span>{warningTitle}</span>
-          </TitleWrapper>
-        }
-      >
-        <Content isScrollable>
-          <OrderedList>
-            {warnings.map((w) => (
-              <ListItem key={w}>{w}</ListItem>
-            ))}
-          </OrderedList>
-        </Content>
-      </DisplayModal>
+      <DrawerRoot isOpen={showDrawer} onOpenChange={setShowDrawer}>
+        <Drawer data-testid="configuration-warnings-drawer">
+          <Header>
+            <TitleWrapper>
+              <ImportantWithCircle size="xlarge" />
+              <Text slot="title">{warningTitle}</Text>
+            </TitleWrapper>
+            <DrawerCloseButton />
+          </Header>
+          <Content isScrollable>
+            <OrderedList>
+              {warnings.map((w) => (
+                <ListItem key={w}>{w}</ListItem>
+              ))}
+            </OrderedList>
+          </Content>
+        </Drawer>
+      </DrawerRoot>
     </BannerContainer>
   ) : null;
 };

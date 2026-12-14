@@ -13,6 +13,7 @@
 }
 
 .listItem {
+  overflow-wrap: anywhere;
   margin-bottom: var(--via-space-200);
 }
 
