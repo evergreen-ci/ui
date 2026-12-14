@@ -44,13 +44,13 @@ test.describe("banners", () => {
       ).toBeVisible();
     });
 
-    test("should be able to open the modal and see all warnings", async ({
+    test("should be able to open the drawer and see all warnings", async ({
       page,
     }) => {
       await page.getByTestId("configuration-warnings-modal-trigger").click();
-      const modal = page.getByTestId("configuration-warnings-modal");
-      await expect(modal).toBeVisible();
-      await expect(modal.locator("li")).toHaveCount(3);
+      const drawer = page.getByTestId("configuration-warnings-drawer");
+      await expect(drawer).toBeVisible();
+      await expect(drawer.locator("li")).toHaveCount(3);
     });
   });
 
