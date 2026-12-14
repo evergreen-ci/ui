@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useState } from "react";
+import { forwardRef, useState } from "react";
 import { Button } from "@via-ds/components/button";
 import { TextField, TextFieldProps } from "@via-ds/components/text-field";
 import Plus from "@via-ds/icons/Plus";
@@ -48,9 +48,11 @@ const TextInputWithValidation = forwardRef<
   } = props;
 
   const [input, setInput] = useState(value);
-  useEffect(() => {
+  const [previousValue, setPreviousValue] = useState(value);
+  if (value !== previousValue) {
+    setPreviousValue(value);
     setInput(value);
-  }, [value]);
+  }
 
   const isValid = validator(input);
 
