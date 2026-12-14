@@ -38,11 +38,11 @@ export const Feedback: React.FC = () => {
         <PopoverFrame hasArrow variant={PopoverFrameVariant.Inverse}>
           <Body>
             Feedback for the Evergreen team?{" "}
-            <Link href={jiraImprovementUrl} target="_blank">
+            <Link href={jiraImprovementUrl} linkStyle="internal" target="_blank">
               Suggest an improvement
             </Link>{" "}
             or{" "}
-            <Link href={jiraBugUrl} target="_blank">
+            <Link href={jiraBugUrl} linkStyle="internal" target="_blank">
               report a bug
             </Link>
             .

@@ -17,9 +17,9 @@ const TaskLink: React.FC<TaskLinkProps> = ({
 }) => (
   <ShortenedRouterLink
     data-testid={dataTestId}
+    href={getTaskRoute(taskId)}
     responsiveBreakpoint={1200}
     title={taskId}
-    to={getTaskRoute(taskId)}
   >
     {taskId}
   </ShortenedRouterLink>

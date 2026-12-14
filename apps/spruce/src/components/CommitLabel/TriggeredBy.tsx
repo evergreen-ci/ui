@@ -1,5 +1,4 @@
-import { Body } from "@via-ds/components";
-import { StyledRouterLink } from "@evg-ui/lib/components/styles";
+import { Body, Link } from "@via-ds/components";
 import { getTriggerRoute } from "constants/routes";
 import { VersionTriggerInfoFragment } from "gql/generated/types";
 import styles from "./TriggeredBy.module.css";
@@ -24,9 +23,8 @@ export const TriggeredBy: React.FC<TriggeredByProps> = ({
       {showSeparator && <span aria-hidden>&middot;</span>}
       <Body className={styles.triggeredBy}>
         Triggered by:{" "}
-        <StyledRouterLink
-          onClick={onClick}
-          to={getTriggerRoute({
+        <Link
+          href={getTriggerRoute({
             triggerType: upstreamProject.triggerType,
             upstreamTask: upstreamProject.task,
             upstreamVersion: upstreamProject.version,
@@ -34,9 +32,11 @@ export const TriggeredBy: React.FC<TriggeredByProps> = ({
             upstreamOwner: upstreamProject.owner,
             upstreamRepo: upstreamProject.repo,
           })}
+          linkStyle="internal"
+          onPress={onClick}
         >
           {upstreamProject.project}
-        </StyledRouterLink>
+        </Link>
       </Body>
     </>
   );

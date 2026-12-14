@@ -1,8 +1,8 @@
 import styled from "@emotion/styled";
 import { Badge } from "@leafygreen-ui/badge";
 import { InfoSprinkle } from "@leafygreen-ui/info-sprinkle";
+import { Link } from "@via-ds/components";
 import { ExtractAnalyticsSendEvent } from "@evg-ui/lib/analytics/hooks/types";
-import { StyledLink, StyledRouterLink } from "@evg-ui/lib/components/styles";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { useSpawnAnalytics } from "analytics/spawn/useSpawnAnalytics";
 import { DetailsCard, DoesNotExpire } from "components/Spawn";
@@ -45,9 +45,7 @@ const spawnHostCardFieldMaps = (
   sendEvent: ExtractAnalyticsSendEvent<typeof useSpawnAnalytics>,
 ) => ({
   "Event Log": (host: MyHost) => (
-    <StyledRouterLink to={getHostRoute(host?.id)}>
-      View event log
-    </StyledRouterLink>
+    <Link href={getHostRoute(host?.id)}>View event log</Link>
   ),
   "Created at": HostUptime,
   "Started at": HostUptime,
@@ -76,9 +74,7 @@ const spawnHostCardFieldMaps = (
     <>
       {host.volumes.map(({ displayName, id }) => (
         <div key={`volume_link_${id}`}>
-          <StyledRouterLink to={getSpawnVolumeRoute(id)}>
-            {displayName || id}
-          </StyledRouterLink>
+          <Link href={getSpawnVolumeRoute(id)}>{displayName || id}</Link>
         </div>
       ))}
     </>
@@ -86,9 +82,9 @@ const spawnHostCardFieldMaps = (
   "Home Volume": (host: MyHost) => (
     <span>
       {/* @ts-expect-error: FIXME. This comment was added by an automated script. */}
-      <StyledRouterLink to={getSpawnVolumeRoute(host?.homeVolumeID)}>
+      <Link href={getSpawnVolumeRoute(host?.homeVolumeID)}>
         {host?.homeVolume?.displayName || host?.homeVolumeID}
-      </StyledRouterLink>
+      </Link>
     </span>
   ),
   IDE: (host: MyHost) =>
@@ -96,12 +92,15 @@ const spawnHostCardFieldMaps = (
     host?.status === HostStatus.Running &&
     workstationSupportedDistros.includes(host?.distro?.id ?? "") ? (
       <IDEContainer>
-        <StyledLink
+        <Link
           href={getIdeUrl(host.id)}
-          onClick={() => sendEvent({ name: "Clicked open IDE button" })}
+          linkStyle="internal"
+          onPress={() => sendEvent({ name: "Clicked open IDE button" })}
+          rel="noopener noreferrer"
+          target="_blank"
         >
           Open IDE (Deprecated)
-        </StyledLink>
+        </Link>
         <InfoSprinkle>
           The Evergreen IDE is now deprecated and is no longer installed on new
           workstations.

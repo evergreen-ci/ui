@@ -4,12 +4,12 @@ import {
   CodeBlock,
   CodeSnippet,
   CopyButton,
+  Link,
   Popover,
   PopoverRoot,
   Skeleton,
 } from "@via-ds/components";
 import TaskStatusBadge from "@evg-ui/lib/components/Badge/TaskStatusBadge";
-import { StyledRouterLink } from "@evg-ui/lib/components/styles";
 import { TaskStatus } from "@evg-ui/lib/types/task";
 import { cx } from "@evg-ui/lib/utils/css";
 import MetadataCard from "components/MetadataCard";
@@ -104,13 +104,13 @@ export const TaskOverviewPopup: React.FC<Props> = ({
           ) : (
             <>
               <span>
-                <StyledRouterLink
+                <Link
                   className={cx(styles.routerLink, styles.taskPageLink)}
                   data-testid="task-link"
-                  to={getTaskRoute(taskId, { execution })}
+                  href={getTaskRoute(taskId, { execution })}
                 >
                   {displayName}
-                </StyledRouterLink>
+                </Link>
                 <TaskStatusBadge status={displayStatus as TaskStatus} />
               </span>
               {finishTime && timeTaken && timeTaken > 0 ? (
@@ -126,13 +126,13 @@ export const TaskOverviewPopup: React.FC<Props> = ({
               {distroId && (
                 <div>
                   <b>Distro: </b>
-                  <StyledRouterLink
+                  <Link
                     className={styles.routerLink}
                     data-testid="task-distro-link"
-                    to={getDistroSettingsRoute(distroId)}
+                    href={getDistroSettingsRoute(distroId)}
                   >
                     {distroId}
-                  </StyledRouterLink>
+                  </Link>
                 </div>
               )}
               {command && (

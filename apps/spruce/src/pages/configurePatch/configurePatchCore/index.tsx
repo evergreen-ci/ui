@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useMutation } from "@apollo/client/react";
 import styled from "@emotion/styled";
 import { TextInput } from "@leafygreen-ui/text-input";
+import { Link } from "@via-ds/components";
 import { Button } from "@via-ds/components/button";
 import {
   Tooltip,
@@ -9,7 +10,6 @@ import {
   TooltipTrigger,
 } from "@via-ds/components/tooltip";
 import { useNavigate } from "react-router-dom";
-import { StyledRouterLink } from "@evg-ui/lib/components/styles";
 import { fontSize, size } from "@evg-ui/lib/constants/tokens";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { usePatchAnalytics } from "analytics";
@@ -235,11 +235,11 @@ const ConfigurePatchCore: React.FC<ConfigurePatchCoreProps> = ({
               </MetadataItem>
             )}
             <MetadataItem label="Project">
-              <StyledRouterLink
-                to={getProjectPatchesRoute(projectIdentifier || projectID)}
+              <Link
+                href={getProjectPatchesRoute(projectIdentifier || projectID)}
               >
                 {projectIdentifier || projectID}
-              </StyledRouterLink>
+              </Link>
             </MetadataItem>
           </MetadataCard>
           <ConfigureBuildVariants

@@ -1,6 +1,6 @@
 import { Badge } from "@leafygreen-ui/badge";
 import { Disclaimer } from "@leafygreen-ui/typography";
-import { StyledLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components";
 import { trimStringFromMiddle } from "@evg-ui/lib/utils/string";
 import { useAnnotationAnalytics } from "analytics";
 import { getJiraTicketUrl } from "constants/externalResources";
@@ -22,19 +22,23 @@ const JiraTicketRow: React.FC<JiraTicketRowProps> = ({ fields, jiraKey }) => {
     fields ?? {};
   return (
     <div className={styles.container} data-testid="jira-ticket-row">
-      <StyledLink
+      <Link
         className={styles.jiraSummaryLink}
         data-testid={jiraKey}
         href={url}
-        onClick={() =>
+        linkStyle="internal"
+        onPress={() =>
           annotationAnalytics.sendEvent({
             name: "Clicked Jira ticket summary link",
           })
         }
-        title={summary}
+        rel="noopener noreferrer"
+        target="_blank"
       >
-        {jiraKey}: {trimStringFromMiddle(summary, 80)}
-      </StyledLink>
+        <span title={summary}>
+          {jiraKey}: {trimStringFromMiddle(summary, 80)}
+        </span>
+      </Link>
 
       <Badge data-testid={`${jiraKey}-badge`} variant="lightgray">
         {status.name}

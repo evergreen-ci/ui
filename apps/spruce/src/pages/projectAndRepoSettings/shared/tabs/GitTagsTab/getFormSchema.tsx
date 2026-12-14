@@ -1,4 +1,4 @@
-import { StyledLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components";
 import { GetFormSchema } from "components/SpruceForm";
 import { CardFieldTemplate } from "components/SpruceForm/FieldTemplates";
 import widgets from "components/SpruceForm/Widgets";
@@ -219,7 +219,14 @@ const GitTagAliasesDescription = (
     regexes/tags. If multiple regexes match and a config file has been defined
     for one or more of them, the version is ambiguous and no version will be
     created. These aliases{" "}
-    <StyledLink href={gitTagAliasesDocumentationUrl}>may be defined</StyledLink>{" "}
+    <Link
+      href={gitTagAliasesDocumentationUrl}
+      linkStyle="internal"
+      rel="noopener noreferrer"
+      target="_blank"
+    >
+      may be defined
+    </Link>{" "}
     in this project&rsquo;s config YAML instead if Version Control is enabled
     and no aliases are defined on the project or repo page.
   </>

@@ -4,7 +4,7 @@ import { Banner, Variant as BannerVariant } from "@leafygreen-ui/banner";
 import { Button } from "@leafygreen-ui/button";
 import { ConfirmationModal } from "@leafygreen-ui/confirmation-modal";
 import { Field } from "@rjsf/utils";
-import { StyledLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { SpruceForm } from "components/SpruceForm";
 import { SpruceFormProps } from "components/SpruceForm/types";
@@ -220,9 +220,14 @@ const GithubAppActions: Field = ({ disabled, uiSchema }) => {
       App ID and key must be saved in order for token permissions restrictions
       to take effect. <br />
       For more information, see the{" "}
-      <StyledLink href={githubAppCredentialsDocumentationUrl}>
+      <Link
+        href={githubAppCredentialsDocumentationUrl}
+        linkStyle="internal"
+        rel="noopener noreferrer"
+        target="_blank"
+      >
         GitHub App Documentation
-      </StyledLink>
+      </Link>
       .
     </Banner>
   );

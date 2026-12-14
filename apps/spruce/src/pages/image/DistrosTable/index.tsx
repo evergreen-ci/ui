@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useQuery } from "@apollo/client/react";
+import { Link } from "@via-ds/components";
 import { InfoSprinkle } from "@via-ds/components/info-sprinkle";
-import { StyledLink, StyledRouterLink } from "@evg-ui/lib/components/styles";
 import {
   ViaBaseTable,
   ViaColumnDef,
@@ -75,11 +75,7 @@ const columns: ViaColumnDef<Distro>[] = [
     size: 200,
     cell: ({ getValue }) => {
       const distro = getValue() as string;
-      return (
-        <StyledRouterLink to={getDistroSettingsRoute(distro)}>
-          {distro}
-        </StyledRouterLink>
-      );
+      return <Link href={getDistroSettingsRoute(distro)}>{distro}</Link>;
     },
   },
   {
@@ -92,13 +88,13 @@ const columns: ViaColumnDef<Distro>[] = [
         >
           <span>
             Amazon instance type definitions can be found{" "}
-            <StyledLink
-              hideExternalIcon={false}
+            <Link
               href={amazonEC2InstanceTypeDocumentationUrl}
+              linkStyle="external"
               target="_blank"
             >
               here
-            </StyledLink>
+            </Link>
             .
           </span>
         </InfoSprinkle>
@@ -143,11 +139,9 @@ const columns: ViaColumnDef<Distro>[] = [
         original: { name },
       },
     }) => (
-      <StyledRouterLink
-        to={getAllHostsRoute({ distroId: name, startedBy: MCI_USER })}
-      >
+      <Link href={getAllHostsRoute({ distroId: name, startedBy: MCI_USER })}>
         View hosts
-      </StyledRouterLink>
+      </Link>
     ),
   },
 ];

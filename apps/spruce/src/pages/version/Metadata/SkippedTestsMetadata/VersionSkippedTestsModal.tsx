@@ -1,7 +1,8 @@
 import { useEffect, useMemo } from "react";
 import { skipToken, useLazyQuery, useQuery } from "@apollo/client/react";
+import { Link } from "@via-ds/components";
 import pluralize from "pluralize";
-import { StyledRouterLink, WordBreak } from "@evg-ui/lib/components/styles";
+import { WordBreak } from "@evg-ui/lib/components/styles";
 import { ViaColumnDef } from "@evg-ui/lib/components/Table";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { downloadObjectAsJson } from "@evg-ui/lib/utils/request";
@@ -226,15 +227,15 @@ const columns: ViaColumnDef<VersionSkippedTestRow>[] = [
         original: { execution, taskDisplayName, taskId },
       },
     }) => (
-      <StyledRouterLink
+      <Link
         data-testid="version-skipped-tests-task-link"
-        to={getTaskRoute(taskId, {
+        href={getTaskRoute(taskId, {
           execution,
           tab: TaskTab.Tests,
         })}
       >
         <WordBreak>{taskDisplayName}</WordBreak>
-      </StyledRouterLink>
+      </Link>
     ),
   },
   {
