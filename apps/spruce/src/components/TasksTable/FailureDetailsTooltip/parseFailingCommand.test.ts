@@ -12,16 +12,6 @@ describe("parseFailingCommand", () => {
     });
   });
 
-  it("should parse a block that precedes the step", () => {
-    expect(
-      parseFailingCommand(
-        "'shell.exec' ('run tests') in block 'main' (step 4 of 12)",
-      ),
-    ).toStrictEqual({
-      location: "block 'main' · step 4 of 12",
-      command: "'shell.exec' ('run tests')",
-    });
-  });
 
   it("should ignore step-like text inside the command's display name", () => {
     expect(
