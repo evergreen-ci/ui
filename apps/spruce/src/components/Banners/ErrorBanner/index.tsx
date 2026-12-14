@@ -20,7 +20,7 @@ interface ErrorBannerProps {
 }
 
 export const ErrorBanner: React.FC<ErrorBannerProps> = ({ errors }) => {
-  const [showModal, setShowModal] = useState(false);
+  const [showDrawer, setShowDrawer] = useState(false);
 
   const errorTitle =
     errors.length === 1
@@ -37,14 +37,14 @@ export const ErrorBanner: React.FC<ErrorBannerProps> = ({ errors }) => {
             <br />
             <ModalTriggerText
               data-testid="configuration-errors-modal-trigger"
-              onClick={() => setShowModal(true)}
+              onClick={() => setShowDrawer(true)}
             >
               See all errors
             </ModalTriggerText>
           </>
         )}
       </Callout>
-      <DrawerRoot isOpen={showModal} onOpenChange={setShowModal}>
+      <DrawerRoot isOpen={showDrawer} onOpenChange={setShowDrawer}>
         <Drawer data-testid="configuration-errors-drawer">
           <Header>
             <TitleWrapper>
