@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   ColumnFiltersState,
   OnChangeFn,
@@ -11,7 +11,7 @@ import {
   onChangeHandler,
   useTable,
 } from "@evg-ui/lib/components/Table";
-import { useQueryParams } from "@evg-ui/lib/hooks";
+import { useQueryParam, useQueryParams } from "@evg-ui/lib/hooks";
 import { getLocalStorageBoolean } from "@evg-ui/lib/utils/localStorage";
 import { useVersionAnalytics } from "analytics";
 import { getColumnsTemplate } from "components/TasksTable/Columns";
@@ -29,9 +29,12 @@ import {
   emptyFilterQueryParams,
   mapIdToFilterParam,
 } from "./constants";
+import { TagFilterPopover } from "./TagFilterPopover";
 
 const getTaskRowId = (taskId: string, parentRowId?: string) =>
   parentRowId ? `${parentRowId}.${taskId}` : taskId;
+
+const tagQueryParamOptions = { parseNumbers: false, parseBooleans: false };
 
 // Create a more specific enum because duration is not a valid category to sort / filter by in the tasks table.
 enum VersionTaskCategory {
@@ -83,6 +86,16 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
   versionId,
 }) => {
   const [queryParams, setQueryParams] = useQueryParams();
+  const [taskTags] = useQueryParam<string[]>(
+    PatchTasksQueryParams.TaskTags,
+    [],
+    tagQueryParamOptions,
+  );
+  const [variantTags] = useQueryParam<string[]>(
+    PatchTasksQueryParams.VariantTags,
+    [],
+    tagQueryParamOptions,
+  );
   const { sendEvent } = useVersionAnalytics(versionId);
   const taskReviewEnabled = !getLocalStorageBoolean(DISABLE_TASK_REVIEW, false);
 
@@ -94,6 +107,22 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
   const allSelected = filteredCount > 0 && selectedCount === filteredCount;
   const someSelected = selectedCount > 0;
 
+  const updateTagFilter = useCallback(
+    (
+      key: PatchTasksQueryParams.TaskTags | PatchTasksQueryParams.VariantTags,
+      tags: string[],
+    ) => {
+      onFilterChange();
+      setQueryParams((current) => ({
+        ...current,
+        page: "0",
+        [key]: tags.length ? tags : undefined,
+      }));
+      sendEvent({ name: "Filtered tasks table", "filter.by": [key] });
+    },
+    [onFilterChange, sendEvent, setQueryParams],
+  );
+
   const columns = useMemo(
     () => [
       ...(showSelectableTaskRows
@@ -103,6 +132,15 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
         baseStatusOptions,
         statusOptions,
         isPatch,
+        nameHeaderActions: (
+          <TagFilterPopover
+            kind="task"
+            onConfirm={(tags) =>
+              updateTagFilter(PatchTasksQueryParams.TaskTags, tags)
+            }
+            value={taskTags}
+          />
+        ),
         onClickTaskLink: (taskId: string, status?: string) =>
           sendEvent({
             name: "Clicked task table task link",
@@ -120,6 +158,15 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
             "task.status": status,
             column: column,
           }),
+        variantHeaderActions: (
+          <TagFilterPopover
+            kind="variant"
+            onConfirm={(tags) =>
+              updateTagFilter(PatchTasksQueryParams.VariantTags, tags)
+            }
+            value={variantTags}
+          />
+        ),
       }),
     ],
     [
@@ -130,6 +177,9 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
       sendEvent,
       someSelected,
       statusOptions,
+      taskTags,
+      updateTagFilter,
+      variantTags,
     ],
   );
 
