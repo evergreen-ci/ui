@@ -1,5 +1,5 @@
 import { Description } from "@leafygreen-ui/typography";
-import { StyledLink, StyledRouterLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components";
 import { GetFormSchema } from "components/SpruceForm";
 import { CardFieldTemplate } from "components/SpruceForm/FieldTemplates";
 import widgets from "components/SpruceForm/Widgets";
@@ -206,15 +206,15 @@ const GithubTriggerAliasDescription = ({
   return (
     <Description>
       Aliases can be configured to run on the merge queue on the{" "}
-      <StyledRouterLink
-        to={
+      <Link
+        href={
           isRepo
             ? getRepoSettingsRoute(identifier, tab)
             : getProjectSettingsRoute(identifier, tab)
         }
       >
         {getTabTitle(tab).title}
-      </StyledRouterLink>{" "}
+      </Link>{" "}
       page.
     </Description>
   );
@@ -224,9 +224,14 @@ const MergeQueueAliasesDescription = (
   <>
     Changes on the Merge Queue are tested with all variants and tasks that match
     each variant and task regex pair. These aliases{" "}
-    <StyledLink href={mergeQueueAliasesDocumentationUrl}>
+    <Link
+      href={mergeQueueAliasesDocumentationUrl}
+      linkStyle="internal"
+      rel="noopener noreferrer"
+      target="_blank"
+    >
       may be defined
-    </StyledLink>{" "}
+    </Link>{" "}
     in this project&rsquo;s config YAML instead if Version Control is enabled
     and no aliases are defined on the project or repo page.
   </>
@@ -236,9 +241,14 @@ const TrunkEnabledDescription: React.FC<{ isRepo: boolean }> = ({ isRepo }) => (
   <>
     When enabled, PRs that Trunk opens to test queued PRs run as merge queue
     tasks.{isRepo && " This does not apply to untracked branches."} Read the{" "}
-    <StyledLink href={trunkMergeQueueDocumentationUrl}>
+    <Link
+      href={trunkMergeQueueDocumentationUrl}
+      linkStyle="internal"
+      rel="noopener noreferrer"
+      target="_blank"
+    >
       Trunk merge queue documentation
-    </StyledLink>{" "}
+    </Link>{" "}
     before enabling.
   </>
 );

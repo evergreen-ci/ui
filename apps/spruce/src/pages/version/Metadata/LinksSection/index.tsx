@@ -1,4 +1,4 @@
-import { StyledLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components";
 import { MetadataItem, MetadataSection } from "components/MetadataCard";
 import { Version } from "pages/version/Metadata/types";
 
@@ -13,9 +13,15 @@ export const LinksSection: React.FC<LinksSectionProps> = ({ version }) => {
     <MetadataSection title="External Links">
       {externalLinksForMetadata?.map(({ displayName, url }) => (
         <MetadataItem key={displayName}>
-          <StyledLink data-testid="external-link" href={url}>
+          <Link
+            data-testid="external-link"
+            href={url}
+            linkStyle="internal"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
             {displayName}
-          </StyledLink>
+          </Link>
         </MetadataItem>
       ))}
     </MetadataSection>

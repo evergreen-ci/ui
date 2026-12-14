@@ -1,6 +1,6 @@
 import { useQuery } from "@apollo/client/react";
+import { Link } from "@via-ds/components";
 import { H3 } from "@via-ds/components/typography";
-import { StyledRouterLink } from "@evg-ui/lib/components/styles";
 import { useErrorToast, useQueryParam } from "@evg-ui/lib/hooks";
 import { useNavbarAnalytics } from "analytics";
 import { MCI_USER } from "constants/hosts";
@@ -42,21 +42,21 @@ const TaskQueueContent: React.FC<TaskQueueContentProps> = ({ distroId }) => {
     <>
       <div className={styles.tableHeader}>
         <H3>{distroId}</H3>
-        <StyledRouterLink
-          onClick={() => sendNavbarEvent({ name: "Clicked all hosts link" })}
-          to={getAllHostsRoute({ distroId, startedBy: MCI_USER })}
+        <Link
+          href={getAllHostsRoute({ distroId, startedBy: MCI_USER })}
+          onPress={() => sendNavbarEvent({ name: "Clicked all hosts link" })}
         >
           View hosts
-        </StyledRouterLink>
-        <StyledRouterLink
+        </Link>
+        <Link
           data-testid="distro-settings-link"
-          onClick={() =>
+          href={getDistroSettingsRoute(distroId)}
+          onPress={() =>
             sendNavbarEvent({ name: "Clicked distro settings link" })
           }
-          to={getDistroSettingsRoute(distroId)}
         >
           Distro settings
-        </StyledRouterLink>
+        </Link>
       </div>
       <TaskQueueTable
         loading={loadingTaskQueueItems}

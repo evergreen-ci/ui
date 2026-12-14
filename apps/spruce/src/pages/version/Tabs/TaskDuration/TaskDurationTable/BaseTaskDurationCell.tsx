@@ -1,9 +1,9 @@
+import { Link } from "@via-ds/components";
 import {
   Tooltip,
   TooltipRoot,
   TooltipTrigger,
 } from "@via-ds/components/tooltip";
-import { StyledRouterLink } from "@evg-ui/lib/components/styles";
 import { taskStatusToCopy } from "@evg-ui/lib/constants/task";
 import { TaskStatus } from "@evg-ui/lib/types/task";
 import { getTaskRoute } from "constants/routes";
@@ -30,13 +30,16 @@ export const BaseTaskDurationCell: React.FC<BaseTaskDurationCellProps> = ({
         <>
           <span>{msToDuration(baseTask.timeTaken)}</span>
           <span aria-hidden="true"> · </span>
-          <StyledRouterLink
+          <Link
             aria-label={`View ${comparisonLabel.toLowerCase()} task for ${displayName}`}
-            title={`${taskStatusToCopy[baseTask.displayStatus as TaskStatus] ?? baseTask.displayStatus}, execution ${formatZeroIndexForDisplay(baseTask.execution)}; ${baseTask.timeTaken / 1000}s`}
-            to={getTaskRoute(baseTask.id, { execution: baseTask.execution })}
+            href={getTaskRoute(baseTask.id, { execution: baseTask.execution })}
           >
-            View task
-          </StyledRouterLink>
+            <span
+              title={`${taskStatusToCopy[baseTask.displayStatus as TaskStatus] ?? baseTask.displayStatus}, execution ${formatZeroIndexForDisplay(baseTask.execution)}; ${baseTask.timeTaken / 1000}s`}
+            >
+              View task
+            </span>
+          </Link>
         </>
       }
       maxTimeTaken={maxTimeTaken}

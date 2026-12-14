@@ -3,8 +3,8 @@ import { useQuery } from "@apollo/client/react";
 import styled from "@emotion/styled";
 import { Body } from "@leafygreen-ui/typography";
 import { BadgeVariant } from "@via-ds/components/badge";
+import { Link } from "@via-ds/components/typography";
 import { useNavigate, useParams } from "react-router-dom";
-import { StyledLink } from "@evg-ui/lib/components/styles";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { useQueryParams } from "@evg-ui/lib/hooks";
 import { useTaskAnalytics } from "analytics";
@@ -181,7 +181,7 @@ const useTabConfig = (
         <TaskHistoryDisclaimer>
           <Body>
             Evergreen cannot show history for this task; try viewing the{" "}
-            <StyledLink
+            <Link
               href={getHoneycombHistoryUrl({
                 bvName: buildVariant,
                 projectId: projectId ?? "",
@@ -189,9 +189,12 @@ const useTabConfig = (
                 requester,
                 isDisplayTask,
               })}
+              linkStyle="internal"
+              rel="noopener noreferrer"
+              target="_blank"
             >
               history in Honeycomb
-            </StyledLink>{" "}
+            </Link>{" "}
             instead.
           </Body>
           <Body>

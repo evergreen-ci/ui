@@ -1,5 +1,5 @@
 import styled from "@emotion/styled";
-import { StyledLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components";
 import { useTaskAnalytics } from "analytics";
 import { MetadataItem, MetadataSection } from "components/MetadataCard";
 import {
@@ -34,29 +34,32 @@ export const LinksSection: React.FC<LinksSectionProps> = ({ task }) => {
     <MetadataSection title="External Links">
       {metadataLinks.map((link) => (
         <MetadataItem key={link.text}>
-          <StyledLink
+          <Link
             data-testid="task-metadata-link"
             href={link.url}
-            onClick={() =>
+            linkStyle="internal"
+            onPress={() =>
               taskAnalytics.sendEvent({
                 name: "Clicked metadata link",
                 "link.type": "annotation link",
               })
             }
+            rel="noopener noreferrer"
+            target="_blank"
           >
             {link.text}
-          </StyledLink>
+          </Link>
         </MetadataItem>
       ))}
       {(showTraceLink || showMetricsLink) && (
         <MetadataItem>
           <HoneycombLinkContainer>
             {showTraceLink && (
-              <StyledLink
+              <Link
                 data-testid="task-trace-link"
-                hideExternalIcon={false}
                 href={getHoneycombTraceUrl(taskTrace, startTime, finishTime)}
-                onClick={() => {
+                linkStyle="external"
+                onPress={() => {
                   taskAnalytics.sendEvent({
                     name: "Clicked metadata link",
                     "link.type": "honeycomb trace link",
@@ -64,19 +67,19 @@ export const LinksSection: React.FC<LinksSectionProps> = ({ task }) => {
                 }}
               >
                 Honeycomb Trace
-              </StyledLink>
+              </Link>
             )}
             {showMetricsLink && (
-              <StyledLink
+              <Link
                 data-testid="task-metrics-link"
-                hideExternalIcon={false}
                 href={getHoneycombSystemMetricsUrl(
                   task.id,
                   diskDevices,
                   startTime,
                   finishTime,
                 )}
-                onClick={() => {
+                linkStyle="external"
+                onPress={() => {
                   taskAnalytics.sendEvent({
                     name: "Clicked metadata link",
                     "link.type": "honeycomb metrics link",
@@ -84,7 +87,7 @@ export const LinksSection: React.FC<LinksSectionProps> = ({ task }) => {
                 }}
               >
                 Honeycomb System Metrics
-              </StyledLink>
+              </Link>
             )}
           </HoneycombLinkContainer>
         </MetadataItem>

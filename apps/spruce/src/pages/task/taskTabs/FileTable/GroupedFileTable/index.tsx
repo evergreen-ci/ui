@@ -3,7 +3,7 @@ import styled from "@emotion/styled";
 import { Button, Size as ButtonSize } from "@leafygreen-ui/button";
 import { Align, Justify, Tooltip } from "@leafygreen-ui/tooltip";
 import { Subtitle } from "@leafygreen-ui/typography";
-import { StyledLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components";
 import {
   ViaBaseTable,
   ViaColumnDef,
@@ -32,35 +32,41 @@ const getColumns = (
       const parentFile = row.getParentRow()?.original;
       if (parentFile) {
         return (
-          <StyledLink
+          <Link
             data-testid="associated-link"
             href={link}
-            onClick={() => {
+            linkStyle="internal"
+            onPress={() => {
               taskAnalytics.sendEvent({
                 name: "Clicked task file associated link",
                 "file.name": parentFile.name,
                 "link.name": name,
               });
             }}
+            rel="noopener noreferrer"
+            target="_blank"
           >
             {name}
-          </StyledLink>
+          </Link>
         );
       }
       return (
-        <StyledLink
+        <Link
           data-testid="file-link"
           href={link}
-          onClick={() => {
+          linkStyle="internal"
+          onPress={() => {
             taskAnalytics.sendEvent({
               name: "Clicked task file link",
               "parsley.is_available": urlParsley !== null,
               "file.name": name,
             });
           }}
+          rel="noopener noreferrer"
+          target="_blank"
         >
           {name}
-        </StyledLink>
+        </Link>
       );
     },
   },

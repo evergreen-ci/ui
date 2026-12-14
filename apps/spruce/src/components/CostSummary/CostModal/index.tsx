@@ -1,7 +1,7 @@
+import { Link } from "@via-ds/components";
 import { InfoSprinkle } from "@via-ds/components/info-sprinkle";
 import { Content } from "@via-ds/components/structure";
 import { Disclaimer } from "@via-ds/components/typography";
-import { StyledLink } from "@evg-ui/lib/components/styles";
 import {
   ViaBaseTable,
   ViaColumnDef,
@@ -141,34 +141,34 @@ export const CostModal: React.FC<CostModalProps> = ({
       title="Cost Breakdown"
     >
       <Content>
-        <StyledLink
+        <Link
           className={styles.link}
-          hideExternalIcon={false}
           href={costDocumentationUrl}
+          linkStyle="external"
         >
           Evergreen cost documentation
-        </StyledLink>
+        </Link>
         <ViaBaseTable data-testid="cost-breakdown-table" table={table} />
         {taskId && startTs && endTs && (
-          <StyledLink
+          <Link
             className={styles.link}
             data-testid="task-cost-link"
-            hideExternalIcon={false}
             href={getHoneycombTaskCostUrl(taskId, startTs, endTs)}
+            linkStyle="external"
           >
             Cost breakdown in Honeycomb
-          </StyledLink>
+          </Link>
         )}
         {versionId && startTs && endTs && (
-          <StyledLink
+          <Link
             className={styles.link}
             data-testid="version-cost-link"
-            hideExternalIcon={false}
             href={getHoneycombVersionCostUrl(versionId, startTs, endTs)}
-            onClick={onClickHoneycombLink}
+            linkStyle="external"
+            onPress={onClickHoneycombLink}
           >
             Cost breakdown in Honeycomb
-          </StyledLink>
+          </Link>
         )}
         <Disclaimer elementType="p">
           * Costs are calculated using a Finance Team formula with applicable

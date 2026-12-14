@@ -32,7 +32,7 @@ export const CommitDescription: React.FC<CommitDescriptionProps> = ({
   title,
 }) => {
   const spruceConfig = useSpruceConfig();
-  const jiraHost = spruceConfig?.jira?.host ?? "";
+  const jiraHost = spruceConfig?.jira?.host;
 
   const shouldTruncate = message.length > maxLength;
   const [showDescription, setShowDescription] = useState(!shouldTruncate);
