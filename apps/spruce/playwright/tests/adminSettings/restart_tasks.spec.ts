@@ -36,6 +36,17 @@ test.describe("restart tasks", () => {
     });
 
     await expect(page.getByTestId("restart-tasks-button")).toBeEnabled();
+    const startDate = page.getByTestId("start-date-picker");
+    const month = startDate.getByRole("spinbutton", { name: /^month,/ });
+    const incompleteDateError = startDate.getByText("Enter a complete date.");
+    await month.click();
+    await month.press("Backspace");
+    await expect(incompleteDateError).toBeVisible();
+    await expect(page.getByTestId("restart-tasks-button")).toBeDisabled();
+    await month.press("2");
+    await expect(incompleteDateError).toBeHidden();
+    await expect(page.getByTestId("restart-tasks-button")).toBeEnabled();
+
     const year = page
       .getByTestId("end-date-picker")
       .getByRole("spinbutton", { name: /^year,/ });

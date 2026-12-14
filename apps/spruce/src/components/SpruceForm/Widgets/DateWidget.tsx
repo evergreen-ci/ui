@@ -73,6 +73,9 @@ export const DateWidget: React.FC<
     date: Internationalized.CalendarDate | null;
   }>();
   const selectedDate = draft?.source === incoming ? draft.date : incoming.date;
+  // RJSF can keep passing stale rawErrors after clearing a field's custom error.
+  const [incompleteSource, setIncompleteSource] = useState<typeof incoming>();
+  const isIncomplete = incompleteSource === incoming;
   const pickerRef = useRef<HTMLDivElement>(null);
   const previousIncoming = useRef(incoming);
   useEffect(() => {
@@ -82,8 +85,10 @@ export const DateWidget: React.FC<
         minValue,
         maxValue,
       );
+      const wasIncomplete = incompleteSource === previousIncoming.current;
       previousIncoming.current = incoming;
       if (
+        wasIncomplete ||
         rawErrors?.some(
           (error) =>
             error === incompleteDateError || previousErrors.includes(error),
@@ -97,7 +102,16 @@ export const DateWidget: React.FC<
         );
       }
     }
-  }, [id, incoming, maxValue, minValue, onChange, rawErrors, value]);
+  }, [
+    id,
+    incoming,
+    incompleteSource,
+    maxValue,
+    minValue,
+    onChange,
+    rawErrors,
+    value,
+  ]);
 
   useEffect(() => {
     const picker = pickerRef.current;
@@ -112,22 +126,25 @@ export const DateWidget: React.FC<
         segment.hasAttribute("data-placeholder"),
       );
       if (blankSegments.length === segments.length) {
+        setIncompleteSource(undefined);
         onChange(
           undefined,
           new ErrorSchemaBuilder().setErrors([]).ErrorSchema,
           id,
         );
       } else if (blankSegments.length) {
+        setIncompleteSource(incoming);
         onChange(
           value,
           new ErrorSchemaBuilder().setErrors([incompleteDateError]).ErrorSchema,
           id,
         );
       } else if (
-        rawErrors?.includes(incompleteDateError) &&
+        isIncomplete &&
         selectedDate &&
         selectedDate.year >= MIN_COMPLETE_YEAR
       ) {
+        setIncompleteSource(undefined);
         const dateErrors = getDateErrors(selectedDate, minValue, maxValue);
         onChange(
           value,
@@ -142,17 +159,28 @@ export const DateWidget: React.FC<
       subtree: true,
     });
     return () => observer.disconnect();
-  }, [id, maxValue, minValue, onChange, rawErrors, selectedDate, value]);
+  }, [
+    id,
+    incoming,
+    isIncomplete,
+    maxValue,
+    minValue,
+    onChange,
+    selectedDate,
+    value,
+  ]);
   const boundErrors = getDateErrors(selectedDate, minValue, maxValue);
   const { errors, hasError } = processErrors([
     ...(rawErrors ?? []).filter(
       (error) =>
         !(
+          error === incompleteDateError ||
           (minValue && error === minDateError(minValue)) ||
           (maxValue && error === maxDateError(maxValue))
         ),
     ),
     ...boundErrors,
+    ...(isIncomplete ? [incompleteDateError] : []),
   ]);
   return (
     <ElementWrapper
@@ -188,6 +216,7 @@ export const DateWidget: React.FC<
             date: date ? toCalendarDate(date) : null,
           });
           if (date && date.year < MIN_COMPLETE_YEAR) {
+            setIncompleteSource(incoming);
             onChange(
               value,
               new ErrorSchemaBuilder().setErrors([incompleteDateError])
@@ -196,6 +225,7 @@ export const DateWidget: React.FC<
             );
             return;
           }
+          setIncompleteSource(undefined);
           const dateErrors = getDateErrors(
             date ? toCalendarDate(date) : null,
             minValue,

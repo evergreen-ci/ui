@@ -32,7 +32,9 @@ const Form: React.FC<{
       <SpruceForm
         disabled={disabled}
         extraErrors={
-          new ErrorSchemaBuilder().setErrors(errors ?? [], "date").ErrorSchema
+          errors
+            ? new ErrorSchemaBuilder().setErrors(errors, "date").ErrorSchema
+            : undefined
         }
         formData={formData}
         onChange={({ errors: nextErrors, formData: next }) => {
