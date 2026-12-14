@@ -7,7 +7,7 @@
   color: var(--via-color-icon-brand);
 }
 
-/* TODO(UXE-1745): Remove once Via AlertDialog lets a nested scrollable Content shrink. */
+/* TODO(UXE-1745): https://jira.mongodb.org/browse/UXE-1745 Remove once Via AlertDialog lets a nested Content shrink. */
 [slot="content"]:has(> .taskListContent),
 .taskListContent {
   min-block-size: 0;
