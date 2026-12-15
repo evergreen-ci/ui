@@ -200,19 +200,25 @@ export const getColumnsTemplate = ({
 
       if (prevTaskCompleted) {
         return (
-          <TaskStatusBadgeWithLink
+          <FailureDetailsTooltip
             execution={prevTaskCompleted.execution}
-            id={prevTaskCompleted.id}
-            onClick={() =>
-              onClickTaskStatusBadge(
-                id,
-                prevTaskCompleted.displayStatus,
-                column.id,
-              )
-            }
-            status={prevTaskCompleted.displayStatus as TaskStatus}
-            tab={TaskTab.History}
-          />
+            status={prevTaskCompleted.displayStatus}
+            taskId={prevTaskCompleted.id}
+          >
+            <TaskStatusBadgeWithLink
+              execution={prevTaskCompleted.execution}
+              id={prevTaskCompleted.id}
+              onClick={() =>
+                onClickTaskStatusBadge(
+                  id,
+                  prevTaskCompleted.displayStatus,
+                  column.id,
+                )
+              }
+              status={prevTaskCompleted.displayStatus as TaskStatus}
+              tab={TaskTab.History}
+            />
+          </FailureDetailsTooltip>
         );
       }
 
