@@ -243,18 +243,20 @@ test.describe("Task table", () => {
       page,
     }) => {
       await page.goto(pathTasks);
-      const firstTaskToggle = page.getByTestId(firstTask);
+      const getToggle = (testId: string) =>
+        page.getByTestId(testId).getByRole("switch");
+      const firstTaskToggle = getToggle(firstTask);
       await clickCheckbox(firstTaskToggle);
       await expect(firstTaskToggle).toBeChecked();
 
       await page.getByRole("button", { name: "Expand row" }).click();
-      await expect(page.getByTestId(executionTask1)).toBeDisabled();
+      await expect(getToggle(executionTask1)).toBeDisabled();
 
-      const executionTask2Toggle = page.getByTestId(executionTask2);
+      const executionTask2Toggle = getToggle(executionTask2);
       await clickCheckbox(executionTask2Toggle);
       await expect(executionTask2Toggle).toBeChecked();
 
-      const displayTaskToggle = page.getByTestId(displayTask);
+      const displayTaskToggle = getToggle(displayTask);
       await clickCheckbox(displayTaskToggle);
       await expect(displayTaskToggle).not.toBeChecked();
       await expect(executionTask2Toggle).not.toBeChecked();
