@@ -19,7 +19,10 @@ test.describe("Navigating to Spawn Host and Spawn Volume pages", () => {
     page,
   }) => {
     await page.goto("/spawn/host");
-    await page.getByTestId("volume-nav-tab").click();
+    await page
+      .getByRole("navigation", { name: "Hosts & Volumes" })
+      .getByRole("link", { name: "Volumes", exact: true })
+      .click();
     await expect(page).toHaveURL("/spawn/volume");
   });
 
@@ -27,7 +30,10 @@ test.describe("Navigating to Spawn Host and Spawn Volume pages", () => {
     page,
   }) => {
     await page.goto("/spawn/volume");
-    await page.getByTestId("host-nav-tab").click();
+    await page
+      .getByRole("navigation", { name: "Hosts & Volumes" })
+      .getByRole("link", { name: "Hosts", exact: true })
+      .click();
     await expect(page).toHaveURL("/spawn/host");
   });
 });
