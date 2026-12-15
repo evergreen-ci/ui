@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useVersionAnalytics } from "analytics";
 import {
   ButtonDropdown,
   DisabledItemTooltip,
   DropdownItem,
-  usePopconfirmAnchor,
+  usePopconfirmMenuItemProps,
 } from "components/ButtonDropdown";
 import { LinkToReconfigurePage } from "components/LinkToReconfigurePage";
 import { SetPatchVisibility } from "components/PatchActionButtons";
@@ -41,7 +41,8 @@ export const DropdownMenu: React.FC<Props> = ({
   const [menuOpen, setMenuOpen] = useState(false);
   const [unschedulePopconfirmOpen, setUnschedulePopconfirmOpen] =
     useState(false);
-  const { anchorRef, getItemProps } = usePopconfirmAnchor({
+  const unscheduleItemRef = useRef<HTMLDivElement>(null);
+  const getItemProps = usePopconfirmMenuItemProps({
     isOpen: unschedulePopconfirmOpen,
     onClose: () => setUnschedulePopconfirmOpen(false),
   });
@@ -72,6 +73,7 @@ export const DropdownMenu: React.FC<Props> = ({
     </DropdownItem>,
     <DropdownItem
       key="unschedule"
+      ref={unscheduleItemRef}
       data-testid="unschedule-patch"
       isDisabled={!hasVersion || unscheduling}
       {...getItemProps(
@@ -134,7 +136,7 @@ export const DropdownMenu: React.FC<Props> = ({
             setMenuOpen(false);
           }}
           open
-          refEl={anchorRef}
+          refEl={unscheduleItemRef}
           setOpen={setUnschedulePopconfirmOpen}
         />
       )}

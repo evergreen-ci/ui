@@ -54,7 +54,8 @@ cache.writeQuery({
 const getRows = () =>
   within(screen.getByTestId("tasks-table")).queryAllByTestId("via-table-row");
 
-const getToggle = (taskId?: string) => screen.getByTestId(`reviewed-${taskId}`);
+const getToggle = (taskId?: string) =>
+  within(screen.getByTestId(`reviewed-${taskId}`)).getByRole("switch");
 
 const tagFilters = [
   {
