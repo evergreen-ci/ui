@@ -96,8 +96,7 @@ describe("taskCell", () => {
     // jsdom can't lay out the tooltip's portal, so check presence not visibility.
     // The tooltip ignores the first hover unless the pointer has already moved over the document.
     await user.pointer({ target: document.body });
-    // @ts-expect-error: FIXME. This comment was added by an automated script.
-    await user.hover(screen.queryByTestId("history-table-icon"));
+    await user.hover(screen.getByTestId("history-table-icon"));
     expect(
       await screen.findByTestId("test-tooltip", {}, { timeout: 3000 }),
     ).toBeInTheDocument();
