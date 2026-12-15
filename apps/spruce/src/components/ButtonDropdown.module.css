@@ -27,8 +27,6 @@
   background-color: var(--via-color-icon-success);
 }
 
-/* Beats Via's `.menuItem > :not([slot])` and `.menuItem[data-disabled] *`
-   color rules, which also match the tooltip rendered inside the item. */
 .disabledItemTooltip[role="tooltip"] {
   color: var(--via-color-text-inverse-primary);
 }
