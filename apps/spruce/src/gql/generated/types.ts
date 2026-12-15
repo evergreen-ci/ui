@@ -7911,20 +7911,29 @@ export type UnquarantineTestMutation = {
   };
 };
 
-export type UnscheduleTaskMutationVariables = Exact<{
-  taskId: Scalars["String"]["input"];
+export type UnscheduleTasksByIdsMutationVariables = Exact<{
+  taskIds: Array<Scalars["String"]["input"]>;
+  abort: Scalars["Boolean"]["input"];
 }>;
 
-export type UnscheduleTaskMutation = {
+export type UnscheduleTasksByIdsMutation = {
   __typename?: "Mutation";
-  unscheduleTask: {
-    __typename?: "Task";
-    id: string;
-    canSchedule: boolean;
-    canUnschedule: boolean;
-    displayStatus: string;
-    execution: number;
-    status: string;
+  unscheduleTasksByIds: {
+    __typename?: "BulkTaskOperationResult";
+    modifiedTasks: Array<{
+      __typename?: "Task";
+      id: string;
+      canSchedule: boolean;
+      canUnschedule: boolean;
+      displayStatus: string;
+      execution: number;
+      status: string;
+    }>;
+    taskErrors: Array<{
+      __typename?: "TaskError";
+      reason: string;
+      taskId: string;
+    }>;
   };
 };
 
@@ -12792,6 +12801,15 @@ export type VersionQuarantinedTasksQuery = {
       }>;
     };
   };
+};
+
+export type VersionStatusQueryVariables = Exact<{
+  versionId: Scalars["String"]["input"];
+}>;
+
+export type VersionStatusQuery = {
+  __typename?: "Query";
+  version: { __typename?: "Version"; id: string; status: string };
 };
 
 export type VersionTaskDurationsQueryVariables = Exact<{
