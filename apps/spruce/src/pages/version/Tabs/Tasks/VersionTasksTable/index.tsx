@@ -123,12 +123,14 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
     [onFilterChange, sendEvent, setQueryParams],
   );
 
-  const columns = useMemo(
-    () => [
-      ...(showSelectableTaskRows
-        ? [getSelectColumn({ allSelected, onToggleAll, someSelected })]
-        : []),
-      ...getColumnsTemplate({
+  const selectColumn = useMemo(
+    () => getSelectColumn({ allSelected, onToggleAll, someSelected }),
+    [allSelected, someSelected, onToggleAll],
+  );
+
+  const templateColumns = useMemo(
+    () =>
+      getColumnsTemplate({
         baseStatusOptions,
         statusOptions,
         isPatch,
@@ -168,19 +170,23 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
           />
         ),
       }),
-    ],
     [
-      allSelected,
       baseStatusOptions,
       isPatch,
-      onToggleAll,
       sendEvent,
-      someSelected,
       statusOptions,
       taskTags,
       updateTagFilter,
       variantTags,
     ],
+  );
+
+  const columns = useMemo(
+    () =>
+      showSelectableTaskRows
+        ? [selectColumn, ...templateColumns]
+        : templateColumns,
+    [selectColumn, templateColumns],
   );
 
   const [columnFilters, setColumnFilters] =
