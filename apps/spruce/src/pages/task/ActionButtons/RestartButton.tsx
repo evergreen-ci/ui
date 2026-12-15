@@ -1,7 +1,6 @@
 import { useMutation } from "@apollo/client/react";
 import { Menu, MenuItem } from "@leafygreen-ui/menu";
 import { Button } from "@via-ds/components/button";
-import { InfoSprinkle } from "@via-ds/components/info-sprinkle";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useQueryParam } from "@evg-ui/lib/hooks";
 import { TaskStatus } from "@evg-ui/lib/types/task";
@@ -14,7 +13,6 @@ import {
   TaskQuery,
 } from "gql/generated/types";
 import { RESTART_TASK } from "gql/mutations";
-import styles from "./RestartButton.module.css";
 
 interface Props {
   isDisplayTask: boolean;
@@ -63,73 +61,61 @@ export const RestartButton: React.FC<Props> = ({ isDisplayTask, task }) => {
   const isMergeQueuePatch = requester === Requester.GitHubMergeQueue;
   const isMenuButton = isDisplayTask && !allExecutionTasksSucceeded;
   const disabled = loadingRestartTask || !canRestart || isMergeQueuePatch;
-  const message = isMergeQueuePatch
-    ? "GitHub merge queue tasks cannot be restarted."
-    : "This task is not restartable.";
 
-  return (
-    <span className={styles.restartContainer}>
-      {isMenuButton ? (
-        <Menu
-          trigger={
-            <Button
-              data-testid="restart-task"
-              isDisabled={disabled}
-              isPending={loadingRestartTask}
-              size="small"
-            >
-              Restart
-            </Button>
-          }
-        >
-          <MenuItem
-            onClick={() => {
-              restartTask({ variables: { taskId, failedOnly: false } });
-              taskAnalytics.sendEvent({
-                name: "Clicked restart task button",
-                allTasks: true,
-                "task.is_display_task": true,
-              });
-            }}
-          >
-            Restart all tasks
-          </MenuItem>
-          <MenuItem
-            onClick={() => {
-              restartTask({ variables: { taskId, failedOnly: true } });
-              taskAnalytics.sendEvent({
-                name: "Clicked restart task button",
-                allTasks: false,
-                "task.is_display_task": true,
-              });
-            }}
-          >
-            Restart unsuccessful tasks
-          </MenuItem>
-        </Menu>
-      ) : (
+  return isMenuButton ? (
+    <Menu
+      trigger={
         <Button
-          key="restart"
           data-testid="restart-task"
           isDisabled={disabled}
           isPending={loadingRestartTask}
-          onPress={() => {
-            restartTask({ variables: { taskId, failedOnly: false } });
-            taskAnalytics.sendEvent({
-              name: "Clicked restart task button",
-              "task.is_display_task": false,
-            });
-          }}
           size="small"
         >
           Restart
         </Button>
-      )}
-      {disabled && !loadingRestartTask && (
-        <InfoSprinkle aria-label="Why restart is unavailable">
-          {message}
-        </InfoSprinkle>
-      )}
-    </span>
+      }
+    >
+      <MenuItem
+        onClick={() => {
+          restartTask({ variables: { taskId, failedOnly: false } });
+          taskAnalytics.sendEvent({
+            name: "Clicked restart task button",
+            allTasks: true,
+            "task.is_display_task": true,
+          });
+        }}
+      >
+        Restart all tasks
+      </MenuItem>
+      <MenuItem
+        onClick={() => {
+          restartTask({ variables: { taskId, failedOnly: true } });
+          taskAnalytics.sendEvent({
+            name: "Clicked restart task button",
+            allTasks: false,
+            "task.is_display_task": true,
+          });
+        }}
+      >
+        Restart unsuccessful tasks
+      </MenuItem>
+    </Menu>
+  ) : (
+    <Button
+      key="restart"
+      data-testid="restart-task"
+      isDisabled={disabled}
+      isPending={loadingRestartTask}
+      onPress={() => {
+        restartTask({ variables: { taskId, failedOnly: false } });
+        taskAnalytics.sendEvent({
+          name: "Clicked restart task button",
+          "task.is_display_task": false,
+        });
+      }}
+      size="small"
+    >
+      Restart
+    </Button>
   );
 };

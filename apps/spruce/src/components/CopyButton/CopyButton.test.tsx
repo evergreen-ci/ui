@@ -1,10 +1,4 @@
-import {
-  fireEvent,
-  render,
-  screen,
-  userEvent,
-  waitFor,
-} from "@evg-ui/lib/test_utils";
+import { render, screen, userEvent, waitFor } from "@evg-ui/lib/test_utils";
 import { CopyButton } from ".";
 
 describe("copy button", () => {
@@ -13,8 +7,8 @@ describe("copy button", () => {
     render(<CopyButton textToCopy="hello world" tooltipLabel="Copy me!" />);
 
     const copyButton = screen.getByTestId("copy-button");
-    fireEvent.pointerMove(document.body);
-    fireEvent.pointerEnter(copyButton);
+    await user.hover(document.body);
+    await user.hover(copyButton);
 
     await waitFor(() => {
       expect(screen.getByRole("tooltip")).toHaveTextContent("Copy me!");

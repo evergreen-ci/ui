@@ -62,7 +62,6 @@ const PaddedContainer = styled.div`
 
 const Info = styled(Disclaimer)`
   font-weight: 300;
-  padding-left: ${size.xs};
   position: relative;
   font-style: italic;
   color: ${palette.gray.dark2};
