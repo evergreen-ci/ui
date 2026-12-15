@@ -23,7 +23,6 @@ import {
 } from "components/PatchActionPopovers";
 import SetPriority from "components/SetPriority";
 import { PageButtonRow } from "components/styles";
-import { showSelectableTaskRows } from "constants/featureFlags";
 import { Requester } from "constants/requesters";
 
 type VersionPopconfirm =
@@ -139,7 +138,7 @@ export const ActionButtons: React.FC<ActionButtonProps> = ({
 
   return (
     <PageButtonRow>
-      {showSelectableTaskRows && <ModifyTasks versionId={versionId} />}
+      <ModifyTasks versionId={versionId} />
       <ScheduleTasks versionId={versionId} />
       <RestartPatch
         disabled={isMergeQueuePatch}

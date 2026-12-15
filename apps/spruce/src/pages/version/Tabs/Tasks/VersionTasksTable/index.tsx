@@ -18,7 +18,6 @@ import { getColumnsTemplate } from "components/TasksTable/Columns";
 import { getSelectColumn } from "components/TasksTable/SelectColumn";
 import { TaskTableInfo } from "components/TasksTable/types";
 import { DISABLE_TASK_REVIEW } from "constants/cookies";
-import { showSelectableTaskRows } from "constants/featureFlags";
 import { TableQueryParams } from "constants/queryParams";
 import { SortDirection, TaskSortCategory } from "gql/generated/types";
 import { useTableSort, useTaskStatuses } from "hooks";
@@ -182,10 +181,7 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
   );
 
   const columns = useMemo(
-    () =>
-      showSelectableTaskRows
-        ? [selectColumn, ...templateColumns]
-        : templateColumns,
+    () => [selectColumn, ...templateColumns],
     [selectColumn, templateColumns],
   );
 
@@ -300,7 +296,7 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
             sendEvent({ name: "Changed page size", "page.size": size })
           }
           page={page}
-          selectedCount={showSelectableTaskRows ? selectedCount : undefined}
+          selectedCount={selectedCount}
           totalCount={totalCount}
         />
       }
