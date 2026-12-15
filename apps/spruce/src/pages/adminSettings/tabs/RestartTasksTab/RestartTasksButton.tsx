@@ -104,7 +104,7 @@ const RestartTasksDrawer: React.FC<RestartTasksDrawerProps> = ({
                     The following {tasksToRestart.length} tasks will be
                     restarted:
                   </Description>
-                  <ul>
+                  <ul className={styles.taskList}>
                     {tasksToRestart.map((t) => (
                       <li key={t.id}>
                         <StyledRouterLink to={getTaskRoute(t.id)}>

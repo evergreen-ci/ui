@@ -6,3 +6,7 @@
 .progressCircle {
   color: var(--via-color-icon-brand);
 }
+
+.taskList {
+  padding-inline-start: var(--via-space-600);
+}
