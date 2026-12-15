@@ -1,3 +1,4 @@
+import { ViaProvider } from "@via-ds/components/provider";
 import { toast } from "@via-ds/components/toast";
 import { GraphQLError } from "graphql";
 import { RenderFakeToastContext } from "@evg-ui/lib/context/toast/__mocks__";
@@ -19,7 +20,7 @@ import {
 import { getUserSettingsMock } from "gql/mocks/getSpruceConfig";
 import { RESTART_VERSIONS } from "gql/mutations";
 import { BUILD_VARIANTS_WITH_CHILDREN } from "gql/queries";
-import { RestartFailedTasks } from "./RestartFailedTasks";
+import { RestartPatch } from "./RestartPatch";
 
 vi.mock("@via-ds/components/toast", () => ({
   toast: { success: vi.fn() },
@@ -28,35 +29,47 @@ vi.mock("@via-ds/components/toast", () => ({
 const patchId = "test-patch-id";
 const refetchQueries = ["VersionTasks"];
 
-describe("restartFailedTasks", () => {
+describe("RestartPatch", () => {
   beforeEach(() => {
     vi.mocked(toast.success).mockClear();
   });
 
-  it("renders the menu item", () => {
+  it("opens and dismisses the menu by keyboard", async () => {
+    const user = userEvent.setup();
     const { Component } = RenderFakeToastContext(
-      <MockedProvider mocks={[buildVariantsQueryMock, getUserSettingsMock]}>
-        <RestartFailedTasks patchId={patchId} refetchQueries={refetchQueries} />
+      <MockedProvider mocks={[getUserSettingsMock]}>
+        <RestartPatch
+          isMergeQueuePatch={false}
+          patchId={patchId}
+          refetchQueries={refetchQueries}
+        />
       </MockedProvider>,
     );
-    renderWithRouterMatch(<Component />);
-    expect(screen.getByTestId("restart-failed-tasks")).toBeInTheDocument();
+    renderWithRouterMatch(
+      <ViaProvider>
+        <Component />
+      </ViaProvider>,
+    );
+
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Restart" })).toHaveFocus();
+    await user.tab();
+    const trigger = screen.getByRole("button", {
+      name: "More restart options",
+    });
+    expect(trigger).toHaveFocus();
+    await user.keyboard("{ArrowDown}");
+    const item = await screen.findByRole("menuitem", {
+      name: "Restart failed tasks",
+    });
+    expect(item).toHaveFocus();
+    await user.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(item).not.toBeInTheDocument();
+    });
   });
 
-  it("is enabled initially since query runs on click", () => {
-    const { Component } = RenderFakeToastContext(
-      <MockedProvider mocks={[buildVariantsQueryMock, getUserSettingsMock]}>
-        <RestartFailedTasks patchId={patchId} refetchQueries={refetchQueries} />
-      </MockedProvider>,
-    );
-    renderWithRouterMatch(<Component />);
-    expect(screen.getByTestId("restart-failed-tasks")).toHaveAttribute(
-      "aria-disabled",
-      "false",
-    );
-  });
-
-  it("successfully restarts failed tasks", async () => {
+  it("successfully restarts failed tasks by keyboard", async () => {
     const user = userEvent.setup();
     const { Component } = RenderFakeToastContext(
       <MockedProvider
@@ -66,12 +79,26 @@ describe("restartFailedTasks", () => {
           getUserSettingsMock,
         ]}
       >
-        <RestartFailedTasks patchId={patchId} refetchQueries={refetchQueries} />
+        <RestartPatch
+          isMergeQueuePatch={false}
+          patchId={patchId}
+          refetchQueries={refetchQueries}
+        />
       </MockedProvider>,
     );
-    renderWithRouterMatch(<Component />);
+    renderWithRouterMatch(
+      <ViaProvider>
+        <Component />
+      </ViaProvider>,
+    );
 
-    await user.click(screen.getByTestId("restart-failed-tasks"));
+    screen.getByRole("button", { name: "More restart options" }).focus();
+    await user.keyboard("{ArrowDown}");
+    const item = await screen.findByRole("menuitem", {
+      name: "Restart failed tasks",
+    });
+    expect(item).toHaveFocus();
+    await user.keyboard("{Enter}");
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledTimes(1);
@@ -92,12 +119,25 @@ describe("restartFailedTasks", () => {
       <MockedProvider
         mocks={[buildVariantsQueryMockNoFailedTasks, getUserSettingsMock]}
       >
-        <RestartFailedTasks patchId={patchId} refetchQueries={refetchQueries} />
+        <RestartPatch
+          isMergeQueuePatch={false}
+          patchId={patchId}
+          refetchQueries={refetchQueries}
+        />
       </MockedProvider>,
     );
-    renderWithRouterMatch(<Component />);
+    renderWithRouterMatch(
+      <ViaProvider>
+        <Component />
+      </ViaProvider>,
+    );
 
-    await user.click(screen.getByTestId("restart-failed-tasks"));
+    await user.click(
+      screen.getByRole("button", { name: "More restart options" }),
+    );
+    await user.click(
+      await screen.findByRole("menuitem", { name: "Restart failed tasks" }),
+    );
 
     await waitFor(() => {
       expect(dispatchToast.warning).toHaveBeenCalledTimes(1);
@@ -113,12 +153,25 @@ describe("restartFailedTasks", () => {
       <MockedProvider
         mocks={[buildVariantsQueryErrorMock, getUserSettingsMock]}
       >
-        <RestartFailedTasks patchId={patchId} refetchQueries={refetchQueries} />
+        <RestartPatch
+          isMergeQueuePatch={false}
+          patchId={patchId}
+          refetchQueries={refetchQueries}
+        />
       </MockedProvider>,
     );
-    renderWithRouterMatch(<Component />);
+    renderWithRouterMatch(
+      <ViaProvider>
+        <Component />
+      </ViaProvider>,
+    );
 
-    await user.click(screen.getByTestId("restart-failed-tasks"));
+    await user.click(
+      screen.getByRole("button", { name: "More restart options" }),
+    );
+    await user.click(
+      await screen.findByRole("menuitem", { name: "Restart failed tasks" }),
+    );
 
     await waitFor(() => {
       expect(dispatchToast.error).toHaveBeenCalledTimes(1);
@@ -138,12 +191,25 @@ describe("restartFailedTasks", () => {
           getUserSettingsMock,
         ]}
       >
-        <RestartFailedTasks patchId={patchId} refetchQueries={refetchQueries} />
+        <RestartPatch
+          isMergeQueuePatch={false}
+          patchId={patchId}
+          refetchQueries={refetchQueries}
+        />
       </MockedProvider>,
     );
-    renderWithRouterMatch(<Component />);
+    renderWithRouterMatch(
+      <ViaProvider>
+        <Component />
+      </ViaProvider>,
+    );
 
-    await user.click(screen.getByTestId("restart-failed-tasks"));
+    await user.click(
+      screen.getByRole("button", { name: "More restart options" }),
+    );
+    await user.click(
+      await screen.findByRole("menuitem", { name: "Restart failed tasks" }),
+    );
 
     await waitFor(() => {
       expect(dispatchToast.error).toHaveBeenCalledTimes(1);
@@ -163,32 +229,61 @@ describe("restartFailedTasks", () => {
           getUserSettingsMock,
         ]}
       >
-        <RestartFailedTasks patchId={patchId} refetchQueries={refetchQueries} />
+        <RestartPatch
+          isMergeQueuePatch={false}
+          patchId={patchId}
+          refetchQueries={refetchQueries}
+        />
       </MockedProvider>,
     );
-    renderWithRouterMatch(<Component />);
+    renderWithRouterMatch(
+      <ViaProvider>
+        <Component />
+      </ViaProvider>,
+    );
 
-    await user.click(screen.getByTestId("restart-failed-tasks"));
+    await user.click(
+      screen.getByRole("button", { name: "More restart options" }),
+    );
+    await user.click(
+      await screen.findByRole("menuitem", { name: "Restart failed tasks" }),
+    );
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledTimes(1);
     });
   });
 
-  it("is disabled when the disabled prop is true", () => {
+  it("disables both restart actions for merge queue patches and explains why", async () => {
+    const user = userEvent.setup();
     const { Component } = RenderFakeToastContext(
       <MockedProvider mocks={[buildVariantsQueryMock, getUserSettingsMock]}>
-        <RestartFailedTasks
+        <RestartPatch
           disabled
+          isMergeQueuePatch
           patchId={patchId}
           refetchQueries={refetchQueries}
         />
       </MockedProvider>,
     );
-    renderWithRouterMatch(<Component />);
-    expect(screen.getByTestId("restart-failed-tasks")).toHaveAttribute(
-      "aria-disabled",
-      "true",
+    renderWithRouterMatch(
+      <ViaProvider>
+        <Component />
+      </ViaProvider>,
+    );
+    expect(screen.getByRole("button", { name: "Restart" })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "More restart options" }),
+    ).toBeDisabled();
+
+    await user.tab();
+    const group = screen.getByRole("group", { name: "Restart actions" });
+    expect(group).toHaveFocus();
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "GitHub merge queue patches cannot be restarted.",
+    );
+    expect(group).toHaveAccessibleDescription(
+      "GitHub merge queue patches cannot be restarted.",
     );
   });
 });

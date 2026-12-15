@@ -1,6 +1,4 @@
-import { forwardRef } from "react";
 import { useLazyQuery, useMutation } from "@apollo/client/react";
-import { MenuItem } from "@leafygreen-ui/menu";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { TaskStatus } from "@evg-ui/lib/types/task";
 import { useVersionAnalytics } from "analytics";
@@ -16,16 +14,10 @@ import { RESTART_VERSIONS } from "gql/mutations";
 import { BUILD_VARIANTS_WITH_CHILDREN } from "gql/queries";
 import { isFailedTaskStatus } from "utils/statuses";
 
-interface RestartFailedTasksProps {
-  disabled?: boolean;
-  patchId: string;
-  refetchQueries: string[];
-}
-
-export const RestartFailedTasks = forwardRef<
-  HTMLButtonElement,
-  RestartFailedTasksProps
->(({ disabled = false, patchId, refetchQueries }, ref) => {
+export const useRestartFailedTasks = (
+  patchId: string,
+  refetchQueries: string[],
+) => {
   const dispatchToast = useToastContext();
   const { sendEvent } = useVersionAnalytics(patchId);
   const dispatchSuccessToastWithNotify = useSuccessToastWithNotify({
@@ -138,16 +130,8 @@ export const RestartFailedTasks = forwardRef<
     });
   };
 
-  return (
-    <MenuItem
-      ref={ref}
-      data-testid="restart-failed-tasks"
-      disabled={disabled || queryLoading || mutationLoading}
-      onClick={handleRestartFailedTasks}
-    >
-      Restart failed tasks
-    </MenuItem>
-  );
-});
-
-RestartFailedTasks.displayName = "MenuItem";
+  return {
+    restartFailedTasks: handleRestartFailedTasks,
+    isRestarting: queryLoading || mutationLoading,
+  };
+};
