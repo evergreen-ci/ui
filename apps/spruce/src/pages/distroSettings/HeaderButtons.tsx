@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button } from "@leafygreen-ui/button";
+import { Button, ButtonVariant } from "@via-ds/components";
 import { DistroQuery } from "gql/generated/types";
 import { useDistroSettingsContext } from "./Context";
 import { SaveModal } from "./SaveModal";
@@ -20,9 +20,9 @@ export const HeaderButtons: React.FC<Props> = ({ distro, tab }) => {
     <>
       <Button
         data-testid="save-settings-button"
-        disabled={hasError || !hasChanges}
-        onClick={() => setModalOpen(true)}
-        variant="primary"
+        isDisabled={hasError || !hasChanges}
+        onPress={() => setModalOpen(true)}
+        variant={ButtonVariant.Primary}
       >
         Save changes on page
       </Button>

@@ -48,6 +48,8 @@ const Tasks: React.FC<Props> = ({ setActiveTaskIds, versionId }) => {
     updateQueryParams({
       // @ts-expect-error: FIXME. This comment was added by an automated script.
       [PatchTasksQueryParams.TaskName]: undefined,
+      [PatchTasksQueryParams.TaskTags]: [],
+      [PatchTasksQueryParams.VariantTags]: [],
       // @ts-expect-error: FIXME. This comment was added by an automated script.
       [PatchTasksQueryParams.Variant]: undefined,
       // @ts-expect-error: FIXME. This comment was added by an automated script.

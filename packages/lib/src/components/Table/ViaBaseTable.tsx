@@ -86,31 +86,36 @@ const ViaBaseTableInner = <T extends ViaRowData>(
           {...rest}
         >
           <TableHead isSticky={hasVirtualRows}>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <HeaderRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => {
-                  const width = header.column.columnDef.meta?.width;
-                  return (
-                    <HeaderCell
-                      key={header.id}
-                      header={header}
-                      {...(width && { style: { width } })}
-                    >
-                      {TanStack.flexRender(
-                        header.column.columnDef.header,
-                        header.getContext(),
-                      )}
-                      <ColumnFilter
-                        column={header.column}
-                        onFilter={
-                          usePagination ? () => table.firstPage() : undefined
-                        }
-                      />
-                    </HeaderCell>
-                  );
-                })}
-              </HeaderRow>
-            ))}
+            {/* Prevent headers from inheriting parent loading status */}
+            <Skeleton isLoading={false}>
+              {table.getHeaderGroups().map((headerGroup) => (
+                <HeaderRow key={headerGroup.id}>
+                  {headerGroup.headers.map((header) => {
+                    const width = header.column.columnDef.meta?.width;
+                    return (
+                      <HeaderCell
+                        key={header.id}
+                        className={styles.headerCell}
+                        header={header}
+                        {...(width && { style: { width } })}
+                      >
+                        {TanStack.flexRender(
+                          header.column.columnDef.header,
+                          header.getContext(),
+                        )}
+                        <ColumnFilter
+                          column={header.column}
+                          onFilter={
+                            usePagination ? () => table.firstPage() : undefined
+                          }
+                        />
+                        {header.column.columnDef.meta?.headerActions}
+                      </HeaderCell>
+                    );
+                  })}
+                </HeaderRow>
+              ))}
+            </Skeleton>
           </TableHead>
           <TableBody>
             {hasVirtualRows

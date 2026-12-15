@@ -10,10 +10,10 @@ import {
 import { RenderFakeToastContext } from "@evg-ui/lib/context/toast/__mocks__";
 import {
   MockedProvider,
-  fireEvent,
   renderWithRouterMatch as render,
   screen,
   stubGetClientRects,
+  userEvent,
   waitFor,
 } from "@evg-ui/lib/test_utils";
 import { ApolloMock } from "@evg-ui/lib/test_utils/types";
@@ -147,6 +147,7 @@ describe("SpawnHostModal token gate", () => {
   });
 
   it("disables Spawn when load-task-data is checked and the user has no valid token", async () => {
+    const user = userEvent.setup();
     const { Component } = RenderFakeToastContext(
       <SpawnHostModal open setOpen={() => {}} />,
     );
@@ -162,6 +163,7 @@ describe("SpawnHostModal token gate", () => {
     });
 
     const loadDataCheckbox = await screen.findByTestId("load-data-checkbox");
+    const loadDataLabel = screen.getByText(/Load data for/); // Need to click labels on LeafyGreen checkboxes because of pointer-events: none.
 
     // loadDataOntoHostAtStartup defaults to true when spawning from a task.
     await waitFor(() => {
@@ -169,18 +171,19 @@ describe("SpawnHostModal token gate", () => {
     });
     expect(loadDataCheckbox).toBeChecked();
 
-    fireEvent.click(loadDataCheckbox);
+    await user.click(loadDataLabel);
     await waitFor(() => {
       expect(spawnButton.getAttribute("aria-disabled")).not.toBe("true");
     });
 
-    fireEvent.click(loadDataCheckbox);
+    await user.click(loadDataLabel);
     await waitFor(() => {
       expect(spawnButton).toHaveAttribute("aria-disabled", "true");
     });
   });
 
   it("keeps Spawn enabled when load-task-data is checked if the user has a valid token", async () => {
+    const user = userEvent.setup();
     mockUseUserTokenExchange.mockReturnValue(TokenExchangeState.TokenValid);
     const { Component } = RenderFakeToastContext(
       <SpawnHostModal open setOpen={() => {}} />,
@@ -201,20 +204,22 @@ describe("SpawnHostModal token gate", () => {
     });
 
     const loadDataCheckbox = await screen.findByTestId("load-data-checkbox");
+    const loadDataLabel = screen.getByText(/Load data for/); // Need to click labels on LeafyGreen checkboxes because of pointer-events: none.
     expect(loadDataCheckbox).toBeChecked();
 
-    fireEvent.click(loadDataCheckbox);
+    await user.click(loadDataLabel);
     await waitFor(() => {
       expect(spawnButton.getAttribute("aria-disabled")).not.toBe("true");
     });
 
-    fireEvent.click(loadDataCheckbox);
+    await user.click(loadDataLabel);
     await waitFor(() => {
       expect(spawnButton.getAttribute("aria-disabled")).not.toBe("true");
     });
   });
 
   it("shows volume options after selecting a virtual workstation", async () => {
+    const user = userEvent.setup();
     const { Component } = RenderFakeToastContext(
       <SpawnHostModal open setOpen={() => {}} />,
     );
@@ -226,8 +231,10 @@ describe("SpawnHostModal token gate", () => {
     );
 
     const distroInput = await screen.findByTestId("distro-input");
-    fireEvent.click(distroInput);
-    fireEvent.click(screen.getByTestId("distro-option-ubuntu1804-workstation"));
+    await user.click(distroInput);
+    await user.click(
+      screen.getByTestId("distro-option-ubuntu1804-workstation"),
+    );
 
     expect(await screen.findByTestId("volume-select")).toHaveAttribute(
       "aria-disabled",
