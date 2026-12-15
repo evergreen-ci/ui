@@ -18,6 +18,7 @@ type PatchTriggerAlias = {
   status: string;
   parentAsModule: string;
   downstreamRevision: string;
+  requiredLabels: string[];
   isGithubMQTriggerAlias: boolean;
   isGithubPRTriggerAlias: boolean;
 };

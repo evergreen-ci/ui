@@ -74,7 +74,6 @@ const TextFilterInput: React.FC<TextFilterInputProps> = ({
         <SegmentedControl
           aria-label={`${ariaLabel} Filter Type`}
           className={styles.segmentedControl}
-          name={`${id}-filter-type`}
           onChange={handleChange}
           size="small"
           value={selected}

@@ -197,7 +197,7 @@ test.describe("admin settings save properly", () => {
         "test-okta-secret",
       );
 
-      const bannerText = page.getByTestId("banner-text");
+      const bannerText = page.getByTestId("banner-text").getByRole("textbox");
       await bannerText.clear();
       await bannerText.fill("Okta param store test");
 
@@ -228,7 +228,7 @@ test.describe("admin settings save properly", () => {
         "test-jira-pat",
       );
 
-      const bannerText = page.getByTestId("banner-text");
+      const bannerText = page.getByTestId("banner-text").getByRole("textbox");
       await bannerText.clear();
       await bannerText.fill("Jira param store test");
 
@@ -264,7 +264,7 @@ test.describe("admin settings save properly", () => {
       );
       await expect(splunk.getByLabel("Token")).toHaveValue("test-splunk-token");
 
-      const bannerText = page.getByTestId("banner-text");
+      const bannerText = page.getByTestId("banner-text").getByRole("textbox");
       await bannerText.clear();
       await bannerText.fill("Tokens param store test");
 
@@ -296,7 +296,7 @@ test.describe("admin settings save properly", () => {
         "test-runtime-env-key",
       );
 
-      const bannerText = page.getByTestId("banner-text");
+      const bannerText = page.getByTestId("banner-text").getByRole("textbox");
       await bannerText.clear();
       await bannerText.fill("Runtime Environments param store test");
 
@@ -334,7 +334,7 @@ test.describe("admin settings save properly", () => {
         "test-s3-secret",
       );
 
-      const bannerText = page.getByTestId("banner-text");
+      const bannerText = page.getByTestId("banner-text").getByRole("textbox");
       await bannerText.clear();
       await bannerText.fill("S3 Keys param store test");
 
@@ -370,7 +370,7 @@ test.describe("admin settings save properly", () => {
         page.getByTestId("misc-settings").getByLabel("Webhook Secret"),
       ).toHaveValue("test-webhook-secret");
 
-      const bannerText = page.getByTestId("banner-text");
+      const bannerText = page.getByTestId("banner-text").getByRole("textbox");
       await bannerText.clear();
       await bannerText.fill("GitHub Webhook Secret param store test");
 
@@ -404,7 +404,7 @@ test.describe("admin settings save properly", () => {
         "test_value",
       );
 
-      const bannerText = page.getByTestId("banner-text");
+      const bannerText = page.getByTestId("banner-text").getByRole("textbox");
       await bannerText.clear();
       await bannerText.fill("Expansions List test");
 

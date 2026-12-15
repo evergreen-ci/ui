@@ -5,7 +5,6 @@ import { SearchField } from "@via-ds/components/search-field";
 import MagnifyingGlass from "@via-ds/icons/MagnifyingGlass";
 import { useOnClickOutside } from "../../../../hooks";
 import { PopoverContainer } from "../../../styles/Popover";
-import { FilterWrapper } from "../constants";
 import constantStyles from "../constants.module.css";
 import styles from "./index.module.css";
 
@@ -29,7 +28,6 @@ const TableSearchPopover: React.FC<TableSearchPopoverProps> = ({
   const popoverRef = useRef<HTMLDivElement>(null);
 
   useOnClickOutside([buttonRef, popoverRef], () => setActive(false));
-
   useEffect(() => {
     inputRef?.focus();
     inputRef?.select();
@@ -41,51 +39,50 @@ const TableSearchPopover: React.FC<TableSearchPopoverProps> = ({
   };
 
   return (
-    <FilterWrapper>
-      <PopoverRoot
-        isNonModal
-        isOpen={active}
-        onOpenChange={onOpenChange}
-        triggerType="dialog"
+    <PopoverRoot
+      isDismissable={false}
+      isNonModal
+      isOpen={active}
+      onOpenChange={onOpenChange}
+      triggerType="dialog"
+    >
+      <Button
+        ref={buttonRef}
+        aria-label="Table Search Popover Icon"
+        data-testid={dataTestId}
+        size="small"
+        variant="tertiary"
       >
-        <Button
-          ref={buttonRef}
-          aria-label="Table Search Popover Icon"
-          data-testid={dataTestId}
-          size="small"
-          variant="tertiary"
+        <MagnifyingGlass
+          className={
+            value === ""
+              ? constantStyles.inactiveIcon
+              : constantStyles.activeIcon
+          }
+        />
+      </Button>
+      <Popover>
+        <PopoverContainer
+          ref={popoverRef}
+          data-testid={`${dataTestId}-wrapper`}
         >
-          <MagnifyingGlass
-            className={
-              value === ""
-                ? constantStyles.inactiveIcon
-                : constantStyles.activeIcon
-            }
+          <SearchField
+            ref={setInputRef}
+            aria-label="Search table"
+            className={styles.searchField}
+            data-testid={`${dataTestId}-input-filter`}
+            description="Press enter to filter."
+            onChange={setInput}
+            onSubmit={(search) => {
+              onConfirm(search);
+              setActive(false);
+            }}
+            placeholder={placeholder}
+            value={input}
           />
-        </Button>
-        <Popover>
-          <PopoverContainer
-            ref={popoverRef}
-            data-testid={`${dataTestId}-wrapper`}
-          >
-            <SearchField
-              ref={setInputRef}
-              aria-label="Search table"
-              className={styles.searchField}
-              data-testid={`${dataTestId}-input-filter`}
-              description="Press enter to filter."
-              onChange={setInput}
-              onSubmit={(search) => {
-                onConfirm(search);
-                setActive(false);
-              }}
-              placeholder={placeholder}
-              value={input}
-            />
-          </PopoverContainer>
-        </Popover>
-      </PopoverRoot>
-    </FilterWrapper>
+        </PopoverContainer>
+      </Popover>
+    </PopoverRoot>
   );
 };
 

@@ -32,9 +32,13 @@ export const versionControlDocumentationUrl = `${projectDistroSettingsDocumentat
 
 export const patchAliasesDocumentationUrl = `${projectDistroSettingsDocumentationUrl}#patch-aliases`;
 
+export const githubTriggerAliasesDocumentationUrl = `${projectDistroSettingsDocumentationUrl}#github-trigger-aliases`;
+
 export const pullRequestAliasesDocumentationUrl = `${projectDistroSettingsDocumentationUrl}#pr-aliases`;
 
 export const mergeQueueAliasesDocumentationUrl = `${projectDistroSettingsDocumentationUrl}#merge-queue-aliases`;
+
+export const trunkMergeQueueDocumentationUrl = `${projectSettingsDocumentationUrl}/Merge-Queue#trunk-merge-queue`;
 
 export const gitTagAliasesDocumentationUrl = `${projectDistroSettingsDocumentationUrl}#git-tag-aliases`;
 
