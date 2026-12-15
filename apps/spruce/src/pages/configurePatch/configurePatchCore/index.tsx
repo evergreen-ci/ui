@@ -3,6 +3,11 @@ import { useMutation } from "@apollo/client/react";
 import styled from "@emotion/styled";
 import { TextInput } from "@leafygreen-ui/text-input";
 import { Button } from "@via-ds/components/button";
+import {
+  Tooltip,
+  TooltipRoot,
+  TooltipTrigger,
+} from "@via-ds/components/tooltip";
 import { useNavigate } from "react-router-dom";
 import { StyledRouterLink } from "@evg-ui/lib/components/styles";
 import { fontSize, size } from "@evg-ui/lib/constants/tokens";
@@ -199,15 +204,20 @@ const ConfigurePatchCore: React.FC<ConfigurePatchCoreProps> = ({
               Cancel
             </Button>
           )}
-          <Button
-            data-testid="schedule-patch"
-            isDisabled={totalSelectedTaskCount === 0 && aliasCount === 0}
-            isPending={loadingScheduledPatch || loadingGeneratedTaskCounts}
-            onPress={onClickSchedule}
-            variant="primary"
-          >
-            {isUnauthorizedGHPatch ? "Authorize & Schedule" : "Schedule"}
-          </Button>
+          <TooltipRoot isDisabled={!loadingGeneratedTaskCounts}>
+            <TooltipTrigger>
+              <Button
+                data-testid="schedule-patch"
+                isDisabled={totalSelectedTaskCount === 0 && aliasCount === 0}
+                isPending={loadingScheduledPatch || loadingGeneratedTaskCounts}
+                onPress={onClickSchedule}
+                variant="primary"
+              >
+                {isUnauthorizedGHPatch ? "Authorize & Schedule" : "Schedule"}
+              </Button>
+            </TooltipTrigger>
+            <Tooltip>Still estimating total task count</Tooltip>
+          </TooltipRoot>
         </ButtonWrapper>
       </FlexRow>
       <BannerContainer>

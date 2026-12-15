@@ -243,7 +243,7 @@ export const ActionButtons: React.FC<Props> = ({
       <Button
         key="schedule"
         data-testid="schedule-task"
-        isDisabled={disabled || !canSchedule}
+        isDisabled={(disabled && !loadingScheduleTask) || !canSchedule}
         isPending={loadingScheduleTask}
         onPress={() => {
           scheduleTask({ variables: { taskIds: [taskId] } });

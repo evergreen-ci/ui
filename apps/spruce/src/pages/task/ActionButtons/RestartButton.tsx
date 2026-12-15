@@ -60,7 +60,7 @@ export const RestartButton: React.FC<Props> = ({ isDisplayTask, task }) => {
 
   const isMergeQueuePatch = requester === Requester.GitHubMergeQueue;
   const isMenuButton = isDisplayTask && !allExecutionTasksSucceeded;
-  const disabled = loadingRestartTask || !canRestart || isMergeQueuePatch;
+  const disabled = !canRestart || isMergeQueuePatch;
 
   return isMenuButton ? (
     <Menu
