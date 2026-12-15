@@ -1,14 +1,10 @@
-import { useState } from "react";
-import {
-  GuideCue,
-  GuideCueProps,
-  TooltipAlign,
-} from "@leafygreen-ui/guide-cue";
+import { RefObject, useState } from "react";
+import { Button, GuideCue, GuideCueStep, Side, Text } from "@via-ds/components";
 import Cookies from "js-cookie";
 import { SEEN_GITHUB_NAV_GUIDE_CUE } from "constants/cookies";
 
 type Props = {
-  refEl: GuideCueProps["refEl"];
+  refEl: RefObject<HTMLElement | null>;
 };
 
 export const GithubNavGuideCue: React.FC<Props> = ({ refEl }) => {
@@ -22,19 +18,17 @@ export const GithubNavGuideCue: React.FC<Props> = ({ refEl }) => {
   };
 
   return (
-    <GuideCue
-      currentStep={1}
-      enabled
-      numberOfSteps={1}
-      onPrimaryButtonClick={close}
-      open={open}
-      refEl={refEl}
-      setOpen={setOpen}
-      title="New: GitHub settings group"
-      tooltipAlign={TooltipAlign.Right}
-    >
-      GitHub-related settings like Pull Requests, Commit Checks, and Git Tags
-      now live under this GitHub section.
+    <GuideCue isOpen={open} onOpenChange={setOpen}>
+      <GuideCueStep referenceElement={refEl} tooltipSide={Side.Right}>
+        <Text slot="title">New: GitHub settings group</Text>
+        <Text slot="content">
+          GitHub-related settings like Pull Requests, Commit Checks, and Git
+          Tags now live under this GitHub section.
+        </Text>
+        <Button onPress={close} slot="primary">
+          Got it
+        </Button>
+      </GuideCueStep>
     </GuideCue>
   );
 };
