@@ -91,7 +91,7 @@ export const DateTimePicker: React.FC<
         <DatePicker
           aria-describedby={description ? `${id}-description` : undefined}
           aria-label={`${label} date`}
-          className={styles.datePicker}
+          className={styles.dateTimeField}
           data-testid="date-picker"
           errorMessage={errors.join(", ")}
           firstDayOfWeek="mon"
@@ -130,6 +130,7 @@ export const DateTimePicker: React.FC<
         <TimeField
           aria-describedby={description ? `${id}-description` : undefined}
           aria-label={`${label} time`}
+          className={styles.dateTimeField}
           data-testid="time-picker"
           granularity="minute"
           hourCycle={24}
