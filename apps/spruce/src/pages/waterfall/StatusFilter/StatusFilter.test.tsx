@@ -4,6 +4,7 @@ import {
   userEvent,
   waitFor,
 } from "@evg-ui/lib/test_utils";
+import { TaskStatusUmbrella } from "@evg-ui/lib/types/task";
 import { StatusFilter } from ".";
 
 describe("statusFilter", () => {
@@ -36,7 +37,9 @@ describe("statusFilter", () => {
     });
 
     await user.click(await screen.findByPlaceholderText("All"));
-    const failedGroupCheckbox = screen.getAllByRole("checkbox")[0];
+    const failedGroupCheckbox = screen.getByTestId(
+      `${TaskStatusUmbrella.Failed}-group-checkbox`,
+    );
     expect(failedGroupCheckbox).not.toBeChecked();
     expect(failedGroupCheckbox).not.toBePartiallyChecked();
 
@@ -66,7 +69,9 @@ describe("statusFilter", () => {
     });
 
     await user.click(await screen.findByPlaceholderText(/Running/));
-    await user.click(screen.getAllByRole("checkbox")[0]);
+    await user.click(
+      screen.getByTestId(`${TaskStatusUmbrella.Failed}-group-checkbox`),
+    );
 
     await waitFor(() => {
       expect(router.state.location.search).toBe("?statuses=started");
@@ -82,8 +87,10 @@ describe("statusFilter", () => {
 
     await user.click(await screen.findByPlaceholderText("Failed"));
 
-    // Group checkboxes follow the displayed status-group order; Failed is first.
-    expect(screen.getAllByRole("checkbox")[0]).toBePartiallyChecked();
+    const groupCheckbox = screen.getByTestId(
+      `${TaskStatusUmbrella.Failed}-group-checkbox`,
+    );
+    expect(groupCheckbox).toHaveAttribute("data-indeterminate", "true");
   });
 
   it("selects the entire group when its indeterminate checkbox is selected", async () => {
@@ -94,7 +101,9 @@ describe("statusFilter", () => {
     });
 
     await user.click(await screen.findByPlaceholderText("Failed"));
-    await user.click(screen.getAllByRole("checkbox")[0]);
+    await user.click(
+      screen.getByTestId(`${TaskStatusUmbrella.Failed}-group-checkbox`),
+    );
 
     ["failed", "test-timed-out", "task-timed-out", "known-issue"].forEach(
       (status) => {

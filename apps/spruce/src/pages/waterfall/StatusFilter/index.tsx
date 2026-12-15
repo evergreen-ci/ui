@@ -1,5 +1,5 @@
 import { Fragment, useState } from "react";
-import { Checkbox, Header, Text } from "@via-ds/components";
+import { Header, Text } from "@via-ds/components";
 import {
   Combobox,
   ComboboxItem,
@@ -14,6 +14,7 @@ import { useWaterfallAnalytics } from "analytics";
 import { TaskBox } from "components/TaskBox";
 import { WaterfallFilterOptions } from "../types";
 import { summarizeSelection } from "../utils";
+import { StatusGroupCheckbox } from "./StatusGroupCheckbox";
 import styles from "./styles.module.css";
 
 export const StatusFilter = () => {
@@ -51,83 +52,92 @@ export const StatusFilter = () => {
       showChips={false}
       value={statuses}
     >
-      {orderedStatusGroups.map(([section, groupStatuses], i) => (
-        <Fragment key={section}>
-          {i !== 0 ? <ComboboxSeparator /> : null}
-          <ComboboxSection>
-            {Object.values(TaskStatusUmbrella).includes(
-              section as TaskStatusUmbrella,
-            ) ? (
-              <Header className={styles.selectableSection}>
-                <Text slot="heading">{taskStatusToCopy[section]}</Text>
-                {/* TODO: Use Via implementation for group select when available */}
-                <Checkbox
-                  isIndeterminate={
-                    statuses.some((s) => groupStatuses.includes(s)) &&
-                    !groupStatuses.every((s) => statuses.includes(s))
-                  }
-                  isSelected={groupStatuses.every((s) => statuses.includes(s))}
-                  onChange={(isSelected) => {
-                    if (isSelected) {
-                      handleChange([
-                        ...new Set([...statuses, ...groupStatuses]),
-                      ]);
-                    } else {
-                      const removed = statuses.filter(
-                        (s) => !groupStatuses.includes(s),
-                      );
-                      handleChange(removed);
-                    }
-                  }}
-                />
-              </Header>
-            ) : null}
+      {orderedStatusGroups.map(
+        ({ id, selectable, statuses: groupStatuses }, i) => (
+          <Fragment key={id}>
+            {i !== 0 ? <ComboboxSeparator /> : null}
+            <ComboboxSection>
+              {selectable ? (
+                <Header className={styles.selectableSection}>
+                  <Text slot="heading">{taskStatusToCopy[id]}</Text>
+                  <StatusGroupCheckbox
+                    groupId={id}
+                    groupStatuses={groupStatuses}
+                    onChange={handleChange}
+                    statuses={statuses}
+                  />
+                </Header>
+              ) : null}
 
-            {groupStatuses.map((ts) => (
-              <ComboboxItem
-                key={`${ts}-option`}
-                data-testid={`${ts}-option`}
-                id={ts}
-                textValue={taskStatusToCopy[ts]}
-              >
-                <div style={{ display: "flex", gap: "4px" }}>
-                  <TaskBox status={ts} />
-                  {taskStatusToCopy[ts]}
-                </div>
-              </ComboboxItem>
-            ))}
-          </ComboboxSection>
-        </Fragment>
-      ))}
+              {groupStatuses.map((ts) => (
+                <ComboboxItem
+                  key={`${ts}-option`}
+                  data-testid={`${ts}-option`}
+                  id={ts}
+                  textValue={taskStatusToCopy[ts]}
+                >
+                  <div style={{ display: "flex", gap: "4px" }}>
+                    <TaskBox status={ts} />
+                    {taskStatusToCopy[ts]}
+                  </div>
+                </ComboboxItem>
+              ))}
+            </ComboboxSection>
+          </Fragment>
+        ),
+      )}
     </Combobox>
   );
 };
 
-// Umbrella status list that matches the order of SortedTaskStatus
-const orderedStatusGroups: [TaskStatus | TaskStatusUmbrella, TaskStatus[]][] = [
-  [
-    TaskStatusUmbrella.Failed,
-    [
+// Status groups match the order of SortedTaskStatus.
+const orderedStatusGroups: {
+  id: TaskStatus | TaskStatusUmbrella;
+  selectable: boolean;
+  statuses: TaskStatus[];
+}[] = [
+  {
+    id: TaskStatusUmbrella.Failed,
+    selectable: true,
+    statuses: [
       TaskStatus.Failed,
       TaskStatus.TestTimedOut,
       TaskStatus.TaskTimedOut,
       TaskStatus.KnownIssue,
     ],
-  ],
-  [TaskStatus.SetupFailed, [TaskStatus.SetupFailed]],
-  [
-    TaskStatusUmbrella.SystemFailure,
-    [
+  },
+  {
+    id: TaskStatus.SetupFailed,
+    selectable: false,
+    statuses: [TaskStatus.SetupFailed],
+  },
+  {
+    id: TaskStatusUmbrella.SystemFailure,
+    selectable: true,
+    statuses: [
       TaskStatus.SystemFailed,
       TaskStatus.SystemTimedOut,
       TaskStatus.SystemUnresponsive,
     ],
-  ],
-  [TaskStatusUmbrella.Running, [TaskStatus.Started, TaskStatus.Dispatched]],
-  [TaskStatus.Succeeded, [TaskStatus.Succeeded]],
-  [TaskStatusUmbrella.Scheduled, [TaskStatus.Undispatched, TaskStatus.WillRun]],
-  [
-    TaskStatusUmbrella.Undispatched,
-    [TaskStatus.Aborted, TaskStatus.Blocked, TaskStatus.Unscheduled],
-  ],
+  },
+  {
+    id: TaskStatusUmbrella.Running,
+    selectable: true,
+    statuses: [TaskStatus.Started, TaskStatus.Dispatched],
+  },
+  {
+    id: TaskStatus.Succeeded,
+    selectable: false,
+    statuses: [TaskStatus.Succeeded],
+  },
+  {
+    id: TaskStatusUmbrella.Scheduled,
+    selectable: true,
+    statuses: [TaskStatus.Undispatched, TaskStatus.WillRun],
+  },
+  {
+    id: TaskStatusUmbrella.Undispatched,
+    selectable: true,
+    statuses: [TaskStatus.Aborted, TaskStatus.Blocked, TaskStatus.Unscheduled],
+  },
 ];
