@@ -25,6 +25,5 @@
 }
 
 .legendPopover {
-  border-radius: var(--via-space-600);
-  padding: var(--via-space-600);
+  padding: var(--via-space-400);
 }
