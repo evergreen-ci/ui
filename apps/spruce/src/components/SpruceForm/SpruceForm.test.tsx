@@ -487,9 +487,15 @@ describe("spruce form", () => {
           />,
         );
         await user.click(screen.getByRole("button"));
+        expect(screen.getAllByRole("option")).toHaveLength(3);
+        expect(screen.getByRole("option", { name: "Vanilla" })).toHaveAttribute(
+          "aria-selected",
+          "true",
+        );
+        expect(screen.getByRole("option", { name: "Chocolate" })).toBeVisible();
         expect(
-          screen.getAllByRole("option").map((o) => o.textContent),
-        ).toStrictEqual(["Vanilla", "Chocolate", "Strawberry"]);
+          screen.getByRole("option", { name: "Strawberry" }),
+        ).toBeVisible();
       });
 
       it.each([true, false])(

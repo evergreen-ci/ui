@@ -314,6 +314,7 @@ export const LeafyGreenSelect: React.FC<
         {enumOptions.map((o) => (
           <SelectItem
             key={o.value}
+            aria-label={o.label}
             id={o.value}
             isDisabled={
               // The selected option stays enabled so the current value can't become unselectable.
