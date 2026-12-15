@@ -445,6 +445,42 @@ describe("spruce form", () => {
         );
       });
 
+      it("associates help text and lets keyboard users focus the tooltip separately", async () => {
+        const user = userEvent.setup();
+        const onChange = vi.fn();
+        render(
+          <SpruceForm
+            formData={checkbox.formData}
+            onChange={onChange}
+            schema={checkbox.schema}
+            uiSchema={{
+              enabled: {
+                "ui:description": "Enable this setting to continue",
+                "ui:tooltipDescription": "Applies to all projects",
+              },
+            }}
+          />,
+        );
+        const input = screen.getByRole("checkbox", { name: "Enabled" });
+        expect(input).toHaveAccessibleDescription(
+          "Enable this setting to continue",
+        );
+
+        await user.tab();
+        expect(input).toHaveFocus();
+        await user.tab();
+        expect(
+          screen.getByRole("button", {
+            name: "More information about Enabled",
+          }),
+        ).toHaveFocus();
+        expect(await screen.findByRole("tooltip")).toHaveTextContent(
+          "Applies to all projects",
+        );
+        expect(input).not.toBeChecked();
+        expect(onChange).not.toHaveBeenCalled();
+      });
+
       it("does not render an error banner when there are no errors", () => {
         const { formData, schema, uiSchema } = checkbox;
         render(

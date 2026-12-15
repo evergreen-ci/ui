@@ -1,8 +1,5 @@
-import { useEffect, useRef } from "react";
-import { Banner } from "@leafygreen-ui/banner";
-import { Checkbox } from "@leafygreen-ui/checkbox";
+import { useEffect, useId, useRef } from "react";
 import { Combobox, ComboboxOption } from "@leafygreen-ui/combobox";
-import { Copyable } from "@leafygreen-ui/copyable";
 import {
   SegmentedControl,
   SegmentedControlOption,
@@ -10,12 +7,19 @@ import {
 } from "@leafygreen-ui/segmented-control";
 import { Option, Select, Size as SelectSize } from "@leafygreen-ui/select";
 import { TextInput, State as TextInputState } from "@leafygreen-ui/text-input";
-import { Toggle } from "@leafygreen-ui/toggle";
-import { Tooltip } from "@leafygreen-ui/tooltip";
-import { Description, Label } from "@leafygreen-ui/typography";
 import { labelValue } from "@rjsf/utils";
+import { Banner } from "@via-ds/components/banner";
+import { Checkbox } from "@via-ds/components/checkbox";
+import { Copyable } from "@via-ds/components/copyable";
+import { Switch } from "@via-ds/components/switch";
 import { TextArea } from "@via-ds/components/text-area";
 import { TextField } from "@via-ds/components/text-field";
+import {
+  Tooltip,
+  TooltipRoot,
+  TooltipTrigger,
+} from "@via-ds/components/tooltip";
+import { Description as ViaDescription } from "@via-ds/components/typography";
 import InfoWithCircle from "@via-ds/icons/InfoWithCircle";
 import { OneOf } from "@evg-ui/lib/types/utils";
 import ElementWrapper from "../ElementWrapper";
@@ -127,47 +131,54 @@ export const LeafyGreenCheckBox: React.FC<SpruceWidgetProps> = ({
     warnings,
   } = options;
   const { errors, hasError } = processErrors(rawErrors ?? []);
-  const checkboxLabel =
-    labelValue(
-      <>
-        {customLabel || label}
-        {tooltipDescription && (
-          <Tooltip
-            justify="middle"
-            trigger={
-              <span className={styles.iconContainer}>
-                <InfoWithCircle size="small" />
-              </span>
-            }
-            triggerEvent="hover"
-          >
-            {tooltipDescription}
-          </Tooltip>
-        )}
-      </>,
-      hideLabel,
-      false,
-    ) ?? false;
+  const descriptionId = useId();
+  const checkboxLabel = labelValue(customLabel || label, hideLabel);
   return (
     <ElementWrapper
       className={elementWrapperClassName}
       css={elementWrapperCSS}
       limitMaxWidth
     >
-      <Checkbox
-        bold={bold || false}
-        checked={value}
-        data-testid={dataTestId}
-        description={description}
-        disabled={disabled || readonly}
-        label={checkboxLabel}
-        onChange={(e) => onChange(e.target.checked)}
-      />
+      <div className={styles.checkboxRow}>
+        <Checkbox
+          aria-describedby={description ? descriptionId : undefined}
+          aria-label={checkboxLabel ? undefined : label}
+          className={bold ? styles.boldCheckbox : undefined}
+          data-testid={dataTestId}
+          isDisabled={disabled || readonly}
+          isSelected={!!value}
+          onChange={onChange}
+        >
+          {checkboxLabel}
+        </Checkbox>
+        {checkboxLabel && tooltipDescription && (
+          <TooltipRoot align="center" side="top">
+            <TooltipTrigger>
+              <button
+                aria-label={`More information about ${checkboxLabel}`}
+                className={styles.checkboxTooltip}
+                type="button"
+              >
+                <InfoWithCircle aria-hidden="true" size="small" />
+              </button>
+            </TooltipTrigger>
+            <Tooltip>{tooltipDescription}</Tooltip>
+          </TooltipRoot>
+        )}
+      </div>
+      {description && (
+        <ViaDescription
+          className={styles.checkboxDescription}
+          id={descriptionId}
+        >
+          {description}
+        </ViaDescription>
+      )}
       {hasError ? (
         <Banner
           className={styles.banner}
           data-testid="error-banner"
-          variant="danger"
+          variant="error"
         >
           {errors.join(", ")}
         </Banner>
@@ -191,11 +202,31 @@ export const LeafyGreenCopyable: React.FC<SpruceWidgetProps> = ({
   options,
   value,
 }) => {
+  const labelId = useId();
+  const descriptionId = useId();
   const { description } = options;
   const widgetLabel = labelValue(label, hideLabel);
   return (
     <ElementWrapper limitMaxWidth>
-      <Copyable description={description} label={widgetLabel}>
+      {widgetLabel && (
+        <span className={styles.copyableLabel} id={labelId}>
+          {widgetLabel}
+        </span>
+      )}
+      {description && (
+        <ViaDescription
+          className={styles.copyableDescription}
+          id={descriptionId}
+        >
+          {description}
+        </ViaDescription>
+      )}
+      <Copyable
+        aria-describedby={description ? descriptionId : undefined}
+        aria-label={widgetLabel ? undefined : label}
+        aria-labelledby={widgetLabel ? labelId : undefined}
+        role="group"
+      >
         {value}
       </Copyable>
     </ElementWrapper>
@@ -223,30 +254,18 @@ export const LeafyGreenToggle: React.FC<SpruceWidgetProps> = ({
   const widgetLabel = labelValue(customLabel || label, hideLabel);
   return (
     <ElementWrapper className={elementWrapperClassName} css={elementWrapperCSS}>
-      <div className={styles.toggleWrapper}>
-        <Toggle
-          {...(widgetLabel
-            ? { "aria-labelledby": `${id}-label` }
-            : { "aria-label": label })}
-          checked={value}
-          data-testid={dataTestId}
-          disabled={disabled || readonly}
-          id={id}
-          onChange={(checked) => onChange(checked)}
-          size="xsmall"
-        />
-        {widgetLabel && (
-          <Label htmlFor={id} id={`${id}-label`}>
-            {widgetLabel}
-          </Label>
-        )}
-      </div>
-      {descriptionNode ||
-        (description && (
-          <Description className={styles.toggleDescription}>
-            {description}
-          </Description>
-        ))}
+      <Switch
+        aria-label={widgetLabel ? undefined : label}
+        data-testid={dataTestId}
+        description={descriptionNode ?? description}
+        id={id}
+        isDisabled={disabled || readonly}
+        isSelected={!!value}
+        onChange={onChange}
+        size="small"
+      >
+        {widgetLabel}
+      </Switch>
     </ElementWrapper>
   );
 };
