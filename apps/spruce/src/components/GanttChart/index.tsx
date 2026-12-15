@@ -1,5 +1,4 @@
-import { Skeleton } from "@via-ds/components/skeleton";
-import { Body } from "@via-ds/components/typography";
+import { Skeleton, SkeletonWrapper } from "@via-ds/components/skeleton";
 import { Chart } from "react-google-charts";
 import styles from "./index.module.css";
 import { GanttChartData } from "./types";
@@ -8,6 +7,7 @@ const CHART_ROW_HEIGHT_IN_PIXELS = 42;
 const MINIMUM_CHART_HEIGHT_IN_PIXELS = 400;
 const DEFAULT_LABEL_MAX_WIDTH = 300;
 const CHARACTER_WIDTH = 8;
+const SKELETON_LINE_COUNT = 5;
 
 interface Props {
   data: GanttChartData;
@@ -19,9 +19,11 @@ const GanttChart: React.FC<Props> = ({ data, loading = false, onRowClick }) => {
   if (loading) {
     return (
       <Skeleton isLoading>
-        <Body>Loading timing data</Body>
-        <Body>Loading timing data</Body>
-        <Body>Loading timing data</Body>
+        {Array.from({ length: SKELETON_LINE_COUNT }, (_, index) => (
+          <SkeletonWrapper key={index}>
+            <div className={styles.skeletonLine} />
+          </SkeletonWrapper>
+        ))}
       </Skeleton>
     );
   }
