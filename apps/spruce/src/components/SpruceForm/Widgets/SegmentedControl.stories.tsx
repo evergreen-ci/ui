@@ -11,29 +11,48 @@ export default {
 } satisfies CustomMeta<typeof SpruceForm>;
 
 export const PeriodicBuild: CustomStoryObj<typeof SpruceForm> = {
-  render: () => (
-    <div style={{ maxWidth: 640 }}>
-      <SpruceFormContainer title="Periodic Builds">
-        <SpruceForm
-          {...getPeriodicBuildsForm(ProjectType.Project, "UTC")}
-          formData={{
-            periodicBuildsOverride: true,
-            periodicBuilds: [
-              {
-                interval: {
-                  specifier: IntervalSpecifier.Hours,
-                  intervalHours: 24,
+  render: () => {
+    const { fields, schema, uiSchema } = getPeriodicBuildsForm(
+      ProjectType.Project,
+      "UTC",
+    );
+    const periodicBuilds = uiSchema?.periodicBuilds;
+
+    return (
+      <div style={{ maxWidth: 640 }}>
+        <SpruceFormContainer title="Periodic Builds">
+          <SpruceForm
+            fields={fields}
+            formData={{
+              periodicBuildsOverride: true,
+              periodicBuilds: [
+                {
+                  interval: {
+                    specifier: IntervalSpecifier.Hours,
+                    intervalHours: 24,
+                  },
+                  configFile: ".evergreen.yml",
+                  alias: "nightly",
                 },
-                configFile: ".evergreen.yml",
-                alias: "nightly",
-                nextRunTime: "2026-12-16T09:00:00Z",
+              ],
+            }}
+            schema={schema}
+            uiSchema={{
+              ...uiSchema,
+              periodicBuilds: {
+                ...periodicBuilds,
+                items: (itemData: unknown) => ({
+                  ...periodicBuilds?.items?.(itemData),
+                  nextRunTime: { "ui:widget": "hidden" },
+                  timezone: { "ui:widget": "hidden" },
+                }),
               },
-            ],
-          }}
-        />
-      </SpruceFormContainer>
-    </div>
-  ),
+            }}
+          />
+        </SpruceFormContainer>
+      </div>
+    );
+  },
 };
 
 export const ParsleyFilters: CustomStoryObj<typeof SpruceForm> = {
