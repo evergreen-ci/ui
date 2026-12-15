@@ -280,10 +280,13 @@ test.describe("Project Settings when defaulting to repo", () => {
         ),
       );
       await expect(
-        page.getByRole("button", { name: "Default to repo on page" }),
+        page.getByRole("button", {
+          name: "Default to repo on page",
+          exact: true,
+        }),
       ).toBeEnabled();
       await page
-        .getByRole("button", { name: "Default to repo on page" })
+        .getByRole("button", { name: "Default to repo on page", exact: true })
         .click();
       await expect(page.getByTestId("default-to-repo-modal")).toBeVisible();
 

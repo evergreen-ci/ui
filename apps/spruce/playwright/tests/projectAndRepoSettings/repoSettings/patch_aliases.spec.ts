@@ -59,9 +59,14 @@ test.describe("Patch Aliases page", () => {
       ),
     );
     await expect(
-      page.getByRole("button", { name: "Default to repo on page" }),
+      page.getByRole("button", {
+        name: "Default to repo on page",
+        exact: true,
+      }),
     ).toBeEnabled();
-    await page.getByRole("button", { name: "Default to repo on page" }).click();
+    await page
+      .getByRole("button", { name: "Default to repo on page", exact: true })
+      .click();
     await expect(page.getByTestId("default-to-repo-modal")).toBeVisible();
 
     const confirmInput = page.getByLabel(

@@ -18,7 +18,10 @@ test.describe("Notifications", () => {
 
   test("shows correct initial state", async ({ page }) => {
     await expect(
-      page.getByRole("button", { name: "Default to repo on page" }),
+      page.getByRole("button", {
+        name: "Default to repo on page",
+        exact: true,
+      }),
     ).toHaveCount(0);
     await expect(page.getByText("No subscriptions are defined.")).toBeVisible();
     await expectSaveButtonEnabled(page, false);
