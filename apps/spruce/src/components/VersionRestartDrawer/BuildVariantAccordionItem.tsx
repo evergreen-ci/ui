@@ -6,6 +6,7 @@ import {
 } from "@via-ds/components/accordion";
 import { Badge } from "@via-ds/components/badge";
 import { Checkbox } from "@via-ds/components/checkbox";
+import { Text } from "@via-ds/components/typography";
 import styles from "./BuildVariantAccordionItem.module.css";
 import { TaskStatusCheckboxContainer } from "./TaskStatusCheckboxContainer";
 
@@ -46,7 +47,7 @@ export const BuildVariantAccordionItem: React.FC<
             )
           }
         >
-          <span className={styles.variantName}>{displayName}</span>
+          <Text elementType="span">{displayName}</Text>
           <span className={styles.badgeWrapper}>
             <Badge data-testid="task-status-badge">
               {matchingTasks} of {taskLength} Selected
@@ -54,7 +55,7 @@ export const BuildVariantAccordionItem: React.FC<
           </span>
         </Checkbox>
       </AccordionItemHeader>
-      <AccordionItemPanel>
+      <AccordionItemPanel className={styles.panel}>
         <TaskStatusCheckboxContainer
           selectedTasks={selectedTasks}
           tasks={tasks}
