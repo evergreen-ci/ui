@@ -10,3 +10,7 @@
 .taskList {
   padding-inline-start: var(--via-space-600);
 }
+
+.taskList > li + li {
+  margin-block-start: var(--via-space-100);
+}
