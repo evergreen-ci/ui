@@ -73,6 +73,7 @@ describe("loading events", () => {
     });
     expect(screen.queryAllByTestId("event-diff-table")).toHaveLength(1);
     expect(screen.queryAllByTestId("legacy-event")).toHaveLength(1);
+    expect(screen.getByRole("button", { name: "Copy" })).toBeInTheDocument();
   });
 });
 

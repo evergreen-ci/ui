@@ -8,6 +8,8 @@ export const UNSCHEDULE_TASKS_BY_IDS = gql`
         ...BaseTask
         canSchedule
         canUnschedule
+        displayStatus
+        execution
         status
       }
       taskErrors {

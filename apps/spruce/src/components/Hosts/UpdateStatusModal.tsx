@@ -149,9 +149,9 @@ export const UpdateStatusModal: React.FC<Props> = ({
           />
         </Content>
         <Footer>
-          <Button slot="cancel">Cancel</Button>
-          {/* No slot="action" on Update: that slot injects an immediate
-              close, but this dialog stays open until the mutation resolves
+          <Button slot="close">Cancel</Button>
+          {/* No slot="close" on Update: it would close the dialog immediately,
+              but this dialog stays open until the mutation resolves
               (matching the old ConfirmationModal semantics). */}
           <Button
             isDisabled={!status || loadingUpdateHostStatus}

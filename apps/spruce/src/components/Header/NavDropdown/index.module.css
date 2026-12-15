@@ -1,8 +1,5 @@
-.navDropdownTitle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+.dropdownButton {
   color: var(--via-color-neutral-000);
-  cursor: pointer;
+  font-weight: normal;
+  padding: 0;
 }

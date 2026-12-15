@@ -104,11 +104,8 @@ const getSortedBuildVariantGroups = (
 
 // Remove all items if all are in the set, add all items if some are in the set.
 const toggleItemsById = (set: Set<string>, ids: string[]): Set<string> => {
-  const allInSet = ids.every((id) => set.has(id));
-  if (allInSet) {
-    ids.forEach((id) => set.delete(id));
-  } else {
-    ids.forEach((id) => set.add(id));
-  }
-  return new Set(set);
+  const next = new Set(set);
+  const allInSet = ids.every((id) => next.has(id));
+  ids.forEach((id) => (allInSet ? next.delete(id) : next.add(id)));
+  return next;
 };

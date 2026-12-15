@@ -268,6 +268,7 @@ const repoBase: RepoSettingsQuery["repoSettings"] = {
     ],
     commitQueue: {
       enabled: true,
+      trunkEnabled: true,
     },
     perfEnabled: true,
     testSelection: {

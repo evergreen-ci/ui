@@ -298,9 +298,17 @@ describe("editSpawnHostModal", () => {
       );
       expect(screen.queryByTestId("edit-spawn-host-modal")).toBeVisible();
 
-      expect(screen.getByDisplayValue("2020")).toBeVisible();
-      expect(screen.getByDisplayValue("01")).toBeVisible();
-      expect(screen.getByDisplayValue("15")).toBeVisible();
+      expect(screen.getByRole("spinbutton", { name: /year/i })).toHaveAttribute(
+        "aria-valuenow",
+        "2020",
+      );
+      expect(
+        screen.getByRole("spinbutton", { name: /month/i }),
+      ).toHaveAttribute("aria-valuenow", "1");
+      expect(screen.getByRole("spinbutton", { name: /day/i })).toHaveAttribute(
+        "aria-valuenow",
+        "15",
+      );
     });
 
     it("displays the temporary exemption description", () => {
@@ -316,11 +324,18 @@ describe("editSpawnHostModal", () => {
           <Component />
         </MockedProvider>,
       );
-      expect(
-        screen.getByText(
-          "During a temporary exemption, the uptime schedule will not take effect at all, so Evergreen will not stop/start your host unless you do so manually. This is useful if you have a one-off need to keep your host on without interruption.",
-        ),
-      ).toBeVisible();
+      const description =
+        "During a temporary exemption, the uptime schedule will not take effect at all, so Evergreen will not stop/start your host unless you do so manually. This is useful if you have a one-off need to keep your host on without interruption.";
+      expect(screen.getAllByText(description)).toHaveLength(1);
+      expect(screen.getByText(description)).toBeVisible();
+      for (const segment of screen.getAllByRole("spinbutton")) {
+        expect(segment).toHaveAccessibleDescription(
+          /During a temporary exemption,.*without interruption\./,
+        );
+        expect(segment).toHaveAccessibleDescription(
+          /Invalid date selected; sleep can only be disabled for up to one month/,
+        );
+      }
     });
   });
 });

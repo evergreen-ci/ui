@@ -8,16 +8,15 @@ import { CostModal } from ".";
 
 describe("CostModal", () => {
   const defaultProps = {
-    name: "my-task",
     open: true,
     setOpen: () => {},
     taskId: "some-task-id",
   };
 
-  it("renders the modal title with task name", () => {
+  it("renders the modal title", () => {
     render(<CostModal {...defaultProps} />);
     expect(screen.getByTestId("modal-title")).toHaveTextContent(
-      "Cost breakdown for my-task",
+      "Cost Breakdown",
     );
   });
 
@@ -89,7 +88,6 @@ describe("CostModal", () => {
     render(
       <CostModal
         endTs={new Date("2023-07-07T20:00:00")}
-        name="my-version"
         onClickHoneycombLink={onClickHoneycombLink}
         open
         setOpen={() => {}}
