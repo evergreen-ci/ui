@@ -34,6 +34,60 @@ describe("spruce form", () => {
     expect(screen.queryByText("Hidden field label")).not.toBeInTheDocument();
   });
 
+  it("exposes required text fields to assistive technology", () => {
+    render(
+      <SpruceForm
+        schema={{
+          type: "object",
+          properties: {
+            name: { type: "string", title: "Name" },
+            description: { type: "string", title: "Description" },
+          },
+          required: ["name"],
+        }}
+      />,
+    );
+
+    expect(screen.getByRole("textbox", { name: "Name" })).toBeRequired();
+    expect(
+      screen.getByRole("textbox", { name: "Description" }),
+    ).not.toBeRequired();
+  });
+
+  it("keeps saved password values masked and editable", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <SpruceForm
+        formData={{ token: "saved-token" }}
+        onChange={onChange}
+        schema={{
+          type: "object",
+          properties: {
+            token: { type: "string", title: "Token" },
+          },
+          required: ["token"],
+        }}
+        uiSchema={{ token: { "ui:inputType": "password" } }}
+      />,
+    );
+
+    const token = screen.getByLabelText("Token");
+    expect(token).toHaveAttribute("type", "password");
+    expect(token).toHaveValue("saved-token");
+    expect(token).toBeRequired();
+    expect(
+      screen.queryByRole("button", { name: /password visibility/i }),
+    ).toBeNull();
+
+    await user.clear(token);
+    await user.type(token, "replacement");
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ formData: { token: "replacement" } }),
+      expect.anything(),
+    );
+  });
+
   it("shows an optional marker on array titles with ui:optional", () => {
     render(
       <SpruceForm
