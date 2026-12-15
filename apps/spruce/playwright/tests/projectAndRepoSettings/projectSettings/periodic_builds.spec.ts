@@ -23,6 +23,9 @@ test.describe("Periodic Builds page", () => {
     await page.reload();
     await page.getByTestId("navitem-periodic-builds").click();
     await page.getByRole("button", { name: "Add periodic build" }).click();
+    const minDateError = page
+      .getByTestId("date-picker")
+      .getByText("Date must be on or after");
     await validateViaDatePickerDate(page, "date-picker", {
       year: "2025",
       month: "9",
@@ -36,7 +39,7 @@ test.describe("Periodic Builds page", () => {
       month: "1",
       day: "1",
     });
-    await expect(page.getByText("Date must be after")).toBeVisible();
+    await expect(minDateError).toBeVisible();
     await clearViaDatePickerInput(page);
 
     await typeViaDatePickerDate(page, { year: "2025", month: "9", day: "20" });
@@ -45,7 +48,7 @@ test.describe("Periodic Builds page", () => {
       month: "9",
       day: "20",
     });
-    await expect(page.getByText("Date must be after")).toHaveCount(0);
+    await expect(minDateError).toHaveCount(0);
     await clearViaDatePickerInput(page);
 
     await typeViaDatePickerDate(page, { year: "2025", month: "9", day: "16" });
@@ -54,7 +57,7 @@ test.describe("Periodic Builds page", () => {
       month: "9",
       day: "16",
     });
-    await expect(page.getByText("Date must be after")).toHaveCount(0);
+    await expect(minDateError).toHaveCount(0);
   });
 
   test("Disables save button when interval is NaN or below minimum and allows saving a number in range", async ({
