@@ -140,12 +140,10 @@ export const getFormSchema = (
         level: {
           "ui:description":
             "Task and build levels will trigger based on the completion of a task or a build in the upstream project. Push level triggers will trigger once a commit is pushed to the upstream project. This is helpful if the upstream project does not regularly run or create commit tasks.",
-          "ui:allowDeselect": false,
         },
         status: {
           "ui:description":
             "Specify which status of the upstream build or task should trigger a downstream version. This applicable to build and task level triggers only.",
-          "ui:allowDeselect": false,
         },
         dateCutoff: {
           "ui:description":

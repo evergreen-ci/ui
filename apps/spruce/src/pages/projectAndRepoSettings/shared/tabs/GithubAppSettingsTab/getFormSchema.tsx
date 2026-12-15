@@ -227,7 +227,6 @@ const permissionsByRequesterUISchema = {
       "ui:label": false,
     },
     permissionGroup: {
-      "ui:allowDeselect": false,
       "ui:ariaLabelledBy": "Permission Group",
       "ui:data-testid": "permission-group-input",
       "ui:elementWrapperCSS": tokenFieldCss,

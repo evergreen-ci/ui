@@ -176,15 +176,11 @@ export const getFormSchema = ({
     uiSchema: {
       finderSettings: {
         "ui:ObjectFieldTemplate": CardFieldTemplate,
-        version: {
-          "ui:allowDeselect": false,
-        },
+        version: {},
       },
       plannerSettings: {
         "ui:ObjectFieldTemplate": CardFieldTemplate,
-        version: {
-          "ui:allowDeselect": false,
-        },
+        version: {},
         tunableOptions: {
           "ui:field-data-testid": "tunable-options",
           ...(!hasEC2Provider && { "ui:widget": "hidden" }),
@@ -223,9 +219,7 @@ export const getFormSchema = ({
       },
       dispatcherSettings: {
         "ui:ObjectFieldTemplate": CardFieldTemplate,
-        version: {
-          "ui:allowDeselect": false,
-        },
+        version: {},
       },
     },
   };

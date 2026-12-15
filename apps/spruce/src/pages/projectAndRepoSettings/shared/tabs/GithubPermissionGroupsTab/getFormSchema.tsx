@@ -196,7 +196,6 @@ const itemsUISchema = (itemData?: { displayTitle?: string }) => ({
         "ui:elementWrapperCSS": permissionCss,
       },
       value: {
-        "ui:allowDeselect": false,
         "ui:ariaLabelledBy": "GitHub Permission Value",
         "ui:data-testid": "permission-value-input",
         "ui:elementWrapperCSS": permissionCss,

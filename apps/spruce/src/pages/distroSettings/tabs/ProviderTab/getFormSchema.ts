@@ -150,7 +150,6 @@ export const getFormSchema = ({
     provider: {
       "ui:ObjectFieldTemplate": CardFieldTemplate,
       providerName: {
-        "ui:allowDeselect": false,
         "ui:data-testid": "provider-select",
       },
     },
@@ -163,7 +162,6 @@ export const getFormSchema = ({
       "ui:data-testid": "docker-provider-settings",
       "ui:ObjectFieldTemplate": CardFieldTemplate,
       containerPoolId: {
-        "ui:allowDeselect": false,
         "ui:placeholder": "Select a pool",
       },
       poolMappingInfo: {
@@ -188,7 +186,6 @@ export const getFormSchema = ({
         "ui:label": false,
         region: {
           "ui:data-testid": "region-select",
-          "ui:allowDeselect": false,
           "ui:enumDisabled": fleetRegionsInUse.filter(
             (region) => region !== itemData?.region,
           ),

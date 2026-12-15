@@ -427,7 +427,6 @@ export const getEventSchema = (
   uiSchema: {
     eventSelect: {
       "ui:data-testid": "event-trigger-select",
-      "ui:allowDeselect": false,
     },
     extraFields: {
       "ui:label": false,
@@ -451,11 +450,9 @@ export const getEventSchema = (
       },
       [ExtraFieldKey.BUILD_INITIATOR]: {
         "ui:data-testid": "build-initiator-select",
-        "ui:allowDeselect": false,
       },
       [ExtraFieldKey.FAILURE_TYPE]: {
         "ui:data-testid": "failure-type-select",
-        "ui:allowDeselect": false,
       },
     },
     regexSelector: {
@@ -471,7 +468,6 @@ export const getEventSchema = (
         regexSelect: {
           "ui:data-testid": "regex-select",
           "ui:enumDisabled": regexEnumsToDisable,
-          "ui:allowDeselect": false,
         },
         regexInput: {
           "ui:data-testid": "regex-input",

@@ -136,11 +136,9 @@ export const getFormSchema = ({
         "ui:data-testid": "volume-size-input",
       },
       availabilityZone: {
-        "ui:allowDeselect": false,
         "ui:data-testid": "availability-zone-select",
       },
       type: {
-        "ui:allowDeselect": false,
         "ui:data-testid": "type-select",
       },
     },
@@ -159,7 +157,6 @@ export const getFormSchema = ({
         },
       },
       mountToHost: {
-        "ui:allowDeselect": false,
         "ui:disabled": hosts.length === 0,
         "ui:description": hosts.length === 0 ? "No hosts available." : "",
         "ui:data-testid": "host-select",

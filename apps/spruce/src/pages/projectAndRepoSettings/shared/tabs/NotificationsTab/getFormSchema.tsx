@@ -130,7 +130,6 @@ export const getFormSchema = (
             },
             theme: {
               "ui:data-testid": "banner-theme",
-              "ui:allowDeselect": false,
               "ui:optionsLabelMap": bannerThemeToLabelMap,
             },
           },
