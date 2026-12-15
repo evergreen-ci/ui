@@ -8,7 +8,6 @@ import {
   SegmentedControlItem,
   SegmentedControlProps,
 } from "@via-ds/components/segmented-control";
-import { cx } from "@evg-ui/lib/utils/css";
 import ElementWrapper from "../ElementWrapper";
 import styles from "./SegmentedControl.module.css";
 import { EnumSpruceWidgetProps } from "./types";
@@ -36,12 +35,8 @@ export const SegmentedControlWidget: React.FC<EnumSpruceWidgetProps> = ({
   const selectedIndex = enumOptionSelectedValue(value, enumOptions, false);
   // Via selects the first item when the controlled value is undefined.
   const selectedKey = selectedIndex ?? "";
-  const size = sizeVariant === "xsmall" ? "small" : sizeVariant;
   return (
-    <ElementWrapper
-      className={cx(styles.wrapper, elementWrapperClassName)}
-      css={elementWrapperCSS}
-    >
+    <ElementWrapper className={elementWrapperClassName} css={elementWrapperCSS}>
       <SegmentedControl
         aria-controls={ariaControls?.join(" ")}
         aria-label={widgetLabel ? undefined : (ariaLabel ?? label)}
@@ -51,12 +46,13 @@ export const SegmentedControlWidget: React.FC<EnumSpruceWidgetProps> = ({
         onChange={(key) =>
           onChange(enumOptionsValueForIndex(String(key), enumOptions))
         }
-        size={size as SegmentedControlProps["size"]}
+        size={sizeVariant as SegmentedControlProps["size"]}
         value={selectedKey}
       >
         {enumOptions.map((option, index) => (
           <SegmentedControlItem
-            key={`${typeof option.value}:${option.value}`}
+            key={JSON.stringify(option.value)}
+            className={styles.segment}
             isDisabled={enumDisabled?.includes(option.value)}
             value={String(index)}
           >

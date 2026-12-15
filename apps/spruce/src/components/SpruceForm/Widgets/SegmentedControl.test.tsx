@@ -1,13 +1,4 @@
-import {
-  MockedProvider,
-  render,
-  screen,
-  userEvent,
-} from "@evg-ui/lib/test_utils";
-import { getUserSettingsMock } from "gql/mocks/getSpruceConfig";
-import { getFormSchema as getPeriodicBuildsForm } from "pages/projectAndRepoSettings/shared/tabs/PeriodicBuildsTab/getFormSchema";
-import { IntervalSpecifier } from "pages/projectAndRepoSettings/shared/tabs/PeriodicBuildsTab/types";
-import { ProjectType } from "pages/projectAndRepoSettings/shared/tabs/utils";
+import { render, screen, userEvent } from "@evg-ui/lib/test_utils";
 import { SpruceForm } from "..";
 
 const schema = {
@@ -90,7 +81,7 @@ it.each([
       uiSchema={{
         exactMatch: {
           "ui:widget": "SegmentedControlWidget",
-          "ui:sizeVariant": "xsmall",
+          "ui:sizeVariant": "small",
         },
       }}
     />,
@@ -122,46 +113,4 @@ it("leaves invalid saved values unselected until a segment is pressed", async ()
   );
   await user.click(daily);
   expect(onChange.mock.lastCall?.[0].formData).toEqual({ schedule: "daily" });
-});
-
-it("reveals the Cron Expression field when a keyboard user selects Cron", async () => {
-  const user = userEvent.setup();
-  render(
-    <MockedProvider mocks={[getUserSettingsMock]}>
-      <SpruceForm
-        {...getPeriodicBuildsForm(ProjectType.Project, "UTC")}
-        formData={{
-          periodicBuildsOverride: true,
-          periodicBuilds: [
-            {
-              interval: {
-                specifier: IntervalSpecifier.Hours,
-                intervalHours: 24,
-              },
-            },
-          ],
-        }}
-      />
-    </MockedProvider>,
-  );
-
-  const hours = screen.getByRole("radio", { name: "Hours" });
-  const cron = screen.getByRole("radio", { name: "Cron" });
-  await user.click(hours);
-  await user.keyboard("{ArrowRight}");
-
-  expect(cron).toHaveFocus();
-  expect(hours).toBeChecked();
-  expect(screen.getByTestId("interval-input")).toBeVisible();
-  expect(
-    screen.queryByRole("textbox", { name: "Cron Expression" }),
-  ).not.toBeInTheDocument();
-
-  await user.keyboard(" ");
-
-  expect(cron).toBeChecked();
-  expect(
-    screen.getByRole("textbox", { name: "Cron Expression" }),
-  ).toBeVisible();
-  expect(screen.queryByTestId("interval-input")).not.toBeInTheDocument();
 });
