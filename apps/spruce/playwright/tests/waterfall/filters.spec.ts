@@ -434,6 +434,9 @@ test.describe("project selection", () => {
     await openFilter(page, "status-filter");
     await page.getByTestId("test-timed-out-option").click();
     await page.keyboard.press("Escape");
+    await expect(page).toHaveURL(
+      "/project/spruce/waterfall?statuses=test-timed-out",
+    );
     await page.getByTestId("project-select").click();
     await page
       .getByTestId("project-display-name")
