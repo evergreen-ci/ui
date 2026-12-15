@@ -2,13 +2,21 @@
   margin-top: var(--via-space-400);
 }
 
-.breadcrumbSkeleton {
-  width: 300px;
+.line,
+.breadcrumb {
+  height: 16px;
+}
+
+.breadcrumb {
   margin-bottom: var(--via-space-400);
 }
 
-.loadingList {
+.title {
+  height: 38px;
+}
+
+.siderLines {
   display: flex;
   flex-direction: column;
-  gap: var(--via-space-300);
+  gap: var(--via-space-400);
 }

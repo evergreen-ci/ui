@@ -1,6 +1,11 @@
-import { Skeleton } from "@via-ds/components/skeleton";
-import { Table, TableBody } from "@via-ds/components/table";
-import { Body, H2 } from "@via-ds/components/typography";
+import { Skeleton, SkeletonWrapper } from "@via-ds/components/skeleton";
+import {
+  HeaderCell,
+  HeaderRow,
+  Table,
+  TableBody,
+  TableHead,
+} from "@via-ds/components/table";
 import {
   PageContent,
   PageLayout,
@@ -11,31 +16,55 @@ import {
 import styles from "./PatchAndTaskFullPageLoad.module.css";
 
 const NUM_TABLE_COLUMNS = 4;
+const SIDER_LINES = [
+  { key: "line-1", width: "100%" },
+  { key: "line-2", width: "75%" },
+  { key: "line-3", width: "50%" },
+  { key: "line-4", width: "100%" },
+  { key: "line-5", width: "75%" },
+];
 
-const LoadingList: React.FC<{ numItems: number }> = ({ numItems }) => (
-  <div className={styles.loadingList}>
-    {Array.from({ length: numItems }, (_, index) => (
-      <Body key={index}>Loading details</Body>
-    ))}
-  </div>
+const SkeletonBlock: React.FC<{
+  className: string;
+  width: string;
+}> = ({ className, width }) => (
+  <SkeletonWrapper>
+    <div className={className} style={{ width }} />
+  </SkeletonWrapper>
+);
+
+const SiderCardSkeleton: React.FC = () => (
+  <SiderCard>
+    <div className={styles.siderLines}>
+      {SIDER_LINES.map(({ key, width }) => (
+        <SkeletonBlock key={key} className={styles.line} width={width} />
+      ))}
+    </div>
+  </SiderCard>
 );
 
 export const PatchAndTaskFullPageLoad: React.FC = () => (
   <PageWrapper>
     <Skeleton isLoading>
-      <Body className={styles.breadcrumbSkeleton}>Loading breadcrumbs</Body>
-      <H2>Loading page title</H2>
+      <SkeletonBlock className={styles.breadcrumb} width="272px" />
+      <SkeletonBlock className={styles.title} width="550px" />
       <PageLayout className={styles.pageLayout} hasSider>
         <PageSider>
-          <SiderCard>
-            <LoadingList numItems={3} />
-          </SiderCard>
-          <SiderCard>
-            <LoadingList numItems={3} />
-          </SiderCard>
+          <SiderCardSkeleton />
+          <SiderCardSkeleton />
         </PageSider>
         <PageContent>
           <Table numSkeletonColumns={NUM_TABLE_COLUMNS} numSkeletonRows={20}>
+            <TableHead>
+              <HeaderRow>
+                {Array.from({ length: NUM_TABLE_COLUMNS }, (_, index) => (
+                  <HeaderCell
+                    key={index}
+                    style={{ inlineSize: `${100 / NUM_TABLE_COLUMNS}%` }}
+                  />
+                ))}
+              </HeaderRow>
+            </TableHead>
             <TableBody />
           </Table>
         </PageContent>
