@@ -20,7 +20,7 @@ const OPERATION_LABELS = {
   },
 } as const;
 
-interface BulkOperationHandlers {
+export interface BulkOperationHandlers {
   byFilter: (variables: {
     filter: TaskFilterOptions;
     versionId: string;

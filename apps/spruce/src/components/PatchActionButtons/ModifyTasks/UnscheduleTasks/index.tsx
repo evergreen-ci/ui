@@ -14,7 +14,11 @@ import {
   UNSCHEDULE_TASKS_BY_IDS,
 } from "gql/mutations";
 import { SelectionState } from "pages/version/TaskSelection";
-import { runBulkOperation, useBulkTaskResult } from "../useBulkTaskResult";
+import {
+  BulkOperationHandlers,
+  runBulkOperation,
+  useBulkTaskResult,
+} from "../useBulkTaskResult";
 
 interface UnscheduleTasksProps {
   onSubmit: () => void;
@@ -63,14 +67,15 @@ export const UnscheduleTasks: React.FC<UnscheduleTasksProps> = ({
     onError,
   });
 
+  const byIds: BulkOperationHandlers["byIds"] = (variables) =>
+    unscheduleTasksByIds({ variables: { ...variables, abort } });
+
+  const byFilter: BulkOperationHandlers["byFilter"] = (variables) =>
+    unscheduleTasksByFilter({ variables: { ...variables, abort } });
+
   const unscheduleTasks = () => {
     onSubmit();
-    runBulkOperation(taskSelection, versionId, {
-      byFilter: (variables) =>
-        unscheduleTasksByFilter({ variables: { ...variables, abort } }),
-      byIds: (variables) =>
-        unscheduleTasksByIds({ variables: { ...variables, abort } }),
-    });
+    runBulkOperation(taskSelection, versionId, { byFilter, byIds });
   };
 
   return (

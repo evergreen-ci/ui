@@ -9,7 +9,11 @@ import {
 } from "gql/generated/types";
 import { SCHEDULE_TASKS_BY_FILTER, SCHEDULE_TASKS_BY_IDS } from "gql/mutations";
 import { SelectionState } from "pages/version/TaskSelection";
-import { runBulkOperation, useBulkTaskResult } from "../useBulkTaskResult";
+import {
+  BulkOperationHandlers,
+  runBulkOperation,
+  useBulkTaskResult,
+} from "../useBulkTaskResult";
 
 interface ScheduleTasksProps {
   openErrorModal: () => void;
@@ -49,11 +53,14 @@ export const ScheduleTasks: React.FC<ScheduleTasksProps> = ({
     onError,
   });
 
+  const byIds: BulkOperationHandlers["byIds"] = (variables) =>
+    scheduleTasksByIds({ variables });
+
+  const byFilter: BulkOperationHandlers["byFilter"] = (variables) =>
+    scheduleTasksByFilter({ variables });
+
   const scheduleTasks = () =>
-    runBulkOperation(taskSelection, versionId, {
-      byFilter: (variables) => scheduleTasksByFilter({ variables }),
-      byIds: (variables) => scheduleTasksByIds({ variables }),
-    });
+    runBulkOperation(taskSelection, versionId, { byFilter, byIds });
 
   return (
     <MenuItem onAction={scheduleTasks} textValue="Schedule tasks">
