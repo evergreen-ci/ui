@@ -3,7 +3,7 @@ import { skipToken, useQuery } from "@apollo/client/react";
 import QuestionMarkWithCircle from "@via-ds/icons/QuestionMarkWithCircle";
 import Cookies from "js-cookie";
 import { Link, useParams } from "react-router-dom";
-import { EvergreenLogo } from "@evg-ui/lib/components/Icon";
+import { WinterLogo } from "@evg-ui/lib/components/Icon";
 import { useAuthProviderContext } from "@evg-ui/lib/context/AuthProvider";
 import { cx } from "@evg-ui/lib/utils/css";
 import { useNavbarAnalytics } from "analytics";
@@ -67,7 +67,7 @@ export const Navbar: React.FC = () => {
           onClick={() => sendEvent({ name: "Clicked logo link" })}
           to={routes.myPatches}
         >
-          <EvergreenLogo size={36} />
+          <WinterLogo size={46} />
         </Link>
         <Link
           className={styles.primaryLink}
