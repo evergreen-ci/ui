@@ -65,8 +65,8 @@ export const VersionRestartDrawer: React.FC<VersionRestartDrawerProps> = ({
     new Map(),
   );
 
-  // The drawer body unmounts on close but this state lives in the parent, so
-  // clear it or the next open starts with the previous selection.
+  // Via keeps the drawer mounted until its close transition ends, so the body
+  // is keyed on `visible` to reset its local state; this parent state needs an explicit clear.
   if (!visible && (selectedTasksMap.size > 0 || shouldAbortInProgressTasks)) {
     setSelectedTasksMap(new Map());
     setShouldAbortInProgressTasks(false);
@@ -143,7 +143,7 @@ export const VersionRestartDrawer: React.FC<VersionRestartDrawerProps> = ({
           <Text slot="title">Modify Version</Text>
           <DrawerCloseButton />
         </Header>
-        <Content isScrollable>
+        <Content key={String(visible)} isScrollable>
           <TaskSchedulingWarningBanner
             totalTasks={estimatedActivatedTasksCount}
           />

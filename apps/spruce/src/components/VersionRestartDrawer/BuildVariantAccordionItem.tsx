@@ -45,7 +45,7 @@ export const BuildVariantAccordionItem: React.FC<
             )
           }
         >
-          {displayName}
+          <span className={styles.variantName}>{displayName}</span>
           <span className={styles.badgeWrapper}>
             <Badge data-testid="task-status-badge">
               {matchingTasks} of {taskLength} Selected

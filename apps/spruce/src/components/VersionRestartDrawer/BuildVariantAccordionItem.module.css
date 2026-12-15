@@ -6,3 +6,8 @@
 .wrapper {
   margin: var(--via-space-200) 0;
 }
+
+.variantName {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

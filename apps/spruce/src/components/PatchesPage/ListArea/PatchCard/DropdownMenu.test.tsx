@@ -1,7 +1,6 @@
 import { RenderFakeToastContext } from "@evg-ui/lib/context/toast/__mocks__";
 import {
   MockedProvider,
-  fireEvent,
   renderWithRouterMatch,
   screen,
   userEvent,
@@ -197,7 +196,6 @@ describe("patch card dropdown menu", () => {
     await waitFor(() => {
       expect(screen.getByTestId("version-restart-drawer")).not.toBeVisible();
     });
-    fireEvent.transitionEnd(screen.getByTestId("version-restart-drawer"));
 
     await openRestartModal();
     expect(restartButton()).toBeDisabled();

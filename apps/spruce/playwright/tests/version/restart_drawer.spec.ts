@@ -61,6 +61,26 @@ test.describe("version/restart_drawer", () => {
       await toggle.click();
       await expect(toggle).toHaveAttribute("aria-expanded", "true");
     });
+
+    test("Downstream task selections persist after collapsing and reopening the project", async ({
+      page,
+    }) => {
+      await page.goto("/version/5f74d99ab2373627c047c5e5");
+      await page.getByTestId("restart-version").click();
+      const downstream = page.getByTestId("select-downstream");
+      const toggle = downstream.getByRole("button").first();
+      await toggle.click();
+      const variantCheckbox = downstream
+        .getByTestId("variant-checkbox-select-all")
+        .first();
+      await clickCheckbox(variantCheckbox);
+      await expect(variantCheckbox).toBeChecked();
+
+      await toggle.click();
+      await expect(toggle).toHaveAttribute("aria-expanded", "false");
+      await toggle.click();
+      await expect(variantCheckbox).toBeChecked();
+    });
   });
 
   test.describe("Restarting a patch", () => {
