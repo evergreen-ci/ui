@@ -37,6 +37,7 @@ const FilterChip: React.FC<FilterChipProps> = ({
     <Chip
       chipCharacterLimit={truncateChipLength}
       chipTruncationLocation={TruncationLocation.Middle}
+      className={styles.chip}
       data-testid="filter-chip"
       id={id}
       textValue={label}

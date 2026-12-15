@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { action } from "storybook/actions";
-import { userEvent, within } from "storybook/test";
+import { expect, userEvent, within } from "storybook/test";
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
 import widgets from "components/SpruceForm/Widgets";
 import styles from "./SpruceForm.stories.module.css";
@@ -13,14 +13,30 @@ export default {
 
 export const ChipInputNarrow: CustomStoryObj<typeof SpruceForm> = {
   render: () => (
-    <div className={styles.chipInputNarrow}>
+    <div className={styles.chipInputNarrow} data-testid="narrow-chip-input">
       <BaseForm {...example4Def} data={example4Def.formData} title="Scopes" />
     </div>
   ),
   play: async ({ canvasElement }) => {
-    const input = within(canvasElement).getByRole("textbox");
-    await userEvent.type(input, "long-unbroken-scope-name-".repeat(8));
+    const container = within(canvasElement).getByTestId("narrow-chip-input");
+    const form = within(container);
+    const input = form.getByRole("textbox");
+    const value = "LongUnbrokenScopeName".repeat(10);
+    await userEvent.type(input, value);
+    await expect(input).toHaveValue(value);
     await userEvent.tab();
+    await expect(form.getByRole("button", { name: /^Add / })).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(input).toHaveValue("");
+
+    const remove = await form.findByRole("button", { name: `Remove ${value}` });
+    await expect(remove).toBeVisible();
+    await expect(container.scrollWidth).toBeLessThanOrEqual(
+      container.clientWidth,
+    );
+    await expect(remove.getBoundingClientRect().right).toBeLessThanOrEqual(
+      container.getBoundingClientRect().right,
+    );
   },
 };
 

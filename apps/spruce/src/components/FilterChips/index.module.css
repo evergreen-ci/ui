@@ -7,6 +7,20 @@
   align-items: center;
 }
 
+.chip {
+  max-inline-size: 100%;
+}
+
+/* Let Via's inner wrapper wrap the label so the remove button stays in view. */
+.chip > [role="gridcell"] > span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.chip [slot="remove"] {
+  flex-shrink: 0;
+}
+
 .label:focus-visible {
   outline: var(--via-border-width-050) solid var(--via-color-border-focus);
 }
