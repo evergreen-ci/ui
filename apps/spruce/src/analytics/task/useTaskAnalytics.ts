@@ -6,14 +6,14 @@ import { AnalyticsIdentifier } from "analytics/types";
 import { TaskTimingMetric } from "constants/externalResources/honeycomb";
 import { slugs } from "constants/routes";
 import {
-  TaskQuery,
-  TaskQueryVariables,
+  TaskAnalyticsQuery,
+  TaskAnalyticsQueryVariables,
   TaskSortCategory,
   TaskTestCountQuery,
   TaskTestCountQueryVariables,
   TestSortCategory,
 } from "gql/generated/types";
-import { TASK, TASK_TEST_COUNT } from "gql/queries";
+import { TASK_ANALYTICS, TASK_TEST_COUNT } from "gql/queries";
 import { CommitType } from "pages/task/ActionButtons/StepbackMenu/types";
 import {
   CreatedNotificationAction,
@@ -118,8 +118,11 @@ export const useTaskAnalytics = () => {
   const { [slugs.taskId]: taskId } = useParams();
 
   const [execution] = useQueryParam(RequiredQueryParams.Execution, 0);
-  const { data: eventData } = useQuery<TaskQuery, TaskQueryVariables>(
-    TASK,
+  const { data: eventData } = useQuery<
+    TaskAnalyticsQuery,
+    TaskAnalyticsQueryVariables
+  >(
+    TASK_ANALYTICS,
     taskId
       ? {
           variables: { taskId, execution },

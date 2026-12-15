@@ -2,11 +2,11 @@ import { skipToken, useQuery } from "@apollo/client/react";
 import { useAnalyticsRoot } from "@evg-ui/lib/analytics/hooks";
 import { AnalyticsIdentifier } from "analytics/types";
 import {
-  PatchQuery,
-  PatchQueryVariables,
+  PatchAnalyticsQuery,
+  PatchAnalyticsQueryVariables,
   TaskSortCategory,
 } from "gql/generated/types";
-import { PATCH } from "gql/queries";
+import { PATCH_ANALYTICS } from "gql/queries";
 
 type Action =
   | {
@@ -26,8 +26,11 @@ type Action =
     };
 
 export const usePatchAnalytics = (id: string) => {
-  const { data: eventData } = useQuery<PatchQuery, PatchQueryVariables>(
-    PATCH,
+  const { data: eventData } = useQuery<
+    PatchAnalyticsQuery,
+    PatchAnalyticsQueryVariables
+  >(
+    PATCH_ANALYTICS,
     id
       ? {
           variables: { id },

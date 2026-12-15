@@ -9743,6 +9743,15 @@ export type MyVolumesQuery = {
   }>;
 };
 
+export type PatchAnalyticsQueryVariables = Exact<{
+  id: Scalars["String"]["input"];
+}>;
+
+export type PatchAnalyticsQuery = {
+  __typename?: "Query";
+  patch: { __typename?: "Patch"; id: string; status: string };
+};
+
 export type PatchConfigureGeneratedTaskCountsQueryVariables = Exact<{
   patchId: Scalars["String"]["input"];
 }>;
@@ -11738,6 +11747,29 @@ export type TaskAllExecutionsQuery = {
   }>;
 };
 
+export type TaskAnalyticsQueryVariables = Exact<{
+  taskId: Scalars["String"]["input"];
+  execution?: InputMaybe<Scalars["Int"]["input"]>;
+}>;
+
+export type TaskAnalyticsQuery = {
+  __typename?: "Query";
+  task?: {
+    __typename?: "Task";
+    id: string;
+    buildVariant: string;
+    displayName: string;
+    displayStatus: string;
+    execution: number;
+    latestExecution: number;
+    requester: string;
+    startTime?: Date | null;
+    status: string;
+    project?: { __typename?: "Project"; id: string; identifier: string } | null;
+    versionMetadata: { __typename?: "Version"; id: string; isPatch: boolean };
+  } | null;
+};
+
 export type TaskCompletedByQueryVariables = Exact<{
   taskId: Scalars["String"]["input"];
 }>;
@@ -12811,6 +12843,21 @@ export type UserQuery = {
       __typename?: "Permissions";
       canEditAdminSettings: boolean;
     } | null;
+  };
+};
+
+export type VersionAnalyticsQueryVariables = Exact<{
+  id: Scalars["String"]["input"];
+}>;
+
+export type VersionAnalyticsQuery = {
+  __typename?: "Query";
+  version: {
+    __typename?: "Version";
+    id: string;
+    isPatch: boolean;
+    requester: string;
+    status: string;
   };
 };
 
