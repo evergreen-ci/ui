@@ -29,7 +29,7 @@ vi.mock("@via-ds/components/toast", () => ({
 const patchId = "test-patch-id";
 const refetchQueries = ["VersionTasks"];
 
-describe("restartFailedTasks", () => {
+describe("RestartPatch", () => {
   beforeEach(() => {
     vi.mocked(toast.success).mockClear();
   });
