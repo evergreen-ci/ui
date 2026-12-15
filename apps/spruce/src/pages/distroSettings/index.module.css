@@ -1,0 +1,9 @@
+.buttonsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--via-space-200);
+
+  > button {
+    width: fit-content;
+  }
+}

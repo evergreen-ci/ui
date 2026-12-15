@@ -1,20 +1,21 @@
 import { skipToken, useQuery } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { sideNavItemSidePadding } from "@leafygreen-ui/side-nav";
+import {
+  SideNavItem,
+  SideNavSection,
+  SideNavSectionHeader,
+} from "@via-ds/components/side-nav";
+import { Text } from "@via-ds/components/typography";
+import ArrowRight from "@via-ds/icons/ArrowRight";
 import LinkIcon from "@via-ds/icons/Link";
-import { Link, Navigate, useParams } from "react-router-dom";
-import { size } from "@evg-ui/lib/constants/tokens";
+import { Navigate, useParams } from "react-router-dom";
 import { useErrorToast } from "@evg-ui/lib/hooks";
 import { usePageTitle } from "@evg-ui/lib/hooks/usePageTitle";
 import { useDistroSettingsAnalytics } from "analytics";
 import {
   SettingsPageContent,
-  SideNav,
-  SideNavGroup,
-  SideNavItem,
   SideNavPageWrapper,
+  ViaSideNav,
 } from "components/styles";
-import { SideNavItemLink } from "components/styles/SideNav";
 import {
   DistroSettingsTabRoutes,
   ImageTabRoutes,
@@ -28,6 +29,7 @@ import { DISTRO } from "gql/queries";
 import { DistroSettingsProvider } from "./Context";
 import { DistroSelect } from "./DistroSelect";
 import { getTabTitle } from "./getTabTitle";
+import styles from "./index.module.css";
 import { NewDistroButton } from "./NewDistro/NewDistroButton";
 import { DistroSettingsTabs } from "./Tabs";
 
@@ -65,80 +67,84 @@ const DistroSettings: React.FC = () => {
   return (
     <DistroSettingsProvider key={distroId}>
       <SideNavPageWrapper>
-        <SideNav aria-label="Distro Settings" widthOverride={250}>
-          <ButtonsContainer>
-            {/* @ts-expect-error: FIXME. This comment was added by an automated script. */}
-            <DistroSelect selectedDistro={distroId} />
-            <NewDistroButton />
-          </ButtonsContainer>
-          <SideNavGroup>
-            {Object.values(DistroSettingsTabRoutes)
-              .filter((v) => v !== DistroSettingsTabRoutes.SingleTaskDistros)
-              .map((tab) => (
-                <SideNavItem
-                  key={tab}
-                  active={tab === currentTab}
-                  as={Link}
-                  data-testid={`navitem-${tab}`}
-                  to={getDistroSettingsRoute(distroId ?? "", tab)}
-                >
-                  {getTabTitle(tab).title}
-                </SideNavItem>
-              ))}
-          </SideNavGroup>
-          <SideNavGroup glyph={<LinkIcon />} header="Resources">
+        <ViaSideNav
+          aria-label="Distro Settings"
+          header={
+            <div className={styles.buttonsContainer}>
+              {/* @ts-expect-error: FIXME. This comment was added by an automated script. */}
+              <DistroSelect selectedDistro={distroId} />
+              <NewDistroButton />
+            </div>
+          }
+          width={250}
+        >
+          {Object.values(DistroSettingsTabRoutes)
+            .filter((v) => v !== DistroSettingsTabRoutes.SingleTaskDistros)
+            .map((tab) => (
+              <SideNavItem
+                key={tab}
+                href={getDistroSettingsRoute(distroId ?? "", tab)}
+                isCurrent={tab === currentTab}
+              >
+                {getTabTitle(tab).title}
+              </SideNavItem>
+            ))}
+          <SideNavSection id="resources" isCollapsible={false}>
+            <SideNavSectionHeader>
+              <LinkIcon role="presentation" />
+              <Text>Resources</Text>
+            </SideNavSectionHeader>
             <SideNavItem
-              key={DistroSettingsTabRoutes.SingleTaskDistros}
-              active={DistroSettingsTabRoutes.SingleTaskDistros === currentTab}
-              as={Link}
-              data-testid={`navitem-${DistroSettingsTabRoutes.SingleTaskDistros}`}
-              to={getDistroSettingsRoute(
+              href={getDistroSettingsRoute(
                 distroId ?? "",
                 DistroSettingsTabRoutes.SingleTaskDistros,
               )}
+              isCurrent={
+                DistroSettingsTabRoutes.SingleTaskDistros === currentTab
+              }
             >
               {getTabTitle(DistroSettingsTabRoutes.SingleTaskDistros).title}
             </SideNavItem>
-            <SideNavItemLink
-              data-testid="navitem-task-queue-link"
-              onClick={() =>
+            <SideNavItem
+              // @ts-expect-error: FIXME. This comment was added by an automated script.
+              href={getTaskQueueRoute(distroId)}
+              onPress={() =>
                 sendEvent({ name: "Clicked link", link: "Task Queue" })
               }
-              // @ts-expect-error: FIXME. This comment was added by an automated script.
-              to={getTaskQueueRoute(distroId)}
             >
-              Task Queue
-            </SideNavItemLink>
+              <ArrowRight role="presentation" />
+              <Text>Task Queue</Text>
+            </SideNavItem>
             {imageId && (
-              <SideNavItemLink
-                data-testid="navitem-image-build-information-link"
-                onClick={() =>
+              <SideNavItem
+                href={getImageRoute(imageId, ImageTabRoutes.BuildInformation)}
+                onPress={() =>
                   sendEvent({
                     name: "Clicked link",
                     link: "Image Build Information",
                   })
                 }
-                to={getImageRoute(imageId, ImageTabRoutes.BuildInformation)}
               >
-                Image Build Information
-              </SideNavItemLink>
+                <ArrowRight role="presentation" />
+                <Text>Image Build Information</Text>
+              </SideNavItem>
             )}
             {imageId && (
-              <SideNavItemLink
-                data-testid="navitem-image-event-log-link"
-                onClick={() =>
+              <SideNavItem
+                href={getImageRoute(imageId, ImageTabRoutes.EventLog)}
+                onPress={() =>
                   sendEvent({
                     name: "Clicked link",
                     link: "Image Event Log",
                   })
                 }
-                to={getImageRoute(imageId, ImageTabRoutes.EventLog)}
               >
-                Image Event Log
-              </SideNavItemLink>
+                <ArrowRight role="presentation" />
+                <Text>Image Event Log</Text>
+              </SideNavItem>
             )}
-          </SideNavGroup>
-        </SideNav>
+          </SideNavSection>
+        </ViaSideNav>
         <SettingsPageContent data-testid="distro-settings-page">
           {!loading && data?.distro && (
             <DistroSettingsTabs distro={data.distro} />
@@ -148,12 +154,5 @@ const DistroSettings: React.FC = () => {
     </DistroSettingsProvider>
   );
 };
-
-const ButtonsContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${size.xs};
-  margin: 0 ${sideNavItemSidePadding}px;
-`;
 
 export default DistroSettings;
