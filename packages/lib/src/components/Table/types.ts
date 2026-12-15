@@ -5,6 +5,7 @@ import type { TreeDataEntry } from "../TreeSelect";
 // https://tanstack.com/table/v8/docs/api/core/column-def#meta
 declare module "@tanstack/table-core" {
   interface ColumnMeta<TData extends RowData, TValue> {
+    headerActions?: React.ReactNode;
     search?: {
       "data-testid"?: string;
       placeholder?: string;

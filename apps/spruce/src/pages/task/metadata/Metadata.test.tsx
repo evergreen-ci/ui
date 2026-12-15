@@ -5,6 +5,7 @@ import {
   screen,
   stubGetClientRects,
   userEvent,
+  waitFor,
 } from "@evg-ui/lib/test_utils";
 import { ApolloMock } from "@evg-ui/lib/test_utils/types";
 import {
@@ -78,12 +79,15 @@ describe("metadata", () => {
     });
 
     expect(screen.getByTestId("task-metadata-command")).toBeInTheDocument();
-    expect(screen.getByText("more")).toBeInTheDocument();
-    await user.hover(screen.getByText("more"));
-    await screen.findByTestId("task-metadata-command-tooltip");
+    const more = screen.getByText("more");
+    await user.hover(more);
     expect(
-      screen.getByTestId("task-metadata-command-tooltip"),
+      await screen.findByTestId("task-metadata-command-tooltip"),
     ).toHaveTextContent(failingCommand);
+    await user.unhover(more);
+    await waitFor(() => {
+      expect(screen.queryByTestId("task-metadata-command-tooltip")).toBeNull();
+    });
 
     expect(
       screen.getByTestId("task-metadata-other-failing-commands"),
@@ -237,12 +241,17 @@ describe("metadata", () => {
       />,
       { route: `/task/${taskId}`, path: "/task/:id", wrapper },
     );
-    await user.hover(screen.getByText("more"));
+    const more = screen.getByText("more");
+    await user.hover(more);
     expect(
       await screen.findByTestId("task-metadata-command-tooltip"),
     ).toHaveTextContent(
       "host was found in state 'terminated' (reason: Server.SpotInstanceTermination: Spot instance termination)",
     );
+    await user.unhover(more);
+    await waitFor(() => {
+      expect(screen.queryByTestId("task-metadata-command-tooltip")).toBeNull();
+    });
   });
 
   it("shows the default stranded message when there is no system failure reason", () => {

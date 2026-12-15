@@ -15,9 +15,13 @@ export const TitleField: React.FC<TitleFieldProps> = ({
   uiSchema,
 }) => {
   const isSectionTitle = uiSchema?.["ui:sectionTitle"] ?? false;
+  const optionalMarker = uiSchema?.["ui:optional"] && (
+    <span className={styles.optional}>(optional)</span>
+  );
   return isSectionTitle ? (
     <H3 className={styles.h3} id={id}>
       {title}
+      {optionalMarker}
     </H3>
   ) : (
     <Text
@@ -27,6 +31,7 @@ export const TitleField: React.FC<TitleFieldProps> = ({
       textStyle={TextStyle.heading4}
     >
       {title}
+      {optionalMarker}
     </Text>
   );
 };

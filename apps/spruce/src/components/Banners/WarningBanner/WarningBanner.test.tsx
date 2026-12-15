@@ -18,14 +18,14 @@ describe("warningBanner", () => {
     ).toBeInTheDocument();
   });
 
-  it("opens modal when clicking on trigger text", async () => {
+  it("opens drawer when clicking on trigger text", async () => {
     const user = userEvent.setup();
     render(<WarningBanner warnings={warnings} />);
     await user.click(
       screen.getByTestId("configuration-warnings-modal-trigger"),
     );
     await waitFor(() => {
-      expect(screen.getByTestId("configuration-warnings-modal")).toBeVisible();
+      expect(screen.getByTestId("configuration-warnings-drawer")).toBeVisible();
     });
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
   });
@@ -36,7 +36,7 @@ describe("warningBanner", () => {
     expect(
       screen.getByTestId("configuration-warnings-banner"),
     ).toBeInTheDocument();
-    await user.click(screen.getByLabelText("X Icon"));
+    await user.click(screen.getByRole("button", { name: "Dismiss" }));
     expect(screen.queryByTestId("configuration-warnings-banner")).toBeNull();
   });
 });

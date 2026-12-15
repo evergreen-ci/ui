@@ -1,5 +1,5 @@
 import { expect, test } from "../../fixtures";
-import { clickCheckbox } from "../../helpers";
+import { clickCheckbox, closeDropdown } from "../../helpers";
 
 const path = "/version/5ecedafb562343215a7ff297";
 
@@ -82,7 +82,7 @@ test.describe("version/restart_modal", () => {
 
       const allCheckbox = options.getByRole("checkbox", { name: "All" });
       await clickCheckbox(allCheckbox);
-      await page.getByTestId("task-status-filter").click();
+      await closeDropdown(page);
 
       await expect(page.getByTestId("version-restart-modal")).toContainText(
         "Are you sure you want to restart the 1 selected tasks?",
@@ -90,7 +90,7 @@ test.describe("version/restart_modal", () => {
       await page.getByTestId("task-status-filter").click();
       await expect(options).toBeVisible();
       await clickCheckbox(allCheckbox);
-      await page.getByTestId("task-status-filter").click();
+      await closeDropdown(page);
     });
 
     test("Selecting on the base status filter should toggle the tasks that have matching statuses to it", async ({
@@ -104,7 +104,7 @@ test.describe("version/restart_modal", () => {
         name: "Succeeded",
       });
       await clickCheckbox(succeededCheckbox);
-      await modal.getByTestId("base-task-status-filter").click();
+      await closeDropdown(page);
 
       await expect(modal.getByTestId("confirmation-message")).toContainText(
         "Are you sure you want to restart the 1 selected tasks?",
@@ -112,7 +112,7 @@ test.describe("version/restart_modal", () => {
       await modal.getByTestId("base-task-status-filter").click();
       await expect(options).toBeVisible();
       await clickCheckbox(succeededCheckbox);
-      await modal.getByTestId("base-task-status-filter").click();
+      await closeDropdown(page);
     });
 
     test("Restarting a task should close the modal and display a success message if it occurs successfully.", async ({

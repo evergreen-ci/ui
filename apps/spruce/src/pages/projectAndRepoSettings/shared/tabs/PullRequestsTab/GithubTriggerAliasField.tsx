@@ -15,6 +15,7 @@ type TriggerAliasFormData = {
   alias: string;
   childProjectIdentifier?: string;
   parentAsModule?: string;
+  requiredLabels?: string[] | null;
   status?: keyof typeof PatchTriggerAliasStatus;
   taskSpecifiers?: TaskSpecifier[];
 };
@@ -28,6 +29,7 @@ export const GithubTriggerAliasField: Field = ({ formData }) => {
     alias,
     childProjectIdentifier,
     parentAsModule,
+    requiredLabels,
     status,
     taskSpecifiers = [],
   } = formData as TriggerAliasFormData;
@@ -45,6 +47,11 @@ export const GithubTriggerAliasField: Field = ({ formData }) => {
       {status && (
         <Body>
           <strong>Wait On:</strong> {PatchTriggerAliasStatus[status]}
+        </Body>
+      )}
+      {!!requiredLabels?.length && (
+        <Body>
+          <strong>Required Labels:</strong> {requiredLabels.join(", ")}
         </Body>
       )}
       {!!taskSpecifiers.length && (
