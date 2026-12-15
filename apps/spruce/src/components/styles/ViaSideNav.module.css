@@ -1,0 +1,28 @@
+.rail {
+  position: relative;
+  flex-shrink: 0;
+  height: 100%;
+  inline-size: var(--via-layout-sidenav-collapsed-width, var(--via-space-1200));
+  transition: inline-size var(--via-duration-default) ease-in-out;
+
+  &[data-pinned] {
+    inline-size: var(--via-layout-sidenav-expanded-width, 256px);
+  }
+}
+
+.nav {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 3;
+}
+
+.header {
+  display: block;
+  min-block-size: auto;
+  padding: var(--via-space-400) var(--via-space-400) var(--via-space-300);
+}
+
+.nav:not([data-expanded]) .header {
+  display: none;
+}
