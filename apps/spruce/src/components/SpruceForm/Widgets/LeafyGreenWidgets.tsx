@@ -9,6 +9,7 @@ import {
   SegmentedControlProps,
 } from "@leafygreen-ui/segmented-control";
 import { Option, Select, Size as SelectSize } from "@leafygreen-ui/select";
+import { TextInput, State as TextInputState } from "@leafygreen-ui/text-input";
 import { Toggle } from "@leafygreen-ui/toggle";
 import { Tooltip } from "@leafygreen-ui/tooltip";
 import { Description, Label } from "@leafygreen-ui/typography";
@@ -33,6 +34,7 @@ export const LeafyGreenTextInput: React.FC<
   placeholder,
   rawErrors,
   readonly,
+  required,
   value,
 }) => {
   const {
@@ -50,6 +52,18 @@ export const LeafyGreenTextInput: React.FC<
   const { errors, hasError } = processErrors(rawErrors ?? []);
   const emptyValue = options.emptyValue ?? "";
   const widgetLabel = labelValue(label, hideLabel, "") ?? "";
+  const handleChange = (nextValue: string) =>
+    onChange(nextValue === "" ? emptyValue : nextValue);
+  const inputProps = {
+    "aria-label": ariaLabel,
+    "aria-labelledby": ariaLabelledBy,
+    autoComplete: "off",
+    "data-testid": dataTestId,
+    description,
+    errorMessage: hasError ? errors.join(", ") : undefined,
+    placeholder: placeholder || undefined,
+    value: value === null || value === undefined ? "" : `${value}`,
+  };
 
   return (
     <ElementWrapper
@@ -57,22 +71,31 @@ export const LeafyGreenTextInput: React.FC<
       css={elementWrapperCSS}
       limitMaxWidth
     >
-      <TextField
-        aria-label={ariaLabel}
-        aria-labelledby={ariaLabelledBy}
-        autoComplete="off"
-        data-testid={dataTestId}
-        description={description}
-        errorMessage={hasError ? errors.join(", ") : undefined}
-        isDisabled={disabled || readonly}
-        isInvalid={hasError}
-        isOptional={optional}
-        label={widgetLabel || undefined}
-        onChange={(v) => (v === "" ? onChange(emptyValue) : onChange(v))}
-        placeholder={placeholder || undefined}
-        type={inputType as "email" | "number" | "password" | "tel" | "text"}
-        value={value === null || value === undefined ? "" : `${value}`}
-      />
+      {inputType === "password" ? (
+        // Keep saved credentials masked. Via TextField always adds a reveal button.
+        <TextInput
+          {...inputProps}
+          className={styles.passwordInput}
+          disabled={disabled || readonly}
+          label={widgetLabel}
+          onChange={({ target }) => handleChange(target.value)}
+          optional={optional}
+          required={required}
+          state={hasError ? TextInputState.Error : TextInputState.None}
+          type="password"
+        />
+      ) : (
+        <TextField
+          {...inputProps}
+          isDisabled={disabled || readonly}
+          isInvalid={hasError}
+          isOptional={optional}
+          isRequired={required}
+          label={widgetLabel || undefined}
+          onChange={handleChange}
+          type={inputType as "email" | "number" | "tel" | "text"}
+        />
+      )}
       {!!warnings?.length && (
         <p className={styles.warningText} data-testid="input-warning">
           {warnings.join(", ")}
