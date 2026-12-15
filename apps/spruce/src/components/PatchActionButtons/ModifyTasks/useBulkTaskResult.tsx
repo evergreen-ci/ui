@@ -20,16 +20,16 @@ const OPERATION_LABELS = {
 } as const;
 
 interface UseBulkTaskResultProps {
+  openErrorModal: () => void;
   operation: keyof typeof OPERATION_LABELS;
   selectTasks: (taskIds: string[]) => void;
-  setModalOpen: (open: boolean) => void;
   setTaskErrors: (taskErrors: TaskError[]) => void;
 }
 
 export const useBulkTaskResult = ({
+  openErrorModal,
   operation,
   selectTasks,
-  setModalOpen,
   setTaskErrors,
 }: UseBulkTaskResultProps) => {
   const dispatchToast = useToastContext();
@@ -56,7 +56,7 @@ export const useBulkTaskResult = ({
           {/* The toast is always dark, so the button doesn't get the right color mode. Fix this in Via */}
           <Button
             colorScheme={ColorScheme.Dark}
-            onPress={() => setModalOpen(true)}
+            onPress={openErrorModal}
             size={Size.Small}
           >
             View details

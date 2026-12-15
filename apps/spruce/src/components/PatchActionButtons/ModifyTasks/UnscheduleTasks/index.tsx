@@ -19,9 +19,9 @@ import { useBulkTaskResult } from "../useBulkTaskResult";
 interface UnscheduleTasksProps {
   onSubmit: () => void;
   open: boolean;
+  openErrorModal: () => void;
   refEl: React.RefObject<HTMLElement | null>;
   selectTasks: (taskIds: string[]) => void;
-  setModalOpen: (open: boolean) => void;
   setOpen: (open: boolean) => void;
   setTaskErrors: (taskErrors: TaskError[]) => void;
   taskSelection: SelectionState | null;
@@ -31,9 +31,9 @@ interface UnscheduleTasksProps {
 export const UnscheduleTasks: React.FC<UnscheduleTasksProps> = ({
   onSubmit,
   open,
+  openErrorModal,
   refEl,
   selectTasks,
-  setModalOpen,
   setOpen,
   setTaskErrors,
   taskSelection,
@@ -41,9 +41,9 @@ export const UnscheduleTasks: React.FC<UnscheduleTasksProps> = ({
 }) => {
   const [abort, setAbort] = useState(true);
   const { onCompleted, onError } = useBulkTaskResult({
+    openErrorModal,
     operation: abort ? "unscheduleAndAbort" : "unschedule",
     selectTasks,
-    setModalOpen,
     setTaskErrors,
   });
 

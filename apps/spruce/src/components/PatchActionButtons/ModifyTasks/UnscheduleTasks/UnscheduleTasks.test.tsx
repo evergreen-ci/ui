@@ -69,7 +69,7 @@ const renderUnscheduleTasks = ({
 }: RenderOptions) => {
   const onSubmit = vi.fn();
   const selectTasks = vi.fn();
-  const setModalOpen = vi.fn();
+  const openErrorModal = vi.fn();
   const setOpen = vi.fn();
   const setTaskErrors = vi.fn();
   const { Component, dispatchToast } = RenderFakeToastContext(
@@ -77,9 +77,9 @@ const renderUnscheduleTasks = ({
       <UnscheduleTasks
         onSubmit={onSubmit}
         open
+        openErrorModal={openErrorModal}
         refEl={{ current: document.body }}
         selectTasks={selectTasks}
-        setModalOpen={setModalOpen}
         setOpen={setOpen}
         setTaskErrors={setTaskErrors}
         taskSelection={taskSelection}

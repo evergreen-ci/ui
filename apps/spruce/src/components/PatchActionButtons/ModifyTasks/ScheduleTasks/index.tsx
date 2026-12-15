@@ -12,24 +12,24 @@ import { SelectedMode, SelectionState } from "pages/version/TaskSelection";
 import { useBulkTaskResult } from "../useBulkTaskResult";
 
 interface ScheduleTasksProps {
+  openErrorModal: () => void;
   selectTasks: (taskIds: string[]) => void;
-  setModalOpen: (open: boolean) => void;
   setTaskErrors: (taskErrors: TaskError[]) => void;
   taskSelection: SelectionState | null;
   versionId: string;
 }
 
 export const ScheduleTasks: React.FC<ScheduleTasksProps> = ({
+  openErrorModal,
   selectTasks,
-  setModalOpen,
   setTaskErrors,
   taskSelection,
   versionId,
 }) => {
   const { onCompleted, onError } = useBulkTaskResult({
+    openErrorModal,
     operation: "schedule",
     selectTasks,
-    setModalOpen,
     setTaskErrors,
   });
 

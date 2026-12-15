@@ -20,9 +20,11 @@ export const ModifyTasks: React.FC<ModifyTasksProps> = ({ versionId }) => {
     useTaskSelectionContext();
 
   const [menuOpen, setMenuOpen] = useState(false);
-  const [modalOpen, setModalOpen] = useState(false);
+  const [errorModalOpen, setErrorModalOpen] = useState(false);
   const [taskErrors, setTaskErrors] = useState<TaskError[]>([]);
   const [unscheduleOpen, setUnscheduleOpen] = useState(false);
+
+  const openErrorModal = () => setErrorModalOpen(true);
 
   const closeMenu = () => {
     setUnscheduleOpen(false);
@@ -41,8 +43,8 @@ export const ModifyTasks: React.FC<ModifyTasksProps> = ({ versionId }) => {
         dropdownItems={[
           <ScheduleTasks
             key="schedule-tasks"
+            openErrorModal={openErrorModal}
             selectTasks={selectTasks}
-            setModalOpen={setModalOpen}
             setTaskErrors={setTaskErrors}
             taskSelection={taskSelection}
             versionId={versionId}
@@ -79,9 +81,9 @@ export const ModifyTasks: React.FC<ModifyTasksProps> = ({ versionId }) => {
         <UnscheduleTasks
           onSubmit={closeMenu}
           open
+          openErrorModal={openErrorModal}
           refEl={anchorRef}
           selectTasks={selectTasks}
-          setModalOpen={setModalOpen}
           setOpen={setUnscheduleOpen}
           setTaskErrors={setTaskErrors}
           taskSelection={taskSelection}
@@ -89,8 +91,8 @@ export const ModifyTasks: React.FC<ModifyTasksProps> = ({ versionId }) => {
         />
       )}
       <TaskErrorsModal
-        open={modalOpen}
-        setOpen={setModalOpen}
+        open={errorModalOpen}
+        setOpen={setErrorModalOpen}
         taskErrors={taskErrors}
       />
     </>

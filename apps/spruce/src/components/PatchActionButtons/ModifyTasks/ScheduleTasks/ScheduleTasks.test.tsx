@@ -63,7 +63,7 @@ interface RenderOptions {
 
 const renderScheduleTasks = ({ mocks = [], taskSelection }: RenderOptions) => {
   const selectTasks = vi.fn();
-  const setModalOpen = vi.fn();
+  const openErrorModal = vi.fn();
   const setTaskErrors = vi.fn();
   const { Component, dispatchToast } = RenderFakeToastContext(
     <MockedProvider mocks={mocks}>
@@ -72,8 +72,8 @@ const renderScheduleTasks = ({ mocks = [], taskSelection }: RenderOptions) => {
         <MenuPopover>
           <Menu aria-label="Modify tasks">
             <ScheduleTasks
+              openErrorModal={openErrorModal}
               selectTasks={selectTasks}
-              setModalOpen={setModalOpen}
               setTaskErrors={setTaskErrors}
               taskSelection={taskSelection}
               versionId={versionId}
