@@ -77,7 +77,7 @@ describe("ChipInput", () => {
     const user = userEvent.setup();
     render(<ChipInputForm />);
     await user.type(screen.getByRole("textbox"), "profile{Enter}");
-    await user.click(screen.getByRole("button", { name: "Deselect openid" }));
+    await user.click(screen.getByRole("button", { name: "Remove openid" }));
     expect(screen.queryByText("openid")).not.toBeInTheDocument();
     expect(screen.getByText("profile")).toBeVisible();
     await user.click(screen.getByRole("button", { name: /clear all/i }));

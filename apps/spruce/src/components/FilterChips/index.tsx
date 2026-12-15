@@ -1,5 +1,6 @@
-import { Button, Size, Variant } from "@leafygreen-ui/button";
-import FilterChip, { FilterChipType } from "./FilterChip";
+import { Button } from "@via-ds/components/button";
+import { ChipGroup } from "@via-ds/components/chip";
+import FilterChip, { FilterChipType, filterChipId } from "./FilterChip";
 import styles from "./index.module.css";
 import { SeeMoreModal } from "./SeeMoreModal";
 import useFilterChipQueryParams from "./useFilterChipQueryParams";
@@ -30,17 +31,29 @@ const FilterChips: React.FC<FilterChipsProps> = ({
   const notVisibleCount = chips.slice(8, chips.length).length;
   return (
     <div className={styles.container}>
-      {visibleChips.map((c) => (
-        <FilterChip
-          key={`filter_chip_${c.key}_${c.value}`}
-          chip={c}
-          onClose={() => {
-            handleOnRemove(c);
+      {visibleChips.length > 0 && (
+        <ChipGroup
+          aria-label="Applied filters"
+          onRemove={(keys) => {
+            visibleChips.forEach((chip, index) => {
+              if (keys.has(filterChipId(visibleChips, index))) {
+                handleOnRemove(chip);
+              }
+            });
           }}
-          showValueOnly={showValueOnly}
-          truncateChipLength={truncateChipLength}
-        />
-      ))}
+          size="medium"
+        >
+          {visibleChips.map((chip, index) => (
+            <FilterChip
+              key={filterChipId(visibleChips, index)}
+              chip={chip}
+              id={filterChipId(visibleChips, index)}
+              showValueOnly={showValueOnly}
+              truncateChipLength={truncateChipLength}
+            />
+          ))}
+        </ChipGroup>
+      )}
       {chips.length > 8 && (
         <SeeMoreModal
           chips={chips}
@@ -54,9 +67,8 @@ const FilterChips: React.FC<FilterChipsProps> = ({
       {chips.length > 0 && (
         <Button
           data-testid="clear-filters"
-          onClick={handleClearAll}
-          size={Size.XSmall}
-          variant={Variant.Default}
+          onPress={handleClearAll}
+          size="small"
         >
           Clear all
         </Button>

@@ -15,20 +15,45 @@ export const Default: CustomStoryObj<typeof FilterChips> = {
   render: () => <ChipContainer />,
 };
 
-const ChipContainer = () => {
-  const [chips, setChips] = useState<FilterChipType[]>([
-    { key: "test", value: "test", title: "Test" },
-  ]);
+export const Overflow: CustomStoryObj<typeof FilterChips> = {
+  render: () => (
+    <ChipContainer
+      initialChips={Array.from({ length: 10 }, (_, index) => ({
+        key: "task",
+        title: "Task",
+        value: `integration-test-${index + 1}`,
+      }))}
+    />
+  ),
+};
+
+export const LongValues: CustomStoryObj<typeof FilterChips> = {
+  render: () => (
+    <ChipContainer
+      initialChips={[
+        {
+          key: "task",
+          title: "Task",
+          glyph: "String",
+          value: "integration-test-with-a-very-long-unbroken-name",
+        },
+      ]}
+    />
+  ),
+};
+
+const ChipContainer = ({
+  initialChips = [{ key: "test", value: "test", title: "Test" }],
+}: {
+  initialChips?: FilterChipType[];
+}) => {
+  const [chips, setChips] = useState(initialChips);
 
   const addChip = (key: string, value: string) => {
     setChips([...chips, { key, value, title: toSentenceCase(key) }]);
   };
   const removeChip = (chip: FilterChipType) => {
-    setChips(
-      chips.filter(
-        (c) => (c.key !== chip.key && c.value !== chip.value) || false,
-      ),
-    );
+    setChips(chips.filter((c) => c.key !== chip.key || c.value !== chip.value));
   };
   const onClearAll = () => {
     setChips([]);

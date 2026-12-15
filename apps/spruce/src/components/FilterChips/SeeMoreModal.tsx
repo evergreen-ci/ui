@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Button, Size, Variant } from "@leafygreen-ui/button";
-import { Link } from "@leafygreen-ui/typography";
+import { Button } from "@via-ds/components/button";
+import { ChipGroup } from "@via-ds/components/chip";
 import { Content } from "@via-ds/components/structure";
 import { DisplayModal } from "components/DisplayModal";
-import FilterChip, { FilterChipType } from "./FilterChip";
+import FilterChip, { FilterChipType, filterChipId } from "./FilterChip";
 import styles from "./SeeMoreModal.module.css";
 
 interface SeeMoreModalProps {
@@ -25,9 +25,15 @@ export const SeeMoreModal: React.FC<SeeMoreModalProps> = ({
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Link onClick={() => setOpen((curr) => !curr)}>
+      <Button
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        onPress={() => setOpen(true)}
+        size="small"
+        variant="tertiary"
+      >
         see {notVisibleCount} more
-      </Link>
+      </Button>
       <DisplayModal
         data-testid="see-more-modal"
         isOpen={open}
@@ -35,23 +41,28 @@ export const SeeMoreModal: React.FC<SeeMoreModalProps> = ({
         size="large"
         title="Applied Filters"
       >
-        <Content>
-          <div className={styles.chipContainer}>
-            {chips.map((c) => (
+        <Content isScrollable>
+          <ChipGroup
+            aria-label="Applied filters"
+            className={styles.chipContainer}
+            onRemove={(keys) => {
+              chips.forEach((chip, index) => {
+                if (keys.has(filterChipId(chips, index))) onRemoveChip(chip);
+              });
+            }}
+            size="medium"
+          >
+            {chips.map((chip, index) => (
               <FilterChip
-                key={`filter_chip_${c.key}_${c.value}`}
-                chip={c}
-                onClose={() => onRemoveChip(c)}
+                key={filterChipId(chips, index)}
+                chip={chip}
+                id={filterChipId(chips, index)}
                 showValueOnly={showValueOnly}
                 truncateChipLength={truncateChipLength}
               />
             ))}
-          </div>
-          <Button
-            onClick={onClearAll}
-            size={Size.XSmall}
-            variant={Variant.Default}
-          >
+          </ChipGroup>
+          <Button onPress={onClearAll} size="small">
             Clear all
           </Button>
         </Content>
