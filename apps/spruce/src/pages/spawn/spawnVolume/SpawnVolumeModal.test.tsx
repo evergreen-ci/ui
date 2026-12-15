@@ -23,8 +23,16 @@ import { getUserMock } from "gql/mocks/getUser";
 import { myVolumesQueryMock } from "gql/mocks/myVolumesQuery";
 import { SPAWN_VOLUME } from "gql/mutations";
 import { MY_HOSTS, SUBNET_AVAILABILITY_ZONES } from "gql/queries";
-import { selectLGOption } from "test_utils/utils";
 import { SpawnVolumeModal } from "./SpawnVolumeModal";
+
+const selectOption = async (dataTestId: string, option: string) => {
+  const user = userEvent.setup();
+  const trigger = within(screen.getByTestId(dataTestId)).getByRole("button");
+  expect(trigger).toBeEnabled();
+  await user.click(trigger);
+  await user.click(await screen.findByRole("option", { name: option }));
+  expect(trigger).toHaveTextContent(option);
+};
 
 describe("spawnVolumeModal", () => {
   beforeAll(() => {
@@ -62,15 +70,18 @@ describe("spawnVolumeModal", () => {
     expect(
       within(screen.getByTestId("volume-size-input")).getByRole("textbox"),
     ).toHaveValue("256");
-    expect(screen.queryByTestId("availability-zone-select")).toHaveTextContent(
-      "us-east-1a",
-    );
-    expect(screen.queryByTestId("type-select")).toHaveTextContent("gp3");
+    expect(
+      within(screen.getByTestId("availability-zone-select")).getByRole(
+        "button",
+      ),
+    ).toHaveTextContent("us-east-1a");
+    expect(
+      within(screen.getByTestId("type-select")).getByRole("button"),
+    ).toHaveTextContent("gp3");
     expect(screen.queryByLabelText("Never expire")).not.toBeChecked();
-    expect(screen.queryByTestId("host-select")).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    );
+    expect(
+      within(screen.getByTestId("host-select")).getByRole("button"),
+    ).toBeDisabled();
     expect(screen.queryByText("No hosts available.")).toBeVisible();
   });
 
@@ -159,9 +170,9 @@ describe("spawnVolumeModal", () => {
     await user.clear(sizeInput);
     await user.type(sizeInput, "24");
     expect(sizeInput).toHaveValue("24");
-    await selectLGOption("availability-zone-select", "us-east-1c");
-    await selectLGOption("type-select", "st1");
-    await selectLGOption("host-select", "i-00b212e96b3f91079");
+    await selectOption("availability-zone-select", "us-east-1c");
+    await selectOption("type-select", "st1");
+    await selectOption("host-select", "i-00b212e96b3f91079");
     expect(screen.queryByLabelText("Never expire")).toBeEnabled();
     await user.click(screen.getByText("Never expire"));
 

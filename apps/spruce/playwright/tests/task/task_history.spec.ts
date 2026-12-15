@@ -460,8 +460,10 @@ test.describe("task history", () => {
       page,
     }) => {
       await page.goto("/preferences");
-      await page.getByText("Select a timezone").click();
-      const timezoneOption = page.getByText("Japan, South Korea");
+      await page.getByRole("button", { name: /Select a timezone/ }).click();
+      const timezoneOption = page.getByRole("option", {
+        name: /Japan, South Korea/,
+      });
       await expect(timezoneOption).toBeVisible();
       await timezoneOption.click();
       await page.getByRole("button", { name: "Save changes" }).click();

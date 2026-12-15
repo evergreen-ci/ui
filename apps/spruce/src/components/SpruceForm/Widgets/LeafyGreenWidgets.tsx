@@ -5,12 +5,12 @@ import {
   SegmentedControlOption,
   SegmentedControlProps,
 } from "@leafygreen-ui/segmented-control";
-import { Option, Select, Size as SelectSize } from "@leafygreen-ui/select";
 import { TextInput, State as TextInputState } from "@leafygreen-ui/text-input";
 import { labelValue } from "@rjsf/utils";
 import { Banner } from "@via-ds/components/banner";
 import { Checkbox } from "@via-ds/components/checkbox";
 import { Copyable } from "@via-ds/components/copyable";
+import { Select, SelectItem } from "@via-ds/components/select";
 import { Switch } from "@via-ds/components/switch";
 import { TextArea } from "@via-ds/components/text-area";
 import { TextField } from "@via-ds/components/text-field";
@@ -21,7 +21,6 @@ import {
 } from "@via-ds/components/tooltip";
 import { Description as ViaDescription } from "@via-ds/components/typography";
 import InfoWithCircle from "@via-ds/icons/InfoWithCircle";
-import { OneOf } from "@evg-ui/lib/types/utils";
 import ElementWrapper from "../ElementWrapper";
 import styles from "./LeafyGreenWidgets.module.css";
 import { EnumSpruceWidgetProps, SpruceWidgetProps } from "./types";
@@ -270,16 +269,23 @@ export const LeafyGreenToggle: React.FC<SpruceWidgetProps> = ({
   );
 };
 
+const selectSizes: Record<string, "small" | "medium" | "large"> = {
+  xsmall: "small",
+  small: "small",
+  default: "medium",
+  large: "large",
+};
+
 export const LeafyGreenSelect: React.FC<
   {
     options: {
-      allowDeselect?: boolean;
       optionsLabelMap?: Record<string, React.ReactNode>;
     };
   } & EnumSpruceWidgetProps
 > = ({
   disabled,
   hideLabel,
+  id,
   label,
   onChange,
   options,
@@ -289,7 +295,7 @@ export const LeafyGreenSelect: React.FC<
   value,
 }) => {
   const {
-    allowDeselect,
+    ariaLabel,
     ariaLabelledBy,
     "data-testid": dataTestId,
     description,
@@ -300,14 +306,10 @@ export const LeafyGreenSelect: React.FC<
     optionsLabelMap,
     sizeVariant,
   } = options;
-  const { hasError } = processErrors(rawErrors ?? []);
-  const widgetLabel = labelValue(label, hideLabel, "") ?? "";
+  const { errors, hasError } = processErrors(rawErrors ?? []);
+  const widgetLabel = ariaLabelledBy ? undefined : labelValue(label, hideLabel);
 
   const isDisabled = disabled || readonly;
-  const labelProps: OneOf<{ label: string }, { "aria-labelledby": string }> =
-    ariaLabelledBy
-      ? { "aria-labelledby": ariaLabelledBy }
-      : { label: widgetLabel };
 
   return (
     <ElementWrapper
@@ -316,30 +318,36 @@ export const LeafyGreenSelect: React.FC<
       limitMaxWidth
     >
       <Select
-        allowDeselect={allowDeselect !== false}
-        description={description}
-        disabled={isDisabled}
-        value={value}
-        {...labelProps}
+        aria-label={ariaLabel ?? (widgetLabel ? undefined : label)}
+        aria-labelledby={ariaLabelledBy}
         data-testid={dataTestId}
-        errorMessage={hasError ? rawErrors?.join(", ") : ""}
-        id={dataTestId}
+        description={description}
+        errorMessage={hasError ? errors.join(", ") : undefined}
+        id={id}
+        isDisabled={isDisabled}
+        isInvalid={hasError && !isDisabled}
+        label={widgetLabel || undefined}
         name={dataTestId}
-        onChange={(v: string) => onChange(v)}
+        onChange={(key) => onChange(key ?? undefined)}
         placeholder={placeholder}
-        size={sizeVariant as SelectSize}
-        state={hasError && !disabled ? "error" : "none"}
+        selectionMode="single"
+        size={sizeVariant ? selectSizes[sizeVariant] : undefined}
+        value={value ?? null}
       >
-        {enumOptions.map((o) => {
-          // LG Select doesn't handle disabled options well. So we need to ensure the selected option is not disabled
-          const optionDisabled =
-            (value !== o.value && enumDisabled?.includes(o.value)) ?? false;
-          return (
-            <Option key={o.value} disabled={optionDisabled} value={o.value}>
-              {optionsLabelMap ? optionsLabelMap[o.value] : o.label}
-            </Option>
-          );
-        })}
+        {enumOptions.map((o) => (
+          <SelectItem
+            key={o.value}
+            aria-label={o.label}
+            id={o.value}
+            isDisabled={
+              // The selected option stays enabled so the current value can't become unselectable.
+              value !== o.value && (enumDisabled?.includes(o.value) ?? false)
+            }
+            textValue={o.label}
+          >
+            {optionsLabelMap ? optionsLabelMap[o.value] : o.label}
+          </SelectItem>
+        ))}
       </Select>
     </ElementWrapper>
   );

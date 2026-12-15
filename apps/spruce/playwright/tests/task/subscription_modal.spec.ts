@@ -200,10 +200,12 @@ test.describe("Task Subscription Modal", () => {
 
     await openSubscriptionModal(page);
     await expect(page.getByTestId(MODAL_DATA_CY)).toBeVisible();
-    await expect(page.getByText("This task succeeds")).toBeVisible();
     await expect(
-      page.getByTestId("notification-method-select").getByText("Email"),
+      page.getByRole("button", { name: /This task succeeds/ }),
     ).toBeVisible();
+    await expect(
+      page.getByTestId("notification-method-select").getByRole("button"),
+    ).toContainText("Email");
 
     await context.clearCookies();
   });
