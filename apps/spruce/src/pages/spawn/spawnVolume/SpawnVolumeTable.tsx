@@ -1,14 +1,16 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import styled from "@emotion/styled";
 import { InfoSprinkle } from "@leafygreen-ui/info-sprinkle";
+import { TableSlot } from "@via-ds/components/table";
+import { ToggleButton } from "@via-ds/components/toggle-button";
+import InfoWithCircle from "@via-ds/icons/InfoWithCircle";
 import { formatDistanceToNow } from "date-fns";
 import { StyledRouterLink, WordBreak } from "@evg-ui/lib/components/styles";
 import {
-  BaseTable,
-  ExpandedState,
-  LGColumnDef,
-  LeafyGreenTableRow,
-  useLeafyGreenTable,
+  ViaBaseTable,
+  ViaColumnDef,
+  useTable,
+  useTableDetailsPanel,
 } from "@evg-ui/lib/components/Table";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { useQueryParam } from "@evg-ui/lib/hooks";
@@ -30,65 +32,56 @@ export const SpawnVolumeTable: React.FC<SpawnVolumeTableProps> = ({
 }) => {
   const [selectedVolume] = useQueryParam(QueryParams.Volume, "");
 
-  const volumeData: TableVolume[] = useMemo(() => {
-    const volumesCopy = [...volumes];
-    volumesCopy.sort(sortByHost);
-    return volumes.map((v) => ({
-      ...v,
-      renderExpandedContent,
-    }));
-  }, [volumes]);
-
-  const initialExpanded = Object.fromEntries(
-    volumeData.map(({ id }, i) => [i, id === selectedVolume]),
-  );
-
-  // Remove and use initialState instead when LG-5035 is complete.
-  const [expanded, setExpanded] = useState<ExpandedState>(initialExpanded);
-
   const columns = useMemo(
     () => getColumns(maxSpawnableLimit),
     [maxSpawnableLimit],
   );
 
-  const table = useLeafyGreenTable<TableVolume>({
+  const table = useTable<TableVolume>({
     columns,
-    data: volumeData,
+    data: volumes,
     defaultColumn: {
       enableColumnFilter: false,
       enableSorting: false,
-      size: "auto" as unknown as number,
       // Handle bug in sorting order
       // https://github.com/TanStack/table/issues/4289
       sortDescFirst: false,
     },
-    onExpandedChange: setExpanded,
-    state: {
-      expanded,
-    },
+    getRowId: ({ id }) => id,
+    allowsMultipleOpenRows: false,
   });
 
-  return <BaseTable shouldAlternateRowColor table={table} />;
+  useTableDetailsPanel(table, {
+    id: "spawn-volumes",
+    getTitle: getVolumeName,
+    renderContent: renderVolumeCard,
+    initialOpenRowId: selectedVolume,
+  });
+
+  return (
+    <ViaBaseTable
+      data-testid="spawn-volume-table"
+      shouldAlternateRowColor
+      table={table}
+    />
+  );
 };
 
-const renderExpandedContent = (row: LeafyGreenTableRow<TableVolume>) => (
-  <SpawnVolumeCard volume={row.original} />
+const renderVolumeCard = (volume: TableVolume) => (
+  <SpawnVolumeCard volume={volume} />
 );
 
-const getHostDisplayName = (v: TableVolume) =>
-  v.host?.displayName || v.host?.id || "";
+const getVolumeName = ({ displayName, id }: TableVolume) => displayName || id;
 
-const sortByHost = (a: TableVolume, b: TableVolume) =>
-  getHostDisplayName(a).localeCompare(getHostDisplayName(b));
-
-const getColumns = (maxSpawnableLimit: number): LGColumnDef<TableVolume>[] => [
+const getColumns = (maxSpawnableLimit: number): ViaColumnDef<TableVolume>[] => [
   {
     header: "Volume",
-    accessorFn: ({ displayName, id }) => displayName || id,
+    accessorFn: getVolumeName,
     enableSorting: true,
     cell: ({ getValue }) => (
       <WordBreak data-testid="vol-name">{getValue() as string}</WordBreak>
     ),
+    meta: { width: "27%" },
   },
   {
     header: "Mounted On",
@@ -107,6 +100,7 @@ const getColumns = (maxSpawnableLimit: number): LGColumnDef<TableVolume>[] => [
         )
       );
     },
+    meta: { width: "27%" },
   },
   {
     header: "Status",
@@ -148,6 +142,15 @@ const getColumns = (maxSpawnableLimit: number): LGColumnDef<TableVolume>[] => [
         maxSpawnableLimit={maxSpawnableLimit}
         volume={row.original}
       />
+    ),
+  },
+  {
+    id: "details",
+    header: "Details",
+    cell: () => (
+      <ToggleButton slot={TableSlot.PanelToggle}>
+        <InfoWithCircle slot="icon" />
+      </ToggleButton>
     ),
   },
 ];

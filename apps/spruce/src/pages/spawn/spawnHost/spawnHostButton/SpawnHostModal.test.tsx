@@ -10,10 +10,10 @@ import {
 import { RenderFakeToastContext } from "@evg-ui/lib/context/toast/__mocks__";
 import {
   MockedProvider,
-  fireEvent,
   renderWithRouterMatch as render,
   screen,
   stubGetClientRects,
+  userEvent,
   waitFor,
   within,
 } from "@evg-ui/lib/test_utils";
@@ -148,6 +148,7 @@ describe("SpawnHostModal token gate", () => {
   });
 
   it("disables Spawn when load-task-data is checked and the user has no valid token", async () => {
+    const user = userEvent.setup();
     const { Component } = RenderFakeToastContext(
       <SpawnHostModal open setOpen={() => {}} />,
     );
@@ -172,18 +173,19 @@ describe("SpawnHostModal token gate", () => {
     });
     expect(loadDataCheckbox).toBeChecked();
 
-    fireEvent.click(loadDataCheckbox);
+    await user.click(loadDataCheckbox);
     await waitFor(() => {
       expect(spawnButton.getAttribute("aria-disabled")).not.toBe("true");
     });
 
-    fireEvent.click(loadDataCheckbox);
+    await user.click(loadDataCheckbox);
     await waitFor(() => {
       expect(spawnButton).toHaveAttribute("aria-disabled", "true");
     });
   });
 
   it("keeps Spawn enabled when load-task-data is checked if the user has a valid token", async () => {
+    const user = userEvent.setup();
     mockUseUserTokenExchange.mockReturnValue(TokenExchangeState.TokenValid);
     const { Component } = RenderFakeToastContext(
       <SpawnHostModal open setOpen={() => {}} />,
@@ -208,18 +210,19 @@ describe("SpawnHostModal token gate", () => {
     ).getByRole("checkbox");
     expect(loadDataCheckbox).toBeChecked();
 
-    fireEvent.click(loadDataCheckbox);
+    await user.click(loadDataCheckbox);
     await waitFor(() => {
       expect(spawnButton.getAttribute("aria-disabled")).not.toBe("true");
     });
 
-    fireEvent.click(loadDataCheckbox);
+    await user.click(loadDataCheckbox);
     await waitFor(() => {
       expect(spawnButton.getAttribute("aria-disabled")).not.toBe("true");
     });
   });
 
   it("shows volume options after selecting a virtual workstation", async () => {
+    const user = userEvent.setup();
     const { Component } = RenderFakeToastContext(
       <SpawnHostModal open setOpen={() => {}} />,
     );
@@ -231,8 +234,10 @@ describe("SpawnHostModal token gate", () => {
     );
 
     const distroInput = await screen.findByTestId("distro-input");
-    fireEvent.click(distroInput);
-    fireEvent.click(screen.getByTestId("distro-option-ubuntu1804-workstation"));
+    await user.click(distroInput);
+    await user.click(
+      screen.getByTestId("distro-option-ubuntu1804-workstation"),
+    );
 
     expect(await screen.findByTestId("volume-select")).toHaveAttribute(
       "aria-disabled",

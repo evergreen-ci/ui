@@ -16,21 +16,22 @@ import {
   AbortTaskMutationVariables,
   OverrideTaskDependenciesMutation,
   OverrideTaskDependenciesMutationVariables,
-  ScheduleTasksMutation,
-  ScheduleTasksMutationVariables,
+  ScheduleTasksByIdsMutation,
+  ScheduleTasksByIdsMutationVariables,
   SetTaskPrioritiesMutation,
   SetTaskPrioritiesMutationVariables,
   TaskQuery,
-  UnscheduleTaskMutation,
-  UnscheduleTaskMutationVariables,
+  UnscheduleTasksByIdsMutation,
+  UnscheduleTasksByIdsMutationVariables,
 } from "gql/generated/types";
 import {
   ABORT_TASK,
   OVERRIDE_TASK_DEPENDENCIES,
-  SCHEDULE_TASKS,
+  SCHEDULE_TASKS_BY_IDS,
   SET_TASK_PRIORITIES,
-  UNSCHEDULE_TASK,
+  UNSCHEDULE_TASKS_BY_IDS,
 } from "gql/mutations";
+import { getTaskErrorsMessage } from "utils/string";
 import { MarkReviewed } from "./MarkReviewed";
 import { NotifyMeButton } from "./NotifyMeButton";
 import { RestartButton } from "./RestartButton";
@@ -57,19 +58,23 @@ export const ActionButtons: React.FC<Props> = ({
     canSetPriority,
     canUnschedule,
     id: taskId,
-    versionMetadata,
   } = task || {};
-  const { id: versionId } = versionMetadata || {};
 
   const dispatchToast = useToastContext();
 
   const taskAnalytics = useTaskAnalytics();
 
   const [scheduleTask, { loading: loadingScheduleTask }] = useMutation<
-    ScheduleTasksMutation,
-    ScheduleTasksMutationVariables
-  >(SCHEDULE_TASKS, {
-    onCompleted: () => {
+    ScheduleTasksByIdsMutation,
+    ScheduleTasksByIdsMutationVariables
+  >(SCHEDULE_TASKS_BY_IDS, {
+    onCompleted: ({ scheduleTasksByIds }) => {
+      if (scheduleTasksByIds.taskErrors.length) {
+        dispatchToast.error(
+          getTaskErrorsMessage("scheduling", scheduleTasksByIds.taskErrors),
+        );
+        return;
+      }
       dispatchToast.success("Task marked as scheduled");
     },
     onError: (err) => {
@@ -78,10 +83,16 @@ export const ActionButtons: React.FC<Props> = ({
   });
 
   const [unscheduleTask, { loading: loadingUnscheduleTask }] = useMutation<
-    UnscheduleTaskMutation,
-    UnscheduleTaskMutationVariables
-  >(UNSCHEDULE_TASK, {
-    onCompleted: () => {
+    UnscheduleTasksByIdsMutation,
+    UnscheduleTasksByIdsMutationVariables
+  >(UNSCHEDULE_TASKS_BY_IDS, {
+    onCompleted: ({ unscheduleTasksByIds }) => {
+      if (unscheduleTasksByIds.taskErrors.length) {
+        dispatchToast.error(
+          getTaskErrorsMessage("unscheduling", unscheduleTasksByIds.taskErrors),
+        );
+        return;
+      }
       dispatchToast.success("Task marked as unscheduled");
     },
     onError: (err) => {
@@ -153,7 +164,7 @@ export const ActionButtons: React.FC<Props> = ({
       data-testid="unschedule-task"
       isDisabled={disabled || !canUnschedule}
       onAction={() => {
-        unscheduleTask({ variables: { taskId } });
+        unscheduleTask({ variables: { taskIds: [taskId], abort: false } });
         taskAnalytics.sendEvent({ name: "Clicked unschedule task button" });
       }}
     >
@@ -233,7 +244,7 @@ export const ActionButtons: React.FC<Props> = ({
         disabled={disabled || !canSchedule}
         loading={loadingScheduleTask}
         onClick={() => {
-          scheduleTask({ variables: { taskIds: [taskId], versionId } });
+          scheduleTask({ variables: { taskIds: [taskId] } });
           taskAnalytics.sendEvent({ name: "Clicked schedule task button" });
         }}
         size="small"

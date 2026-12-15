@@ -1,0 +1,7 @@
+/* Via's CodeSnippet sets `overscroll-behavior: contain` on both axes, so the
+   page stops scrolling when the cursor is over the block even though it only
+   scrolls horizontally. Remove once this ships in Via:
+   https://jira.mongodb.org/browse/UXE-1713 */
+.legacyEvent pre {
+  overscroll-behavior-y: auto;
+}

@@ -43,7 +43,7 @@ export const DefaultFieldTemplate: React.FC<FieldTemplateProps> = ({
         <Banner
           className={styles.banner}
           data-testid="error-banner"
-          variant="danger"
+          variant="error"
         >
           {errors.join(", ")}
         </Banner>

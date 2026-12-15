@@ -1,7 +1,11 @@
 import { ProjectSettingsTabRoutes } from "constants/routes";
 import { type PatchTriggerAlias, ProjectInput } from "gql/generated/types";
 import { FormToGqlFunction, GqlToFormFunction } from "../types";
-import { alias as aliasUtils, canOverrideForProject } from "../utils";
+import {
+  ProjectType,
+  alias as aliasUtils,
+  canOverrideForProject,
+} from "../utils";
 import { MergeQueueFormState } from "./types";
 
 const { AliasNames, sortAliases, transformAliases } = aliasUtils;
@@ -36,9 +40,13 @@ export const gqlToForm = ((data, options) => {
       )
       .filter((a): a is PatchTriggerAlias => !!a) ?? [];
 
+  const unsetValue =
+    options?.projectType === ProjectType.AttachedProject ? null : false;
+
   return {
     mergeQueue: {
-      enabled: commitQueue?.enabled ?? false,
+      enabled: commitQueue?.enabled ?? unsetValue,
+      trunkEnabled: commitQueue?.trunkEnabled ?? unsetValue,
       patchDefinitions: {
         mergeQueueAliasesOverride: canOverrideForProject(
           options?.projectType,
@@ -52,7 +60,9 @@ export const gqlToForm = ((data, options) => {
 }) satisfies GqlToFormFunction<Tab>;
 
 export const formToGql = ((
-  { mergeQueue: { enabled, patchDefinitions } }: MergeQueueFormState,
+  {
+    mergeQueue: { enabled, patchDefinitions, trunkEnabled },
+  }: MergeQueueFormState,
   isRepo,
   id,
 ) => {
@@ -60,6 +70,7 @@ export const formToGql = ((
     id,
     commitQueue: {
       enabled,
+      trunkEnabled,
     },
   };
 

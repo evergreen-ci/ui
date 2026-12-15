@@ -1,5 +1,4 @@
 import { useEffect, useMemo } from "react";
-import styled from "@emotion/styled";
 import { Navigate, Route, Routes, useParams } from "react-router-dom";
 import { DistroSettingsTabRoutes, slugs } from "constants/routes";
 import { DistroQuery } from "gql/generated/types";
@@ -7,6 +6,7 @@ import useScrollToAnchor from "hooks/useScrollToAnchor";
 import { useDistroSettingsContext } from "./Context";
 import { Header } from "./Header";
 import { NavigationModal } from "./NavigationModal";
+import styles from "./Tabs.module.css";
 import {
   EventLogTab,
   GeneralTab,
@@ -37,7 +37,7 @@ export const DistroSettingsTabs: React.FC<Props> = ({ distro }) => {
   }, [setInitialData, tabData]);
 
   return (
-    <Container>
+    <div className={styles.container}>
       <NavigationModal />
       {/* @ts-expect-error: FIXME. This comment was added by an automated script. */}
       <Header distro={distro} tab={tab} />
@@ -98,7 +98,7 @@ export const DistroSettingsTabs: React.FC<Props> = ({ distro }) => {
           path={DistroSettingsTabRoutes.SingleTaskDistros}
         />
       </Routes>
-    </Container>
+    </div>
   );
 };
 
@@ -111,8 +111,3 @@ const getTabData = (data: Props["distro"]): FormStateMap =>
     }),
     {} as FormStateMap,
   );
-
-const Container = styled.div`
-  min-width: 600px;
-  width: 60%;
-`;

@@ -1,9 +1,20 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "@apollo/client/react";
-import { Button } from "@leafygreen-ui/button";
-import { ConfirmationModal } from "@leafygreen-ui/confirmation-modal";
-import { Tooltip } from "@leafygreen-ui/tooltip";
-import { Description } from "@leafygreen-ui/typography";
+import {
+  Button,
+  ButtonVariant,
+  Content,
+  Description,
+  Text,
+  Tooltip,
+  TooltipRoot,
+  TooltipTrigger,
+} from "@via-ds/components";
+import {
+  AlertDialog,
+  AlertDialogVariant,
+  DialogRoot,
+} from "@via-ds/components/dialog";
 import { useParams } from "react-router-dom";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import ElementWrapper from "components/SpruceForm/ElementWrapper";
@@ -51,29 +62,34 @@ const Modal: React.FC<ModalProps> = ({ closeModal, distroId, open }) => {
   };
 
   return (
-    <ConfirmationModal
-      cancelButtonProps={{
-        onClick: closeModal,
+    <DialogRoot
+      isOpen={open}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          closeModal();
+        }
       }}
-      confirmButtonProps={{
-        children: "Delete",
-        onClick: onConfirm,
-      }}
-      data-testid="delete-distro-modal"
-      open={open}
-      requiredInputText={distroId}
-      title={`Delete “${distroId}”?`}
-      variant="danger"
     >
-      <p>This action cannot be undone.</p>
-    </ConfirmationModal>
+      <AlertDialog
+        requiredInputText={distroId}
+        variant={AlertDialogVariant.Danger}
+      >
+        <Text slot="title">Delete “{distroId}”?</Text>
+        <Content>
+          <Text>This action cannot be undone.</Text>
+        </Content>
+        <Button slot="cancel">Cancel</Button>
+        <Button onPress={onConfirm} slot="action">
+          Delete
+        </Button>
+      </AlertDialog>
+    </DialogRoot>
   );
 };
 
 export const DeleteDistro: React.FC = () => {
   const { [slugs.distroId]: distroId } = useParams();
   const [open, setOpen] = useState(false);
-  const id = "delete-distro-button";
 
   const { data } = useQuery<
     UserDistroSettingsPermissionsQuery,
@@ -82,7 +98,7 @@ export const DeleteDistro: React.FC = () => {
     // @ts-expect-error: FIXME. This comment was added by an automated script.
     variables: { distroId },
   });
-  const isAdmin = data?.user?.permissions?.distroPermissions?.admin;
+  const isAdmin = !!data?.user?.permissions?.distroPermissions?.admin;
 
   return (
     <>
@@ -98,23 +114,20 @@ export const DeleteDistro: React.FC = () => {
           the task queue will be cleared.
         </Description>
       </ElementWrapper>
-      <Tooltip
-        data-testid="delete-button-tooltip"
-        enabled={!isAdmin}
-        trigger={
-          <Button
-            data-testid={id}
-            disabled={!isAdmin}
-            id={id}
-            onClick={() => setOpen(true)}
-            variant="danger"
-          >
-            Delete distro
-          </Button>
-        }
-      >
-        You must be an admin to perform this action.
-      </Tooltip>
+      <TooltipRoot isDisabled={isAdmin}>
+        <TooltipTrigger>
+          <span>
+            <Button
+              isDisabled={!isAdmin}
+              onPress={() => setOpen(true)}
+              variant={ButtonVariant.Danger}
+            >
+              Delete distro
+            </Button>
+          </span>
+        </TooltipTrigger>
+        <Tooltip>You must be an admin to perform this action.</Tooltip>
+      </TooltipRoot>
     </>
   );
 };
