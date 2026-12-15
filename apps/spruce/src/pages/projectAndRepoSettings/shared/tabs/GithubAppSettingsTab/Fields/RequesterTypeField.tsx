@@ -1,6 +1,6 @@
-import { InlineDefinition } from "@leafygreen-ui/inline-definition";
-import { Body } from "@leafygreen-ui/typography";
 import { Field } from "@rjsf/utils";
+import { InlineDefinition, Text, Tooltip } from "@via-ds/components";
+import { Body } from "@via-ds/components/typography";
 import {
   Requester,
   requesterToDescription,
@@ -10,8 +10,9 @@ import {
 const RequesterTypeField: Field<Requester> = ({ formData }) => {
   if (!formData) return null;
   return requesterToDescription[formData] ? (
-    <InlineDefinition definition={requesterToDescription[formData]}>
-      {requesterToTitle[formData]}
+    <InlineDefinition>
+      <Text>{requesterToTitle[formData]}</Text>
+      <Tooltip>{requesterToDescription[formData]}</Tooltip>
     </InlineDefinition>
   ) : (
     <Body>{requesterToTitle[formData]}</Body>
