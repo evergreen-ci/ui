@@ -16,8 +16,8 @@
   gap: var(--via-space-200);
 }
 
-.textInput.textInput p {
-  /* Fixes positioning of "Optional" label */
+.passwordInput.passwordInput p {
+  /* Fixes positioning of the LeafyGreen "Optional" label. */
   margin: 0;
 }
 

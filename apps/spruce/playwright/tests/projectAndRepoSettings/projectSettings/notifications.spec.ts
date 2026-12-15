@@ -36,7 +36,10 @@ test.describe("Notifications", () => {
     );
     await selectOption(page, "Event", "Any version finishes");
     await selectOption(page, "Notification Method", "Email");
-    await page.getByTestId("email-input").fill("mohamed.khelif@mongodb.com");
+    await page
+      .getByTestId("email-input")
+      .getByRole("textbox")
+      .fill("mohamed.khelif@mongodb.com");
     await save(page);
     await validateToast(page, "success", "Successfully updated project", true);
 
@@ -66,7 +69,10 @@ test.describe("Notifications", () => {
     await expect(expandableCard).toContainText("New Subscription");
     await selectOption(page, "Event", "Any task finishes");
     await selectOption(page, "Notification Method", "Comment on a JIRA issue");
-    await page.getByTestId("jira-comment-input").fill("JIRA-123");
+    await page
+      .getByTestId("jira-comment-input")
+      .getByRole("textbox")
+      .fill("JIRA-123");
     await expect(
       page.getByText("Subscription type not allowed for tasks in a project."),
     ).toBeVisible();
@@ -86,7 +92,10 @@ test.describe("Notifications", () => {
     await expect(expandableCard).toContainText("New Subscription");
     await selectOption(page, "Event", "Any version finishes");
     await selectOption(page, "Notification Method", "Email");
-    await page.getByTestId("email-input").fill("Not a real email");
+    await page
+      .getByTestId("email-input")
+      .getByRole("textbox")
+      .fill("Not a real email");
     await expect(
       page.getByText("Value should be a valid email."),
     ).toBeVisible();
@@ -98,8 +107,8 @@ test.describe("Notifications", () => {
   }) => {
     const bannerText = "This is a project banner!";
 
-    await page.getByTestId("banner-text").clear();
-    await page.getByTestId("banner-text").fill(bannerText);
+    await page.getByTestId("banner-text").getByRole("textbox").clear();
+    await page.getByTestId("banner-text").getByRole("textbox").fill(bannerText);
     await save(page);
     await validateToast(page, "success", "Successfully updated project");
 
@@ -123,7 +132,7 @@ test.describe("Notifications", () => {
     await expect(page.getByText(bannerText)).toBeVisible();
 
     await page.goto(origin);
-    await page.getByTestId("banner-text").clear();
+    await page.getByTestId("banner-text").getByRole("textbox").clear();
     await save(page);
 
     await expect(page.getByText(bannerText)).toHaveCount(0);

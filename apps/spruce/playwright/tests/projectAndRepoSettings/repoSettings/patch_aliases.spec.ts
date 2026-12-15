@@ -30,13 +30,21 @@ test.describe("Patch Aliases page", () => {
         .getByTestId("expandable-card-title")
         .filter({ hasText: "New Patch Alias" }),
     ).toBeVisible();
-    await page.getByTestId("alias-input").fill("my alias name");
+    await page
+      .getByTestId("alias-input")
+      .getByRole("textbox")
+      .fill("my alias name");
     await expectSaveButtonEnabled(page, false);
     await page
       .getByTestId("variant-tags-input")
       .first()
+      .getByRole("textbox")
       .fill("alias variant tag");
-    await page.getByTestId("task-tags-input").first().fill("alias task tag");
+    await page
+      .getByTestId("task-tags-input")
+      .first()
+      .getByRole("textbox")
+      .fill("alias task tag");
     await save(page);
     await validateToast(page, "success", "Successfully updated repo", true);
     await expect(
@@ -87,19 +95,28 @@ test.describe("Patch Aliases page", () => {
     await cardTitle.click();
     await expect(
       page.getByTestId("expandable-card").locator("input").first(),
-    ).toHaveAttribute("aria-disabled", "true");
+    ).toBeDisabled();
   });
 
   test("Saving a Patch Trigger Alias shows a success toast and updates the Github pages", async ({
     page,
   }) => {
     await page.getByRole("button", { name: "Add patch trigger alias" }).click();
-    await page.getByTestId("pta-alias-input").fill("my-alias");
-    await page.getByTestId("project-input").fill("spruce");
-    await page.getByTestId("module-input").fill("module_name");
+    await page
+      .getByTestId("pta-alias-input")
+      .getByRole("textbox")
+      .fill("my-alias");
+    await page.getByTestId("project-input").getByRole("textbox").fill("spruce");
+    await page
+      .getByTestId("module-input")
+      .getByRole("textbox")
+      .fill("module_name");
     await page.getByText("Variant/Task", { exact: true }).click();
-    await page.getByTestId("variant-regex-input").fill(".*");
-    await page.getByTestId("task-regex-input").fill(".*");
+    await page
+      .getByTestId("variant-regex-input")
+      .getByRole("textbox")
+      .fill(".*");
+    await page.getByTestId("task-regex-input").getByRole("textbox").fill(".*");
 
     const pullRequestCheckbox = page.getByRole("checkbox", {
       name: "Schedule in GitHub Pull Requests",

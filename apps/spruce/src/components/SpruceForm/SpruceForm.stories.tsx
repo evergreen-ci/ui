@@ -86,6 +86,17 @@ export const TextareaWidgets: CustomStoryObj<typeof SpruceForm> = {
   ),
 };
 
+export const TextWidgets: CustomStoryObj<typeof SpruceForm> = {
+  render: () => (
+    <BaseForm
+      data={textDef.formData}
+      schema={textDef.schema}
+      title="Text widgets"
+      uiSchema={textDef.uiSchema}
+    />
+  ),
+};
+
 // @ts-expect-error: FIXME. This comment was added by an automated script.
 const BaseForm = ({ data, schema, title, uiSchema }) => {
   const [formState, setFormState] = useState(data);
@@ -318,6 +329,35 @@ const textareaDef: {
       "ui:widget": widgets.TextareaWidget,
     },
     textareaRows: { "ui:widget": widgets.TextareaWidget, "ui:rows": 6 },
+  },
+};
+
+const textDef: {
+  formData: Record<string, unknown>;
+  schema: SpruceFormProps["schema"];
+  uiSchema: SpruceFormProps["uiSchema"];
+} = {
+  formData: {
+    textLong:
+      "a-very-long-notification-target-email-address-that-has-no-break-opportunities@subdomain.example.mongodb.com",
+  },
+  schema: {
+    type: "object",
+    properties: {
+      text: { type: "string", title: "Text" },
+      textLong: { type: "string", title: "Text with a long unbroken value" },
+      textWarning: { type: "string", title: "Text with warnings" },
+      textReadonly: {
+        type: "string",
+        title: "Read-only text",
+        default: "Fixed",
+      },
+    },
+  },
+  uiSchema: {
+    text: { "ui:description": "Helper text", "ui:placeholder": "Placeholder" },
+    textWarning: { "ui:warnings": ["This value looks unusual"] },
+    textReadonly: { "ui:readonly": true },
   },
 };
 

@@ -15,12 +15,13 @@ import { Tooltip } from "@leafygreen-ui/tooltip";
 import { Description, Label } from "@leafygreen-ui/typography";
 import { labelValue } from "@rjsf/utils";
 import { TextArea } from "@via-ds/components/text-area";
+import { TextField } from "@via-ds/components/text-field";
 import InfoWithCircle from "@via-ds/icons/InfoWithCircle";
 import { OneOf } from "@evg-ui/lib/types/utils";
 import ElementWrapper from "../ElementWrapper";
 import styles from "./LeafyGreenWidgets.module.css";
 import { EnumSpruceWidgetProps, SpruceWidgetProps } from "./types";
-import { isNullish, processErrors } from "./utils";
+import { processErrors } from "./utils";
 
 export const LeafyGreenTextInput: React.FC<
   { options: { optional?: boolean } } & SpruceWidgetProps
@@ -33,7 +34,7 @@ export const LeafyGreenTextInput: React.FC<
   placeholder,
   rawErrors,
   readonly,
-  schema,
+  required,
   value,
 }) => {
   const {
@@ -51,37 +52,50 @@ export const LeafyGreenTextInput: React.FC<
   const { errors, hasError } = processErrors(rawErrors ?? []);
   const emptyValue = options.emptyValue ?? "";
   const widgetLabel = labelValue(label, hideLabel, "") ?? "";
-
+  const handleChange = (nextValue: string) =>
+    onChange(nextValue === "" ? emptyValue : nextValue);
   const inputProps = {
-    ...(!isNullish(schema.maximum) && { max: schema.maximum }),
-    ...(!isNullish(schema.minimum) && { min: schema.minimum }),
-    errorMessage: hasError ? errors.join(", ") : null,
-    state: hasError ? TextInputState.Error : TextInputState.None,
+    "aria-label": ariaLabel,
+    "aria-labelledby": ariaLabelledBy,
+    autoComplete: "off",
+    "data-testid": dataTestId,
+    description,
+    errorMessage: hasError ? errors.join(", ") : undefined,
+    placeholder: placeholder || undefined,
+    value: value === null || value === undefined ? "" : `${value}`,
   };
+
   return (
     <ElementWrapper
       className={elementWrapperClassName}
       css={elementWrapperCSS}
       limitMaxWidth
     >
-      <TextInput
-        aria-label={ariaLabel}
-        aria-labelledby={ariaLabelledBy}
-        autoComplete="off"
-        className={styles.textInput}
-        data-testid={dataTestId}
-        description={description}
-        disabled={disabled || readonly}
-        label={widgetLabel}
-        onChange={({ target }) =>
-          target.value === "" ? onChange(emptyValue) : onChange(target.value)
-        }
-        optional={optional}
-        placeholder={placeholder || undefined}
-        type={inputType as "email" | "number" | "password" | "tel" | "text"}
-        value={value === null || value === undefined ? "" : `${value}`}
-        {...inputProps}
-      />
+      {inputType === "password" ? (
+        // Keep saved credentials masked. Via TextField always adds a reveal button.
+        <TextInput
+          {...inputProps}
+          className={styles.passwordInput}
+          disabled={disabled || readonly}
+          label={widgetLabel}
+          onChange={({ target }) => handleChange(target.value)}
+          optional={optional}
+          required={required}
+          state={hasError ? TextInputState.Error : TextInputState.None}
+          type="password"
+        />
+      ) : (
+        <TextField
+          {...inputProps}
+          isDisabled={disabled || readonly}
+          isInvalid={hasError}
+          isOptional={optional}
+          isRequired={required}
+          label={widgetLabel || undefined}
+          onChange={handleChange}
+          type={inputType as "email" | "number" | "tel" | "text"}
+        />
+      )}
       {!!warnings?.length && (
         <p className={styles.warningText} data-testid="input-warning">
           {warnings.join(", ")}
@@ -348,6 +362,7 @@ export const LeafyGreenTextArea: React.FC<SpruceWidgetProps> = ({
     }
   }, [focusOnMount]);
 
+  // TODO: Pass `rows` directly once https://github.com/10gen/via/pull/1009 is published.
   // Via's TextArea doesn't accept `rows`, so set it on the underlying element.
   useEffect(() => {
     if (rows && el.current) {

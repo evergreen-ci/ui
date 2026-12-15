@@ -13,7 +13,7 @@ test.describe("Attaching Spruce to a repo", () => {
   test("Saves and attaches new repo and shows warnings on the Github pages", async ({
     page,
   }) => {
-    const repoInput = page.getByTestId("repo-input");
+    const repoInput = page.getByTestId("repo-input").getByRole("textbox");
     await repoInput.clear();
     await repoInput.fill("evergreen");
     await expect(page.getByTestId("attach-repo-button")).toBeDisabled();

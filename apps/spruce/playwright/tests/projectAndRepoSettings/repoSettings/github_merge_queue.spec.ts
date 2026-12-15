@@ -55,8 +55,16 @@ test.describe("Merge Queue section", () => {
     await page
       .getByRole("button", { name: "Add merge queue patch definition" })
       .click();
-    await page.getByTestId("variant-tags-input").last().fill("cqvtag");
-    await page.getByTestId("task-tags-input").last().fill("cqttag");
+    await page
+      .getByTestId("variant-tags-input")
+      .last()
+      .getByRole("textbox")
+      .fill("cqvtag");
+    await page
+      .getByTestId("task-tags-input")
+      .last()
+      .getByRole("textbox")
+      .fill("cqttag");
     await expect(page.getByTestId("warning-banner")).toHaveCount(0);
     await expect(page.getByTestId("error-banner")).toHaveCount(0);
     await save(page);

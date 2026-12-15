@@ -130,6 +130,7 @@ test.describe("other", () => {
     await page
       .getByTestId("project-id-input")
       .first()
+      .getByRole("textbox")
       .fill("mongodb-mongo-v.*");
     await clickCheckbox(
       page
@@ -147,9 +148,9 @@ test.describe("other", () => {
     await page.reload();
 
     await expect(page.getByTestId("project-id-input")).toHaveCount(3);
-    await expect(page.getByTestId("project-id-input").first()).toHaveValue(
-      "mongodb-mongo-v.*",
-    );
+    await expect(
+      page.getByTestId("project-id-input").first().getByRole("textbox"),
+    ).toHaveValue("mongodb-mongo-v.*");
     await expect(
       page
         .getByRole("checkbox", { name: "Treat as regular expression" })

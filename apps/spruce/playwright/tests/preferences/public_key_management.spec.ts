@@ -67,7 +67,10 @@ test.describe("Public Key Management Page", () => {
     test("error messages go away after typing valid input", async ({
       page,
     }) => {
-      await page.getByTestId("key-name-input").fill(keyName3);
+      await page
+        .getByTestId("key-name-input")
+        .getByRole("textbox")
+        .fill(keyName3);
       await page
         .getByTestId("key-value-input")
         .getByRole("textbox")
@@ -78,8 +81,11 @@ test.describe("Public Key Management Page", () => {
     test("should include the public key in the list after adding", async ({
       page,
     }) => {
-      await page.getByTestId("key-name-input").clear();
-      await page.getByTestId("key-name-input").fill(keyName3);
+      await page.getByTestId("key-name-input").getByRole("textbox").clear();
+      await page
+        .getByTestId("key-name-input")
+        .getByRole("textbox")
+        .fill(keyName3);
       await page.getByTestId("key-value-input").getByRole("textbox").clear();
       await page
         .getByTestId("key-value-input")
@@ -94,8 +100,11 @@ test.describe("Public Key Management Page", () => {
     test("should show an error if the key name already exists", async ({
       page,
     }) => {
-      await page.getByTestId("key-name-input").clear();
-      await page.getByTestId("key-name-input").fill(keyName2);
+      await page.getByTestId("key-name-input").getByRole("textbox").clear();
+      await page
+        .getByTestId("key-name-input")
+        .getByRole("textbox")
+        .fill(keyName2);
       await expect(page.getByText(duplicateKeyError)).toBeVisible();
     });
 
@@ -121,7 +130,9 @@ test.describe("Public Key Management Page", () => {
       page,
     }) => {
       const saveButton = page.getByRole("button", { name: "Save" });
-      const keyNameInput = page.getByTestId("key-name-input");
+      const keyNameInput = page
+        .getByTestId("key-name-input")
+        .getByRole("textbox");
       const keyValueInput = page
         .getByTestId("key-value-input")
         .getByRole("textbox");
@@ -169,7 +180,10 @@ test.describe("Public Key Management Page", () => {
       page,
     }) => {
       await page.getByTestId("add-key-button").click();
-      await page.getByTestId("key-name-input").fill("rsioeantarsn");
+      await page
+        .getByTestId("key-name-input")
+        .getByRole("textbox")
+        .fill("rsioeantarsn");
       await page
         .getByTestId("key-value-input")
         .getByRole("textbox")

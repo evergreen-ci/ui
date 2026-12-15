@@ -270,10 +270,12 @@ test.describe("Edit volume modal", () => {
   }) => {
     await page.getByTestId(`edit-btn-${volumeToEditID}`).click();
     await expect(page.getByTestId("update-volume-modal")).toBeVisible();
-    await expect(page.getByTestId("volume-name-input")).toHaveValue(
-      volumeToEditID,
-    );
-    await expect(page.getByTestId("volume-size-input")).toHaveValue("50");
+    await expect(
+      page.getByTestId("volume-name-input").getByRole("textbox"),
+    ).toHaveValue(volumeToEditID);
+    await expect(
+      page.getByTestId("volume-size-input").getByRole("textbox"),
+    ).toHaveValue("50");
     await validateViaDatePickerDate(page, "date-picker", {
       year: "2020",
       month: "6",
@@ -296,7 +298,10 @@ test.describe("Edit volume modal", () => {
   }) => {
     await page.getByTestId(`edit-btn-${volumeToEditID}`).click();
     await expect(page.getByTestId("update-volume-modal")).toBeVisible();
-    await page.getByTestId("volume-name-input").fill("Hello, World");
+    await page
+      .getByTestId("volume-name-input")
+      .getByRole("textbox")
+      .fill("Hello, World");
 
     await page
       .getByTestId("update-volume-modal")
@@ -304,21 +309,24 @@ test.describe("Edit volume modal", () => {
       .click();
 
     await page.getByTestId(`edit-btn-${volumeToEditID}`).click();
-    await expect(page.getByTestId("volume-name-input")).toHaveValue(
-      volumeToEditID,
-    );
+    await expect(
+      page.getByTestId("volume-name-input").getByRole("textbox"),
+    ).toHaveValue(volumeToEditID);
   });
 
   test("size field is validated correctly", async ({ page }) => {
     await page.getByTestId(`edit-btn-${volumeToEditID}`).click();
     await expect(page.getByTestId("update-volume-modal")).toBeVisible();
 
-    await page.getByTestId("volume-size-input").clear();
-    await page.getByTestId("volume-size-input").fill("10000");
+    await page.getByTestId("volume-size-input").getByRole("textbox").clear();
+    await page
+      .getByTestId("volume-size-input")
+      .getByRole("textbox")
+      .fill("10000");
     await expect(page.getByRole("button", { name: "Save" })).toBeDisabled();
 
-    await page.getByTestId("volume-size-input").clear();
-    await page.getByTestId("volume-size-input").fill("2");
+    await page.getByTestId("volume-size-input").getByRole("textbox").clear();
+    await page.getByTestId("volume-size-input").getByRole("textbox").fill("2");
     await expect(page.getByRole("button", { name: "Save" })).toBeDisabled();
   });
 
@@ -329,7 +337,9 @@ test.describe("Edit volume modal", () => {
     await expect(page.getByTestId("update-volume-modal")).toBeVisible();
 
     const saveButton = page.getByRole("button", { name: "Save" });
-    const volumeInput = page.getByTestId("volume-name-input");
+    const volumeInput = page
+      .getByTestId("volume-name-input")
+      .getByRole("textbox");
 
     await expect(saveButton).toBeDisabled();
     await volumeInput.fill("Hello, World");
@@ -359,7 +369,10 @@ test.describe("Edit volume modal", () => {
     });
     await page.getByTestId(`edit-btn-${volumeToEditID}`).click();
     await expect(page.getByTestId("update-volume-modal")).toBeVisible();
-    await page.getByTestId("volume-name-input").fill("Hello, World");
+    await page
+      .getByTestId("volume-name-input")
+      .getByRole("textbox")
+      .fill("Hello, World");
     const saveButton = page.getByRole("button", { name: "Save" });
     await expect(saveButton).toBeEnabled();
     await saveButton.click();

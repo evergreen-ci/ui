@@ -52,9 +52,9 @@ test.describe("Slack notification banner", () => {
 
     await page.goto("/preferences/notifications");
     await expect(banner).toBeHidden();
-    await expect(page.getByTestId("slack-username-field")).toHaveValue(
-      slackUsername,
-    );
+    await expect(
+      page.getByTestId("slack-username-field").getByRole("textbox"),
+    ).toHaveValue(slackUsername);
     await expect(
       page
         .getByRole("radiogroup", { name: "Patch finish", exact: true })

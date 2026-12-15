@@ -76,8 +76,16 @@ test.describe("A project that has GitHub webhooks enabled", () => {
     await expect(errorBanner).toBeHidden();
     await expectSaveButtonEnabled(page, false);
 
-    await page.getByTestId("variant-tags-input").first().fill("vtag");
-    await page.getByTestId("task-tags-input").first().fill("ttag");
+    await page
+      .getByTestId("variant-tags-input")
+      .first()
+      .getByRole("textbox")
+      .fill("vtag");
+    await page
+      .getByTestId("task-tags-input")
+      .first()
+      .getByRole("textbox")
+      .fill("ttag");
     await expectSaveButtonEnabled(page, true);
 
     await save(page);
