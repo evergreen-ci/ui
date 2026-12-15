@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { labelValue } from "@rjsf/utils";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ErrorSchemaBuilder, labelValue } from "@rjsf/utils";
 import {
   DatePicker,
   Description,
@@ -15,10 +15,98 @@ import { processErrors } from "./utils";
 
 const { fromDate, getLocalTimeZone, toCalendarDate, toTime } =
   Internationalized;
+const incompleteTimeError = "Enter a complete time.";
 
 const zonedDate = (value: string | undefined, timezone: string) => {
   const date = new Date(value || 0);
   return Number.isNaN(date.getTime()) ? null : fromDate(date, timezone);
+};
+
+const timeErrors = (isIncomplete: boolean) =>
+  new ErrorSchemaBuilder().setErrors(isIncomplete ? [incompleteTimeError] : [])
+    .ErrorSchema;
+
+const useTimeDraft = (
+  current: Internationalized.ZonedDateTime | null,
+  { id, onChange, value }: Pick<SpruceWidgetProps, "id" | "onChange" | "value">,
+) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const incomplete = useRef(false);
+  const [isIncomplete, setIsIncomplete] = useState(false);
+  const [draft, setDraft] = useState<{
+    source: typeof current;
+    time: Internationalized.Time | null;
+    pendingDateValue?: string;
+  }>(() => ({ source: current, time: current ? toTime(current) : null }));
+  const time =
+    draft.source === current ||
+    (draft.pendingDateValue !== undefined && draft.pendingDateValue === value)
+      ? draft.time
+      : current && toTime(current);
+  if (draft.source !== current) {
+    setDraft({ source: current, time });
+  }
+
+  useEffect(() => {
+    const field = ref.current;
+    if (!field) return;
+
+    const validateSegments = () => {
+      const hasPlaceholder = !!field.querySelector(
+        '[role="spinbutton"][data-placeholder]',
+      );
+      if (hasPlaceholder === incomplete.current) return;
+      incomplete.current = hasPlaceholder;
+      setIsIncomplete(hasPlaceholder);
+      onChange(value, timeErrors(hasPlaceholder), id);
+    };
+
+    // React Aria skips onChange for partial drafts and when restoring the original time.
+    const observer = new MutationObserver(validateSegments);
+    observer.observe(field, {
+      attributes: true,
+      attributeFilter: ["data-placeholder"],
+      subtree: true,
+    });
+    if (incomplete.current) validateSegments();
+    return () => observer.disconnect();
+  }, [id, onChange, time, value]);
+
+  const handleChange = (
+    nextTime: Pick<Internationalized.Time, "hour" | "minute"> | null,
+  ) => {
+    if (!nextTime) {
+      setDraft({ source: current, time: null });
+      incomplete.current = true;
+      setIsIncomplete(true);
+      onChange(value, timeErrors(true), id);
+    } else if (current) {
+      const updated = current.set({
+        hour: nextTime.hour,
+        minute: nextTime.minute,
+      });
+      if (!time) setDraft({ source: current, time: toTime(updated) });
+      incomplete.current = false;
+      setIsIncomplete(false);
+      onChange(updated.toDate().toString(), timeErrors(false), id);
+    }
+  };
+
+  const handleDateChange = (nextValue: string) => {
+    if (incomplete.current) {
+      // Keep the time draft when SpruceForm echoes a date edit.
+      setDraft({ source: current, time, pendingDateValue: nextValue });
+    }
+    onChange(nextValue, timeErrors(incomplete.current), id);
+  };
+
+  return {
+    ref,
+    handleChange,
+    handleDateChange,
+    isIncomplete,
+    time,
+  };
 };
 
 export const DateTimePicker: React.FC<
@@ -52,6 +140,7 @@ export const DateTimePicker: React.FC<
     return { current, date: current ? toCalendarDate(current) : null };
   }, [value, timezone]);
   const { current } = incoming;
+  const timeDraft = useTimeDraft(current, { id, onChange, value });
   const [draft, setDraft] = useState(() => ({
     source: incoming,
     date: incoming.date,
@@ -67,14 +156,14 @@ export const DateTimePicker: React.FC<
   const boundErrors: string[] = [];
   if (selectedDate && selectedDate.year >= 1000) {
     if (minValue && selectedDate.compare(minValue) < 0) {
-      boundErrors.push(`Date must be after ${minValue.toString()}`);
+      boundErrors.push(`Date must be on or after ${minValue.toString()}`);
     }
     if (maxValue && selectedDate.compare(maxValue) > 0) {
-      boundErrors.push(`Date must be before ${maxValue.toString()}`);
+      boundErrors.push(`Date must be on or before ${maxValue.toString()}`);
     }
   }
   const { errors, hasError } = processErrors([
-    ...(rawErrors ?? []),
+    ...(rawErrors ?? []).filter((error) => error !== incompleteTimeError),
     ...boundErrors,
   ]);
   return (
@@ -111,7 +200,7 @@ export const DateTimePicker: React.FC<
               date: date ? toCalendarDate(date) : null,
             });
             if (!date || !current || date.year < 1000) return;
-            onChange(
+            timeDraft.handleDateChange(
               current
                 .set({
                   year: date.year,
@@ -128,26 +217,22 @@ export const DateTimePicker: React.FC<
           value={selectedDate}
         />
         <TimeField
+          ref={timeDraft.ref}
           aria-describedby={description ? `${id}-description` : undefined}
           aria-label={`${label} time`}
           className={styles.dateTimeField}
           data-testid="time-picker"
+          errorMessage={
+            timeDraft.isIncomplete ? incompleteTimeError : undefined
+          }
           granularity="minute"
           hourCycle={24}
           isDisabled={isDisabled}
+          isInvalid={timeDraft.isIncomplete}
           onBlur={() => onBlur?.(id, value)}
-          onChange={(time) => {
-            if (time && current) {
-              onChange(
-                current
-                  .set({ hour: time.hour, minute: time.minute })
-                  .toDate()
-                  .toString(),
-              );
-            }
-          }}
+          onChange={timeDraft.handleChange}
           onFocus={() => onFocus?.(id, value)}
-          value={current ? toTime(current) : null}
+          value={timeDraft.time}
         />
       </div>
     </ElementWrapper>
@@ -173,12 +258,18 @@ export const TimePicker: React.FC<SpruceWidgetProps> = ({
     elementWrapperCSS,
     elementWrapperClassName,
   } = options;
-  const current = zonedDate(value, getLocalTimeZone());
+  const timezone = getLocalTimeZone();
+  const current = useMemo(() => zonedDate(value, timezone), [value, timezone]);
+  const timeDraft = useTimeDraft(current, { id, onChange, value });
   const widgetLabel = labelValue(label, hideLabel);
-  const { errors, hasError } = processErrors(rawErrors ?? []);
+  const { errors, hasError } = processErrors([
+    ...(rawErrors ?? []).filter((error) => error !== incompleteTimeError),
+    ...(timeDraft.isIncomplete ? [incompleteTimeError] : []),
+  ]);
   return (
     <ElementWrapper className={elementWrapperClassName} css={elementWrapperCSS}>
       <TimeField
+        ref={timeDraft.ref}
         aria-label={widgetLabel ? undefined : options.ariaLabel || label}
         data-testid={dataTestId}
         description={description}
@@ -190,18 +281,9 @@ export const TimePicker: React.FC<SpruceWidgetProps> = ({
         isInvalid={hasError}
         label={widgetLabel}
         onBlur={() => onBlur?.(id, value)}
-        onChange={(time) => {
-          if (time && current) {
-            onChange(
-              current
-                .set({ hour: time.hour, minute: time.minute })
-                .toDate()
-                .toString(),
-            );
-          }
-        }}
+        onChange={timeDraft.handleChange}
         onFocus={() => onFocus?.(id, value)}
-        value={current ? toTime(current) : null}
+        value={timeDraft.time}
       />
     </ElementWrapper>
   );

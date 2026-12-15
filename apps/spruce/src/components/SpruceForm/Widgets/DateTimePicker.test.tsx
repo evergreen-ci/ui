@@ -25,6 +25,7 @@ const Form: React.FC<{
   disabled?: boolean;
   errors?: string[];
   readonly?: boolean;
+  resetValue?: string;
   timeOnly?: boolean;
 }> = ({
   bounded,
@@ -32,9 +33,11 @@ const Form: React.FC<{
   errors,
   initial = "2025-09-16T15:19:27.000Z",
   readonly,
+  resetValue = "2026-12-18T15:30:00Z",
   timeOnly,
 }) => {
   const [formData, setFormData] = useState({ scheduled: initial });
+  const [hasError, setHasError] = useState(false);
   return (
     <>
       <SpruceForm
@@ -44,7 +47,10 @@ const Form: React.FC<{
             .ErrorSchema
         }
         formData={formData}
-        onChange={({ formData: next }) => setFormData(next)}
+        onChange={({ errors: nextErrors, formData: next }) => {
+          setFormData(next);
+          setHasError(nextErrors.length > 0);
+        }}
         readonly={readonly}
         schema={schema}
         uiSchema={{
@@ -53,13 +59,17 @@ const Form: React.FC<{
             "ui:description": "Choose when to run.",
             ...(bounded && {
               "ui:disableBefore": new Date("2025-09-16T00:00:00Z"),
+              "ui:disableAfter": new Date("2025-09-20T00:00:00Z"),
             }),
           },
         }}
       />
       <output data-testid="serialized">{formData.scheduled}</output>
+      <button disabled={hasError} type="button">
+        Save
+      </button>
       <button
-        onClick={() => setFormData({ scheduled: "2026-12-18T15:30:00Z" })}
+        onClick={() => setFormData({ scheduled: resetValue })}
         type="button"
       >
         Reset schedule
@@ -203,6 +213,7 @@ describe("date and time widgets", () => {
   it("allows a typed date before the calendar bound to reach form validation", async () => {
     const user = userEvent.setup();
     render(<Form bounded />);
+    expect(screen.queryByText(/Date must be/)).not.toBeInTheDocument();
     const month = screen.getByRole("spinbutton", { name: /month/i });
     await user.click(month);
     await user.keyboard("{Control>}a{/Control}01{Tab}");
@@ -213,8 +224,96 @@ describe("date and time widgets", () => {
       ),
     );
     expect(
-      screen.getByText("Date must be after 2025-09-16"),
+      screen.getByText("Date must be on or after 2025-09-16"),
     ).toBeInTheDocument();
+  });
+
+  it.each([
+    ["20", false],
+    ["21", true],
+  ])(
+    "validates the inclusive upper date bound for September %s",
+    async (day, invalid) => {
+      const user = userEvent.setup();
+      render(<Form bounded />);
+      await user.click(screen.getByRole("spinbutton", { name: /day/i }));
+      await user.keyboard(`{Control>}a{/Control}${day}{Tab}`);
+      const error = screen.queryByText("Date must be on or before 2025-09-20");
+      expect(!!error).toBe(invalid);
+    },
+  );
+
+  it.each([false, true])(
+    "blocks saving a cleared minute until the original time is restored (timeOnly=%s)",
+    async (timeOnly) => {
+      const user = userEvent.setup();
+      const initial = "2025-09-16T15:01:27.000Z";
+      render(<Form initial={initial} timeOnly={timeOnly} />);
+      const minute = screen.getByRole("spinbutton", { name: /minute/i });
+      const save = screen.getByRole("button", { name: "Save" });
+      await user.click(minute);
+      await user.keyboard("{Backspace}{Tab}");
+      expect(minute).not.toHaveAttribute("aria-valuenow");
+      expect(screen.getByText("Enter a complete time.")).toBeInTheDocument();
+      expect(save).toBeDisabled();
+      expect(screen.getByTestId("serialized")).toHaveTextContent(initial);
+
+      await user.click(minute);
+      await user.keyboard("01{Tab}");
+      expect(save).toBeEnabled();
+      expect(
+        screen.queryByText("Enter a complete time."),
+      ).not.toBeInTheDocument();
+    },
+  );
+
+  it("keeps both time segments empty until a complete replacement is entered", async () => {
+    const user = userEvent.setup();
+    render(<Form timeOnly />);
+    const hour = screen.getByRole("spinbutton", { name: /hour/i });
+    const minute = screen.getByRole("spinbutton", { name: /minute/i });
+    const save = screen.getByRole("button", { name: "Save" });
+    await user.click(minute);
+    await user.keyboard("{Backspace}{Backspace}");
+    await user.click(hour);
+    await user.keyboard("{Backspace}{Backspace}{Tab}");
+    expect(hour).not.toHaveAttribute("aria-valuenow");
+    expect(minute).not.toHaveAttribute("aria-valuenow");
+    expect(save).toBeDisabled();
+
+    await user.click(hour);
+    await user.keyboard("12");
+    expect(save).toBeDisabled();
+    await user.click(minute);
+    await user.keyboard("45{Tab}");
+    const expected = new Date("2025-09-16T15:19:27Z");
+    expected.setHours(12, 45);
+    expect(screen.getByTestId("serialized")).toHaveTextContent(
+      expected.toString(),
+    );
+    expect(save).toBeEnabled();
+  });
+
+  it("keeps an incomplete time invalid across a date edit and clears it on an external reset", async () => {
+    const user = userEvent.setup();
+    render(
+      <Form initial="2025-09-16T15:01:27Z" resetValue="2025-09-20T15:01:00Z" />,
+    );
+    const minute = screen.getByRole("spinbutton", { name: /minute/i });
+    const save = screen.getByRole("button", { name: "Save" });
+    await user.click(minute);
+    await user.keyboard("{Backspace}");
+    await user.click(screen.getByRole("spinbutton", { name: /day/i }));
+    await user.keyboard("{Control>}a{/Control}19{Tab}");
+    expect(minute).not.toHaveAttribute("aria-valuenow");
+    expect(save).toBeDisabled();
+    expect(screen.getByTestId("serialized")).toHaveTextContent(
+      new Date("2025-09-19T15:01:00Z").toString(),
+    );
+
+    await user.click(screen.getByRole("button", { name: "Reset schedule" }));
+    expect(minute).toHaveAttribute("aria-valuenow", "1");
+    expect(save).toBeEnabled();
   });
 
   it("uses the correct offset when a date edit crosses daylight saving time", async () => {
