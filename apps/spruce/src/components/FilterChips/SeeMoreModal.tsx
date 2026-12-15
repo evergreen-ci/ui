@@ -41,7 +41,7 @@ export const SeeMoreModal: React.FC<SeeMoreModalProps> = ({
         size="large"
         title="Applied Filters"
       >
-        <Content isScrollable>
+        <Content className={styles.content} isScrollable>
           <ChipGroup
             aria-label="Applied filters"
             className={styles.chipContainer}
@@ -62,7 +62,11 @@ export const SeeMoreModal: React.FC<SeeMoreModalProps> = ({
               />
             ))}
           </ChipGroup>
-          <Button onPress={onClearAll} size="small">
+          <Button
+            className={styles.clearButton}
+            onPress={onClearAll}
+            size="small"
+          >
             Clear all
           </Button>
         </Content>
