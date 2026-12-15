@@ -8,8 +8,8 @@ import {
   TaskError,
 } from "gql/generated/types";
 import { SCHEDULE_TASKS_BY_FILTER, SCHEDULE_TASKS_BY_IDS } from "gql/mutations";
-import { SelectedMode, SelectionState } from "pages/version/TaskSelection";
-import { useBulkTaskResult } from "../useBulkTaskResult";
+import { SelectionState } from "pages/version/TaskSelection";
+import { runBulkOperation, useBulkTaskResult } from "../useBulkTaskResult";
 
 interface ScheduleTasksProps {
   openErrorModal: () => void;
@@ -49,26 +49,11 @@ export const ScheduleTasks: React.FC<ScheduleTasksProps> = ({
     onError,
   });
 
-  const scheduleTasks = () => {
-    if (taskSelection === null) {
-      return;
-    }
-    if (taskSelection.mode === SelectedMode.Include) {
-      scheduleTasksByIds({
-        variables: { taskIds: Array.from(taskSelection.taskIds) },
-      });
-    } else {
-      scheduleTasksByFilter({
-        variables: {
-          versionId,
-          filter: {
-            ...taskSelection.filter,
-            excludeTaskIds: Array.from(taskSelection.excludedIds),
-          },
-        },
-      });
-    }
-  };
+  const scheduleTasks = () =>
+    runBulkOperation(taskSelection, versionId, {
+      byFilter: (variables) => scheduleTasksByFilter({ variables }),
+      byIds: (variables) => scheduleTasksByIds({ variables }),
+    });
 
   return (
     <MenuItem onAction={scheduleTasks} textValue="Schedule tasks">

@@ -2,7 +2,8 @@ import { Button, Size } from "@via-ds/components";
 import { ColorScheme } from "@via-ds/components/types";
 import pluralize from "pluralize";
 import { useToastContext } from "@evg-ui/lib/context/toast";
-import { TaskError } from "gql/generated/types";
+import { TaskError, TaskFilterOptions } from "gql/generated/types";
+import { SelectedMode, SelectionState } from "pages/version/TaskSelection";
 import styles from "./ScheduleTasks/styles.module.css";
 
 interface BulkOperationResult {
@@ -18,6 +19,35 @@ const OPERATION_LABELS = {
     success: "Unscheduled and aborted",
   },
 } as const;
+
+interface BulkOperationHandlers {
+  byFilter: (variables: {
+    filter: TaskFilterOptions;
+    versionId: string;
+  }) => void;
+  byIds: (variables: { taskIds: string[] }) => void;
+}
+
+export const runBulkOperation = (
+  taskSelection: SelectionState | null,
+  versionId: string,
+  { byFilter, byIds }: BulkOperationHandlers,
+) => {
+  if (taskSelection === null) {
+    return;
+  }
+  if (taskSelection.mode === SelectedMode.Include) {
+    byIds({ taskIds: Array.from(taskSelection.taskIds) });
+  } else {
+    byFilter({
+      versionId,
+      filter: {
+        ...taskSelection.filter,
+        excludeTaskIds: Array.from(taskSelection.excludedIds),
+      },
+    });
+  }
+};
 
 interface UseBulkTaskResultProps {
   openErrorModal: () => void;
