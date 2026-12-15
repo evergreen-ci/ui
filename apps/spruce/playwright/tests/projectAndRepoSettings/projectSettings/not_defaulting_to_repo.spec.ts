@@ -12,7 +12,9 @@ test.describe("Project Settings when not defaulting to repo", () => {
   });
 
   test("Does not show a 'Default to Repo' button on page", async ({ page }) => {
-    await expect(page.getByTestId("default-to-repo-button")).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Default to repo on page" }),
+    ).toHaveCount(0);
   });
 
   test("Shows two radio boxes", async ({ page }) => {

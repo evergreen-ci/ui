@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { Button } from "@leafygreen-ui/button";
-import { ConfirmationModal } from "@leafygreen-ui/confirmation-modal";
+import { Button, ButtonVariant, Content, Text } from "@via-ds/components";
+import {
+  AlertDialog,
+  AlertDialogVariant,
+  DialogRoot,
+} from "@via-ds/components/dialog";
 import { useNavigate, useParams } from "react-router-dom";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useProjectSettingsAnalytics } from "analytics";
@@ -29,6 +32,7 @@ import { useProjectSettingsContext } from "./Context";
 import { DefaultSectionToRepoModal } from "./DefaultSectionToRepoModal";
 import { getDiffRenderConfig } from "./DiffConfig";
 import { getTabTitle } from "./getTabTitle";
+import styles from "./HeaderButtons.module.css";
 import { SaveChangesModal } from "./SaveChangesModal";
 import { AppSettingsFormState } from "./tabs/GithubAppSettingsTab/types";
 import { formToGqlMap } from "./tabs/transformers";
@@ -222,12 +226,12 @@ export const HeaderButtons = <T extends WritableProjectSettingsType>({
     !defaultToRepoDisabled.has(tab) && !disableDefaultToRepo;
 
   return (
-    <ButtonRow>
+    <div className={styles.buttonRow}>
       <Button
         data-testid="save-settings-button"
-        disabled={hasError || !hasChanges}
-        onClick={onClick}
-        variant="primary"
+        isDisabled={hasError || !hasChanges}
+        onPress={onClick}
+        variant={ButtonVariant.Primary}
       >
         Save changes on page
       </Button>
@@ -248,10 +252,8 @@ export const HeaderButtons = <T extends WritableProjectSettingsType>({
       {projectType === ProjectType.AttachedProject && canDefaultToRepo && (
         <>
           <Button
-            data-testid="default-to-repo-button"
-            disabled={!canEdit}
-            onClick={() => setDefaultModalOpen(true)}
-            title="Clicking this button will open a confirmation modal with more information."
+            isDisabled={!canEdit}
+            onPress={() => setDefaultModalOpen(true)}
           >
             Default to repo on page
           </Button>
@@ -263,28 +265,33 @@ export const HeaderButtons = <T extends WritableProjectSettingsType>({
           />
         </>
       )}
-      <ConfirmationModal
-        cancelButtonProps={{
-          onClick: () => setDebugSpawnHostsModalOpen(false),
-        }}
-        confirmButtonProps={{
-          children: "Yes, save",
-          onClick: () => {
-            setDebugSpawnHostsModalOpen(false);
-            if (savePayload) {
-              performSave(savePayload);
-            }
-          },
-        }}
-        data-testid="disable-debug-spawn-hosts-modal"
-        open={debugSpawnHostsModalOpen}
-        title="Disable Debug Spawn Hosts?"
-        variant="danger"
+      <DialogRoot
+        isOpen={debugSpawnHostsModalOpen}
+        onOpenChange={setDebugSpawnHostsModalOpen}
       >
-        Are you sure you want to disable debug spawn hosts? Any existing debug
-        spawn hosts will be terminated.
-      </ConfirmationModal>
-    </ButtonRow>
+        <AlertDialog variant={AlertDialogVariant.Danger}>
+          <Text slot="title">Disable Debug Spawn Hosts?</Text>
+          <Content>
+            <Text>
+              Are you sure you want to disable debug spawn hosts? Any existing
+              debug spawn hosts will be terminated.
+            </Text>
+          </Content>
+          <Button slot="cancel">Cancel</Button>
+          <Button
+            onPress={() => {
+              setDebugSpawnHostsModalOpen(false);
+              if (savePayload) {
+                performSave(savePayload);
+              }
+            }}
+            slot="action"
+          >
+            Yes, save
+          </Button>
+        </AlertDialog>
+      </DialogRoot>
+    </div>
   );
 };
 
@@ -319,10 +326,3 @@ const mapRouteToSection: Record<
   [ProjectSettingsTabRoutes.TaskOwnershipAndFoliage]:
     ProjectSettingsSection.TaskOwnershipAndFoliage,
 };
-
-const ButtonRow = styled.div`
-  display: flex;
-  gap: 12px;
-  justify-content: flex-end;
-  min-width: fit-content;
-`;

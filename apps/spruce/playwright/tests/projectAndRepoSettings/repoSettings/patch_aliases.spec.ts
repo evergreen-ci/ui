@@ -58,11 +58,10 @@ test.describe("Patch Aliases page", () => {
         ProjectSettingsTabRoutes.Access,
       ),
     );
-    await expect(page.getByTestId("default-to-repo-button")).toHaveAttribute(
-      "aria-disabled",
-      "false",
-    );
-    await page.getByTestId("default-to-repo-button").click();
+    await expect(
+      page.getByRole("button", { name: "Default to repo on page" }),
+    ).toBeEnabled();
+    await page.getByRole("button", { name: "Default to repo on page" }).click();
     await expect(page.getByTestId("default-to-repo-modal")).toBeVisible();
 
     const confirmInput = page.getByLabel(
