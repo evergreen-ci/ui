@@ -17,7 +17,10 @@ test.describe("user preferences pages", () => {
     await expect(page.getByTestId("preferences-tab-title")).toHaveText(
       "Profile",
     );
-    await page.getByTestId("notifications-nav-tab").click();
+    await page
+      .getByRole("navigation", { name: "Preferences" })
+      .getByRole("link", { name: "Notifications", exact: true })
+      .click();
     await expect(page.getByTestId("preferences-tab-title")).toHaveText(
       "Notifications",
     );
