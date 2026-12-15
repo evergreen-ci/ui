@@ -1,6 +1,6 @@
 import { createColumnHelper } from "@tanstack/react-table";
 import { Body, Disclaimer } from "@via-ds/components/typography";
-import { BaseTable, useLeafyGreenTable } from "@evg-ui/lib/components/Table";
+import { ViaBaseTable, useTable } from "@evg-ui/lib/components/Table";
 import { TaskStatus } from "@evg-ui/lib/types/task";
 import { useProjectHistoryAnalytics } from "analytics";
 import { CommitDescription } from "components/CommitLabel";
@@ -24,7 +24,7 @@ export const HistoryTable: React.FC<{
   loading: boolean;
   versions?: ProjectCommitHistoryQuery["project"]["commits"]["versions"];
 }> = ({ loading, versions }) => {
-  const table = useLeafyGreenTable({
+  const table = useTable({
     columns,
     data: versions ?? EMPTY_VERSIONS,
     defaultColumn: {
@@ -39,7 +39,7 @@ export const HistoryTable: React.FC<{
   });
 
   return (
-    <BaseTable
+    <ViaBaseTable
       data-testid="hosts-table"
       loading={loading}
       loadingRows={50}

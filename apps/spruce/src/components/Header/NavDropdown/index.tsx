@@ -1,15 +1,15 @@
-import { Fragment, useCallback, useState } from "react";
+import { Fragment, useState } from "react";
+import { Button, ButtonVariant } from "@via-ds/components/button";
 import {
-  Header,
   Menu,
   MenuItem,
   MenuPopover,
   MenuRoot,
   MenuSection,
   MenuSeparator,
-  Text,
-} from "@via-ds/components";
-import { Button } from "@via-ds/components/button";
+} from "@via-ds/components/menu";
+import { Header } from "@via-ds/components/structure";
+import { Text } from "@via-ds/components/typography";
 import { Icon } from "@evg-ui/lib/components/Icon";
 import styles from "./index.module.css";
 
@@ -34,23 +34,18 @@ const isMenuGroup = (
   entry: MenuItemType | MenuGroupType,
 ): entry is MenuGroupType => "items" in entry;
 
-interface NavDropdownItemType extends MenuItemType {
-  closeMenu: () => void;
-}
-
-const NavDropdownItem: React.FC<NavDropdownItemType> = ({
-  closeMenu,
+const NavDropdownItem: React.FC<MenuItemType> = ({
   "data-testid": itemDataTestId,
   description,
   href,
+  onClick,
   text,
-  ...rest
 }) => (
   <MenuItem
-    {...rest}
     data-testid={itemDataTestId}
     href={href}
-    onClick={closeMenu}
+    onAction={onClick}
+    textValue={typeof text === "string" ? text : undefined}
   >
     <Text slot="label">{text}</Text>
     {description ? <Text slot="description">{description}</Text> : null}
@@ -70,26 +65,18 @@ export const NavDropdown: React.FC<NavDropdownProps> = ({
 }) => {
   const [openMenu, setOpenMenu] = useState(false);
 
-  const handleClose = useCallback(
-    (handleClick: MenuItemType["onClick"]) => () => {
-      handleClick?.();
-      setOpenMenu(false);
-    },
-    [],
-  );
-
   return (
-    <MenuRoot>
+    <MenuRoot isOpen={openMenu} onOpenChange={setOpenMenu}>
       <Button
         className={styles.dropdownButton}
         data-testid={dataTestId}
-        variant="tertiary"
+        variant={ButtonVariant.Tertiary}
       >
         {title}
         <NavDropdownMenuIcon open={openMenu} />
       </Button>
       <MenuPopover>
-        <Menu>
+        <Menu aria-label={title}>
           {menuItems.map((menuItem) => (
             <Fragment key={`dropdown_${menuItem.text}`}>
               {isMenuGroup(menuItem) ? (
@@ -100,19 +87,12 @@ export const NavDropdown: React.FC<NavDropdownProps> = ({
                       <Text slot="heading">{menuItem.text}</Text>
                     </Header>
                     {menuItem.items.map((m) => (
-                      <NavDropdownItem
-                        key={`dropdown_${m.text}`}
-                        closeMenu={handleClose(m.onClick)}
-                        {...m}
-                      />
+                      <NavDropdownItem key={`dropdown_${m.text}`} {...m} />
                     ))}
                   </MenuSection>
                 </>
               ) : (
-                <NavDropdownItem
-                  closeMenu={handleClose(menuItem.onClick)}
-                  {...menuItem}
-                />
+                <NavDropdownItem {...menuItem} />
               )}
             </Fragment>
           ))}

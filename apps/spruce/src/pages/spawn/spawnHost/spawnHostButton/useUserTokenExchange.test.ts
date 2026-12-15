@@ -2,7 +2,7 @@ import { type PropsWithChildren, createElement } from "react";
 import {
   MockedProvider,
   type MockedResponse,
-  fireEvent,
+  act,
   renderHook,
   waitFor,
 } from "@evg-ui/lib/test_utils";
@@ -162,7 +162,9 @@ describe("useUserTokenExchange", () => {
     await waitFor(() => {
       expect(result.current).toBe(TokenExchangeState.TokenValid);
     });
-    fireEvent.focus(window);
+    act(() => {
+      window.dispatchEvent(new Event("focus"));
+    });
     await waitFor(() => {
       expect(result.current).toBe(TokenExchangeState.NeedsAuthentication);
     });

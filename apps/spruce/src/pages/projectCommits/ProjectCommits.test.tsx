@@ -109,7 +109,7 @@ describe("ProjectCommits", () => {
     expect(screen.getByRole("link", { name: "abcdef1" })).toBeVisible();
     expect(await screen.findByRole("link", { name: "123456a" })).toBeVisible();
     const rows = within(screen.getByRole("table")).getAllByTestId(
-      "leafygreen-table-row",
+      "via-table-row",
     );
     expect(rows).toHaveLength(2);
     expect(rows[0]).toHaveTextContent(firstVersion.message);
@@ -139,7 +139,7 @@ describe("ProjectCommits", () => {
     expect(
       screen.queryByRole("link", { name: "abcdef1" }),
     ).not.toBeInTheDocument();
-    expect(screen.getAllByTestId("leafygreen-table-row")).toHaveLength(1);
+    expect(screen.getAllByTestId("via-table-row")).toHaveLength(1);
     expect(document.title).toContain("spruce | Commits");
   });
 
@@ -178,7 +178,8 @@ describe("ProjectCommits", () => {
       ).not.toBeNull(),
     );
     expect(screen.getByRole("table")).toBeVisible();
-    expect(screen.queryAllByTestId("leafygreen-table-row")).toHaveLength(0);
+    expect(screen.queryAllByTestId("via-table-row")).toHaveLength(0);
+    expect(screen.getByText("No data to display")).toBeVisible();
     expect(
       screen.queryByRole("button", { name: "Show more commits" }),
     ).not.toBeInTheDocument();

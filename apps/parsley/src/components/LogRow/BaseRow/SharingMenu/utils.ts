@@ -21,13 +21,11 @@ const getLinesInProcessedLogLinesFromSelectedLines = (
   const lines: number[] = [];
   for (let i = startingIndex; i <= endingIndex; i++) {
     const line = processedLogLines[i];
-    if (
-      !(
-        isSkippedLinesRow(line) ||
-        isSectionHeaderRow(line) ||
-        isSubsectionHeaderRow(line)
-      )
-    ) {
+    if (!(
+      isSkippedLinesRow(line) ||
+      isSectionHeaderRow(line) ||
+      isSubsectionHeaderRow(line)
+    )) {
       lines.push(line);
     }
   }

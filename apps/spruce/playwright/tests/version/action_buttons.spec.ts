@@ -11,13 +11,13 @@ test.describe("Action Buttons", () => {
       await page.goto(versionPath(patch));
     });
 
-    test("Clicking 'Schedule' button shows modal and clicking on 'Cancel' closes it", async ({
+    test("Clicking 'Schedule' button shows drawer and clicking on 'Cancel' closes it", async ({
       page,
     }) => {
       await page.getByRole("button", { name: "Schedule" }).click();
-      await expect(page.getByTestId("schedule-tasks-modal")).toBeVisible();
+      await expect(page.getByTestId("schedule-tasks-drawer")).toBeVisible();
       await page.getByRole("button", { name: "Cancel" }).click();
-      await expect(page.getByTestId("schedule-tasks-modal")).toBeHidden();
+      await expect(page.getByTestId("schedule-tasks-drawer")).toBeHidden();
     });
 
     test("Clicking ellipses dropdown shows ellipses options", async ({
