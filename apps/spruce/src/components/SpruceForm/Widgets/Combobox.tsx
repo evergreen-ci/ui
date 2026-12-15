@@ -39,7 +39,7 @@ export const ComboboxWidget: React.FC<EnumSpruceWidgetProps> = ({
         isDisabled={disabled || readonly}
         isInvalid={hasError}
         label={widgetLabel}
-        onChange={(keys) => onChange(keys.map(String))}
+        onChange={onChange}
         placeholder={placeholder}
         selectionMode="multiple"
         value={value ?? []}

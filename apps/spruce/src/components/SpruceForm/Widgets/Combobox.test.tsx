@@ -78,3 +78,34 @@ it("prevents selecting disabled enum values", async () => {
     await screen.findByRole("option", { name: "integration tests" }),
   ).toHaveAttribute("aria-disabled", "true");
 });
+
+it("preserves numeric enum values when selecting and removing items", async () => {
+  const user = userEvent.setup();
+  const onChange = vi.fn();
+  render(
+    <SpruceForm
+      formData={{ priorities: [1] }}
+      onChange={onChange}
+      schema={{
+        type: "object",
+        properties: {
+          priorities: {
+            type: "array",
+            title: "Priorities",
+            uniqueItems: true,
+            items: { type: "number", enum: [1, 2] },
+          },
+        },
+      }}
+      uiSchema={{ priorities: { "ui:widget": "ComboboxWidget" } }}
+    />,
+  );
+  const input = screen.getByRole("combobox", { name: "Priorities" });
+  await user.click(input);
+  await user.type(input, "2");
+  await user.click(await screen.findByRole("option", { name: "2" }));
+  expect(onChange.mock.lastCall?.[0].formData.priorities).toEqual([1, 2]);
+  await user.keyboard("{Escape}");
+  await user.click(screen.getByRole("button", { name: "Remove 1" }));
+  expect(onChange.mock.lastCall?.[0].formData.priorities).toEqual([2]);
+});

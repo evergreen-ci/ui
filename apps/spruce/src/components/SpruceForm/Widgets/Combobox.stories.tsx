@@ -6,30 +6,30 @@ export default {
   component: SpruceForm,
 } satisfies CustomMeta<typeof SpruceForm>;
 
-export const TaskSelection: CustomStoryObj<typeof SpruceForm> = {
+export const MultipleSelection: CustomStoryObj<typeof SpruceForm> = {
   render: () => (
-    <div style={{ width: 640 }}>
-      <SpruceFormContainer title="Patch task selection">
+    <div style={{ maxWidth: 640 }}>
+      <SpruceFormContainer title="Multiple selection">
         <SpruceForm
-          formData={{ tasks: ["compile", "unit tests"] }}
+          formData={{ languages: ["Go", "Python"] }}
           schema={{
             type: "object",
             properties: {
-              tasks: {
+              languages: {
                 type: "array",
-                title: "Tasks",
+                title: "Languages",
                 uniqueItems: true,
                 items: {
                   type: "string",
-                  enum: ["compile", "unit tests", "integration tests", "lint"],
+                  enum: ["Go", "JavaScript", "Python", "Rust"],
                 },
               },
             },
           }}
           uiSchema={{
-            tasks: {
+            languages: {
               "ui:widget": "ComboboxWidget",
-              "ui:description": "Choose the tasks to run in this patch.",
+              "ui:description": "Choose one or more languages.",
             },
           }}
         />
