@@ -1,9 +1,14 @@
-import styled from "@emotion/styled";
-import { InlineDefinition } from "@leafygreen-ui/inline-definition";
-import { Body, InlineCode } from "@leafygreen-ui/typography";
 import { Field } from "@rjsf/utils";
-import { size } from "@evg-ui/lib/constants/tokens";
+import {
+  Align,
+  InlineDefinition,
+  Side,
+  Text,
+  Tooltip,
+} from "@via-ds/components";
+import { InlineCode } from "@via-ds/components/typography";
 import { PatchTriggerAliasStatus } from "../utils";
+import styles from "./GithubTriggerAliasField.module.css";
 
 type TaskSpecifier = {
   patchAlias?: string;
@@ -36,30 +41,30 @@ export const GithubTriggerAliasField: Field = ({ formData }) => {
 
   const hoverContent = (
     <>
-      <Body>
+      <div>
         <strong>Project:</strong> {childProjectIdentifier}
-      </Body>
+      </div>
       {parentAsModule && (
-        <Body>
+        <div>
           <strong>Module:</strong> {parentAsModule}
-        </Body>
+        </div>
       )}
       {status && (
-        <Body>
+        <div>
           <strong>Wait On:</strong> {PatchTriggerAliasStatus[status]}
-        </Body>
+        </div>
       )}
       {!!requiredLabels?.length && (
-        <Body>
+        <div>
           <strong>Required Labels:</strong> {requiredLabels.join(", ")}
-        </Body>
+        </div>
       )}
       {!!taskSpecifiers.length && (
         <>
-          <Body>
+          <div>
             <strong>Variant/Task Regex Pairs</strong>
-          </Body>
-          <Ul>
+          </div>
+          <ul className={styles.list}>
             {taskSpecifiers.map(
               ({ patchAlias, taskRegex, variantRegex }, i) => (
                 // eslint-disable-next-line react/no-array-index-key
@@ -76,25 +81,16 @@ export const GithubTriggerAliasField: Field = ({ formData }) => {
                 </li>
               ),
             )}
-          </Ul>
+          </ul>
         </>
       )}
     </>
   );
 
   return (
-    <InlineDefinition
-      align="right"
-      data-testid="pta-tooltip"
-      definition={hoverContent}
-      justify="start"
-    >
-      <span data-testid="pta-item">{alias}</span>
+    <InlineDefinition align={Align.Start} side={Side.Right}>
+      <Text>{alias}</Text>
+      <Tooltip>{hoverContent}</Tooltip>
     </InlineDefinition>
   );
 };
-
-const Ul = styled.ul`
-  margin-bottom: 0;
-  padding-left: ${size.s};
-`;
