@@ -1,6 +1,5 @@
 import { useMutation } from "@apollo/client/react";
 import { Button, LinkButton } from "@via-ds/components/button";
-import { InfoSprinkle } from "@via-ds/components/info-sprinkle";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useQueryParams } from "@evg-ui/lib/hooks";
 import { getParsleyTaskLogLink } from "constants/externalResources";
@@ -76,16 +75,7 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
       <Button onPress={handleFilterClick} size="small">
         Filter
       </Button>
-      {displayOnly ? (
-        <>
-          <Button isDisabled size="small">
-            Logs
-          </Button>
-          <InfoSprinkle aria-label="Why logs are unavailable">
-            Display tasks do not have logs.
-          </InfoSprinkle>
-        </>
-      ) : (
+      {!displayOnly && (
         <LinkButton
           href={getParsleyTaskLogLink(LogTypes.Task, taskId, execution)}
           size="small"
