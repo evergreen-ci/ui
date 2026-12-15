@@ -1,7 +1,7 @@
 import {
-  fireEvent,
   renderWithRouterMatch as render,
   screen,
+  userEvent,
 } from "@evg-ui/lib/test_utils";
 import { TaskStatus } from "@evg-ui/lib/types/task";
 import { ColumnHeaderCell, TaskCell } from ".";
@@ -82,6 +82,7 @@ describe("taskCell", () => {
   });
 
   it("should have a tooltip on hover with failing tests when they are supplied", async () => {
+    const user = userEvent.setup();
     render(
       <TaskCell
         failingTests={["some-test"]}
@@ -93,9 +94,10 @@ describe("taskCell", () => {
       />,
     );
     // jsdom can't lay out the tooltip's portal, so check presence not visibility.
-    fireEvent.pointerMove(document.body);
+    // The tooltip ignores the first hover unless the pointer has already moved over the document.
+    await user.pointer({ target: document.body });
     // @ts-expect-error: FIXME. This comment was added by an automated script.
-    fireEvent.pointerEnter(screen.queryByTestId("history-table-icon"));
+    await user.hover(screen.queryByTestId("history-table-icon"));
     expect(
       await screen.findByTestId("test-tooltip", {}, { timeout: 3000 }),
     ).toBeInTheDocument();
@@ -105,14 +107,14 @@ describe("taskCell", () => {
 
 describe("columnHeaderCell", () => {
   it("should show a tooltip with the full name when hovering over a truncated column header", async () => {
+    const user = userEvent.setup();
     render(
       <ColumnHeaderCell
         fullDisplayName="a-very-long-task-name-that-gets-truncated"
         trimmedDisplayName="a-very-long-t..."
       />,
     );
-    fireEvent.pointerMove(document.body);
-    fireEvent.pointerEnter(screen.getByText("a-very-long-t..."));
+    await user.hover(screen.getByText("a-very-long-t..."));
     expect(
       await screen.findByText(
         "a-very-long-task-name-that-gets-truncated",
@@ -122,15 +124,15 @@ describe("columnHeaderCell", () => {
     ).toBeInTheDocument();
   });
 
-  it("should not render a tooltip when the display name is not truncated", () => {
+  it("should not render a tooltip when the display name is not truncated", async () => {
+    const user = userEvent.setup();
     render(
       <ColumnHeaderCell
         fullDisplayName="short-name"
         trimmedDisplayName="short-name"
       />,
     );
-    fireEvent.pointerMove(document.body);
-    fireEvent.pointerEnter(screen.getByText("short-name"));
+    await user.hover(screen.getByText("short-name"));
     expect(screen.queryAllByText("short-name")).toHaveLength(1);
   });
 });
