@@ -1,13 +1,6 @@
-const LOCATION_CLAUSES = [
-  {
-    pattern: /(?:^|\s)\(step ([\d.]+) of (\d+)\)$/,
-    format: (match: RegExpMatchArray) => `step ${match[1]} of ${match[2]}`,
-  },
-  {
-    pattern: /(?:^|\s)in block '([^']+)'$/,
-    format: (match: RegExpMatchArray) => `block '${match[1]}'`,
-  },
-];
+// Mirrors Evergreen's GetFullDisplayName, which appends the step and then the block.
+const FAILING_COMMAND_PATTERN =
+  /^(.*?)(?:(?:^|\s)\(step ([\d.]+) of (\d+)\))?(?:(?:^|\s)in block '([^']+)')?$/s;
 
 /**
  * Splits a failing command name into its trailing step/block location and the command itself.
@@ -17,32 +10,15 @@ const LOCATION_CLAUSES = [
 export const parseFailingCommand = (
   failingCommand: string,
 ): { location: string; command: string } => {
-  let command = failingCommand.trim();
-  const locationParts: string[] = [];
-  const remainingClauses = [...LOCATION_CLAUSES];
+  const [, command = "", step, totalSteps, block] =
+    FAILING_COMMAND_PATTERN.exec(failingCommand.trim()) ?? [];
 
-  let trailing = findTrailingClause(command, remainingClauses);
-  while (trailing) {
-    const { clause, match } = trailing;
-    remainingClauses.splice(remainingClauses.indexOf(clause), 1);
-    // Stripped from the end, so prepend to keep source order.
-    locationParts.unshift(clause.format(match));
-    command = command.slice(0, match.index).trimEnd();
-    trailing = findTrailingClause(command, remainingClauses);
-  }
+  const location = [
+    step && `step ${step} of ${totalSteps}`,
+    block && `block '${block}'`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
-  return { location: locationParts.join(" · "), command };
-};
-
-const findTrailingClause = (
-  command: string,
-  clauses: typeof LOCATION_CLAUSES,
-) => {
-  for (const clause of clauses) {
-    const match = command.match(clause.pattern);
-    if (match) {
-      return { clause, match };
-    }
-  }
-  return null;
+  return { location, command };
 };

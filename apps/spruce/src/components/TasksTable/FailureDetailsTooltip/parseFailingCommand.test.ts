@@ -12,7 +12,6 @@ describe("parseFailingCommand", () => {
     });
   });
 
-
   it("should ignore step-like text inside the command's display name", () => {
     expect(
       parseFailingCommand(
