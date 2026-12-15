@@ -35,6 +35,7 @@ export const BuildVariantAccordionItem: React.FC<
       <AccordionItemHeader>
         <AccordionItemTrigger aria-label={`Toggle ${displayName} tasks`} />
         <Checkbox
+          className={styles.checkbox}
           data-testid="variant-checkbox-select-all"
           isIndeterminate={matchingTasks > 0 && matchingTasks !== taskLength}
           isSelected={matchingTasks === taskLength}
