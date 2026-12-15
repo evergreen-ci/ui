@@ -70,9 +70,9 @@ test.describe("version/restart_drawer", () => {
       const downstream = page.getByTestId("select-downstream");
       const toggle = downstream.getByRole("button").first();
       await toggle.click();
-      const variantCheckbox = downstream
-        .getByTestId("variant-checkbox-select-all")
-        .first();
+      const variantCheckbox = downstream.getByRole("checkbox", {
+        name: "Ubuntu 16.04",
+      });
       await clickCheckbox(variantCheckbox);
       await expect(variantCheckbox).toBeChecked();
 
