@@ -92,3 +92,25 @@ it.each([
   await user.click(screen.getByRole("radio", { name: "Exact match" }));
   expect(onChange.mock.lastCall?.[0].formData.exactMatch).toBe(values[1]);
 });
+
+it("leaves invalid saved values unselected until a segment is pressed", async () => {
+  const user = userEvent.setup();
+  const onChange = vi.fn();
+  render(
+    <SpruceForm
+      formData={{ schedule: "obsolete" }}
+      onChange={onChange}
+      schema={schema}
+      uiSchema={{ schedule: { "ui:widget": "SegmentedControlWidget" } }}
+    />,
+  );
+
+  const daily = screen.getByRole("radio", { name: "daily" });
+  expect(daily).toHaveAttribute("aria-checked", "false");
+  expect(screen.getByRole("radio", { name: "weekly" })).toHaveAttribute(
+    "aria-checked",
+    "false",
+  );
+  await user.click(daily);
+  expect(onChange.mock.lastCall?.[0].formData).toEqual({ schedule: "daily" });
+});

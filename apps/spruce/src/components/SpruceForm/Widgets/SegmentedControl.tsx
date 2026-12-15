@@ -1,11 +1,16 @@
-import { labelValue } from "@rjsf/utils";
+import {
+  enumOptionSelectedValue,
+  enumOptionsValueForIndex,
+  labelValue,
+} from "@rjsf/utils";
 import {
   SegmentedControl,
   SegmentedControlItem,
   SegmentedControlProps,
 } from "@via-ds/components/segmented-control";
+import { cx } from "@evg-ui/lib/utils/css";
 import ElementWrapper from "../ElementWrapper";
-import styles from "./LeafyGreenWidgets.module.css";
+import styles from "./SegmentedControl.module.css";
 import { EnumSpruceWidgetProps } from "./types";
 
 export const SegmentedControlWidget: React.FC<EnumSpruceWidgetProps> = ({
@@ -19,6 +24,7 @@ export const SegmentedControlWidget: React.FC<EnumSpruceWidgetProps> = ({
 }) => {
   const {
     "aria-controls": ariaControls,
+    ariaLabel,
     "data-testid": dataTestId,
     elementWrapperCSS,
     elementWrapperClassName,
@@ -26,23 +32,27 @@ export const SegmentedControlWidget: React.FC<EnumSpruceWidgetProps> = ({
     enumOptions,
     sizeVariant,
   } = options;
-  const widgetLabel = labelValue(label, hideLabel);
-  const valueMap = enumOptions.map(({ value: optionValue }) => optionValue);
+  const widgetLabel = labelValue(label, hideLabel) || undefined;
+  const selectedIndex = enumOptionSelectedValue(value, enumOptions, false);
+  // Via selects the first item when the controlled value is undefined.
+  const selectedKey = selectedIndex ?? "";
   const size = sizeVariant === "xsmall" ? "small" : sizeVariant;
   return (
-    <ElementWrapper className={elementWrapperClassName} css={elementWrapperCSS}>
+    <ElementWrapper
+      className={cx(styles.wrapper, elementWrapperClassName)}
+      css={elementWrapperCSS}
+    >
       <SegmentedControl
         aria-controls={ariaControls?.join(" ")}
-        aria-label={widgetLabel ? undefined : label}
-        className={styles.segmentedControl}
+        aria-label={widgetLabel ? undefined : (ariaLabel ?? label)}
         data-testid={dataTestId}
         isDisabled={disabled || readonly}
         label={widgetLabel}
-        onChange={(key) => onChange(valueMap[Number(key)])}
-        size={size as SegmentedControlProps["size"]}
-        value={
-          valueMap.includes(value) ? String(valueMap.indexOf(value)) : undefined
+        onChange={(key) =>
+          onChange(enumOptionsValueForIndex(String(key), enumOptions))
         }
+        size={size as SegmentedControlProps["size"]}
+        value={selectedKey}
       >
         {enumOptions.map((option, index) => (
           <SegmentedControlItem
