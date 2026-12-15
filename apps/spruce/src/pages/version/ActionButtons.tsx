@@ -61,12 +61,18 @@ export const ActionButtons: React.FC<ActionButtonProps> = ({
   const priorityItemRef = useRef<HTMLDivElement>(null);
   const scheduleBaseTasksItemRef = useRef<HTMLDivElement>(null);
   const unscheduleItemRef = useRef<HTMLDivElement>(null);
-  const getItemProps = usePopconfirmMenuItemProps({
+  const getPopconfirmItemProps = usePopconfirmMenuItemProps({
     isOpen: popconfirm !== null,
     onClose: () => setPopconfirm(null),
   });
   const setOpenFor = (name: VersionPopconfirm) => (open: boolean) =>
     setPopconfirm(open ? name : null);
+  const getItemProps = (name: VersionPopconfirm) =>
+    getPopconfirmItemProps(
+      name,
+      () => setPopconfirm(name),
+      popconfirm === name,
+    );
   const priorityProps = activeTaskIds.length
     ? { taskIds: activeTaskIds }
     : { versionId };
@@ -87,11 +93,7 @@ export const ActionButtons: React.FC<ActionButtonProps> = ({
       ref={unscheduleItemRef}
       data-testid="unschedule-patch"
       isDisabled={unscheduling}
-      {...getItemProps(
-        "unschedule",
-        () => setPopconfirm("unschedule"),
-        popconfirm === "unschedule",
-      )}
+      {...getItemProps("unschedule")}
     >
       Unschedule all tasks
     </DropdownItem>,
@@ -100,11 +102,7 @@ export const ActionButtons: React.FC<ActionButtonProps> = ({
       ref={disableItemRef}
       data-testid="disable"
       isDisabled={disabling}
-      {...getItemProps(
-        "disable",
-        () => setPopconfirm("disable"),
-        popconfirm === "disable",
-      )}
+      {...getItemProps("disable")}
     >
       Disable all tasks
     </DropdownItem>,
@@ -112,11 +110,7 @@ export const ActionButtons: React.FC<ActionButtonProps> = ({
       key="schedule-undispatched-base-tasks"
       ref={scheduleBaseTasksItemRef}
       isDisabled={!isPatch || schedulingBaseTasks}
-      {...getItemProps(
-        "scheduleBaseTasks",
-        () => setPopconfirm("scheduleBaseTasks"),
-        popconfirm === "scheduleBaseTasks",
-      )}
+      {...getItemProps("scheduleBaseTasks")}
     >
       Schedule failing base tasks
     </DropdownItem>,
@@ -125,11 +119,7 @@ export const ActionButtons: React.FC<ActionButtonProps> = ({
       ref={priorityItemRef}
       data-testid="set-priority-menu-item"
       isDisabled={priorityLoading}
-      {...getItemProps(
-        "priority",
-        () => setPopconfirm("priority"),
-        popconfirm === "priority",
-      )}
+      {...getItemProps("priority")}
     >
       Set {priorityLabel} priority
       {activeTaskIds.length > 1 && ` (${activeTaskIds.length})`}
