@@ -1,4 +1,5 @@
 import { Page, expect, test } from "../../../fixtures";
+import { closeDropdown } from "../../../helpers";
 import {
   ProjectSettingsTabRoutes,
   getProjectSettingsRoute,
@@ -22,7 +23,7 @@ test.describe("Plugins", () => {
     await expect(options).toBeVisible();
     await options.getByText("Patches").click();
 
-    await mostRecentMetadataLink.getByTestId("requesters-input").click();
+    await closeDropdown(page);
     await mostRecentMetadataLink
       .getByTestId("display-name-input")
       .getByRole("textbox")

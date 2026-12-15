@@ -5,8 +5,9 @@ import {
   DialogRoot,
   DialogRootProps,
 } from "@via-ds/components/dialog";
-import { Content, Header } from "@via-ds/components/structure";
+import { Header } from "@via-ds/components/structure";
 import { Text } from "@via-ds/components/typography";
+import styles from "./DisplayModal.module.css";
 
 type DisplayModalProps = Pick<DialogProps, "children" | "size"> &
   Pick<DialogRootProps, "isOpen" | "onOpenChange"> & {
@@ -25,7 +26,7 @@ export const DisplayModal: React.FC<DisplayModalProps> = ({
   title,
 }) => (
   <DialogRoot isOpen={isOpen} onOpenChange={onOpenChange}>
-    <Dialog data-testid={dataTestId} size={size}>
+    <Dialog className={styles.dialog} data-testid={dataTestId} size={size}>
       <Header>
         <Text data-testid="modal-title" slot="title">
           {title}
@@ -36,7 +37,7 @@ export const DisplayModal: React.FC<DisplayModalProps> = ({
           </Text>
         )}
       </Header>
-      <Content>{children}</Content>
+      {children}
     </Dialog>
   </DialogRoot>
 );

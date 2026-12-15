@@ -62,12 +62,10 @@ const Hosts: React.FC = () => {
     const errorHosts: string[] = [];
     selectedHosts.forEach((host: Host) => {
       const bootstrapMethod = host?.distro?.bootstrapMethod;
-      if (
-        !(
-          (bootstrapMethod === "ssh" || bootstrapMethod === "user-data") &&
-          host?.status === "running"
-        )
-      ) {
+      if (!(
+        (bootstrapMethod === "ssh" || bootstrapMethod === "user-data") &&
+        host?.status === "running"
+      )) {
         canRestart = false;
         canRepro = false;
         errorHosts.push(` ${host?.id}`);

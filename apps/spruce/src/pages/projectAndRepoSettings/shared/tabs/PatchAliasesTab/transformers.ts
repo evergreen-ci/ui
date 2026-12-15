@@ -48,8 +48,9 @@ export const gqlToForm: GqlToFormFunction<Tab> = ((data, options) => {
           status: p.status,
           parentAsModule: p.parentAsModule ?? "",
           downstreamRevision: p.downstreamRevision ?? "",
-          isGithubMQTriggerAlias: githubMQTriggerAliases?.includes(p.alias),
-          isGithubPRTriggerAlias: githubPRTriggerAliases?.includes(p.alias),
+          requiredLabels: p.requiredLabels ?? [],
+          isGithubMQTriggerAlias: !!githubMQTriggerAliases?.includes(p.alias),
+          isGithubPRTriggerAlias: !!githubPRTriggerAliases?.includes(p.alias),
           displayTitle: p.alias,
         })) ?? [],
     },
@@ -98,6 +99,10 @@ export const formToGql = ((
           status: a.status,
           parentAsModule: a.parentAsModule,
           downstreamRevision: a.downstreamRevision,
+          // The field is hidden but keeps its value when the alias isn't scheduled in PRs.
+          requiredLabels: a.isGithubPRTriggerAlias
+            ? (a.requiredLabels ?? [])
+            : [],
         };
       })
     : null;

@@ -18,6 +18,7 @@ test.describe("service flags", () => {
     const uncheckedIndex = await allCheckboxes.evaluateAll((inputs) =>
       inputs.findIndex((input) => !(input as HTMLInputElement).checked),
     );
+    expect(uncheckedIndex).toBeGreaterThanOrEqual(0);
     const checkbox = allCheckboxes.nth(uncheckedIndex);
 
     await clickCheckbox(checkbox);

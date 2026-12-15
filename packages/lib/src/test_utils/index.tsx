@@ -7,7 +7,6 @@ import {
 import {
   type RenderOptions,
   act,
-  fireEvent,
   render,
   renderHook,
   screen,
@@ -142,7 +141,6 @@ const MockedProvider: React.FC<MockedProviderProps> = ({
 
 export {
   act,
-  fireEvent,
   render,
   renderHook,
   renderWithRouterMatch,

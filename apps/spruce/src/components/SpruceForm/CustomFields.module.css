@@ -11,3 +11,10 @@
 .description.description {
   margin-bottom: 12px;
 }
+
+.optional {
+  margin-left: var(--via-space-200);
+  color: var(--via-color-text-secondary);
+  font-weight: normal;
+  font-size: var(--via-font-size-base);
+}

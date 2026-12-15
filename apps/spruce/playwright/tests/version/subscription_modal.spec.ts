@@ -34,7 +34,6 @@ test.describe("Version Subscription Modal", () => {
     const modal = page.getByTestId(MODAL_DATA_CY);
     await expect(modal).toBeVisible();
 
-    // The selected option has no accessible name in Via, so assert the default instead of re-picking it.
     await expect(
       page.getByRole("button", { name: /This version finishes/ }),
     ).toBeVisible();
@@ -166,7 +165,6 @@ test.describe("Version Subscription Modal", () => {
 
     await openSubscriptionModal(page);
     await expect(page.getByTestId(MODAL_DATA_CY)).toBeVisible();
-    // The selected option has no accessible name in Via, so assert the default instead of re-picking it.
     await expect(
       page.getByRole("button", { name: /This version finishes/ }),
     ).toBeVisible();
