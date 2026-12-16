@@ -95,7 +95,7 @@ test.describe("Patch Aliases page", () => {
     await cardTitle.click();
     await expect(
       page.getByTestId("expandable-card").locator("input").first(),
-    ).toBeDisabled();
+    ).toHaveJSProperty("readOnly", true);
   });
 
   test("Saving a Patch Trigger Alias shows a success toast and updates the Github pages", async ({
