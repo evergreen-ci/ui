@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { userEvent, within } from "storybook/test";
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
 import SearchableDropdown, { SearchableDropdownProps } from ".";
 
@@ -7,6 +8,11 @@ export default {
 } satisfies CustomMeta<typeof SearchableDropdown>;
 
 export const Default: CustomStoryObj<SearchableDropdownProps<string>> = {
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByTestId("searchable-dropdown"),
+    );
+  },
   render: (args) => <Dropdown options={["1", "2", "3"]} {...args} />,
   args: {
     disabled: false,
@@ -17,6 +23,11 @@ export const Default: CustomStoryObj<SearchableDropdownProps<string>> = {
 export const CustomOption: CustomStoryObj<
   SearchableDropdownProps<{ label: string; value: string }>
 > = {
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByTestId("searchable-dropdown"),
+    );
+  },
   render: (args) => (
     <Dropdown
       label="Custom option select"

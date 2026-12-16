@@ -1,5 +1,5 @@
 import { forwardRef } from "react";
-import { fireEvent, render, screen } from "test_utils";
+import { render, screen, userEvent } from "test_utils";
 import AnimatedIcon from ".";
 
 // Mock an SVG component to be passed as the icon prop
@@ -42,7 +42,7 @@ describe("AnimatedIcon", () => {
     expect(unpauseAnimationsMock).not.toHaveBeenCalled();
   });
 
-  it("unpauses animations on mouse enter and pauses them again on mouse leave", () => {
+  it("unpauses animations on mouse enter and pauses them again on mouse leave", async () => {
     const pauseAnimationsMock = vi.fn();
     const unpauseAnimationsMock = vi.fn();
 
@@ -64,16 +64,17 @@ describe("AnimatedIcon", () => {
     ));
     MockIconWithAnimations.displayName = "MockIconWithAnimations";
 
+    const user = userEvent.setup();
     render(<AnimatedIcon icon={MockIconWithAnimations} />);
 
     const svgElement = screen.getByTestId("test-svg");
 
     // Mouse enter triggers unpauseAnimations
-    fireEvent.mouseEnter(svgElement);
+    await user.hover(svgElement);
     expect(unpauseAnimationsMock).toHaveBeenCalled();
 
     // Mouse leave triggers pauseAnimations
-    fireEvent.mouseLeave(svgElement);
+    await user.unhover(svgElement);
     expect(pauseAnimationsMock).toHaveBeenCalled();
   });
 });
