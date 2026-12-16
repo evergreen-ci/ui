@@ -104,16 +104,12 @@ describe("CommitDetailsCard component", () => {
     renderWithRouterMatch(<Component />, { wrapper });
     expect(screen.queryByText(longMessage)).toBeNull();
 
-    const failedTestsButton = screen.getByRole("button", {
-      name: "Failed tests",
-    });
     const showMoreButton = screen.getByRole("button", {
       name: "Show more",
     });
     expect(showMoreButton).toBeVisible();
     await user.click(showMoreButton);
     expect(screen.getByText(longMessage)).toBeVisible();
-    expect(failedTestsButton).toHaveAttribute("aria-expanded", "false");
 
     const showLessButton = screen.getByRole("button", {
       name: "Show less",
@@ -121,7 +117,6 @@ describe("CommitDetailsCard component", () => {
     expect(showLessButton).toBeVisible();
     await user.click(showLessButton);
     expect(screen.queryByText(longMessage)).toBeNull();
-    expect(failedTestsButton).toHaveAttribute("aria-expanded", "false");
   });
 
   it("can expand and collapse failed tests table", async () => {
@@ -131,20 +126,17 @@ describe("CommitDetailsCard component", () => {
     );
     renderWithRouterMatch(<Component />, { wrapper });
 
-    const failedTestsButton = screen.getByRole("button", {
-      name: "Failed tests",
-    });
-    expect(failedTestsButton).toHaveTextContent("Failed tests");
-    expect(failedTestsButton).toHaveAttribute("aria-expanded", "false");
+    const accordionContainer = screen.getByTestId(
+      "accordion-collapse-container",
+    );
+    expect(accordionContainer).toHaveAttribute("aria-expanded", "false");
 
-    await user.click(failedTestsButton);
-    expect(failedTestsButton).toHaveAttribute("aria-expanded", "true");
+    const accordionIcon = screen.getByTestId("accordion-toggle");
+    await user.click(accordionIcon);
+    expect(accordionContainer).toHaveAttribute("aria-expanded", "true");
 
     expect(screen.getByTestId("failing-tests-changes-table")).toBeVisible();
     expect(screen.getAllByTestId("failing-tests-table-row")).toHaveLength(1);
-
-    await user.click(failedTestsButton);
-    expect(failedTestsButton).toHaveAttribute("aria-expanded", "false");
   });
 
   it("shows the execution chip with the correct count when the task has prior executions", () => {

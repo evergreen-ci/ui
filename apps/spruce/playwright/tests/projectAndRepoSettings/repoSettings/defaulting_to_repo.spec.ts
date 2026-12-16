@@ -259,10 +259,9 @@ test.describe("Project Settings when defaulting to repo", () => {
       page,
     }) => {
       await expect(
-        page.getByRole("button", {
-          name: "Repo Patch Definition 1",
-          exact: true,
-        }),
+        page
+          .getByTestId("accordion-toggle")
+          .filter({ hasText: "Repo Patch Definition 1" }),
       ).toHaveCount(0);
 
       await page.goto(
@@ -301,10 +300,9 @@ test.describe("Project Settings when defaulting to repo", () => {
         "Successfully defaulted page to repo",
       );
       await expect(
-        page.getByRole("button", {
-          name: "Repo Patch Definition 1",
-          exact: true,
-        }),
+        page
+          .getByTestId("accordion-toggle")
+          .filter({ hasText: "Repo Patch Definition 1" }),
       ).toBeVisible();
     });
   });

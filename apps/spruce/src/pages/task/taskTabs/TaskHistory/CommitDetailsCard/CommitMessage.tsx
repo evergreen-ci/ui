@@ -1,4 +1,6 @@
-import Accordion from "@evg-ui/lib/components/Accordion";
+import Accordion, {
+  AccordionCaretAlign,
+} from "@evg-ui/lib/components/Accordion";
 import { useTaskHistoryAnalytics } from "analytics";
 import { CommitDescription } from "components/CommitLabel";
 import { isProduction } from "utils/environmentVariables";
@@ -21,27 +23,33 @@ export const CommitMessage: React.FC<CommitMessageProps> = ({ task }) => {
 
   return (
     <div className={styles.row}>
-      <div className={styles.commitMessage}>
+      {tests.testResults.length > 0 ? (
+        <Accordion
+          caretAlign={AccordionCaretAlign.Start}
+          className={styles.fullWidthAccordion}
+          onToggle={({ isVisible }) =>
+            sendEvent({
+              name: "Toggled failed tests table",
+              open: isVisible,
+            })
+          }
+          title={
+            <CommitDescription
+              author={author}
+              message={message}
+              onToggle={onToggle}
+            />
+          }
+        >
+          <FailedTestsTable tests={tests} />
+        </Accordion>
+      ) : (
         <CommitDescription
           author={author}
           message={message}
           onToggle={onToggle}
         />
-        {tests.testResults.length > 0 && (
-          <Accordion
-            compact
-            onToggle={({ isVisible }) =>
-              sendEvent({
-                name: "Toggled failed tests table",
-                open: isVisible,
-              })
-            }
-            title="Failed tests"
-          >
-            <FailedTestsTable tests={tests} />
-          </Accordion>
-        )}
-      </div>
+      )}
       {/* Use order label to debug issues with pagination. */}
       {!isProduction() && (
         <div className={styles.orderLabel}>Order: {order}</div>

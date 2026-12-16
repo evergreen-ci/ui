@@ -81,7 +81,7 @@ test.describe("Dropdown Menu of Patch Actions", () => {
     await modal
       .getByTestId("variant-accordion")
       .first()
-      .getByTestId("accordion-trigger")
+      .getByTestId("accordion-toggle")
       .click();
     await clickCheckbox(modal.getByRole("checkbox", { name: "asdf" }));
 

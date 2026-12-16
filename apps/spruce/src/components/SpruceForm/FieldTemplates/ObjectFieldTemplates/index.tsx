@@ -146,18 +146,12 @@ export const AccordionFieldTemplate: React.FC<ObjectFieldTemplateProps> = ({
   return (
     <Accordion
       defaultOpen={defaultOpen}
-      headerElementType="h6"
       title={
-        <Text
-          className={styles.accordionTitle}
-          elementType="span"
-          textStyle={TextStyle.heading4}
-        >
-          {numberedTitle && index !== null
-            ? `${numberedTitle} ${index + 1}`
-            : uiTitle || title}
-        </Text>
+        numberedTitle && index !== null
+          ? `${numberedTitle} ${index + 1}`
+          : uiTitle || title
       }
+      titleTag={AccordionTitle}
     >
       {properties.map(({ content }) => content)}
     </Accordion>
@@ -193,6 +187,18 @@ export const FieldRow: React.FC<
     </div>
   );
 };
+
+const AccordionTitle: React.FC<{ children?: React.ReactNode }> = ({
+  children,
+}) => (
+  <Text
+    className={styles.accordionTitle}
+    elementType="h6"
+    textStyle={TextStyle.heading4}
+  >
+    {children}
+  </Text>
+);
 
 // Extract index of the current field via its ID
 const getIndex = (id: string): number | null => {

@@ -1,11 +1,7 @@
 import { useState } from "react";
-import {
-  Disclosure,
-  DisclosureHeader,
-  DisclosurePanel,
-  DisclosureTrigger,
-} from "@via-ds/components/disclosure";
+import { Button } from "@via-ds/components/button";
 import { cx } from "../../utils/css";
+import { Icon } from "../Icon";
 import styles from "./index.module.css";
 
 export enum AccordionCaretAlign {
@@ -14,116 +10,123 @@ export enum AccordionCaretAlign {
   End = "end",
 }
 
+export enum AccordionCaretIcon {
+  Caret = "Caret",
+  Chevron = "Chevron",
+}
+
 export enum AccordionCaretPosition {
   Start = "start",
   End = "end",
 }
 
-interface AccordionBaseProps {
+interface AccordionProps {
   caretAlign?: AccordionCaretAlign;
+  caretIcon?: AccordionCaretIcon;
   caretPosition?: AccordionCaretPosition;
   children: React.ReactNode;
   className?: string;
-  compact?: boolean;
   "data-testid"?: string;
   defaultOpen?: boolean;
   disableAnimations?: boolean;
-  headerActions?: React.ReactNode;
-  headerElementType?: React.ComponentProps<
-    typeof DisclosureHeader
-  >["elementType"];
-  headerTextStyle?: React.ComponentProps<typeof DisclosureHeader>["textStyle"];
   onToggle?: (s: { isVisible: boolean }) => void;
   open?: boolean;
   subtitle?: React.ReactNode;
+  title: React.ReactNode;
+  titleTag?: React.FC;
   toggledTitle?: React.ReactNode;
-  triggerClassName?: string;
   useIndent?: boolean;
 }
 
-type AccordionProps = AccordionBaseProps &
-  (
-    | { title: React.ReactNode; triggerLabel?: string }
-    | { title?: never; triggerLabel: string }
-  );
-
 const Accordion: React.FC<AccordionProps> = ({
   caretAlign = AccordionCaretAlign.Center,
+  caretIcon = AccordionCaretIcon.Chevron,
   caretPosition = AccordionCaretPosition.Start,
   children,
   className,
-  compact = false,
   "data-testid": dataTestId,
   defaultOpen = false,
   disableAnimations = true,
-  headerActions,
-  headerElementType = "div",
-  headerTextStyle,
-  onToggle,
+  onToggle = () => {},
   open,
   subtitle,
   title,
+  titleTag,
   toggledTitle,
-  triggerClassName,
-  triggerLabel,
   useIndent = true,
 }) => {
-  const [expanded, setExpanded] = useState(defaultOpen);
-  const isExpanded = open ?? expanded;
-  const titleToShow = toggledTitle && isExpanded ? toggledTitle : title;
+  const isControlled = open !== undefined;
+
+  const [uncontrolledAccordionOpen, setUncontrolledAccordionOpen] =
+    useState(defaultOpen);
+
+  // When controlled, use the open prop. Otherwise, use the uncontrolled state.
+  const accordionOpen = isControlled ? open : uncontrolledAccordionOpen;
+  const setAccordionOpen = isControlled
+    ? () => {}
+    : setUncontrolledAccordionOpen;
+
+  const TitleTag = titleTag ?? "span";
+  const titleToShow = toggledTitle && accordionOpen ? toggledTitle : title;
+  const titleComp = <TitleTag>{titleToShow}</TitleTag>;
+
   const isCaretAtStart = caretPosition === AccordionCaretPosition.Start;
 
-  return (
-    <Disclosure
-      className={cx(styles.disclosure, className)}
-      data-testid={dataTestId}
-      isExpanded={isExpanded}
-      onExpandedChange={(isVisible) => {
-        if (open === undefined) setExpanded(isVisible);
-        onToggle?.({ isVisible });
-      }}
+  const toggleAccordionHandler = () => {
+    onToggle({ isVisible: !accordionOpen });
+    setAccordionOpen(!accordionOpen);
+  };
+
+  const caret = (
+    <Button
+      aria-expanded={accordionOpen}
+      aria-label="Accordion icon"
+      className={styles.caret}
+      onPress={toggleAccordionHandler}
+      size="small"
+      style={{ alignSelf: caretAlign }}
+      variant="tertiary"
     >
-      <DisclosureHeader
-        className={styles.header}
+      <Icon
+        className={cx(styles.icon, accordionOpen && styles.iconOpen)}
+        glyph={`${caretIcon}Right`}
+      />
+    </Button>
+  );
+
+  return (
+    <div className={className} data-testid={dataTestId}>
+      <div
+        className={styles.toggle}
         data-testid="accordion-toggle"
-        elementType={headerElementType}
-        textStyle={headerTextStyle ?? (compact ? "heading6" : undefined)}
+        onClick={toggleAccordionHandler}
+        role="presentation"
       >
-        <DisclosureTrigger
-          aria-label={triggerLabel}
-          className={cx(
-            styles.trigger,
-            !isCaretAtStart && styles.triggerEnd,
-            compact && styles.compactTrigger,
-            triggerClassName,
-          )}
-          data-testid="accordion-trigger"
-          style={{ alignItems: caretAlign }}
-        >
-          {titleToShow != null && <span slot="title">{titleToShow}</span>}
-        </DisclosureTrigger>
-        {headerActions && (
-          <div
-            className={titleToShow == null ? styles.flexibleActions : undefined}
-          >
-            {headerActions}
-          </div>
-        )}
-      </DisclosureHeader>
+        {isCaretAtStart && caret}
+        {titleComp}
+        {!isCaretAtStart && caret}
+      </div>
       {subtitle && (
         <div className={cx(isCaretAtStart && styles.subtitleIndented)}>
           {subtitle}
         </div>
       )}
-      <DisclosurePanel
-        className={cx(styles.panel, disableAnimations && styles.staticPanel)}
+      <div
+        aria-expanded={accordionOpen}
+        className={cx(
+          styles.collapseContainer,
+          !accordionOpen && styles.collapseContainerHidden,
+          !disableAnimations && styles.collapseContainerAnimated,
+        )}
         data-testid="accordion-collapse-container"
       >
-        <div className={cx(useIndent && styles.contentsIndented)}>
+        <div
+          className={cx(styles.contents, useIndent && styles.contentsIndented)}
+        >
           {children}
         </div>
-      </DisclosurePanel>
-    </Disclosure>
+      </div>
+    </div>
   );
 };
 

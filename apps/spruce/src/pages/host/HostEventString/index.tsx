@@ -1,6 +1,8 @@
 import { Button, CodeBlock, CodeSnippet, CopyButton } from "@via-ds/components";
 import Copy from "@via-ds/icons/Copy";
-import Accordion from "@evg-ui/lib/components/Accordion";
+import Accordion, {
+  AccordionCaretIcon,
+} from "@evg-ui/lib/components/Accordion";
 import { toSentenceCase } from "@evg-ui/lib/utils/string";
 import { ShortenedRouterLink } from "components/styles";
 import { getTaskRoute } from "constants/routes";
@@ -311,7 +313,11 @@ export const HostEventLog: React.FC<{
   logs: string;
   isCode: boolean;
 }> = ({ isCode, logs, title }) => (
-  <Accordion compact data-testid="host-event-log" title={title}>
+  <Accordion
+    caretIcon={AccordionCaretIcon.Caret}
+    data-testid="host-event-log"
+    title={title}
+  >
     <span data-testid="host-event-log-content">
       {isCode ? (
         <CodeBlock language="shell">

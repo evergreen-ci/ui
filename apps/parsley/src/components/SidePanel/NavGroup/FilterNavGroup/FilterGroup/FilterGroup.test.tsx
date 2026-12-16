@@ -21,25 +21,6 @@ describe("filters", () => {
     expect(screen.getByText(defaultFilter.expression)).toBeInTheDocument();
   });
 
-  it("names a whitespace-only filter without changing its expression", async () => {
-    const user = userEvent.setup();
-    render(
-      <FilterGroup
-        deleteFilter={vi.fn()}
-        editFilter={vi.fn()}
-        filter={{ ...defaultFilter, expression: "  " }}
-      />,
-    );
-
-    expect(
-      screen.getByRole("button", { name: "Whitespace-only filter" }),
-    ).toHaveAttribute("aria-expanded", "true");
-    await user.click(screen.getByRole("button", { name: "Edit filter" }));
-    expect(
-      screen.getByRole("textbox", { name: "Edit filter name" }),
-    ).toHaveValue("  ");
-  });
-
   it("should be able to toggle editing", async () => {
     const user = userEvent.setup();
     render(
@@ -115,7 +96,7 @@ describe("filters", () => {
     expect(confirmButton).toHaveAttribute("aria-disabled", "true");
   });
 
-  it("should hide the filter without expanding its collapsed settings", async () => {
+  it("should toggle between visibility icons when they are clicked", async () => {
     const user = userEvent.setup();
     const editFilter = vi.fn();
     render(
@@ -125,15 +106,10 @@ describe("filters", () => {
         filter={defaultFilter}
       />,
     );
-    const trigger = screen.getByRole("button", {
-      name: defaultFilter.expression,
-    });
-    await user.click(trigger);
-    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByLabelText("Hide filter")).toBeInTheDocument();
     await user.click(screen.getByLabelText("Hide filter"));
     expect(editFilter).toHaveBeenCalledTimes(1);
     expect(editFilter).toHaveBeenCalledWith("visible", false, defaultFilter);
-    expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
 
   it("should call deleteFilter with the correct parameters", async () => {
@@ -297,7 +273,7 @@ describe("filters", () => {
     expect(screen.queryByTestId("edit-filter-name")).toBeNull();
     expect(screen.queryByText("Filter cannot be empty")).toBeNull();
   });
-  it("opens a collapsed filter and focuses its editor", async () => {
+  it("if the filter group is collapsed, editing should expand it", async () => {
     const user = userEvent.setup();
     const editFilter = vi.fn();
     render(
@@ -307,16 +283,21 @@ describe("filters", () => {
         filter={defaultFilter}
       />,
     );
-    const trigger = screen.getByTestId("accordion-trigger");
-    expect(trigger).toHaveAttribute("aria-expanded", "true");
-    await user.click(trigger);
-    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByTestId("accordion-collapse-container")).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    await user.click(screen.getByTestId("accordion-toggle"));
+    expect(screen.getByTestId("accordion-collapse-container")).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
     await user.click(screen.getByLabelText("Edit filter"));
 
-    expect(trigger).toHaveAttribute("aria-expanded", "true");
-    expect(
-      screen.getByRole("textbox", { name: "Edit filter name" }),
-    ).toHaveFocus();
+    expect(screen.getByTestId("accordion-collapse-container")).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
   });
   it("if the user is editing a filter and collapses the group, the edit should be cancelled", async () => {
     const user = userEvent.setup();
@@ -330,11 +311,16 @@ describe("filters", () => {
     );
     await user.click(screen.getByLabelText("Edit filter"));
     expect(screen.getByTestId("edit-filter-name")).toBeInTheDocument();
-    const trigger = screen.getByTestId("accordion-trigger");
-    await user.click(trigger);
-    expect(trigger).toHaveAttribute("aria-expanded", "false");
-    await user.click(trigger);
-    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await user.click(screen.getByTestId("accordion-toggle"));
+    expect(screen.getByTestId("accordion-collapse-container")).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    await user.click(screen.getByTestId("accordion-toggle"));
+    expect(screen.getByTestId("accordion-collapse-container")).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
     expect(screen.queryByTestId("edit-filter-name")).toBeNull();
   });
 });

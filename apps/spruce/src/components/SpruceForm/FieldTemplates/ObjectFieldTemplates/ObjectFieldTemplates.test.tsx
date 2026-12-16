@@ -215,10 +215,9 @@ describe("objectFieldTemplates", () => {
           uiSchema={uiSchema}
         />,
       );
-      expect(screen.getByTestId("accordion-trigger")).toHaveAttribute(
-        "aria-expanded",
-        "true",
-      );
+      expect(
+        screen.queryByTestId("accordion-collapse-container"),
+      ).toHaveAttribute("aria-expanded", "true");
     });
     it("accordion is collapsed by default if defaultOpen is false", () => {
       render(
@@ -232,10 +231,9 @@ describe("objectFieldTemplates", () => {
           }}
         />,
       );
-      expect(screen.getByTestId("accordion-trigger")).toHaveAttribute(
-        "aria-expanded",
-        "false",
-      );
+      expect(
+        screen.queryByTestId("accordion-collapse-container"),
+      ).toHaveAttribute("aria-expanded", "false");
     });
   });
 });

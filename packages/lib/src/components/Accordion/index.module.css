@@ -1,42 +1,47 @@
-.trigger {
-  min-inline-size: 0;
-}
-
-.trigger > [slot="title"] {
-  min-inline-size: 0;
-}
-
-.trigger.triggerEnd {
+.toggle {
   display: flex;
-  flex-direction: row-reverse;
-  justify-content: flex-end;
+  align-items: center;
+  gap: 2px;
 }
 
-.trigger.compactTrigger {
-  min-block-size: calc(var(--via-space-600) + var(--via-space-100));
-  padding-block: var(--via-space-100);
+.toggle:hover {
+  cursor: pointer;
 }
 
-.header > .flexibleActions {
-  min-inline-size: 0;
-  flex-shrink: 1;
+.caret {
+  flex-shrink: 0;
 }
 
-.panel {
-  --disclosure-panel-padding-block: 0;
+.icon {
+  transition-property: transform;
+  transition-duration: 150ms; /* transitionDuration.default */
 }
 
-.disclosure:not([data-expanded="true"]) > .panel {
+.iconOpen {
+  transform: rotate(90deg);
+}
+
+.collapseContainer {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.collapseContainerHidden {
   grid-template-rows: 0fr;
 }
 
-.panel.staticPanel {
-  transition: none;
+.collapseContainerAnimated {
+  transition: grid-template-rows 150ms ease; /* transitionDuration.default */
+}
+
+.contents {
+  overflow: hidden;
 }
 
 .contentsIndented {
   margin-left: 26px;
 
+  /* Handle input focus borders which get cut off due to overflow: hidden */
   padding: 0 var(--via-space-100);
 }
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { MouseEvent, useId, useMemo, useState } from "react";
 import styled from "@emotion/styled";
 import { Button, Variant } from "@leafygreen-ui/button";
 import { IconButton } from "@leafygreen-ui/icon-button";
@@ -21,7 +21,6 @@ import { useLogWindowAnalytics } from "analytics";
 import { CaseSensitivity, MatchType } from "constants/enums";
 import { Filter } from "types/logs";
 import { getRegexpError, validateRegexp } from "utils/validators";
-import styles from "./FilterGroup.module.css";
 
 const { gray, red } = palette;
 
@@ -46,11 +45,7 @@ const FilterGroup: React.FC<FilterGroupProps> = ({
   const [newFilterExpression, setNewFilterExpression] = useState(expression);
   const [isEditing, setIsEditing] = useState(false);
   const [openAccordion, setOpenAccordion] = useState(true);
-  const editorRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (isEditing && openAccordion) editorRef.current?.focus();
-  }, [isEditing, openAccordion]);
+  const id = useId();
 
   const isValid = useMemo(
     () => (expression ? validateRegexp(expression) : true),
@@ -82,39 +77,6 @@ const FilterGroup: React.FC<FilterGroupProps> = ({
     <Accordion
       caretAlign={AccordionCaretAlign.Start}
       defaultOpen
-      headerActions={
-        <IconButtonContainer>
-          <Toggle
-            aria-label={visible ? "Hide filter" : "Show filter"}
-            checked={visible}
-            disabled={!isValid}
-            onChange={() => editFilter("visible", !visible, filter)}
-            size="xsmall"
-            title={visible ? "Hide filter" : "Show filter"}
-          />
-          <IconButton
-            aria-label="Edit filter"
-            onClick={() => {
-              if (isEditing) {
-                resetEditState();
-              } else {
-                setIsEditing(true);
-              }
-              setOpenAccordion(true);
-            }}
-            title="Edit filter"
-          >
-            <Edit fill={gray.base} size="medium" />
-          </IconButton>
-          <IconButton
-            aria-label="Delete filter"
-            onClick={() => deleteFilter(expression)}
-            title="Delete filter"
-          >
-            <X fill={gray.base} size="medium" />
-          </IconButton>
-        </IconButtonContainer>
-      }
       onToggle={({ isVisible }) => {
         sendEvent({ active: isVisible, name: "Toggled filter active state" });
         setOpenAccordion(isVisible);
@@ -124,10 +86,9 @@ const FilterGroup: React.FC<FilterGroupProps> = ({
       }}
       open={openAccordion}
       title={
-        <AccordionTitle>
+        <>
           {showTooltip && (
             <IconWithTooltip
-              className={styles.validationIcon}
               color={red.base}
               data-testid="validation-error-icon"
               glyph="ImportantWithCircle"
@@ -135,20 +96,60 @@ const FilterGroup: React.FC<FilterGroupProps> = ({
               {validationMessage}
             </IconWithTooltip>
           )}
-          <FilterExpression as="span" expanded={openAccordion}>
+          <FilterExpression
+            aria-expanded={openAccordion}
+            expanded={openAccordion}
+            id={id}
+          >
             {expression}
           </FilterExpression>
-        </AccordionTitle>
+          <IconButtonContainer>
+            <Toggle
+              aria-label={visible ? "Hide filter" : "Show filter"}
+              checked={visible}
+              disabled={!isValid}
+              onChange={() => editFilter("visible", !visible, filter)}
+              onClick={(e) => e.stopPropagation()}
+              size="xsmall"
+              title={visible ? "Hide filter" : "Show filter"}
+            />
+            <IconButton
+              aria-label="Edit filter"
+              onClick={(e: MouseEvent) => {
+                e.stopPropagation();
+                if (isEditing) {
+                  resetEditState();
+                } else {
+                  setIsEditing(true);
+                }
+                setOpenAccordion(true);
+              }}
+              title="Edit filter"
+            >
+              <Edit fill={gray.base} size="medium" />
+            </IconButton>
+            <IconButton
+              aria-label="Delete filter"
+              onClick={(e: MouseEvent) => {
+                e.stopPropagation();
+                deleteFilter(expression);
+              }}
+              title="Delete filter"
+            >
+              <X fill={gray.base} size="medium" />
+            </IconButton>
+          </IconButtonContainer>
+        </>
       }
-      triggerClassName={styles.trigger}
-      triggerLabel={expression.trim() ? undefined : "Whitespace-only filter"}
+      titleTag={AccordionTitle}
     >
       <AccordionContent>
         {isEditing && (
           <>
             <StyledTextInput
-              ref={editorRef}
               aria-label="Edit filter name"
+              aria-labelledby="Edit filter name"
+              autoFocus // eslint-disable-line jsx-a11y/no-autofocus
               data-testid="edit-filter-name"
               errorMessage={isNewExpressionValid ? "" : validationMessage}
               onChange={(e) => {
@@ -217,11 +218,11 @@ const FilterGroup: React.FC<FilterGroupProps> = ({
   );
 };
 
-const AccordionTitle = styled.span`
+const AccordionTitle = styled.div`
   display: flex;
   align-items: flex-start;
   gap: ${size.xxs};
-  min-width: 0;
+  overflow: hidden;
 `;
 
 const AccordionContent = styled.div`
@@ -236,16 +237,13 @@ const FilterExpression = styled(Body)<{ expanded: boolean } & BodyProps>`
   -webkit-box-orient: vertical;
   -webkit-line-clamp: ${({ expanded }) => (expanded ? "unset" : 1)};
   overflow: hidden;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  text-align: start;
-  line-height: var(--filter-line-height);
+  font-weight: medium;
+  margin-top: ${size.xxs};
 `;
 
 const IconButtonContainer = styled.div`
   display: flex;
   align-items: center;
-  flex-shrink: 0;
 `;
 
 const StyledTextInput = styled(TextInput)`

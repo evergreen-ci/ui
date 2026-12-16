@@ -202,11 +202,11 @@ test.describe("Host events", () => {
       );
     }
 
-    const log = page
+    await page
       .getByTestId("host-status-changed")
-      .getByTestId("host-event-log");
-    await log.getByRole("button", { name: "Additional details" }).click();
-    const logContent = log.getByTestId("host-event-log-content");
+      .getByTestId("host-event-log")
+      .click();
+    const logContent = page.getByTestId("host-event-log-content").nth(8);
     await expect(logContent).toBeVisible();
     await expect(logContent).toContainText("terminated via UI by chaya.malik");
   });
