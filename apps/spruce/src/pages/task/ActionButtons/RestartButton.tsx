@@ -5,7 +5,7 @@ import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useQueryParam } from "@evg-ui/lib/hooks";
 import { TaskStatus } from "@evg-ui/lib/types/task";
 import { useTaskAnalytics } from "analytics";
-import { DisabledButtonTooltip } from "components/Buttons";
+import { DisabledButtonTooltip } from "components/DisabledButtonTooltip";
 import { useSuccessToastWithNotify } from "components/Notifications/RestartToastMessage/useSuccessToastWithNotify";
 import { Requester } from "constants/requesters";
 import {

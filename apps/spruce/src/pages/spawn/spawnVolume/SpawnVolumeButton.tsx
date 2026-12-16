@@ -4,7 +4,8 @@ import { palette } from "@leafygreen-ui/palette";
 import { Disclaimer } from "@leafygreen-ui/typography";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { useSpawnAnalytics } from "analytics/spawn/useSpawnAnalytics";
-import { DisabledButtonTooltip, PlusButton } from "components/Buttons";
+import { PlusButton } from "components/Buttons";
+import { DisabledButtonTooltip } from "components/DisabledButtonTooltip";
 import { SpawnVolumeModal } from "./SpawnVolumeModal";
 
 interface SpawnVolumeButtonProps {

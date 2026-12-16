@@ -4,7 +4,7 @@ import {
   TooltipRoot,
   TooltipTrigger,
 } from "@via-ds/components/tooltip";
-import styles from "./DisabledButtonTooltip.module.css";
+import styles from "./index.module.css";
 
 interface DisabledButtonTooltipProps {
   children: React.ReactElement;
@@ -13,11 +13,9 @@ interface DisabledButtonTooltipProps {
 }
 
 /**
- * Shows why a button is disabled. Via buttons use native `disabled`, so they
- * can't take hover or focus; a wrapper takes them instead and, while disabled,
- * is a tab stop that describes the reason to screen readers.
- * shortcut: Via treats tooltips on disabled buttons as an anti-pattern; swap
- * this component out once the team settles on a replacement.
+ * Explains why a button is disabled. Via buttons use native `disabled` and
+ * can't take hover or focus, so a wrapper takes them while the button is
+ * disabled and exposes the reason as its accessible description.
  * @param props - React component props
  * @param props.children - The button to explain
  * @param props.isDisabled - Whether the button is disabled

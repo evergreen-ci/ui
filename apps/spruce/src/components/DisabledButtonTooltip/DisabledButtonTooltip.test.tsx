@@ -1,9 +1,9 @@
 import { Button } from "@via-ds/components/button";
 import { render, screen, userEvent } from "@evg-ui/lib/test_utils";
-import { DisabledButtonTooltip } from "./DisabledButtonTooltip";
+import { DisabledButtonTooltip } from ".";
 
-describe("DisabledButtonTooltip", () => {
-  it("makes the wrapper a tab stop described by the reason while disabled", async () => {
+describe("disabledButtonTooltip", () => {
+  it("should make the wrapper a tab stop described by the reason while disabled", async () => {
     const user = userEvent.setup();
     render(
       <DisabledButtonTooltip isDisabled reason="Not allowed.">
@@ -21,7 +21,7 @@ describe("DisabledButtonTooltip", () => {
     );
   });
 
-  it("adds no tab stop or tooltip while enabled", async () => {
+  it("should add no tab stop or tooltip while enabled", async () => {
     const user = userEvent.setup();
     render(
       <DisabledButtonTooltip isDisabled={false} reason="Not allowed.">
