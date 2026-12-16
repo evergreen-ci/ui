@@ -9,15 +9,15 @@ describe("accordion", () => {
         accordion content
       </Accordion>,
     );
-    await user.click(screen.getByTestId("accordion-toggle"));
+    await user.click(screen.getByRole("button", { name: "collapsed" }));
     expect(screen.getByText("expanded")).toBeInTheDocument();
-    expect(screen.getByTestId("accordion-collapse-container")).toHaveAttribute(
+    expect(screen.getByTestId("accordion-trigger")).toHaveAttribute(
       "aria-expanded",
       "true",
     );
-    await user.click(screen.getByTestId("accordion-toggle"));
+    await user.click(screen.getByRole("button", { name: "expanded" }));
     expect(screen.getByText("collapsed")).toBeInTheDocument();
-    expect(screen.getByTestId("accordion-collapse-container")).toHaveAttribute(
+    expect(screen.getByTestId("accordion-trigger")).toHaveAttribute(
       "aria-expanded",
       "false",
     );
@@ -29,13 +29,13 @@ describe("accordion", () => {
         accordion content
       </Accordion>,
     );
-    expect(screen.getByTestId("accordion-collapse-container")).toHaveAttribute(
+    expect(screen.getByTestId("accordion-trigger")).toHaveAttribute(
       "aria-expanded",
       "true",
     );
   });
 
-  it("calls onToggle when accordion is toggled", async () => {
+  it("calls onToggle once per mouse or keyboard activation of the caret", async () => {
     const user = userEvent.setup();
     const onToggle = vi.fn();
     render(
@@ -43,28 +43,35 @@ describe("accordion", () => {
         accordion content
       </Accordion>,
     );
-    await user.click(screen.getByTestId("accordion-toggle"));
-    expect(screen.getByTestId("accordion-collapse-container")).toHaveAttribute(
-      "aria-expanded",
-      "true",
-    );
+    const caret = screen.getByRole("button", { name: "accordion title" });
+    await user.click(caret);
+    expect(caret).toHaveAttribute("aria-expanded", "true");
     expect(onToggle).toHaveBeenCalledTimes(1);
-    await user.click(screen.getByTestId("accordion-toggle"));
-    expect(screen.getByTestId("accordion-collapse-container")).toHaveAttribute(
-      "aria-expanded",
-      "false",
-    );
+    await user.keyboard("{Enter}");
+    expect(caret).toHaveAttribute("aria-expanded", "false");
     expect(onToggle).toHaveBeenCalledTimes(2);
   });
 
-  it("uses titleTag if provided", () => {
-    const titleTag = () => <span data-testid="my-custom-tag" />;
+  it("does not toggle the panel when a sibling header action is used", async () => {
+    const user = userEvent.setup();
     render(
-      <Accordion title="accordion title" titleTag={titleTag}>
+      <Accordion
+        headerActions={<input aria-label="Select all" type="checkbox" />}
+        triggerLabel="Build variant tasks"
+      >
         accordion content
       </Accordion>,
     );
-    expect(screen.getByTestId("my-custom-tag")).toBeInTheDocument();
+    const trigger = screen.getByRole("button", { name: "Build variant tasks" });
+    const checkbox = screen.getByRole("checkbox", { name: "Select all" });
+
+    await user.click(checkbox);
+    expect(checkbox).toBeChecked();
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    expect(checkbox).toBeChecked();
   });
   it("when controlled, accordion should be open if open prop is true", () => {
     const { rerender } = render(
@@ -72,7 +79,7 @@ describe("accordion", () => {
         accordion content
       </Accordion>,
     );
-    expect(screen.getByTestId("accordion-collapse-container")).toHaveAttribute(
+    expect(screen.getByTestId("accordion-trigger")).toHaveAttribute(
       "aria-expanded",
       "true",
     );
@@ -81,7 +88,7 @@ describe("accordion", () => {
         accordion content
       </Accordion>,
     );
-    expect(screen.getByTestId("accordion-collapse-container")).toHaveAttribute(
+    expect(screen.getByTestId("accordion-trigger")).toHaveAttribute(
       "aria-expanded",
       "false",
     );
@@ -94,11 +101,11 @@ describe("accordion", () => {
         accordion content
       </Accordion>,
     );
-    expect(screen.getByTestId("accordion-collapse-container")).toHaveAttribute(
+    expect(screen.getByTestId("accordion-trigger")).toHaveAttribute(
       "aria-expanded",
       "true",
     );
-    await user.click(screen.getByTestId("accordion-toggle"));
+    await user.click(screen.getByRole("button", { name: "accordion title" }));
     expect(onToggle).toHaveBeenCalledTimes(1);
   });
 });

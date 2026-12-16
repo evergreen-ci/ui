@@ -1,47 +1,42 @@
-.toggle {
+.trigger {
+  min-inline-size: 0;
+}
+
+.trigger > [slot="title"] {
+  min-inline-size: 0;
+}
+
+.trigger.triggerEnd {
   display: flex;
-  align-items: center;
-  gap: 2px;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
 }
 
-.toggle:hover {
-  cursor: pointer;
+.trigger.compactTrigger {
+  min-block-size: calc(var(--via-space-600) + var(--via-space-100));
+  padding-block: var(--via-space-100);
 }
 
-/* Doubled selector outranks LeafyGreen's runtime-injected Emotion styles.
-   Remove when this component migrates to Via. */
-.icon.icon {
-  flex-shrink: 0;
-  transform: unset;
-  transition-property: transform;
-  transition-duration: 150ms; /* transitionDuration.default */
+.header > .flexibleActions {
+  min-inline-size: 0;
+  flex-shrink: 1;
 }
 
-.icon.iconOpen {
-  transform: rotate(90deg);
+.panel {
+  --disclosure-panel-padding-block: 0;
 }
 
-.collapseContainer {
-  display: grid;
-  grid-template-rows: 1fr;
-}
-
-.collapseContainerHidden {
+.disclosure:not([data-expanded="true"]) > .panel {
   grid-template-rows: 0fr;
 }
 
-.collapseContainerAnimated {
-  transition: grid-template-rows 150ms ease; /* transitionDuration.default */
-}
-
-.contents {
-  overflow: hidden;
+.panel.staticPanel {
+  transition: none;
 }
 
 .contentsIndented {
   margin-left: 26px;
 
-  /* Handle input focus borders which get cut off due to overflow: hidden */
   padding: 0 var(--via-space-100);
 }
 

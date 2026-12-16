@@ -1,0 +1,17 @@
+:has(> button.trigger) {
+  align-items: start;
+}
+
+button.trigger {
+  --filter-line-height: 20px;
+  --filter-icon-offset: calc((var(--filter-line-height) - var(--via-space-400)) / 2);
+
+  inline-size: auto;
+  column-gap: var(--via-space-100);
+  padding: var(--via-space-100);
+}
+
+.trigger > [slot="chevron"],
+.validationIcon {
+  margin-block-start: var(--filter-icon-offset);
+}

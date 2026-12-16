@@ -9,6 +9,7 @@ import {
 import { TaskStatus } from "@evg-ui/lib/types/task";
 import * as PatchActionPopovers from "components/PatchActionPopovers";
 import { finishedTaskStatuses } from "constants/task";
+import { BuildVariantsWithChildrenQuery } from "gql/generated/types";
 import { UNSCHEDULE_VERSION_TASKS } from "gql/mutations";
 import { BUILD_VARIANTS_WITH_CHILDREN } from "gql/queries";
 import { DropdownMenu } from "./DropdownMenu";
@@ -59,11 +60,20 @@ const buildVariantsMock = {
   },
 };
 
-const renderMenu = (otherMenu?: React.ReactNode) => {
+const renderMenu = (
+  otherMenu?: React.ReactNode,
+  childVersions: BuildVariantsWithChildrenQuery["version"]["childVersions"] = null,
+) => {
+  const variants = {
+    ...buildVariantsMock,
+    result: {
+      data: {
+        version: { ...buildVariantsMock.result.data.version, childVersions },
+      },
+    },
+  };
   const { Component } = RenderFakeToastContext(
-    <MockedProvider
-      mocks={[unscheduleMock, buildVariantsMock, buildVariantsMock]}
-    >
+    <MockedProvider mocks={[unscheduleMock, variants, variants]}>
       <>
         {otherMenu}
         <DropdownMenu
@@ -202,5 +212,25 @@ describe("patch card dropdown menu", () => {
     expect(screen.getByTestId("task-status-badge")).toHaveTextContent(
       "0 of 1 Selected",
     );
+  });
+
+  it("names downstream restart targets when project metadata is missing", async () => {
+    const user = userEvent.setup();
+    renderMenu(undefined, [
+      {
+        id: "downstream-version",
+        generatedTaskCounts: [],
+        projectMetadata: null,
+        buildVariants: [],
+      },
+    ]);
+    await user.click(screen.getByTestId("patch-card-dropdown"));
+    await user.click(await screen.findByTestId("restart-version"));
+
+    const trigger = await screen.findByRole("button", {
+      name: "Downstream project 1",
+    });
+    await user.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
   });
 });

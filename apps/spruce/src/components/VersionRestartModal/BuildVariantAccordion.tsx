@@ -23,8 +23,8 @@ export const BuildVariantAccordion: React.FC<BuildVariantAccordionProps> = ({
 }) => {
   const taskLength = tasks.length;
   const matchingTasks = countMatchingTasks(tasks, selectedTasks);
-  const variantTitle = (
-    <>
+  const headerActions = (
+    <div className={styles.flexContainer}>
       <Checkbox
         bold
         checked={matchingTasks === taskLength}
@@ -43,11 +43,14 @@ export const BuildVariantAccordion: React.FC<BuildVariantAccordionProps> = ({
           {matchingTasks} of {taskLength} Selected
         </Badge>
       </div>
-    </>
+    </div>
   );
   return (
     <div className={styles.wrapper} data-testid="variant-accordion">
-      <Accordion title={variantTitle} titleTag={FlexContainer}>
+      <Accordion
+        headerActions={headerActions}
+        triggerLabel={`${displayName} tasks`}
+      >
         <TaskStatusCheckboxContainer
           selectedTasks={selectedTasks}
           tasks={tasks}
@@ -72,7 +75,3 @@ const countMatchingTasks = (
   });
   return matchingTasks;
 };
-
-const FlexContainer: React.FC<{ children?: React.ReactNode }> = ({
-  children,
-}) => <div className={styles.flexContainer}>{children}</div>;

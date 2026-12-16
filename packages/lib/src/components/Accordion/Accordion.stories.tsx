@@ -1,5 +1,5 @@
 import { CustomMeta, CustomStoryObj } from "test_utils/types";
-import Accordion, { AccordionCaretAlign, AccordionCaretIcon } from ".";
+import Accordion, { AccordionCaretAlign } from ".";
 
 export default {
   component: Accordion,
@@ -26,18 +26,12 @@ export default {
       ],
       description: "Where the caret icon should be aligned",
     },
-    caretIcon: {
-      control: "radio",
-      options: [AccordionCaretIcon.Caret, AccordionCaretIcon.Chevron],
-      description: "What glyph to use for the caret icon",
-    },
   },
   args: {
     defaultOpen: false,
     disableAnimations: true,
     useIndent: true,
     caretAlign: AccordionCaretAlign.Center,
-    caretIcon: AccordionCaretIcon.Chevron,
   },
 } satisfies CustomMeta<typeof Accordion>;
 
@@ -63,10 +57,11 @@ export const WithToggledTitle: CustomStoryObj<typeof Accordion> = {
   args: {
     title: "Some really long title that will be replaced because ...",
     toggledTitle: (
-      <div>
-        <div>Some really long title that will be replaced because</div>
-        <div>it&apos;s too long and we want to fit more content</div>
-      </div>
+      <span>
+        Some really long title that will be replaced because
+        <br />
+        it&apos;s too long and we want to fit more content
+      </span>
     ),
     children: "Accordion content",
   },

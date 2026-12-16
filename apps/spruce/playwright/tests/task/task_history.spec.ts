@@ -608,7 +608,9 @@ test.describe("task history", () => {
       await expect(
         firstCard.getByTestId("failing-tests-changes-table"),
       ).toBeHidden();
-      await firstCard.getByLabel("Accordion icon").click();
+      await firstCard
+        .getByRole("button", { name: "Failed tests", exact: true })
+        .click();
       await expect(
         firstCard.getByTestId("failing-tests-changes-table"),
       ).toBeVisible();
@@ -618,25 +620,27 @@ test.describe("task history", () => {
     });
 
     test("can filter within the table", async ({ page }) => {
-      await expect(
-        page.getByTestId("failing-tests-changes-table"),
-      ).toBeHidden();
-      await page.getByLabel("Accordion icon").click();
-      await expect(
-        page.getByTestId("failing-tests-changes-table"),
-      ).toBeVisible();
-      await expect(page.getByTestId("failing-tests-table-row")).toHaveCount(3);
+      const firstCard = page.getByTestId("commit-details-card").nth(0);
+      const table = firstCard.getByTestId("failing-tests-changes-table");
+      const rows = firstCard.getByTestId("failing-tests-table-row");
+      const filter = firstCard.getByTestId("test-name-filter");
+      await expect(table).toBeHidden();
+      await firstCard
+        .getByRole("button", { name: "Failed tests", exact: true })
+        .click();
+      await expect(table).toBeVisible();
+      await expect(rows).toHaveCount(3);
 
-      await page.getByTestId("test-name-filter").click();
+      await filter.click();
 
       await page.getByPlaceholder("Test name").fill("test_lint_1");
       await page.getByPlaceholder("Test name").press("Enter");
-      await expect(page.getByTestId("failing-tests-table-row")).toHaveCount(1);
+      await expect(rows).toHaveCount(1);
 
-      await page.getByTestId("test-name-filter").click();
+      await filter.click();
       await page.getByPlaceholder("Test name").clear();
       await page.getByPlaceholder("Test name").press("Enter");
-      await expect(page.getByTestId("failing-tests-table-row")).toHaveCount(3);
+      await expect(rows).toHaveCount(3);
     });
 
     test("clicking 'Search Failure' button'", async ({ page }) => {
@@ -644,7 +648,9 @@ test.describe("task history", () => {
       await expect(
         firstCard.getByTestId("failing-tests-changes-table"),
       ).toBeHidden();
-      await firstCard.getByLabel("Accordion icon").click();
+      await firstCard
+        .getByRole("button", { name: "Failed tests", exact: true })
+        .click();
       await expect(
         firstCard.getByTestId("failing-tests-changes-table"),
       ).toBeVisible();

@@ -34,6 +34,7 @@ export const ModuleCommitsAccordion: React.FC<ModuleCommitsAccordionProps> = ({
       title={
         <Text
           className={styles.title}
+          elementType="span"
         >{`Module commits (${versions.length})`}</Text>
       }
       useIndent={false}

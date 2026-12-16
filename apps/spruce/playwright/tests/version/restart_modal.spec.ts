@@ -48,22 +48,27 @@ test.describe("version/restart_modal", () => {
   });
 
   test.describe("Restarting a patch with Downstream Tasks", () => {
-    test("Clicking on the Select Downstream Tasks should show the downstream projects", async ({
+    test("keeps the downstream task list collapsed until its own trigger opens it", async ({
       page,
     }) => {
       await page.goto("/version/5f74d99ab2373627c047c5e5");
       await page.getByTestId("restart-version").click();
-      const toggle = page
-        .getByTestId("select-downstream")
-        .getByTestId("accordion-toggle")
-        .first();
-      const collapseContainer = page
-        .getByTestId("select-downstream")
-        .getByTestId("accordion-collapse-container")
-        .first();
-      await expect(collapseContainer).toHaveAttribute("aria-expanded", "false");
-      await toggle.click();
-      await expect(collapseContainer).toHaveAttribute("aria-expanded", "true");
+      const downstream = page.getByTestId("select-downstream");
+      const trigger = downstream.getByTestId("accordion-trigger").first();
+      await expect(trigger).toHaveAttribute("aria-expanded", "false");
+      await trigger.click();
+      await expect(trigger).toHaveAttribute("aria-expanded", "true");
+
+      const variant = downstream.getByTestId("variant-accordion").first();
+      const variantTrigger = variant.getByTestId("accordion-trigger");
+      const variantPanel = variant.getByTestId("accordion-collapse-container");
+      await expect(variantTrigger).toHaveAttribute("aria-expanded", "false");
+      await variantPanel.evaluate((panel) => panel.setAttribute("hidden", ""));
+      await expect(variantPanel).toHaveJSProperty("offsetHeight", 0);
+
+      await variantTrigger.click();
+      await expect(variantTrigger).toHaveAttribute("aria-expanded", "true");
+      await expect(variantPanel).not.toHaveJSProperty("offsetHeight", 0);
     });
   });
 
@@ -75,36 +80,38 @@ test.describe("version/restart_modal", () => {
       await expect(page.getByTestId("version-restart-modal")).toBeVisible();
     });
 
-    test("Clicking on a variant should toggle an accordion dropdown of tasks", async ({
+    test("Clicking the variant disclosure shows its tasks", async ({
       page,
     }) => {
-      await page.getByTestId("variant-accordion").first().click();
-      await expect(
-        page.getByTestId("version-restart-modal").getByText("dist"),
-      ).toBeVisible();
+      const modal = page.getByTestId("version-restart-modal");
+      await modal.getByRole("button", { name: "Ubuntu 16.04 tasks" }).click();
+      await expect(modal.getByText("dist", { exact: true })).toBeVisible();
     });
 
-    test("Clicking on a variant checkbox should toggle its textbox and all the associated tasks", async ({
+    test("Selecting all variant tasks does not expand the accordion", async ({
       page,
     }) => {
-      const taskStatusBadge = page
-        .getByTestId("version-restart-modal")
-        .getByTestId("task-status-badge");
-      await page.getByTestId("variant-accordion").first().click();
+      const modal = page.getByTestId("version-restart-modal");
+      const trigger = modal.getByRole("button", { name: "Ubuntu 16.04 tasks" });
+      const taskStatusBadge = modal.getByTestId("task-status-badge");
+      const selectUbuntuCheckbox = modal.getByRole("checkbox", {
+        name: "Ubuntu 16.04",
+      });
+
+      await expect(trigger).toHaveAttribute("aria-expanded", "false");
       await expect(taskStatusBadge).toContainText("0 of 1 Selected");
-      const selectUbuntuCheckbox = page
-        .getByTestId("version-restart-modal")
-        .getByRole("checkbox", { name: "Ubuntu 16.04" });
       await clickCheckbox(selectUbuntuCheckbox);
       await expect(taskStatusBadge).toContainText("1 of 1 Selected");
+      await expect(trigger).toHaveAttribute("aria-expanded", "false");
       await clickCheckbox(selectUbuntuCheckbox);
       await expect(taskStatusBadge).toContainText("0 of 1 Selected");
+      await expect(trigger).toHaveAttribute("aria-expanded", "false");
     });
 
     test("Clicking on a task should toggle its check box and select the task", async ({
       page,
     }) => {
-      await page.getByTestId("variant-accordion").first().click();
+      await page.getByRole("button", { name: "Ubuntu 16.04 tasks" }).click();
       const taskCheckbox = page
         .getByTestId("version-restart-modal")
         .getByRole("checkbox", { name: "dist" });
@@ -162,7 +169,7 @@ test.describe("version/restart_modal", () => {
       page,
     }) => {
       const modal = page.getByTestId("version-restart-modal");
-      await modal.getByTestId("variant-accordion").first().click();
+      await modal.getByRole("button", { name: "Ubuntu 16.04 tasks" }).click();
       const taskCheckbox = page
         .getByTestId("version-restart-modal")
         .getByRole("checkbox", { name: "dist" });
@@ -193,7 +200,7 @@ test.describe("version/restart_modal", () => {
       await restartButton.click();
       await expect(page.getByTestId("version-restart-modal")).toBeVisible();
       const modal = page.getByTestId("version-restart-modal");
-      await modal.getByTestId("accordion-toggle").click();
+      await modal.getByTestId("accordion-trigger").click();
       const taskCheckbox = modal.getByRole("checkbox", {
         name: "check_codegen",
       });

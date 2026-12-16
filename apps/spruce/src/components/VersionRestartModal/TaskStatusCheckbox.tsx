@@ -25,6 +25,7 @@ const CheckboxComponent: React.FC<TaskStatusCheckboxProps> = ({
     bold={false}
     checked={checked}
     data-testid="task-status-checkbox"
+    id={`restart-task-${taskId}`}
     label={
       <div className={styles.stateItemWrapper}>
         <TaskBox className={styles.taskBox} status={status as TaskStatus} />

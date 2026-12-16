@@ -149,10 +149,14 @@ export const VersionRestartModal: React.FC<VersionRestartModalProps> = ({
               >
                 Downstream Tasks
               </Body>
-              {childVersions?.map((v) => (
+              {childVersions.map((v, index) => (
                 <Accordion
-                  key={v?.id}
-                  title={<b>{v?.projectMetadata?.identifier}</b>}
+                  key={v.id}
+                  headerTextStyle="heading6"
+                  title={
+                    v.projectMetadata?.identifier ||
+                    `Downstream project ${index + 1}`
+                  }
                 >
                   <div className={styles.downstreamTasksContainer}>
                     <VersionTasks

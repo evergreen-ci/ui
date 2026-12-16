@@ -62,14 +62,22 @@ const FoldedCommit: React.FC<FoldedCommitProps> = ({
     <div className={cx(styles.column, selected && styles.columnSelected)}>
       <Accordion
         className={styles.accordion}
+        compact
         defaultOpen={open}
         onToggle={({ isVisible }) => {
           setOpen(isVisible);
           onToggleFoldedCommit({ expanded: isVisible, index, numCommits });
         }}
-        title={`Expand ${numCommits} inactive`}
-        titleTag={AccordionTitle}
-        toggledTitle={`Collapse ${numCommits} inactive`}
+        title={
+          <span className={styles.accordionTitle}>
+            {`Expand ${numCommits} inactive`}
+          </span>
+        }
+        toggledTitle={
+          <span className={styles.accordionTitle}>
+            {`Collapse ${numCommits} inactive`}
+          </span>
+        }
         useIndent={false}
       >
         {open && commits}
@@ -77,9 +85,5 @@ const FoldedCommit: React.FC<FoldedCommitProps> = ({
     </div>
   );
 };
-
-const AccordionTitle: React.FC<{ children?: React.ReactNode }> = ({
-  children,
-}) => <div className={styles.accordionTitle}>{children}</div>;
 
 export default FoldedCommit;
