@@ -35,8 +35,12 @@
   white-space: normal;
 }
 
+.emphasized {
+  font-weight: 500;
+}
+
 .badge {
-  margin-left: var(--via-space-200);
+  margin-inline-start: var(--via-space-200);
 }
 
 .searchInput {

@@ -1,0 +1,42 @@
+.tabContent {
+  padding-inline: var(--via-space-200);
+}
+
+.actions {
+  display: flex;
+  align-items: flex-start;
+  /* Reserve space for regex validation so the list does not shift. */
+  min-block-size: calc(
+    var(--via-size-control-height-md) + var(--via-space-400) +
+      var(--via-space-100)
+  );
+  flex-wrap: wrap;
+  gap: var(--via-space-400) var(--via-space-1000);
+  margin-block-end: var(--via-space-200);
+}
+
+.taskFilter {
+  width: 300px;
+  max-width: 100%;
+}
+
+.selectAll {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--via-size-control-height-md);
+  gap: var(--via-space-200);
+}
+
+.disclaimer {
+  margin-block-end: var(--via-space-200);
+}
+
+.taskGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--via-space-200) var(--via-space-800);
+  max-height: 60vh;
+  overflow: auto;
+  padding: var(--via-space-100);
+  overflow-wrap: anywhere;
+}

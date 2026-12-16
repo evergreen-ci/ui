@@ -1,13 +1,17 @@
 import React, { useMemo, useRef, useState } from "react";
-import { css } from "@emotion/react";
-import styled from "@emotion/styled";
-import { Checkbox } from "@leafygreen-ui/checkbox";
-import { Tooltip } from "@leafygreen-ui/tooltip";
-import { Body, Disclaimer } from "@leafygreen-ui/typography";
+import {
+  Button,
+  Checkbox,
+  Size,
+  Text,
+  TextStyle,
+  Tooltip,
+  TooltipRoot,
+  TooltipTrigger,
+} from "@via-ds/components";
 import InfoWithCircle from "@via-ds/icons/InfoWithCircle";
 import pluralize from "pluralize";
 import { CharKey } from "@evg-ui/lib/constants/keys";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { useKeyboardShortcut } from "@evg-ui/lib/hooks/useKeyboardShortcut";
 import TextInput from "components/TextInputWithValidation";
 import { VariantTask } from "gql/generated/types";
@@ -19,7 +23,7 @@ import {
   VariantTasksState,
 } from "../useConfigurePatch/types";
 import DisabledVariantTasksList from "./DisabledVariantTasksList";
-import { TaskLayoutGrid } from "./styles";
+import styles from "./index.module.css";
 import { CheckboxState } from "./types";
 import {
   deduplicateTasks,
@@ -132,22 +136,21 @@ const ConfigureTasks: React.FC<Props> = ({
       currentChildPatches.length > 0) &&
     selectedBuildVariants.length > 1;
 
-  const onClickCheckbox =
-    (taskName: string) => (e: React.ChangeEvent<HTMLInputElement>) => {
-      const selectedBuildVariantsCopy = { ...selectedBuildVariantTasks };
-      const selectedAliasesCopy = { ...selectedAliases };
-      selectedBuildVariants.forEach((v) => {
-        if (selectedBuildVariantsCopy?.[v]?.[taskName] !== undefined) {
-          selectedBuildVariantsCopy[v][taskName] = e.target.checked;
-        } else if (selectedAliasesCopy?.[v] !== undefined) {
-          selectedAliasesCopy[v] = e.target.checked;
-        }
-      });
-      setSelectedBuildVariantTasks(selectedBuildVariantsCopy);
-      setSelectedAliases(selectedAliasesCopy);
-    };
+  const onClickCheckbox = (taskName: string) => (isSelected: boolean) => {
+    const selectedBuildVariantsCopy = { ...selectedBuildVariantTasks };
+    const selectedAliasesCopy = { ...selectedAliases };
+    selectedBuildVariants.forEach((v) => {
+      if (selectedBuildVariantsCopy?.[v]?.[taskName] !== undefined) {
+        selectedBuildVariantsCopy[v][taskName] = isSelected;
+      } else if (selectedAliasesCopy?.[v] !== undefined) {
+        selectedAliasesCopy[v] = isSelected;
+      }
+    });
+    setSelectedBuildVariantTasks(selectedBuildVariantsCopy);
+    setSelectedAliases(selectedAliasesCopy);
+  };
 
-  const onClickSelectAll = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const onClickSelectAll = (isSelected: boolean) => {
     const selectedBuildVariantsCopy = { ...selectedBuildVariantTasks };
     const selectedAliasesCopy = { ...selectedAliases };
     const searchAsRegex = new RegExp(search, "i");
@@ -155,10 +158,10 @@ const ConfigureTasks: React.FC<Props> = ({
       if (selectedBuildVariantsCopy?.[v] !== undefined) {
         Object.keys(selectedBuildVariantsCopy[v]).forEach((task) => {
           if (searchAsRegex && !searchAsRegex.test(task)) return;
-          selectedBuildVariantsCopy[v][task] = e.target.checked;
+          selectedBuildVariantsCopy[v][task] = isSelected;
         });
       } else if (selectedAliasesCopy?.[v] !== undefined) {
-        selectedAliasesCopy[v] = e.target.checked;
+        selectedAliasesCopy[v] = isSelected;
       }
     });
     setSelectedBuildVariantTasks(selectedBuildVariantsCopy);
@@ -189,107 +192,98 @@ const ConfigureTasks: React.FC<Props> = ({
     search.length > 0,
   );
   return (
-    <TabContentWrapper>
-      <Actions>
-        <StyledTextInput
+    <div className={styles.tabContent}>
+      <div className={styles.actions}>
+        <TextInput
           ref={searchRef}
-          aria-labelledby="search-tasks"
+          aria-label="Search tasks"
+          className={styles.taskFilter}
           data-testid="task-filter-input"
           onChange={(v) => setSearch(v)}
           placeholder="Search tasks regex"
           validator={validateRegexp}
         />
-        <InlineCheckbox
-          checked={selectAllCheckboxState === CheckboxState.Checked}
-          data-testid="select-all-checkbox"
-          disabled={
-            (activated && Object.entries(currentAliases).length > 0) ||
-            shouldShowChildPatchTasks
-          }
-          indeterminate={selectAllCheckboxState === CheckboxState.Indeterminate}
-          label={
-            <LabelContainer>
-              {selectAllCheckboxCopy}
-              {shouldShowChildPatchTasks && (
-                <Tooltip
-                  justify="middle"
-                  trigger={
-                    <IconContainer>
-                      <InfoWithCircle />
-                    </IconContainer>
-                  }
-                  triggerEvent="hover"
-                >
-                  Aliases specified via CLI cannot be edited.
-                </Tooltip>
-              )}
-              {variantHasActivatedTasks && (
-                <Tooltip
-                  justify="middle"
-                  trigger={
-                    <IconContainer>
-                      <InfoWithCircle />
-                    </IconContainer>
-                  }
-                  triggerEvent="hover"
-                >
-                  Some Tasks in{" "}
-                  {pluralize("this", selectedBuildVariants.length)}{" "}
-                  {pluralize("variant", selectedBuildVariants.length)} have
-                  already been activated. To disable them visit the patch page.
-                </Tooltip>
-              )}
-            </LabelContainer>
-          }
-          onChange={onClickSelectAll}
-        />
-      </Actions>
+        <div className={styles.selectAll}>
+          <Checkbox
+            data-testid="select-all-checkbox"
+            isDisabled={
+              (activated && Object.entries(currentAliases).length > 0) ||
+              shouldShowChildPatchTasks
+            }
+            isIndeterminate={
+              selectAllCheckboxState === CheckboxState.Indeterminate
+            }
+            isSelected={selectAllCheckboxState === CheckboxState.Checked}
+            onChange={onClickSelectAll}
+          >
+            {selectAllCheckboxCopy}
+          </Checkbox>
+          {shouldShowChildPatchTasks && (
+            <SelectionTooltip label="Why CLI aliases cannot be edited">
+              Aliases specified via CLI cannot be edited.
+            </SelectionTooltip>
+          )}
+          {variantHasActivatedTasks && (
+            <SelectionTooltip label="Why activated tasks cannot be disabled">
+              Some Tasks in {pluralize("this", selectedBuildVariants.length)}{" "}
+              {pluralize("variant", selectedBuildVariants.length)} have already
+              been activated. To disable them visit the patch page.
+            </SelectionTooltip>
+          )}
+        </div>
+      </div>
 
-      <StyledDisclaimer data-testid="selected-task-disclaimer">
+      <Text
+        className={styles.disclaimer}
+        data-testid="selected-task-disclaimer"
+        textStyle={TextStyle.disclaimer}
+      >
         {taskDisclaimerCopy}
-      </StyledDisclaimer>
+      </Text>
 
       {/* Tasks */}
-      <TaskLayoutGrid data-testid="configurePatch-tasks">
+      <div className={styles.taskGrid} data-testid="configurePatch-tasks">
         {sortedVisibleTasks.map(([name, state]) => (
           <Checkbox
             key={name}
-            aria-label={name}
-            checked={isTaskCheckboxChecked(state)}
             data-testid="task-checkbox"
-            indeterminate={isTaskCheckboxIndeterminate(state)}
-            label={name}
+            isIndeterminate={isTaskCheckboxIndeterminate(state)}
+            isSelected={isTaskCheckboxChecked(state)}
             onChange={onClickCheckbox(name)}
-          />
+          >
+            {name}
+          </Checkbox>
         ))}
-      </TaskLayoutGrid>
+      </div>
 
       {shouldShowChildPatchesAndAliases && (
         <>
-          <Body>Downstream Tasks</Body>
-          <TaskLayoutGrid>
+          <Text>Downstream Tasks</Text>
+          <div className={styles.taskGrid}>
             {Object.entries(currentAliases).map(([name, status]) => (
               <Checkbox
                 key={name}
-                checked={status === CheckboxState.Checked}
                 data-testid="alias-checkbox"
-                disabled={activated}
-                indeterminate={status === CheckboxState.Indeterminate}
-                label={name}
+                isDisabled={activated}
+                isIndeterminate={status === CheckboxState.Indeterminate}
+                isSelected={status === CheckboxState.Checked}
                 onChange={onClickCheckbox(name)}
-              />
+              >
+                {name}
+              </Checkbox>
             ))}
             {/* Represent child patches invoked from CLI as read-only */}
             {currentChildPatches.map(({ alias }) => (
               <Checkbox
                 key={alias}
-                checked
                 data-testid="child-patch-checkbox"
-                disabled
-                label={alias}
-              />
+                isDisabled
+                isSelected
+              >
+                {alias}
+              </Checkbox>
             ))}
-          </TaskLayoutGrid>
+          </div>
         </>
       )}
       {shouldShowChildPatchTasks && (
@@ -306,7 +300,7 @@ const ConfigureTasks: React.FC<Props> = ({
           variantTasks={currentAliasTasks[0].variantsTasks}
         />
       )}
-    </TabContentWrapper>
+    </div>
   );
 };
 
@@ -326,52 +320,18 @@ const getSelectAllCheckboxCopy = (
         selectedBuildVariantsCount,
       )} ${pluralize("variant", selectedBuildVariantsCount)}`;
 };
-const Actions = styled.div`
-  margin-bottom: ${size.xs};
-  display: flex;
-  /* Keep Select All aligned with the regex input and reserve room for its
-     error so the task list doesn't shift. */
-  align-items: flex-start;
-  min-block-size: calc(
-    var(--via-size-control-height-md) + var(--via-space-400) +
-      var(--via-space-100)
-  );
-  & > :first-of-type {
-    margin-right: 40px;
-  }
-  & > :not(:first-of-type) {
-    margin-right: ${size.m};
-  }
-`;
 
-const LabelContainer = styled.div`
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-`;
-const StyledDisclaimer = styled(Disclaimer)`
-  margin-bottom: ${size.xs};
-`;
-const StyledTextInput = styled(TextInput)`
-  width: 300px;
-`;
-const cardSidePadding = css`
-  padding-left: ${size.xs};
-  padding-right: ${size.xs};
-`;
-const TabContentWrapper = styled.div`
-  ${cardSidePadding}
-`;
-
-const IconContainer = styled.div`
-  margin-left: ${size.xs};
-  align-self: center;
-  display: flex;
-`;
-const InlineCheckbox = styled(Checkbox)`
-  display: inline-flex;
-  align-items: center;
-  min-block-size: var(--via-size-control-height-md);
-`;
+const SelectionTooltip: React.FC<
+  React.PropsWithChildren<{ label: string }>
+> = ({ children, label }) => (
+  <TooltipRoot>
+    <TooltipTrigger>
+      <Button aria-label={label} size={Size.Small} variant="tertiary">
+        <InfoWithCircle />
+      </Button>
+    </TooltipTrigger>
+    <Tooltip>{children}</Tooltip>
+  </TooltipRoot>
+);
 
 export default ConfigureTasks;

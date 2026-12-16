@@ -1,0 +1,28 @@
+.header {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--via-space-400);
+  margin-block-end: var(--via-space-400);
+}
+
+.patchName {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--via-space-400);
+}
+
+.estimateStatus {
+  margin-block-end: var(--via-space-400);
+  color: var(--via-color-text-secondary);
+  font: var(--via-typography-description);
+}
+
+.banner {
+  margin-block-end: var(--via-space-400);
+}

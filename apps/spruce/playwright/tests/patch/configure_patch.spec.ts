@@ -1,9 +1,17 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "../../fixtures";
-import { clickCheckbox, mockGraphQLResponse } from "../../helpers";
+import {
+  clickCheckbox,
+  isGraphQLQuery,
+  mockGraphQLResponse,
+} from "../../helpers";
 
 const unactivatedPatchId = "5e6bb9e23066155a993e0f1a";
 const patchWithDisplayTasks = "5e6bb9e23066155a993e0f1b";
 const activatedPatchId = "5e4ff3abe3c3317e352062e4";
+
+const getTaskCheckboxes = (page: Page) =>
+  page.getByTestId("task-checkbox").getByRole("checkbox");
 
 test.describe("Configure Patch Page", () => {
   test.describe("Initial state reflects patch data", () => {
@@ -94,17 +102,62 @@ test.describe("Configure Patch Page", () => {
       );
     });
 
+    test("Shows patch and file diff links in the Changes tab", async ({
+      page,
+    }) => {
+      await mockGraphQLResponse(page, "CodeChanges", {
+        data: {
+          patch: {
+            __typename: "Patch",
+            id: unactivatedPatchId,
+            moduleCodeChanges: [
+              {
+                __typename: "ModuleCodeChange",
+                branchName: "main",
+                rawLink: "/raw.diff",
+                fileDiffs: [
+                  {
+                    __typename: "FileDiff",
+                    fileName: "README.md",
+                    additions: 1,
+                    deletions: 0,
+                    description: "Update README",
+                  },
+                ],
+              },
+            ],
+          },
+        },
+        errors: null,
+      });
+      await page.getByRole("tab", { name: "Changes", exact: true }).click();
+
+      const html = page.getByRole("link", { name: "HTML", exact: true });
+      await expect(html).toHaveAttribute("href", /\/diff\?patch_number=0$/);
+      await expect(
+        page.getByRole("link", { name: "Raw", exact: true }),
+      ).toHaveAttribute("href", "/raw.diff");
+      const file = page.getByRole("link", { name: "README.md" });
+      await expect(file).toHaveAttribute("href", /file_name=README\.md/);
+    });
+
     test("Navigating away from the configure tab should disable the build variant selector", async ({
       page,
     }) => {
       await page.getByRole("tab", { name: "Changes", exact: true }).click();
-      await expect(
-        page.getByTestId("build-variant-select-wrapper"),
-      ).toHaveAttribute("disabled", "");
-      await expect(page.getByTestId("build-variant-select-wrapper")).toHaveCSS(
-        "pointer-events",
-        "none",
-      );
+      const sidebar = page.getByTestId("build-variant-select-wrapper");
+      await expect(sidebar).toHaveAttribute("inert", "");
+      await expect(sidebar).toHaveCSS("pointer-events", "none");
+      const search = sidebar.getByRole("searchbox", {
+        name: "Search build variants",
+      });
+      await search.evaluate((input) => input.focus());
+      await expect(search).not.toBeFocused();
+
+      await page.getByRole("tab", { name: "Configure", exact: true }).click();
+      await expect(sidebar).not.toHaveAttribute("inert", "");
+      await search.focus();
+      await expect(search).toBeFocused();
     });
   });
 
@@ -155,9 +208,9 @@ test.describe("Configure Patch Page", () => {
       page,
     }) => {
       const val = "michelle obama";
-      await page.getByTestId("patch-name-input").clear();
-      await page.getByTestId("patch-name-input").fill(val);
-      await expect(page.getByTestId("patch-name-input")).toHaveValue(val);
+      const patchName = page.getByRole("textbox", { name: "Patch Name" });
+      await patchName.fill(val);
+      await expect(patchName).toHaveValue(val);
     });
 
     test("Schedule button should be disabled when no tasks are selected and enabled when they are", async ({
@@ -189,13 +242,13 @@ test.describe("Configure Patch Page", () => {
         `${count} tasks across 0 build variants`,
       );
 
-      const taskCheckboxes = page.getByTestId("task-checkbox");
+      const taskCheckboxes = getTaskCheckboxes(page);
       await expect(taskCheckboxes).toHaveCount(7);
 
       for (const checkbox of await taskCheckboxes.all()) {
-        await expect(checkbox).toHaveAttribute("aria-checked", "false");
+        await expect(checkbox).not.toBeChecked();
         await clickCheckbox(checkbox);
-        await expect(checkbox).toHaveAttribute("aria-checked", "true");
+        await expect(checkbox).toBeChecked();
 
         count += 1;
         await expect(
@@ -216,7 +269,7 @@ test.describe("Configure Patch Page", () => {
         .getByTestId("build-variant-list-item")
         .getByText("Windows")
         .click();
-      const taskCheckboxes = page.getByTestId("task-checkbox");
+      const taskCheckboxes = getTaskCheckboxes(page);
       await expect(taskCheckboxes).toHaveCount(7);
       for (const checkbox of await taskCheckboxes.all()) {
         await clickCheckbox(checkbox);
@@ -249,7 +302,7 @@ test.describe("Configure Patch Page", () => {
           .getByTestId("build-variant-list-item")
           .getByText("Ubuntu 16.04", { exact: true })
           .click();
-        await expect(page.getByTestId("task-checkbox")).toHaveCount(45);
+        await expect(getTaskCheckboxes(page)).toHaveCount(45);
         await expect(
           page.getByTestId("selected-task-disclaimer"),
         ).toContainText("0 tasks across 0 build variants");
@@ -257,7 +310,7 @@ test.describe("Configure Patch Page", () => {
           .getByTestId("task-filter-input")
           .getByRole("textbox")
           .fill("^dist");
-        await expect(page.getByTestId("task-checkbox")).toHaveCount(2);
+        await expect(getTaskCheckboxes(page)).toHaveCount(2);
         await page.getByText("Select all tasks in view").click();
         await expect(
           page.getByTestId("selected-task-disclaimer"),
@@ -278,7 +331,7 @@ test.describe("Configure Patch Page", () => {
           .getByText("Ubuntu 16.04 (Docker)")
           .click();
         await page.keyboard.up("Meta");
-        await expect(page.getByTestId("task-checkbox")).toHaveCount(46);
+        await expect(getTaskCheckboxes(page)).toHaveCount(46);
         await expect(
           page.getByTestId("selected-task-disclaimer"),
         ).toContainText("0 tasks across 0 build variants");
@@ -286,7 +339,7 @@ test.describe("Configure Patch Page", () => {
           .getByTestId("task-filter-input")
           .getByRole("textbox")
           .fill("dist");
-        await expect(page.getByTestId("task-checkbox")).toHaveCount(2);
+        await expect(getTaskCheckboxes(page)).toHaveCount(2);
         await page.getByText("Select all tasks in view").click();
         await expect(
           page.getByTestId("selected-task-disclaimer"),
@@ -302,7 +355,7 @@ test.describe("Configure Patch Page", () => {
       test("Checking Select All should check/uncheck all task checkboxes", async ({
         page,
       }) => {
-        const taskCheckboxes = page.getByTestId("task-checkbox");
+        const taskCheckboxes = getTaskCheckboxes(page);
         await expect(taskCheckboxes).toHaveCount(1);
 
         const selectAllCheckbox = page.getByRole("checkbox", {
@@ -322,7 +375,7 @@ test.describe("Configure Patch Page", () => {
       test("Checking all task checkboxes should check the Select All checkbox", async ({
         page,
       }) => {
-        const taskCheckboxes = page.getByTestId("task-checkbox");
+        const taskCheckboxes = getTaskCheckboxes(page);
         await expect(taskCheckboxes).toHaveCount(1);
         const selectAllCheckbox = page.getByRole("checkbox", {
           name: "Select all tasks in this variant",
@@ -337,7 +390,7 @@ test.describe("Configure Patch Page", () => {
       test("Unchecking all task checkboxes should uncheck the Select All checkbox", async ({
         page,
       }) => {
-        const taskCheckboxes = page.getByTestId("task-checkbox");
+        const taskCheckboxes = getTaskCheckboxes(page);
         await expect(taskCheckboxes).toHaveCount(1);
         for (const checkbox of await taskCheckboxes.all()) {
           await clickCheckbox(checkbox);
@@ -361,20 +414,19 @@ test.describe("Configure Patch Page", () => {
           .getByTestId("build-variant-list-item")
           .getByText("RHEL 7.2 zLinux")
           .click();
-        const taskCheckboxes = page.getByTestId("task-checkbox");
+        const taskCheckboxes = getTaskCheckboxes(page);
         await expect(taskCheckboxes).toHaveCount(6);
         const firstCheckbox = taskCheckboxes.first();
         await clickCheckbox(firstCheckbox);
-        await expect(page.getByTestId("select-all-checkbox")).toHaveAttribute(
-          "aria-checked",
-          "mixed",
-        );
+        await expect(
+          page.getByTestId("select-all-checkbox").getByRole("checkbox"),
+        ).toBeChecked({ indeterminate: true });
       });
 
       test("Selecting all tasks on an indeterminate state should check all the checkboxes", async ({
         page,
       }) => {
-        const taskCheckboxes = page.getByTestId("task-checkbox");
+        const taskCheckboxes = getTaskCheckboxes(page);
         await expect(taskCheckboxes).toHaveCount(1);
 
         const selectAllCheckbox = page.getByRole("checkbox", {
@@ -455,7 +507,7 @@ test.describe("Configure Patch Page", () => {
           .getByTestId("build-variant-list-item")
           .getByText("RHEL 7.2 zLinux")
           .click();
-        await expect(page.getByTestId("task-checkbox")).toHaveCount(8);
+        await expect(getTaskCheckboxes(page)).toHaveCount(8);
       });
 
       test("Checking a deduplicated task between multiple build variants updates the task within each selected build variant", async ({
@@ -512,18 +564,14 @@ test.describe("Configure Patch Page", () => {
             .getByText("RHEL 7.2 zLinux")
             .click();
 
-          const variant1TaskCount = await page
-            .getByTestId("task-checkbox")
-            .count();
+          const variant1TaskCount = await getTaskCheckboxes(page).count();
 
           await page
             .getByTestId("build-variant-list-item")
             .getByText("RHEL 7.1 POWER8")
             .click();
 
-          const variant2TaskCount = await page
-            .getByTestId("task-checkbox")
-            .count();
+          const variant2TaskCount = await getTaskCheckboxes(page).count();
 
           await page.keyboard.down("Meta");
           await page
@@ -535,7 +583,7 @@ test.describe("Configure Patch Page", () => {
             name: "Select all tasks in these variants",
           });
           await clickCheckbox(selectAllCheckbox);
-          const taskCheckboxes = page.getByTestId("task-checkbox");
+          const taskCheckboxes = getTaskCheckboxes(page);
           const count = await taskCheckboxes.count();
           for (let i = 0; i < count; i++) {
             await expect(taskCheckboxes.nth(i)).toBeChecked();
@@ -563,7 +611,7 @@ test.describe("Configure Patch Page", () => {
           });
           await clickCheckbox(selectAllCheckbox);
 
-          const taskCheckboxes = page.getByTestId("task-checkbox");
+          const taskCheckboxes = getTaskCheckboxes(page);
           let count = await taskCheckboxes.count();
           for (let i = 0; i < count; i++) {
             await expect(taskCheckboxes.nth(i)).toBeChecked();
@@ -625,15 +673,21 @@ test.describe("Configure Patch Page", () => {
       });
 
       test("Should show one disabled task", async ({ page }) => {
-        await expect(page.getByTestId("alias-task-checkbox")).toHaveCount(1);
-        await expect(page.getByTestId("alias-task-checkbox")).toBeDisabled();
-        await expect(page.getByTestId("alias-task-checkbox")).not.toBeChecked();
+        await expect(
+          page.getByTestId("alias-task-checkbox").getByRole("checkbox"),
+        ).toHaveCount(1);
+        await expect(
+          page.getByTestId("alias-task-checkbox").getByRole("checkbox"),
+        ).toBeDisabled();
+        await expect(
+          page.getByTestId("alias-task-checkbox").getByRole("checkbox"),
+        ).not.toBeChecked();
       });
 
       test("Should update the 'Select all' label", async ({ page }) => {
         await expect(
-          page.getByTestId("select-all-checkbox").locator("..").locator("span"),
-        ).toContainText("Add alias to patch");
+          page.getByRole("checkbox", { name: "Add alias to patch" }),
+        ).toBeVisible();
       });
 
       test("Clicking 'Add alias to patch' should update the task count and select the disabled task", async ({
@@ -656,7 +710,9 @@ test.describe("Configure Patch Page", () => {
         await expect(taskCountBadge).toBeVisible();
         await expect(taskCountBadge).toHaveText("1");
 
-        await expect(page.getByTestId("alias-task-checkbox")).toBeChecked();
+        await expect(
+          page.getByTestId("alias-task-checkbox").getByRole("checkbox"),
+        ).toBeChecked();
       });
 
       test("Cmd+click will select the clicked trigger alias along with the build variant and will show a checkbox for the trigger alias", async ({
@@ -689,13 +745,46 @@ test.describe("Configure Patch Page", () => {
   });
 
   test.describe("Scheduling a patch", () => {
-    test.beforeEach(async ({ page }) => {
-      await page.goto(`/patch/${unactivatedPatchId}/configure/tasks`);
+    test("Schedule stays unavailable until the task estimate finishes", async ({
+      page,
+    }) => {
+      const estimate = Promise.withResolvers<void>();
+      await page.route("**/graphql/query", async (route) => {
+        if (
+          isGraphQLQuery(route.request(), "PatchConfigureGeneratedTaskCounts")
+        ) {
+          await estimate.promise;
+        }
+        await route.fallback();
+      });
+
+      try {
+        await page.goto(`/patch/${unactivatedPatchId}/configure/tasks`);
+        await page
+          .getByTestId("build-variant-list-item")
+          .getByText("Race Detector")
+          .click();
+        await clickCheckbox(
+          page.getByRole("checkbox", { name: "test-agent", exact: true }),
+        );
+        await expect(
+          page.getByText("Still estimating total task count"),
+        ).toBeVisible();
+        await expect(page.getByTestId("schedule-patch")).toBeDisabled();
+      } finally {
+        estimate.resolve();
+      }
+
+      await expect(
+        page.getByText("Still estimating total task count"),
+      ).toBeHidden();
+      await expect(page.getByTestId("schedule-patch")).toBeEnabled();
     });
 
     test("Clicking 'Schedule' button schedules patch and redirects to patch page", async ({
       page,
     }) => {
+      await page.goto(`/patch/${unactivatedPatchId}/configure/tasks`);
       await mockGraphQLResponse(page, "SchedulePatch", {
         data: {
           schedulePatch: {
@@ -730,10 +819,29 @@ test.describe("Configure Patch Page", () => {
         .getByTestId("build-variant-list-item")
         .getByText("Race Detector")
         .click();
-      await page.getByText("test-agent").click();
+      await page
+        .getByRole("checkbox", { name: "test-agent", exact: true })
+        .press("Space");
+      await page
+        .getByRole("textbox", { name: "Patch Name" })
+        .fill("Updated patch name");
       const scheduleButton = page.getByTestId("schedule-patch");
       await expect(scheduleButton).toBeEnabled();
-      await scheduleButton.click();
+      const [request] = await Promise.all([
+        page.waitForRequest((request) =>
+          isGraphQLQuery(request, "SchedulePatch"),
+        ),
+        scheduleButton.click(),
+      ]);
+      expect(request.postDataJSON().variables).toMatchObject({
+        patchId: unactivatedPatchId,
+        configure: {
+          description: "Updated patch name",
+          parameters: [],
+          patchTriggerAliases: [],
+          variantsTasks: [expect.objectContaining({ tasks: ["test-agent"] })],
+        },
+      });
       await expect(page).toHaveURL(
         `/version/${activatedPatchId}/tasks?sorts=STATUS%3AASC%3BBASE_STATUS%3ADESC`,
       );
