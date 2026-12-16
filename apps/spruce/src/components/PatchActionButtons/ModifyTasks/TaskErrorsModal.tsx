@@ -1,3 +1,4 @@
+import { Content } from "@via-ds/components";
 import { Link } from "@via-ds/components/typography";
 import pluralize from "pluralize";
 import {
@@ -40,13 +41,15 @@ export const TaskErrorsModal: React.FC<TaskErrorsModalProps> = ({
       size="large"
       title={`${taskErrors.length} ${pluralize("task", taskErrors.length)} could not be modified`}
     >
-      <ViaBaseTable
-        numTotalItems={taskErrors.length}
-        shouldAlternateRowColor
-        shouldTruncate
-        table={table}
-        usePagination={taskErrors.length > DEFAULT_PAGE_SIZE}
-      />
+      <Content isScrollable={table.getState().pagination.pageSize > 10}>
+        <ViaBaseTable
+          numTotalItems={taskErrors.length}
+          shouldAlternateRowColor
+          shouldTruncate
+          table={table}
+          usePagination={taskErrors.length > DEFAULT_PAGE_SIZE}
+        />
+      </Content>
     </DisplayModal>
   );
 };
