@@ -12,6 +12,7 @@ import {
   TooltipTrigger,
 } from "@via-ds/components/tooltip";
 import { Body } from "@via-ds/components/typography";
+import { useOnClickOutside } from "../../hooks/useOnClickOutside";
 import { Icon } from "../Icon";
 import styles from "./index.module.css";
 
@@ -84,12 +85,15 @@ const PressableHint: React.FC<PressableHintProps> = ({
   const [isOpen, setIsOpen] = useState(false);
   const descriptionId = useId();
   const arrowRef = useRef<SVGSVGElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
+
+  useOnClickOutside([triggerRef, popoverRef], () => setIsOpen(false));
 
   return (
     <PopoverRoot
       align="center"
       arrowRef={arrowRef}
-      isDismissable
       isNonModal
       isOpen={isOpen}
       onOpenChange={setIsOpen}
@@ -100,6 +104,7 @@ const PressableHint: React.FC<PressableHintProps> = ({
         isDisabled={isOpen}
         trigger={
           <Button
+            ref={triggerRef}
             aria-describedby={isOpen ? descriptionId : undefined}
             aria-label={label}
             data-testid={dataTestId}
@@ -119,7 +124,7 @@ const PressableHint: React.FC<PressableHintProps> = ({
       >
         {children}
       </HoverHint>
-      <Popover>
+      <Popover ref={popoverRef}>
         <PopoverFrame
           className={styles.help}
           hasArrow

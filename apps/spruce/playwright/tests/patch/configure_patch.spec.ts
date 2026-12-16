@@ -16,6 +16,27 @@ test.describe("Configure Patch Page", () => {
       ).toHaveAttribute("data-selected", "true");
     });
 
+    test("keeps Select all aligned when the task regex is invalid", async ({
+      page,
+    }) => {
+      await page.goto(`/patch/${unactivatedPatchId}/configure/tasks`);
+      const search = page.getByPlaceholder("Search tasks regex");
+      const checkbox = page.getByTestId("select-all-checkbox").locator("..");
+      await expect(checkbox).toBeVisible();
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      await search.focus();
+      const initial = (await checkbox.boundingBox())?.y;
+      const error = page.getByText("Invalid input", { exact: true });
+
+      await search.fill("(");
+      await expect(error).toBeVisible();
+      expect((await checkbox.boundingBox())?.y).toBe(initial);
+
+      await search.clear();
+      await expect(error).toBeHidden();
+      expect((await checkbox.boundingBox())?.y).toBe(initial);
+    });
+
     test("should allow canceling a configured patch", async ({ page }) => {
       await page.goto("/patch/5ecedafb562343215a7ff297/configure/tasks");
       await expect(page.getByTestId("cancel-button")).toBeVisible();

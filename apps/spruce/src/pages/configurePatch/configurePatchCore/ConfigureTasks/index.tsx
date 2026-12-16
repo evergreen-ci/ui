@@ -329,7 +329,7 @@ const getSelectAllCheckboxCopy = (
 const Actions = styled.div`
   margin-bottom: ${size.xs};
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   & > :first-of-type {
     margin-right: 40px;
   }
@@ -364,6 +364,8 @@ const IconContainer = styled.div`
 `;
 const InlineCheckbox = styled(Checkbox)`
   display: inline-flex;
+  align-items: center;
+  min-block-size: var(--via-size-control-height-md);
 `;
 
 export default ConfigureTasks;

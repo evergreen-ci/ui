@@ -81,6 +81,26 @@ describe("CostModal", () => {
     ).toBeInTheDocument();
   });
 
+  it("closes the cost dialog on the first tap with EngFlow help open", async () => {
+    const user = userEvent.setup();
+    const setOpen = vi.fn();
+    render(<CostModal {...defaultProps} setOpen={setOpen} />);
+
+    await user.pointer({
+      keys: "[TouchA]",
+      target: screen.getByRole("button", { name: "EngFlow cost details" }),
+    });
+    expect(
+      await screen.findByRole("dialog", { name: "EngFlow cost details" }),
+    ).toHaveTextContent(/only included for tasks completed after/);
+
+    await user.pointer({
+      keys: "[TouchA]",
+      target: screen.getByRole("button", { name: "Close dialog" }),
+    });
+    expect(setOpen).toHaveBeenCalledExactlyOnceWith(false);
+  });
+
   it("calls onClickHoneycombLink when the version cost link is clicked", async () => {
     const user = userEvent.setup();
     const onClickHoneycombLink = vi.fn();
