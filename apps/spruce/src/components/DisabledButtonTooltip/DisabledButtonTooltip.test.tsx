@@ -11,11 +11,9 @@ describe("disabledButtonTooltip", () => {
       </DisabledButtonTooltip>,
     );
     await user.tab();
-    const wrapper = screen.getByRole("button", {
-      name: "Restart",
-    }).parentElement;
-    expect(wrapper).toHaveFocus();
-    expect(wrapper).toHaveAccessibleDescription("Not allowed.");
+    expect(
+      screen.getByRole("generic", { description: "Not allowed." }),
+    ).toHaveFocus();
     expect(await screen.findByRole("tooltip")).toHaveTextContent(
       "Not allowed.",
     );
