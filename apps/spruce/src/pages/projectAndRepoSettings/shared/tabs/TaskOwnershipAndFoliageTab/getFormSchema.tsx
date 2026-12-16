@@ -1,12 +1,7 @@
-import { InlineCode } from "@leafygreen-ui/typography";
 import { StyledLink } from "@evg-ui/lib/components/styles";
 import { GetFormSchema } from "components/SpruceForm";
 import { CardFieldTemplate } from "components/SpruceForm/FieldTemplates";
 import widgets from "components/SpruceForm/Widgets";
-import {
-  backstageCatalogGroupsUrl,
-  backstageCatalogUrl,
-} from "constants/externalResources";
 import { form } from "../utils";
 import { placeholderIf } from "../utils/form";
 import { TaskOwnershipAndFoliageFormState } from "./types";
@@ -72,18 +67,10 @@ export const getFormSchema = (
       "ui:ObjectFieldTemplate": CardFieldTemplate,
       "ui:description": (
         <span>
-          Team names can be found in the{" "}
-          <StyledLink href={backstageCatalogGroupsUrl}>
-            Backstage Catalog
+          Team names can be found in{" "}
+          <StyledLink href="https://github.com/10gen/team-data">
+            10gen/team-data
           </StyledLink>{" "}
-          . Look for the &ldquo;Evergreen Tags&rdquo; field. For example,
-          Evergreen UI&apos;s Mothra team would be equal to{" "}
-          <InlineCode>devprod_evergreen_ui</InlineCode> according to{" "}
-          <StyledLink
-            href={`${backstageCatalogUrl}/default/group/mothra-devprod-evergreen-ui`}
-          >
-            its catalog entry
-          </StyledLink>
           .
         </span>
       ),
