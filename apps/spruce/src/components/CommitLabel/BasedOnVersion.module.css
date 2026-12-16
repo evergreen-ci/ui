@@ -1,4 +1,4 @@
-.basedOn.basedOn {
+.basedOn {
   display: flex;
   align-items: center;
   gap: var(--via-space-100);
@@ -11,7 +11,7 @@
   margin-bottom: var(--via-space-100);
 }
 
-.definitionDescription.definitionDescription {
+.definitionDescription {
   color: inherit;
   margin: 0;
 }

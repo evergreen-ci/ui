@@ -16,15 +16,7 @@
   gap: var(--via-space-200);
 }
 
-.labelContainer {
-  margin-bottom: var(--via-space-200);
-}
-
-.inlineLabelContainer {
-  margin-bottom: 0;
-}
-
-.textInput.textInput p {
+.textInput p {
   /* Fixes positioning of "Optional" label */
   margin: 0;
 }
@@ -39,25 +31,17 @@
   margin-top: var(--via-space-100);
 }
 
-.banner.banner {
+.banner {
   margin-bottom: var(--via-space-400);
 }
 
-.radioGroupInline.radioGroupInline {
-  display: flex;
-  flex-direction: row;
-  gap: var(--via-space-800);
+.radioBoxGroup.radioBoxGroup div:has(> label) {
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  grid-template-columns: none;
 }
 
-.radioBox.radioBox {
-  line-height: 1.25;
-}
-
-.radioBoxGroup.radioBoxGroup {
-  flex-wrap: wrap;
-}
-
-.segmentedControl.segmentedControl {
+.segmentedControl {
   box-sizing: border-box;
   margin-bottom: var(--via-space-400);
 }
