@@ -11,7 +11,7 @@ import {
   TooltipTrigger,
 } from "@via-ds/components";
 import CaretDown from "@via-ds/icons/CaretDown";
-import { VersionRestartModal } from "components/VersionRestartModal";
+import { VersionRestartDrawer } from "components/VersionRestartDrawer";
 import { useRestartFailedTasks } from "./useRestartFailedTasks";
 
 interface RestartPatchProps {
@@ -92,7 +92,7 @@ export const RestartPatch: React.FC<RestartPatchProps> = ({
         </TooltipTrigger>
         <Tooltip>{message}</Tooltip>
       </TooltipRoot>
-      <VersionRestartModal
+      <VersionRestartDrawer
         onCancel={() => setIsVisible(false)}
         onOk={() => setIsVisible(false)}
         refetchQueries={refetchQueries}

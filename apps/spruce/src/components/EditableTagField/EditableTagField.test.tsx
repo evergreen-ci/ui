@@ -56,9 +56,9 @@ describe("editableTagField", () => {
     expect(data).toStrictEqual(defaultData);
     expect(screen.queryAllByTestId("user-tag-trash-icon")[0]).toBeVisible();
 
-    await user.clear(screen.queryAllByTestId("user-tag-value-field")[0]);
+    await user.clear(screen.getAllByRole("textbox", { name: "Value" })[0]);
     await user.type(
-      screen.queryAllByTestId("user-tag-value-field")[0],
+      screen.getAllByRole("textbox", { name: "Value" })[0],
       "new value",
     );
 
@@ -120,9 +120,9 @@ describe("editableTagField", () => {
     expect(data).toStrictEqual(defaultData);
     expect(screen.queryAllByTestId("user-tag-trash-icon")[0]).toBeVisible();
 
-    await user.clear(screen.queryAllByTestId("user-tag-key-field")[0]);
+    await user.clear(screen.getAllByRole("textbox", { name: "Key" })[0]);
     await user.type(
-      screen.queryAllByTestId("user-tag-key-field")[0],
+      screen.getAllByRole("textbox", { name: "Key" })[0],
       "new key",
     );
 
@@ -137,6 +137,28 @@ describe("editableTagField", () => {
       { ...defaultData[0], key: "new key" },
       ...defaultData.slice(1, 3),
     ]);
+  });
+
+  it("renaming a tag key to an existing key should disable saving", async () => {
+    const updateData = vi.fn();
+
+    const user = userEvent.setup();
+    render(
+      <EditableTagField
+        buttonText="Add Tag"
+        inputTags={editableTags}
+        onChange={updateData}
+      />,
+    );
+
+    const keyInput = screen.getAllByRole("textbox", { name: "Key" })[0];
+    await user.clear(keyInput);
+    await user.type(keyInput, "keyB");
+
+    const updateButton = screen.getByRole("button", { name: "Update tag" });
+    expect(updateButton).toBeDisabled();
+    await user.click(updateButton);
+    expect(updateData).not.toHaveBeenCalled();
   });
 
   it("should be able to add an new tag with the add tag button", async () => {
@@ -165,15 +187,15 @@ describe("editableTagField", () => {
     expect(screen.queryAllByTestId("user-tag-trash-icon")[3]).toBeVisible();
     expect(screen.queryAllByTestId("user-tag-row")).toHaveLength(4);
 
-    await user.clear(screen.queryAllByTestId("user-tag-key-field")[3]);
+    await user.clear(screen.getAllByRole("textbox", { name: "Key" })[3]);
     await user.type(
-      screen.queryAllByTestId("user-tag-key-field")[3],
+      screen.getAllByRole("textbox", { name: "Key" })[3],
       "new key",
     );
 
-    await user.clear(screen.queryAllByTestId("user-tag-value-field")[3]);
+    await user.clear(screen.getAllByRole("textbox", { name: "Value" })[3]);
     await user.type(
-      screen.queryAllByTestId("user-tag-value-field")[3],
+      screen.getAllByRole("textbox", { name: "Value" })[3],
       "new value",
     );
 
