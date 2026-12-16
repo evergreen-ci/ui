@@ -280,7 +280,7 @@ const ConfigureTasks: React.FC<Props> = ({
                 isDisabled
                 isSelected
               >
-                {alias}
+                <span className={styles.readOnlyTaskName}>{alias}</span>
               </Checkbox>
             ))}
           </div>

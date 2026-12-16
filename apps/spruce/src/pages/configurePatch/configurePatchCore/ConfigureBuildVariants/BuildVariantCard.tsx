@@ -15,7 +15,7 @@ import type { MenuItemProps } from "./types";
 
 interface BuildVariantCardProps {
   "data-testid": string;
-  onClick: (variantName: string) => React.MouseEventHandler<HTMLDivElement>;
+  onClick: (variantName: string) => React.MouseEventHandler<HTMLButtonElement>;
   menuItems: MenuItemProps[];
   searchLabel: string;
   selectedMenuItems: string[];
@@ -50,7 +50,7 @@ const BuildVariantCard: React.FC<BuildVariantCardProps> = ({
           aria-label={searchLabel}
           className={styles.searchInput}
           onChange={setSearchValue}
-          placeholder={`${searchLabel} regex`}
+          placeholder="Search by regex"
           size={Size.Small}
           value={searchValue}
         />
@@ -60,9 +60,9 @@ const BuildVariantCard: React.FC<BuildVariantCardProps> = ({
         {filteredMenuItems.map(({ displayName, name, taskCount }) => {
           const isSelected = selectedMenuItems.includes(name);
           return (
-            // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- pre-existing violation, surfaced by the Emotion conversion
-            <div
+            <button
               key={name}
+              aria-pressed={isSelected}
               className={cx(
                 styles.buildVariant,
                 styles.cardSidePadding,
@@ -71,16 +71,17 @@ const BuildVariantCard: React.FC<BuildVariantCardProps> = ({
               data-selected={isSelected}
               data-testid={dataTestId}
               onClick={onClick(name)}
+              type="button"
             >
-              <div className={styles.variantName}>
-                <Text
-                  className={
-                    isSelected || taskCount > 0 ? styles.emphasized : undefined
-                  }
-                >
-                  {displayName}
-                </Text>
-              </div>
+              <Text
+                className={cx(
+                  styles.variantName,
+                  (isSelected || taskCount > 0) && styles.emphasized,
+                )}
+                elementType="span"
+              >
+                {displayName}
+              </Text>
               {taskCount > 0 && (
                 <Badge
                   className={styles.badge}
@@ -90,7 +91,7 @@ const BuildVariantCard: React.FC<BuildVariantCardProps> = ({
                   {taskCount}
                 </Badge>
               )}
-            </div>
+            </button>
           );
         })}
       </div>

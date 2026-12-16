@@ -40,3 +40,7 @@
   padding: var(--via-space-100);
   overflow-wrap: anywhere;
 }
+
+.readOnlyTaskName {
+  color: var(--via-color-text-secondary);
+}

@@ -24,6 +24,41 @@ test.describe("Configure Patch Page", () => {
       ).toHaveAttribute("data-selected", "true");
     });
 
+    test("can filter and select a build variant or downstream alias with the keyboard", async ({
+      page,
+    }) => {
+      await page.goto(`/patch/${unactivatedPatchId}/configure/tasks`);
+
+      const variantSearch = page.getByRole("searchbox", {
+        name: "Search build variants",
+      });
+      await variantSearch.fill("^Windows$");
+      const variant = page.getByRole("button", {
+        name: "Windows",
+        exact: true,
+      });
+      await variantSearch.press("Tab");
+      await expect(variant).toBeFocused();
+      await page.keyboard.press("Space");
+      await expect(variant).toHaveAttribute("aria-pressed", "true");
+      await expect(getTaskCheckboxes(page)).toHaveCount(7);
+
+      const aliasSearch = page.getByRole("searchbox", {
+        name: "Search downstream tasks",
+      });
+      await aliasSearch.fill("^logkeeper-alias");
+      const alias = page.getByRole("button", {
+        name: "logkeeper-alias (logkeeper)",
+      });
+      await aliasSearch.press("Tab");
+      await expect(alias).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(alias).toHaveAttribute("aria-pressed", "true");
+      await expect(
+        page.getByRole("checkbox", { name: "Add alias to patch" }),
+      ).toBeVisible();
+    });
+
     test("should allow canceling a configured patch", async ({ page }) => {
       await page.goto("/patch/5ecedafb562343215a7ff297/configure/tasks");
       await expect(page.getByTestId("cancel-button")).toBeVisible();
@@ -426,12 +461,18 @@ test.describe("Configure Patch Page", () => {
       test("Selecting all tasks on an indeterminate state should check all the checkboxes", async ({
         page,
       }) => {
+        await page
+          .getByTestId("build-variant-list-item")
+          .getByText("RHEL 7.2 zLinux")
+          .click();
         const taskCheckboxes = getTaskCheckboxes(page);
-        await expect(taskCheckboxes).toHaveCount(1);
+        await expect(taskCheckboxes).toHaveCount(6);
+        await clickCheckbox(taskCheckboxes.first());
 
         const selectAllCheckbox = page.getByRole("checkbox", {
           name: "Select all tasks in this variant",
         });
+        await expect(selectAllCheckbox).toBeChecked({ indeterminate: true });
         await clickCheckbox(selectAllCheckbox);
         for (const checkbox of await taskCheckboxes.all()) {
           await expect(checkbox).toBeChecked();

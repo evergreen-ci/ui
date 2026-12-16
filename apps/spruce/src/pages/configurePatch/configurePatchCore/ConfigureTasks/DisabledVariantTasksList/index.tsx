@@ -26,7 +26,7 @@ const DisabledVariantTasksList: React.FC<DisabledVariantTasksListProps> = ({
               isDisabled
               isSelected={status === CheckboxState.Checked}
             >
-              {taskName}
+              <span className={styles.readOnlyTaskName}>{taskName}</span>
             </Checkbox>
           ))}
         </div>
