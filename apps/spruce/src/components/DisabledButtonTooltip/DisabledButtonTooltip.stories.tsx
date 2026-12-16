@@ -1,4 +1,5 @@
 import { Button } from "@via-ds/components/button";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
 import { DisabledButtonTooltip } from ".";
 
@@ -14,6 +15,16 @@ export const Default: CustomStoryObj<typeof DisabledButtonTooltip> = {
   args: {
     isDisabled: true,
     reason: "This task is not restartable.",
+  },
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole("button", {
+      name: "Restart",
+    });
+    // React Aria only opens tooltips on hover once it has seen the pointer move.
+    await userEvent.hover(canvasElement);
+    await userEvent.hover(button.parentElement!);
+    const tooltip = await within(document.body).findByRole("tooltip");
+    await waitFor(() => expect(tooltip).toBeVisible());
   },
   render: (args) => (
     <DisabledButtonTooltip {...args}>
