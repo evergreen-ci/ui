@@ -4,6 +4,49 @@ import { clickCheckbox, closeDropdown } from "../../helpers";
 const path = "/version/5ecedafb562343215a7ff297";
 
 test.describe("version/restart_modal", () => {
+  test("Keyboard users can open the restart modal and return to the restart button", async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const restartButton = page.getByTestId("restart-version");
+    await restartButton.press("Enter");
+    const modal = page.getByTestId("version-restart-modal");
+    await expect(modal).toBeVisible();
+    await modal.getByRole("button", { name: "Cancel" }).press("Enter");
+    await expect(modal).toBeHidden();
+    await expect(restartButton).toBeFocused();
+  });
+
+  test("Keyboard focus returns to the restart menu button after Escape and selection", async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const trigger = page.getByRole("button", { name: "More restart options" });
+    const item = page.getByRole("menuitem", { name: "Restart failed tasks" });
+
+    for (const key of ["Escape", "Enter"]) {
+      await trigger.press("ArrowDown");
+      await expect(item).toBeFocused();
+      await page.keyboard.press(key);
+      await expect(item).toBeHidden();
+      await expect(trigger).toBeFocused();
+    }
+  });
+
+  test("Clicking away from the restart menu keeps focus on the clicked control", async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const restartButton = page.getByTestId("restart-version");
+    await page.getByRole("button", { name: "More restart options" }).click();
+    const item = page.getByRole("menuitem", { name: "Restart failed tasks" });
+    await expect(item).toBeVisible();
+
+    await restartButton.click();
+    await expect(item).toBeHidden();
+    await expect(restartButton).toBeFocused();
+  });
+
   test.describe("Restarting a patch with Downstream Tasks", () => {
     test("Clicking on the Select Downstream Tasks should show the downstream projects", async ({
       page,
@@ -142,7 +185,10 @@ test.describe("version/restart_modal", () => {
       await page.goto(
         "/version/spruce_ab494436448fbb1d244833046ea6f6af1544e86d",
       );
-      const restartButton = page.getByRole("button", { name: "Restart" });
+      const restartButton = page.getByRole("button", {
+        name: "Restart",
+        exact: true,
+      });
       await expect(restartButton).toBeEnabled();
       await restartButton.click();
       await expect(page.getByTestId("version-restart-modal")).toBeVisible();

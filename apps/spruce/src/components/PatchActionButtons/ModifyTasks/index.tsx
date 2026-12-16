@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   ButtonDropdown,
   DropdownItem,
-  usePopconfirmAnchor,
+  usePopconfirmMenuItemProps,
 } from "components/ButtonDropdown";
 import { TaskError } from "gql/generated/types";
 import { useTaskSelectionContext } from "pages/version/TaskSelection";
@@ -30,7 +30,8 @@ export const ModifyTasks: React.FC<ModifyTasksProps> = ({ versionId }) => {
     setUnscheduleOpen(false);
     setMenuOpen(false);
   };
-  const { anchorRef, getItemProps } = usePopconfirmAnchor({
+  const unscheduleItemRef = useRef<HTMLDivElement>(null);
+  const getItemProps = usePopconfirmMenuItemProps({
     isOpen: unscheduleOpen,
     onClose: () => setUnscheduleOpen(false),
   });
@@ -51,6 +52,7 @@ export const ModifyTasks: React.FC<ModifyTasksProps> = ({ versionId }) => {
           />,
           <DropdownItem
             key="unschedule-tasks"
+            ref={unscheduleItemRef}
             textValue="Unschedule tasks"
             {...getItemProps(
               "unschedule-tasks",
@@ -82,7 +84,7 @@ export const ModifyTasks: React.FC<ModifyTasksProps> = ({ versionId }) => {
           onSubmit={closeMenu}
           open
           openErrorModal={openErrorModal}
-          refEl={anchorRef}
+          refEl={unscheduleItemRef}
           selectTasks={selectTasks}
           setOpen={setUnscheduleOpen}
           setTaskErrors={setTaskErrors}

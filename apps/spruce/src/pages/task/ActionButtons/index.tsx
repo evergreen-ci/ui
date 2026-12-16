@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation } from "@apollo/client/react";
 import pluralize from "pluralize";
 import { useToastContext } from "@evg-ui/lib/context/toast";
@@ -6,7 +6,7 @@ import { useTaskAnalytics } from "analytics";
 import {
   ButtonDropdown,
   DropdownItem,
-  usePopconfirmAnchor,
+  usePopconfirmMenuItemProps,
 } from "components/ButtonDropdown";
 import { LoadingButton } from "components/Buttons";
 import SetPriority from "components/SetPriority";
@@ -153,7 +153,8 @@ export const ActionButtons: React.FC<Props> = ({
   const [priorityOpen, setPriorityOpen] = useState(false);
   const [priorityLoading, setPriorityLoading] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const { anchorRef, getItemProps } = usePopconfirmAnchor({
+  const priorityItemRef = useRef<HTMLDivElement>(null);
+  const getItemProps = usePopconfirmMenuItemProps({
     isOpen: priorityOpen,
     onClose: () => setPriorityOpen(false),
   });
@@ -213,6 +214,7 @@ export const ActionButtons: React.FC<Props> = ({
     </DropdownItem>,
     <DropdownItem
       key="set-task-priority"
+      ref={priorityItemRef}
       data-testid="set-priority-menu-item"
       isDisabled={disabled || !canSetPriority || priorityLoading}
       {...getItemProps("priority", () => setPriorityOpen(true), priorityOpen)}
@@ -276,7 +278,7 @@ export const ActionButtons: React.FC<Props> = ({
           setMenuOpen(false);
         }}
         open={priorityOpen}
-        refEl={anchorRef}
+        refEl={priorityItemRef}
         taskIds={[taskId]}
       />
     </PageButtonRow>

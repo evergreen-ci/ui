@@ -1,8 +1,18 @@
-import { useState } from "react";
-import { SplitButton } from "@leafygreen-ui/split-button";
-import { Align, Justify, Tooltip } from "@leafygreen-ui/tooltip";
+import { useRef, useState } from "react";
+import {
+  Button,
+  ButtonGroup,
+  Menu,
+  MenuItem,
+  MenuPopover,
+  MenuRoot,
+  Tooltip,
+  TooltipRoot,
+  TooltipTrigger,
+} from "@via-ds/components";
+import CaretDown from "@via-ds/icons/CaretDown";
 import { VersionRestartModal } from "components/VersionRestartModal";
-import { RestartFailedTasks } from "./RestartFailedTasks";
+import { useRestartFailedTasks } from "./useRestartFailedTasks";
 
 interface RestartPatchProps {
   disabled?: boolean;
@@ -18,8 +28,13 @@ export const RestartPatch: React.FC<RestartPatchProps> = ({
   refetchQueries,
 }) => {
   const [isVisible, setIsVisible] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const menuTriggerRef = useRef<HTMLButtonElement>(null);
 
-  const onClick = () => setIsVisible(!isVisible);
+  const { isRestarting, restartFailedTasks } = useRestartFailedTasks(
+    patchId,
+    refetchQueries,
+  );
 
   const message = isMergeQueuePatch
     ? "GitHub merge queue patches cannot be restarted."
@@ -27,30 +42,56 @@ export const RestartPatch: React.FC<RestartPatchProps> = ({
 
   return (
     <>
-      <Tooltip
-        align={Align.Top}
-        enabled={disabled}
-        justify={Justify.End}
-        trigger={
-          <SplitButton
-            data-testid="restart-version"
-            disabled={disabled}
-            label="Restart"
-            menuItems={[
-              <RestartFailedTasks
-                key="restart-failed"
-                disabled={disabled}
-                patchId={patchId}
-                refetchQueries={refetchQueries}
-              />,
-            ]}
-            onClick={onClick}
-            size="small"
-          />
-        }
-      >
-        {message}
-      </Tooltip>
+      <TooltipRoot align="end" isDisabled={!disabled} side="top">
+        <TooltipTrigger>
+          <ButtonGroup
+            aria-label="Restart actions"
+            isDisabled={disabled}
+            onKeyDownCapture={(event) => {
+              if (
+                event.key === "Escape" &&
+                event.target instanceof Node &&
+                menuRef.current?.contains(event.target)
+              ) {
+                menuTriggerRef.current?.focus();
+              }
+            }}
+            tabIndex={disabled ? 0 : undefined}
+          >
+            <Button
+              data-testid="restart-version"
+              onPress={() => setIsVisible(true)}
+              size="small"
+            >
+              Restart
+            </Button>
+            <MenuRoot>
+              <Button
+                ref={menuTriggerRef}
+                aria-label="More restart options"
+                size="small"
+              >
+                <CaretDown aria-hidden="true" />
+              </Button>
+              <MenuPopover>
+                <Menu ref={menuRef} aria-label="More restart options">
+                  <MenuItem
+                    id="restart-failed-tasks"
+                    isDisabled={isRestarting}
+                    onAction={() => {
+                      menuTriggerRef.current?.focus();
+                      return restartFailedTasks();
+                    }}
+                  >
+                    Restart failed tasks
+                  </MenuItem>
+                </Menu>
+              </MenuPopover>
+            </MenuRoot>
+          </ButtonGroup>
+        </TooltipTrigger>
+        <Tooltip>{message}</Tooltip>
+      </TooltipRoot>
       <VersionRestartModal
         onCancel={() => setIsVisible(false)}
         onOk={() => setIsVisible(false)}
