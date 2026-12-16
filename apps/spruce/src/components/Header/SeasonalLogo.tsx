@@ -12,7 +12,7 @@ const Logos = {
   evergreen: { Component: EvergreenLogo, size: 36 },
   fall: { Component: FallLogo, size: 60 },
   pride: { Component: PrideLogo, size: 60 },
-  winter: { Component: WinterLogo, size: 46 },
+  winter: { Component: WinterLogo, size: 50 },
 } as const satisfies Record<
   LogoName,
   { Component: typeof EvergreenLogo; size: number }
