@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import {
   Button,
   Menu,
@@ -79,15 +79,13 @@ export const DisabledItemTooltip: React.FC<{
   </TooltipRoot>
 );
 
-export const usePopconfirmAnchor = ({
+export const usePopconfirmMenuItemProps = ({
   isOpen,
   onClose,
 }: {
   isOpen: boolean;
   onClose: () => void;
 }) => {
-  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
-
   useEffect(() => {
     if (!isOpen) {
       return undefined;
@@ -102,23 +100,10 @@ export const usePopconfirmAnchor = ({
     return () => document.removeEventListener("keydown", closeOnEscape, true);
   }, [isOpen, onClose]);
 
-  const getItemProps = (
-    id: string,
-    onAction: () => void,
-    isPopconfirmOpen: boolean,
-  ) => ({
+  return (id: string, onAction: () => void, isPopconfirmOpen: boolean) => ({
     className: isPopconfirmOpen ? styles.openItem : undefined,
     id,
-    onAction: () => {
-      setAnchorEl(
-        document.querySelector<HTMLElement>(
-          `[role="menuitem"][data-key="${id}"]`,
-        ),
-      );
-      onAction();
-    },
+    onAction,
     shouldCloseOnSelect: false,
   });
-
-  return { anchorRef: { current: anchorEl }, getItemProps };
 };
