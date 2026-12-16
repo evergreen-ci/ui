@@ -1,3 +1,0 @@
-.switchContainer:not(:last-of-type) {
-  margin-bottom: var(--via-space-400);
-}
