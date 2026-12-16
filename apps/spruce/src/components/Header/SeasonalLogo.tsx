@@ -18,30 +18,41 @@ const Logos = {
   { Component: typeof EvergreenLogo; size: number }
 >;
 
-interface LogoPeriod {
-  logo: LogoName;
-  start: { month: number; day: number };
-  end: { month: number; day: number };
+interface MonthDay {
+  month: number;
+  day: number;
 }
 
-// Dates not covered by a period fall back to the default Evergreen logo.
+interface LogoPeriod {
+  logo: LogoName;
+  start: MonthDay;
+  end: MonthDay;
+}
+
+/**
+ * Dates not covered by a period fall back to the default Evergreen logo.
+ * Periods can't span different years so winter is split into two entries.
+ */
 const LOGO_PERIODS: LogoPeriod[] = [
-  { logo: "winter", start: { month: 12, day: 1 }, end: { month: 2, day: 22 } },
+  { logo: "winter", start: { month: 1, day: 1 }, end: { month: 2, day: 22 } },
   { logo: "pride", start: { month: 6, day: 1 }, end: { month: 7, day: 31 } },
   { logo: "fall", start: { month: 9, day: 22 }, end: { month: 11, day: 30 } },
+  { logo: "winter", start: { month: 12, day: 1 }, end: { month: 12, day: 31 } },
 ];
 
-const toMonthDayNumber = (month: number, day: number) => month * 100 + day;
+const getDateInYear = (year: number, { day, month }: MonthDay) =>
+  new Date(year, month - 1, day);
 
-export const getSeasonalLogoName = (date: Date = new Date()): LogoName => {
-  const today = toMonthDayNumber(date.getMonth() + 1, date.getDate());
-  const match = LOGO_PERIODS.find(({ end, start }) => {
-    const startNumber = toMonthDayNumber(start.month, start.day);
-    const endNumber = toMonthDayNumber(end.month, end.day);
-    return startNumber <= endNumber
-      ? today >= startNumber && today <= endNumber
-      : today >= startNumber || today <= endNumber;
+export const getSeasonalLogoName = (now: Date = new Date()): LogoName => {
+  const year = now.getFullYear();
+  const today = getDateInYear(year, {
+    month: now.getMonth() + 1,
+    day: now.getDate(),
   });
+  const match = LOGO_PERIODS.find(
+    ({ end, start }) =>
+      today >= getDateInYear(year, start) && today <= getDateInYear(year, end),
+  );
   return match ? match.logo : "evergreen";
 };
 
