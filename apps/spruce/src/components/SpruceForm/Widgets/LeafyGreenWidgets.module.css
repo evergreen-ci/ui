@@ -16,7 +16,7 @@
   gap: var(--via-space-200);
 }
 
-.textInput.textInput p {
+.textInput p {
   /* Fixes positioning of "Optional" label */
   margin: 0;
 }
@@ -31,7 +31,7 @@
   margin-top: var(--via-space-100);
 }
 
-.banner.banner {
+.banner {
   margin-bottom: var(--via-space-400);
 }
 
@@ -41,7 +41,7 @@
   grid-template-columns: none;
 }
 
-.segmentedControl.segmentedControl {
+.segmentedControl {
   box-sizing: border-box;
   margin-bottom: var(--via-space-400);
 }
