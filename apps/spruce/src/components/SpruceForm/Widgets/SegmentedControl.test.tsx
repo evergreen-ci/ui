@@ -32,7 +32,7 @@ it.each(["ui:disabled", "ui:readonly"])(
   },
 );
 
-it("preserves a selected option when it is pressed again and disables enum options", async () => {
+it("ignores repeated presses on the selected option and disables enum options", async () => {
   const user = userEvent.setup();
   const onChange = vi.fn();
   render(
@@ -51,7 +51,7 @@ it("preserves a selected option when it is pressed again and disables enum optio
   const daily = screen.getByRole("radio", { name: "daily" });
   await user.click(daily);
   expect(daily).toHaveAttribute("aria-checked", "true");
-  expect(onChange.mock.lastCall?.[0].formData).toEqual({ schedule: "daily" });
+  expect(onChange).not.toHaveBeenCalled();
   expect(screen.getByRole("radio", { name: "weekly" })).toBeDisabled();
 });
 

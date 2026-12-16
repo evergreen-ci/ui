@@ -60,6 +60,24 @@ test.describe("Periodic Builds page", () => {
     await expect(minDateError).toHaveCount(0);
   });
 
+  test("tabs into the selected interval type", async ({ page }) => {
+    await page.getByRole("button", { name: "Add periodic build" }).click();
+    const cron = page.getByRole("radio", { name: "Cron" });
+    const hours = page.getByRole("radio", { name: "Hours" });
+    await cron.click();
+
+    await page.keyboard.press("ArrowLeft");
+    await expect(hours).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await expect(cron).toBeFocused();
+    await page.keyboard.press("Space");
+    await expect(cron).toBeChecked();
+    await expect(
+      page.getByRole("textbox", { name: "Cron Expression" }),
+    ).toBeVisible();
+  });
+
   test("Disables save button when interval is NaN or below minimum and allows saving a number in range", async ({
     page,
   }) => {
