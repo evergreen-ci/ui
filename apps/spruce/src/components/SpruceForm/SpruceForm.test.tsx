@@ -88,6 +88,51 @@ describe("spruce form", () => {
     );
   });
 
+  it("keeps read-only text fields in the tab order", async () => {
+    const user = userEvent.setup();
+    const webhookUrl = "https://example.com/webhook";
+    render(
+      <SpruceForm
+        formData={{ url: webhookUrl }}
+        schema={{
+          type: "object",
+          properties: { url: { type: "string", title: "Webhook URL" } },
+        }}
+        uiSchema={{ url: { "ui:readonly": true } }}
+      />,
+    );
+
+    const field = screen.getByRole("textbox", { name: "Webhook URL" });
+    await user.tab();
+    expect(field).toHaveFocus();
+    expect(field).toHaveAttribute("readonly");
+    await user.keyboard("x");
+    expect(field).toHaveValue(webhookUrl);
+  });
+
+  it("sets native bounds on number inputs from the schema", () => {
+    render(
+      <SpruceForm
+        schema={{
+          type: "object",
+          properties: {
+            size: {
+              type: "number",
+              title: "Volume size",
+              minimum: 1,
+              maximum: 50,
+            },
+          },
+        }}
+        uiSchema={{ size: { "ui:inputType": "number" } }}
+      />,
+    );
+
+    const field = screen.getByRole("spinbutton", { name: "Volume size" });
+    expect(field).toHaveAttribute("min", "1");
+    expect(field).toHaveAttribute("max", "50");
+  });
+
   it("shows an optional marker on array titles with ui:optional", () => {
     render(
       <SpruceForm

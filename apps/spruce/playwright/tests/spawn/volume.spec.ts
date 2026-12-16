@@ -324,6 +324,9 @@ test.describe("Edit volume modal", () => {
       .getByRole("textbox")
       .fill("10000");
     await expect(page.getByRole("button", { name: "Save" })).toBeDisabled();
+    await expect(
+      page.getByText(/Volume size can only be updated once every 6 hours/),
+    ).toBeVisible();
 
     await page.getByTestId("volume-size-input").getByRole("textbox").clear();
     await page.getByTestId("volume-size-input").getByRole("textbox").fill("2");

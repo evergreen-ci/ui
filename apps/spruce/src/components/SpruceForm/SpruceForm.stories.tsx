@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { action } from "storybook/actions";
+import { expect, userEvent, within } from "storybook/test";
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
 import widgets from "components/SpruceForm/Widgets";
 import { SpruceFormProps } from "./types";
@@ -87,6 +88,17 @@ export const TextareaWidgets: CustomStoryObj<typeof SpruceForm> = {
 };
 
 export const TextWidgets: CustomStoryObj<typeof SpruceForm> = {
+  play: async ({ canvasElement }) => {
+    const field = within(canvasElement).getByRole("textbox", {
+      name: "Text with an error",
+    });
+    await userEvent.type(field, "ABCD");
+    await userEvent.tab();
+    await expect(field).toBeInvalid();
+    await expect(field).toHaveAccessibleDescription(
+      expect.stringContaining("Use the three-letter team code."),
+    );
+  },
   render: () => (
     <BaseForm
       data={textDef.formData}
@@ -346,6 +358,11 @@ const textDef: {
     properties: {
       text: { type: "string", title: "Text" },
       textLong: { type: "string", title: "Text with a long unbroken value" },
+      textInvalid: {
+        type: "string",
+        title: "Text with an error",
+        maxLength: 3,
+      },
       textWarning: { type: "string", title: "Text with warnings" },
       textReadonly: {
         type: "string",
@@ -356,6 +373,7 @@ const textDef: {
   },
   uiSchema: {
     text: { "ui:description": "Helper text", "ui:placeholder": "Placeholder" },
+    textInvalid: { "ui:description": "Use the three-letter team code." },
     textWarning: { "ui:warnings": ["This value looks unusual"] },
     textReadonly: { "ui:readonly": true },
   },

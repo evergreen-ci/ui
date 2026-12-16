@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useId, useRef } from "react";
 import { Banner } from "@leafygreen-ui/banner";
 import { Checkbox } from "@leafygreen-ui/checkbox";
 import { Combobox, ComboboxOption } from "@leafygreen-ui/combobox";
@@ -14,6 +14,7 @@ import { Toggle } from "@leafygreen-ui/toggle";
 import { Tooltip } from "@leafygreen-ui/tooltip";
 import { Description, Label } from "@leafygreen-ui/typography";
 import { labelValue } from "@rjsf/utils";
+import { Text } from "@via-ds/components";
 import { TextArea } from "@via-ds/components/text-area";
 import { TextField } from "@via-ds/components/text-field";
 import InfoWithCircle from "@via-ds/icons/InfoWithCircle";
@@ -35,6 +36,7 @@ export const LeafyGreenTextInput: React.FC<
   rawErrors,
   readonly,
   required,
+  schema,
   value,
 }) => {
   const {
@@ -50,8 +52,21 @@ export const LeafyGreenTextInput: React.FC<
   } = options;
 
   const { errors, hasError } = processErrors(rawErrors ?? []);
+  const descriptionId = useId();
+  const descriptionWithError = hasError && description;
   const emptyValue = options.emptyValue ?? "";
   const widgetLabel = labelValue(label, hideLabel, "") ?? "";
+  const { maximum, minimum } = schema;
+  // React Aria TextField does not forward native number bounds.
+  const setNumberBounds = useCallback(
+    (input: HTMLInputElement | null) => {
+      if (input) {
+        input.min = minimum?.toString() ?? "";
+        input.max = maximum?.toString() ?? "";
+      }
+    },
+    [minimum, maximum],
+  );
   const handleChange = (nextValue: string) =>
     onChange(nextValue === "" ? emptyValue : nextValue);
   const inputProps = {
@@ -59,7 +74,6 @@ export const LeafyGreenTextInput: React.FC<
     "aria-labelledby": ariaLabelledBy,
     autoComplete: "off",
     "data-testid": dataTestId,
-    description,
     errorMessage: hasError ? errors.join(", ") : undefined,
     placeholder: placeholder || undefined,
     value: value === null || value === undefined ? "" : `${value}`,
@@ -76,25 +90,42 @@ export const LeafyGreenTextInput: React.FC<
         <TextInput
           {...inputProps}
           className={styles.passwordInput}
-          disabled={disabled || readonly}
+          description={description}
+          disabled={disabled}
           label={widgetLabel}
           onChange={({ target }) => handleChange(target.value)}
           optional={optional}
+          readOnly={readonly}
           required={required}
           state={hasError ? TextInputState.Error : TextInputState.None}
           type="password"
         />
       ) : (
-        <TextField
-          {...inputProps}
-          isDisabled={disabled || readonly}
-          isInvalid={hasError}
-          isOptional={optional}
-          isRequired={required}
-          label={widgetLabel || undefined}
-          onChange={handleChange}
-          type={inputType as "email" | "number" | "tel" | "text"}
-        />
+        <>
+          <TextField
+            ref={inputType === "number" ? setNumberBounds : undefined}
+            {...inputProps}
+            aria-describedby={descriptionWithError ? descriptionId : undefined}
+            description={descriptionWithError ? undefined : description}
+            isDisabled={disabled}
+            isInvalid={hasError}
+            isOptional={optional}
+            isReadOnly={readonly}
+            isRequired={required}
+            label={widgetLabel || undefined}
+            onChange={handleChange}
+            type={inputType as "email" | "number" | "tel" | "text"}
+          />
+          {descriptionWithError && (
+            <Text
+              className={styles.textFieldDescription}
+              id={descriptionId}
+              textStyle="description"
+            >
+              {descriptionWithError}
+            </Text>
+          )}
+        </>
       )}
       {!!warnings?.length && (
         <p className={styles.warningText} data-testid="input-warning">
