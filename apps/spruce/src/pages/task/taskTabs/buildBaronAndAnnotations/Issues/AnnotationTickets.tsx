@@ -1,9 +1,8 @@
 import { useState } from "react";
 import styled from "@emotion/styled";
 import { Description } from "@leafygreen-ui/typography";
-import { InfoSprinkle } from "@via-ds/components/info-sprinkle";
 import { size } from "@evg-ui/lib/constants/tokens";
-import { PlusButton } from "components/Buttons";
+import { DisabledButtonTooltip, PlusButton } from "components/Buttons";
 import { Divider } from "components/styles";
 import { IssueLink } from "gql/generated/types";
 import { AddIssueModal } from "../AddIssueModal";
@@ -48,22 +47,20 @@ const AnnotationTickets: React.FC<AnnotationTicketsProps> = ({
       <TicketsTitle>{title}</TicketsTitle>
       <Description>{description}</Description>
       <ButtonContainer>
-        <PlusButton
-          data-testid={
-            isIssue ? "add-issue-button" : "add-suspected-issue-button"
-          }
+        <DisabledButtonTooltip
           isDisabled={!userCanModify}
-          onPress={handleAdd}
+          reason="You are not authorized to edit failure details."
         >
-          {buttonText}
-        </PlusButton>
-        {!userCanModify && (
-          <InfoSprinkle
-            aria-label={`Why ${buttonText.toLowerCase()} is unavailable`}
+          <PlusButton
+            data-testid={
+              isIssue ? "add-issue-button" : "add-suspected-issue-button"
+            }
+            isDisabled={!userCanModify}
+            onPress={handleAdd}
           >
-            You are not authorized to edit failure details.
-          </InfoSprinkle>
-        )}
+            {buttonText}
+          </PlusButton>
+        </DisabledButtonTooltip>
       </ButtonContainer>
       {tickets.length > 0 && (
         <AnnotationTicketsList
@@ -92,9 +89,6 @@ const AnnotationTickets: React.FC<AnnotationTicketsProps> = ({
 };
 
 const ButtonContainer = styled.div`
-  display: flex;
-  align-items: center;
-  gap: ${size.xxs};
   margin: ${size.xs} 0;
 `;
 

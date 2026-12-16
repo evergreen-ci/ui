@@ -1,0 +1,18 @@
+.trigger {
+  display: inline-flex;
+}
+
+.trigger:has(> :disabled) {
+  cursor: not-allowed;
+}
+
+/* Disabled buttons swallow pointer events, so let hover reach the wrapper. */
+.trigger > :disabled {
+  pointer-events: none;
+}
+
+.trigger:focus-visible {
+  border-radius: var(--via-border-radius-100);
+  outline: var(--focus-ring-outline);
+  outline-offset: var(--focus-ring-offset);
+}

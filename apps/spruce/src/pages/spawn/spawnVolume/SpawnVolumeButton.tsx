@@ -2,10 +2,9 @@ import { useState } from "react";
 import styled from "@emotion/styled";
 import { palette } from "@leafygreen-ui/palette";
 import { Disclaimer } from "@leafygreen-ui/typography";
-import { InfoSprinkle } from "@via-ds/components/info-sprinkle";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { useSpawnAnalytics } from "analytics/spawn/useSpawnAnalytics";
-import { PlusButton } from "components/Buttons";
+import { DisabledButtonTooltip, PlusButton } from "components/Buttons";
 import { SpawnVolumeModal } from "./SpawnVolumeModal";
 
 interface SpawnVolumeButtonProps {
@@ -24,23 +23,23 @@ export const SpawnVolumeButton: React.FC<SpawnVolumeButtonProps> = ({
 
   return (
     <PaddedContainer>
-      <PlusButton
-        data-testid="spawn-volume-btn"
+      <DisabledButtonTooltip
         isDisabled={reachedMaxVolumeSize}
-        onPress={() => {
-          setOpenModal(true);
-          spawnAnalytics.sendEvent({
-            name: "Viewed spawn volume modal",
-          });
-        }}
+        reason={`You have reached the max volume limit (${volumeLimit} GiB). Delete some volumes to spawn more.`}
       >
-        Spawn a volume
-      </PlusButton>
-      {reachedMaxVolumeSize && (
-        <InfoSprinkle aria-label="Why spawning a volume is unavailable">
-          {`You have reached the max volume limit (${volumeLimit} GiB). Delete some volumes to spawn more.`}
-        </InfoSprinkle>
-      )}
+        <PlusButton
+          data-testid="spawn-volume-btn"
+          isDisabled={reachedMaxVolumeSize}
+          onPress={() => {
+            setOpenModal(true);
+            spawnAnalytics.sendEvent({
+              name: "Viewed spawn volume modal",
+            });
+          }}
+        >
+          Spawn a volume
+        </PlusButton>
+      </DisabledButtonTooltip>
       <Info>Limit {volumeLimit} GiB per User</Info>
       {openModal && (
         <SpawnVolumeModal
@@ -57,7 +56,7 @@ const PaddedContainer = styled.div`
   padding: ${size.l} 0;
   display: flex;
   align-items: center;
-  gap: ${size.xxs};
+  gap: ${size.xs};
 `;
 
 const Info = styled(Disclaimer)`
