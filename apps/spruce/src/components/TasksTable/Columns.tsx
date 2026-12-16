@@ -126,7 +126,11 @@ export const getColumnsTemplate = ({
             />
           </FailureDetailsTooltip>
           {hasErrors && (
-            <IconWithTooltip fill="var(--via-color-icon-error)" glyph="Warning">
+            <IconWithTooltip
+              fill="var(--via-color-icon-error)"
+              glyph="Warning"
+              pressLabel="Task error details"
+            >
               {errors.join(", ")}
             </IconWithTooltip>
           )}

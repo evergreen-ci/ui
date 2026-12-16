@@ -65,6 +65,7 @@ const columns: ViaColumnDef<CostRow>[] = [
           <IconWithTooltip
             data-testid="engflow-tooltip-trigger"
             glyph="InfoWithCircle"
+            pressLabel="EngFlow cost details"
             size="small"
           >
             {tooltip}

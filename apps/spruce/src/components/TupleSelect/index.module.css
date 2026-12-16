@@ -4,7 +4,7 @@
 }
 
 .inputGroup {
-  align-items: center;
+  align-items: flex-start;
   display: flex;
   flex-direction: row;
   margin-top: var(--via-space-100);
