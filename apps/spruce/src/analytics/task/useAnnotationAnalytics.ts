@@ -48,7 +48,7 @@ export const useAnnotationAnalytics = () => {
       ? {
           variables: { taskId, execution },
           errorPolicy: "all",
-          fetchPolicy: "cache-first",
+          fetchPolicy: "cache-only",
         }
       : skipToken,
   );

@@ -34,7 +34,7 @@ export const usePatchAnalytics = (id: string) => {
     id
       ? {
           variables: { id },
-          fetchPolicy: "cache-first",
+          fetchPolicy: "cache-only",
         }
       : skipToken,
   );

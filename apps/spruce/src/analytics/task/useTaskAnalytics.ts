@@ -142,7 +142,7 @@ export const useTaskAnalytics = () => {
             taskId,
             execution,
           },
-          fetchPolicy: "cache-first",
+          fetchPolicy: "cache-only",
         }
       : skipToken,
   );

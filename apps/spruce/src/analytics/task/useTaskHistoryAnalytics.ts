@@ -81,7 +81,7 @@ export const useTaskHistoryAnalytics = () => {
       ? {
           variables: { taskId, execution },
           errorPolicy: "all",
-          fetchPolicy: "cache-first",
+          fetchPolicy: "cache-only",
         }
       : skipToken,
   );
