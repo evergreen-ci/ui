@@ -3,7 +3,6 @@ import { Banner } from "@leafygreen-ui/banner";
 import { Checkbox } from "@leafygreen-ui/checkbox";
 import { Combobox, ComboboxOption } from "@leafygreen-ui/combobox";
 import { Copyable } from "@leafygreen-ui/copyable";
-import { DatePicker } from "@leafygreen-ui/date-picker";
 import { RadioBox, RadioBoxGroup } from "@leafygreen-ui/radio-box-group";
 import { Radio, RadioGroup } from "@leafygreen-ui/radio-group";
 import {
@@ -12,12 +11,12 @@ import {
   SegmentedControlProps,
 } from "@leafygreen-ui/segmented-control";
 import { Option, Select, Size as SelectSize } from "@leafygreen-ui/select";
-import { TextArea } from "@leafygreen-ui/text-area";
 import { TextInput, State as TextInputState } from "@leafygreen-ui/text-input";
 import { Toggle } from "@leafygreen-ui/toggle";
 import { Tooltip } from "@leafygreen-ui/tooltip";
 import { Description, Label } from "@leafygreen-ui/typography";
 import { labelValue } from "@rjsf/utils";
+import { TextArea } from "@via-ds/components/text-area";
 import InfoWithCircle from "@via-ds/icons/InfoWithCircle";
 import { OneOf } from "@evg-ui/lib/types/utils";
 import { cx } from "@evg-ui/lib/utils/css";
@@ -499,7 +498,7 @@ export const LeafyGreenTextArea: React.FC<SpruceWidgetProps> = ({
 
   const { errors, hasError } = processErrors(rawErrors ?? []);
   const widgetLabel = labelValue(label, hideLabel);
-  const el = useRef<HTMLTextAreaElement>();
+  const el = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     if (focusOnMount) {
@@ -512,23 +511,27 @@ export const LeafyGreenTextArea: React.FC<SpruceWidgetProps> = ({
     }
   }, [focusOnMount]);
 
+  // Via's TextArea doesn't accept `rows`, so set it on the underlying element.
+  useEffect(() => {
+    if (rows && el.current) {
+      el.current.rows = rows;
+    }
+  }, [rows]);
+
   return (
     <ElementWrapper className={elementWrapperClassName} css={elementWrapperCSS}>
       <TextArea
-        // @ts-expect-error: FIXME. This comment was added by an automated script.
         ref={el}
+        className={styles.textArea}
         data-testid={dataTestId}
         description={description}
-        disabled={disabled || readonly}
-        errorMessage={hasError ? errors.join(", ") : null}
-        label={widgetLabel}
-        onChange={({ target }) =>
-          target.value === "" ? onChange(emptyValue) : onChange(target.value)
-        }
+        errorMessage={hasError ? errors.join(", ") : undefined}
+        isDisabled={disabled || readonly}
+        isInvalid={hasError}
+        label={widgetLabel || undefined}
+        onChange={(v) => (v === "" ? onChange(emptyValue) : onChange(v))}
         placeholder={placeholder || undefined}
-        rows={rows}
-        state={hasError ? "error" : "none"}
-        value={value}
+        value={value ?? ""}
       />
     </ElementWrapper>
   );
@@ -580,54 +583,6 @@ export const LeafyGreenSegmentedControl: React.FC<EnumSpruceWidgetProps> = ({
           );
         })}
       </SegmentedControl>
-    </ElementWrapper>
-  );
-};
-
-export const LeafyGreenDatePicker: React.FC<
-  {
-    options: {
-      disableBefore?: Date;
-      disableAfter?: Date;
-    };
-  } & SpruceWidgetProps
-> = ({
-  disabled,
-  hideLabel,
-  label,
-  onChange,
-  options,
-  readonly,
-  value = "",
-}) => {
-  const {
-    "data-testid": dataTestId = "date-picker",
-    description,
-    disableAfter,
-    disableBefore,
-    elementWrapperCSS,
-    elementWrapperClassName,
-  } = options;
-
-  const isDisabled = disabled || readonly;
-  const widgetLabel = labelValue(label, hideLabel);
-
-  return (
-    <ElementWrapper
-      className={elementWrapperClassName}
-      css={elementWrapperCSS}
-      limitMaxWidth
-    >
-      <DatePicker
-        data-testid={dataTestId}
-        description={description}
-        disabled={isDisabled}
-        label={widgetLabel}
-        max={disableAfter}
-        min={disableBefore}
-        onDateChange={(v) => onChange(v?.toUTCString())}
-        value={new Date(value)}
-      />
     </ElementWrapper>
   );
 };

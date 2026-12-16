@@ -24,16 +24,22 @@
   margin-bottom: 0;
 }
 
-.textInput.textInput p {
+.textInput p {
   /* Fixes positioning of "Optional" label */
   margin: 0;
+}
+
+.textArea > div > div:has(> textarea):focus-within {
+  border-color: var(--via-color-background-primary);
+  box-shadow: 0 0 0 3px var(--via-color-border-focus);
+  outline: none;
 }
 
 .toggleDescription.toggleDescription {
   margin-top: var(--via-space-100);
 }
 
-.banner.banner {
+.banner {
   margin-bottom: var(--via-space-400);
 }
 
@@ -51,7 +57,7 @@
   flex-wrap: wrap;
 }
 
-.segmentedControl.segmentedControl {
+.segmentedControl {
   box-sizing: border-box;
   margin-bottom: var(--via-space-400);
 }

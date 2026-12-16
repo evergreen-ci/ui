@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import { Banner } from "@leafygreen-ui/banner";
-import { TextField } from "@via-ds/components";
+import { Banner, Button, Text, TextField } from "@via-ds/components";
 import Cookies from "js-cookie";
 import Popconfirm from "@evg-ui/lib/components/Popconfirm";
 import { CharKey } from "@evg-ui/lib/constants/keys";
@@ -13,7 +12,6 @@ import {
 } from "gql/generated/types";
 import { UPDATE_USER_SETTINGS } from "gql/mutations";
 import { useUserSettings } from "hooks";
-import styles from "./SlackNotificationBanner.module.css";
 
 export const SlackNotificationBanner = () => {
   const dispatchToast = useToastContext();
@@ -86,27 +84,20 @@ export const SlackNotificationBanner = () => {
   return shouldShowSlackBanner ? (
     <Banner
       data-testid="slack-notification-banner"
-      dismissible
       onClose={hideBanner}
       variant="info"
     >
-      You can receive a Slack notification when your patch is ready.{" "}
+      <Text>
+        You can receive a Slack notification when your patch is ready.
+      </Text>
       <Popconfirm
         confirmDisabled={!slackUsername || loadingUpdateUserSettings}
         confirmText="Save"
         onConfirm={() => saveNotificationSettings()}
-        trigger={
-          <span
-            className={styles.subscribeButton}
-            data-testid="subscribe-to-notifications"
-          >
-            Subscribe
-          </span>
-        }
+        trigger={<Button slot="button">Subscribe</Button>}
       >
         <TextField
           autoFocus // eslint-disable-line jsx-a11y/no-autofocus
-          data-testid="slack-username-input"
           label="Slack Username"
           onChange={setSlackUsername}
           onKeyDown={(e) =>

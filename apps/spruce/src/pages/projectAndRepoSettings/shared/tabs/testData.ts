@@ -268,6 +268,7 @@ const repoBase: RepoSettingsQuery["repoSettings"] = {
     ],
     commitQueue: {
       enabled: true,
+      trunkEnabled: true,
     },
     perfEnabled: true,
     testSelection: {
@@ -305,6 +306,7 @@ const repoBase: RepoSettingsQuery["repoSettings"] = {
         ],
         status: "success",
         parentAsModule: "",
+        requiredLabels: ["evergreen:e2e"],
       },
       {
         alias: "mq-alias",

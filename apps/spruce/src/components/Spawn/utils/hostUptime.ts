@@ -314,12 +314,10 @@ export const validator = (permanentlyExempt: boolean) =>
     if (temporarilyExemptUntil) {
       // LG Date Picker widget provides visual validation but doesn't provide a way to access its error state. Replicate its min/max validation here.
       const selectedDate = new Date(temporarilyExemptUntil);
-      if (
-        !(
-          isAfter(exemptionRange.disableAfter, selectedDate) &&
-          isBefore(exemptionRange.disableBefore, selectedDate)
-        )
-      ) {
+      if (!(
+        isAfter(exemptionRange.disableAfter, selectedDate) &&
+        isBefore(exemptionRange.disableBefore, selectedDate)
+      )) {
         // @ts-expect-error - It doesn't hugely matter where the error is appended
         errors.expirationDetails?.hostUptime?.temporarilyExemptUntil?.addError?.(
           "Invalid date selected; sleep can only be disabled for up to one month.",

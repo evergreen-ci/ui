@@ -9,7 +9,7 @@
   cursor: pointer;
 }
 
-/* TODO(UXE-1615) */
+/* Override disabled row text so already-applied filters stay readable. */
 .table tr[aria-disabled="true"] {
-  color: var(--via-color-text-placeholder);
+  color: var(--via-color-text-primary);
 }

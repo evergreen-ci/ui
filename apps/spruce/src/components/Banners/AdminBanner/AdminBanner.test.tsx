@@ -42,7 +42,7 @@ describe("site banner", () => {
     });
   });
 
-  it("renders a danger banner", async () => {
+  it("renders an error banner", async () => {
     // @ts-expect-error: FIXME. This comment was added by an automated script.
     mock.result.data.spruceConfig.banner = "Note of severe system outage";
     // @ts-expect-error: FIXME. This comment was added by an automated script.
@@ -53,7 +53,7 @@ describe("site banner", () => {
       </MockedProvider>,
     );
     await waitFor(() => {
-      expect(screen.queryByTestId("sitewide-banner-danger")).toBeVisible();
+      expect(screen.queryByTestId("sitewide-banner-error")).toBeVisible();
     });
   });
 

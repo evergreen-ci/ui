@@ -1,3 +1,4 @@
+import { userEvent, within } from "storybook/test";
 import WithToastContext from "@evg-ui/lib/test_utils/toast-decorator";
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
 import { getWaterfallRoute } from "constants/routes";
@@ -16,6 +17,11 @@ export default {
 } satisfies CustomMeta<typeof ProjectSelect>;
 
 export const Default: CustomStoryObj<typeof ProjectSelect> = {
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      await within(canvasElement).findByTestId("project-select"),
+    );
+  },
   render: () => (
     <ProjectSelect
       getProjectRoute={getWaterfallRoute}
@@ -25,6 +31,11 @@ export const Default: CustomStoryObj<typeof ProjectSelect> = {
 };
 
 export const WithClickableHeader: CustomStoryObj<typeof ProjectSelect> = {
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      await within(canvasElement).findByTestId("project-select"),
+    );
+  },
   render: () => (
     <ProjectSelect
       getProjectRoute={getWaterfallRoute}

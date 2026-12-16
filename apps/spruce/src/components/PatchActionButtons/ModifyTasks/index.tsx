@@ -1,0 +1,102 @@
+import { useRef, useState } from "react";
+import {
+  ButtonDropdown,
+  DropdownItem,
+  usePopconfirmMenuItemProps,
+} from "components/ButtonDropdown";
+import { TaskError } from "gql/generated/types";
+import { useTaskSelectionContext } from "pages/version/TaskSelection";
+import styles from "./ModifyTasks.module.css";
+import { ScheduleTasks } from "./ScheduleTasks";
+import { TaskErrorsModal } from "./TaskErrorsModal";
+import { UnscheduleTasks } from "./UnscheduleTasks";
+
+interface ModifyTasksProps {
+  versionId: string;
+}
+
+export const ModifyTasks: React.FC<ModifyTasksProps> = ({ versionId }) => {
+  const { selectTasks, selectedCount, taskSelection } =
+    useTaskSelectionContext();
+
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [errorModalOpen, setErrorModalOpen] = useState(false);
+  const [taskErrors, setTaskErrors] = useState<TaskError[]>([]);
+  const [unscheduleOpen, setUnscheduleOpen] = useState(false);
+
+  const openErrorModal = () => setErrorModalOpen(true);
+
+  const closeMenu = () => {
+    setUnscheduleOpen(false);
+    setMenuOpen(false);
+  };
+  const unscheduleItemRef = useRef<HTMLDivElement>(null);
+  const getItemProps = usePopconfirmMenuItemProps({
+    isOpen: unscheduleOpen,
+    onClose: () => setUnscheduleOpen(false),
+  });
+
+  return (
+    <>
+      <ButtonDropdown
+        data-testid="modify-tasks"
+        disabled={selectedCount === 0}
+        dropdownItems={[
+          <ScheduleTasks
+            key="schedule-tasks"
+            openErrorModal={openErrorModal}
+            selectTasks={selectTasks}
+            setTaskErrors={setTaskErrors}
+            taskSelection={taskSelection}
+            versionId={versionId}
+          />,
+          <DropdownItem
+            key="unschedule-tasks"
+            ref={unscheduleItemRef}
+            textValue="Unschedule tasks"
+            {...getItemProps(
+              "unschedule-tasks",
+              () => setUnscheduleOpen(true),
+              unscheduleOpen,
+            )}
+          >
+            Unschedule tasks
+          </DropdownItem>,
+        ]}
+        label={
+          <>
+            Modify tasks{" "}
+            {selectedCount > 0 && (
+              <span className={styles.tabularNums}>({selectedCount})</span>
+            )}
+          </>
+        }
+        open={menuOpen}
+        setOpen={(isOpen) => {
+          setMenuOpen(isOpen);
+          if (!isOpen) {
+            setUnscheduleOpen(false);
+          }
+        }}
+      />
+      {unscheduleOpen && (
+        <UnscheduleTasks
+          onSubmit={closeMenu}
+          open
+          openErrorModal={openErrorModal}
+          refEl={unscheduleItemRef}
+          selectTasks={selectTasks}
+          setOpen={setUnscheduleOpen}
+          setTaskErrors={setTaskErrors}
+          taskSelection={taskSelection}
+          versionId={versionId}
+        />
+      )}
+      <TaskErrorsModal
+        open={errorModalOpen}
+        setOpen={setErrorModalOpen}
+        taskErrors={taskErrors}
+      />
+    </>
+  );
+};

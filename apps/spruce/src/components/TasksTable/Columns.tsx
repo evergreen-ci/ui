@@ -28,13 +28,16 @@ import { TaskTableInfo } from "./types";
 export const getColumnsTemplate = ({
   baseStatusOptions = [],
   isPatch = false,
+  nameHeaderActions,
   onClickTaskLink = () => {},
   onClickTaskStatusBadge = () => {},
   showTaskExecutionLabel = false,
   statusOptions = [],
+  variantHeaderActions,
 }: {
   baseStatusOptions?: TreeDataEntry[];
   isPatch?: boolean;
+  nameHeaderActions?: React.ReactNode;
   onClickTaskLink?: (taskId: string, status?: string) => void;
   onClickTaskStatusBadge?: (
     taskId: string,
@@ -43,6 +46,7 @@ export const getColumnsTemplate = ({
   ) => void;
   showTaskExecutionLabel?: boolean;
   statusOptions?: TreeDataEntry[];
+  variantHeaderActions?: React.ReactNode;
 }): ViaColumnDef<TaskTableInfo>[] => [
   {
     header: "Name",
@@ -63,6 +67,7 @@ export const getColumnsTemplate = ({
       />
     ),
     meta: {
+      headerActions: nameHeaderActions,
       search: {
         "data-testid": "task-name-filter",
         placeholder: "Task name regex",
@@ -248,6 +253,7 @@ export const getColumnsTemplate = ({
       );
     },
     meta: {
+      headerActions: variantHeaderActions,
       search: {
         "data-testid": "variant-filter",
         placeholder: "Variant name regex",

@@ -1,7 +1,7 @@
 import {
-  fireEvent,
   renderWithRouterMatch as render,
   screen,
+  userEvent,
 } from "@evg-ui/lib/test_utils";
 import WaterfallErrorBoundary from ".";
 
@@ -35,7 +35,8 @@ describe("WaterfallErrorBoundary", () => {
     expect(screen.getByText(/Error: Test error/i)).toBeInTheDocument();
   });
 
-  it("handles return to waterfall button click", () => {
+  it("handles return to waterfall button click", async () => {
+    const user = userEvent.setup();
     const ErrorComponent = () => {
       throw new Error("Test error");
     };
@@ -49,7 +50,7 @@ describe("WaterfallErrorBoundary", () => {
     const resetButton = screen.getByRole("button", {
       name: /Return to waterfall/i,
     });
-    fireEvent.click(resetButton);
+    await user.click(resetButton);
 
     expect(
       screen.queryByText("Oops! Something went wrong."),
