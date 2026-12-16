@@ -272,6 +272,58 @@ test.describe("task filtering", () => {
     await expect(page.locator("a[data-tooltip]")).toHaveCount(4);
   });
 
+  test("keeps the filters and grid in place when regex errors appear", async ({
+    page,
+  }) => {
+    const variant = page
+      .getByTestId("build-variant-filter-input")
+      .getByRole("textbox");
+    const task = page.getByTestId("task-filter-input").getByRole("textbox");
+    const status = page.getByTestId("status-filter").getByRole("combobox");
+    const grid = page.getByTestId("build-variant-label").first();
+    const errors = page.getByText("Invalid regular expression", {
+      exact: true,
+    });
+
+    for (const name of ["Build Variant", "Task"]) {
+      await page
+        .getByRole("radiogroup", { name: `${name} Filter Filter Type` })
+        .getByRole("radio", { name: "Regex" })
+        .click();
+    }
+    await expect(grid).toBeVisible();
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    const getPositions = () =>
+      Promise.all(
+        [variant, task, status, grid].map(
+          async (locator) => (await locator.boundingBox())?.y,
+        ),
+      );
+    const initial = await getPositions();
+
+    await task.fill("(");
+    await expect(errors).toHaveCount(1);
+    await expect(task).toHaveAccessibleDescription(
+      "Invalid regular expression",
+    );
+    await expect.poll(getPositions).toEqual(initial);
+
+    await variant.fill("[");
+    await expect(errors).toHaveCount(2);
+    await expect(variant).toHaveAccessibleDescription(
+      "Invalid regular expression",
+    );
+    await expect.poll(getPositions).toEqual(initial);
+
+    await task.clear();
+    await expect(errors).toHaveCount(1);
+    await expect.poll(getPositions).toEqual(initial);
+
+    await variant.clear();
+    await expect(errors).toHaveCount(0);
+    await expect.poll(getPositions).toEqual(initial);
+  });
+
   test("correctly applies build variant and task filters", async ({ page }) => {
     await page
       .getByRole("radiogroup", { name: "Build Variant Filter Filter Type" })
