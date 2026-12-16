@@ -2,6 +2,7 @@ import {
   renderWithRouterMatch as render,
   screen,
   userEvent,
+  waitFor,
 } from "@evg-ui/lib/test_utils";
 import { CostModal } from ".";
 
@@ -64,41 +65,38 @@ describe("CostModal", () => {
     expect(naCells.length).toBe(9);
   });
 
-  it("renders an EngFlow row with a tooltip on hover", async () => {
+  it("opens the EngFlow explanation on tap", async () => {
     const user = userEvent.setup();
-    render(
-      <CostModal {...defaultProps} adjustedEngFlowCost={0.25} total={0.25} />,
-    );
-    expect(screen.getByText("EngFlow")).toBeInTheDocument();
-    await user.pointer({ target: document.body });
-    await user.hover(screen.getByTestId("engflow-tooltip-trigger"));
-    expect(
-      await screen.findByText(
-        /only included for tasks completed after November 24, 2026/,
-        {},
-        { timeout: 3000 },
-      ),
-    ).toBeInTheDocument();
+    render(<CostModal {...defaultProps} />);
+
+    const trigger = screen.getByRole("button", {
+      name: "EngFlow cost details",
+    });
+    const explanation =
+      /only included for tasks completed after November 24, 2026/;
+    expect(screen.queryByText(explanation)).not.toBeInTheDocument();
+    await user.pointer({ keys: "[TouchA]", target: trigger });
+    expect(await screen.findByText(explanation)).toBeVisible();
   });
 
-  it("closes the cost dialog on the first tap with EngFlow help open", async () => {
+  it("opens and dismisses the EngFlow explanation from the keyboard", async () => {
     const user = userEvent.setup();
     const setOpen = vi.fn();
     render(<CostModal {...defaultProps} setOpen={setOpen} />);
 
-    await user.pointer({
-      keys: "[TouchA]",
-      target: screen.getByRole("button", { name: "EngFlow cost details" }),
+    const trigger = screen.getByRole("button", {
+      name: "EngFlow cost details",
     });
+    trigger.focus();
+    await user.keyboard("{Enter}");
     expect(
-      await screen.findByRole("dialog", { name: "EngFlow cost details" }),
-    ).toHaveTextContent(/only included for tasks completed after/);
+      await screen.findByText(/only included for tasks completed after/),
+    ).toBeVisible();
 
-    await user.pointer({
-      keys: "[TouchA]",
-      target: screen.getByRole("button", { name: "Close dialog" }),
-    });
-    expect(setOpen).toHaveBeenCalledExactlyOnceWith(false);
+    await user.keyboard("{Escape}");
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await waitFor(() => expect(trigger).toHaveFocus());
+    expect(setOpen).not.toHaveBeenCalled();
   });
 
   it("calls onClickHoneycombLink when the version cost link is clicked", async () => {

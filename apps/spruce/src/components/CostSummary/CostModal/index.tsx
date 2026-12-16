@@ -1,6 +1,6 @@
+import { InfoSprinkle } from "@via-ds/components/info-sprinkle";
 import { Content } from "@via-ds/components/structure";
 import { Disclaimer } from "@via-ds/components/typography";
-import IconWithTooltip from "@evg-ui/lib/components/IconWithTooltip";
 import { StyledLink } from "@evg-ui/lib/components/styles";
 import {
   ViaBaseTable,
@@ -62,14 +62,13 @@ const columns: ViaColumnDef<CostRow>[] = [
       return (
         <div className={styles.categoryWithTooltip}>
           {category}
-          <IconWithTooltip
-            data-testid="engflow-tooltip-trigger"
-            glyph="InfoWithCircle"
-            pressLabel="EngFlow cost details"
-            size="small"
+          <InfoSprinkle
+            align="center"
+            aria-label="EngFlow cost details"
+            side="top"
           >
             {tooltip}
-          </IconWithTooltip>
+          </InfoSprinkle>
         </div>
       );
     },

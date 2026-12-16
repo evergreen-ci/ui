@@ -2,8 +2,3 @@
   display: flex;
   align-items: center;
 }
-
-.help {
-  max-inline-size: 256px;
-  padding: var(--via-space-200);
-}
