@@ -292,7 +292,6 @@ test.describe("task filtering", () => {
         .click();
     }
     await expect(grid).toBeVisible();
-    await page.evaluate(() => document.fonts.ready.then(() => undefined));
     const getPositions = () =>
       Promise.all(
         [variant, task, status, grid].map(

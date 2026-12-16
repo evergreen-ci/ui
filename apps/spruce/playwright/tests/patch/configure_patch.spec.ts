@@ -16,25 +16,34 @@ test.describe("Configure Patch Page", () => {
       ).toHaveAttribute("data-selected", "true");
     });
 
-    test("keeps Select all aligned when the task regex is invalid", async ({
+    test("keeps 'Select all' aligned when the task regex is invalid", async ({
       page,
     }) => {
       await page.goto(`/patch/${unactivatedPatchId}/configure/tasks`);
       const search = page.getByPlaceholder("Search tasks regex");
       const checkbox = page.getByTestId("select-all-checkbox").locator("..");
+      const tasks = page.getByTestId("configurePatch-tasks");
       await expect(checkbox).toBeVisible();
-      await page.evaluate(() => document.fonts.ready.then(() => undefined));
       await search.focus();
-      const initial = (await checkbox.boundingBox())?.y;
+      await expect(tasks).toBeVisible();
+      const getOffsetsFromSearch = async () => {
+        const [field, selectAll, list] = await Promise.all(
+          [search, checkbox, tasks].map((locator) =>
+            locator.evaluate((element) => element.getBoundingClientRect().y),
+          ),
+        );
+        return [selectAll - field, list - field];
+      };
+      const initial = await getOffsetsFromSearch();
       const error = page.getByText("Invalid input", { exact: true });
 
       await search.fill("(");
       await expect(error).toBeVisible();
-      expect((await checkbox.boundingBox())?.y).toBe(initial);
+      await expect.poll(getOffsetsFromSearch).toEqual(initial);
 
       await search.clear();
       await expect(error).toBeHidden();
-      expect((await checkbox.boundingBox())?.y).toBe(initial);
+      await expect.poll(getOffsetsFromSearch).toEqual(initial);
     });
 
     test("should allow canceling a configured patch", async ({ page }) => {

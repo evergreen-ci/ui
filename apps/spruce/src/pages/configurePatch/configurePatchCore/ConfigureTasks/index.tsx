@@ -330,6 +330,10 @@ const Actions = styled.div`
   margin-bottom: ${size.xs};
   display: flex;
   align-items: flex-start;
+  min-block-size: calc(
+    var(--via-size-control-height-md) + var(--via-space-400) +
+      var(--via-space-100)
+  );
   & > :first-of-type {
     margin-right: 40px;
   }
