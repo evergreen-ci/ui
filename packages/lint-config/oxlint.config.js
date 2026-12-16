@@ -536,6 +536,31 @@ const playwrightRules = {
   "playwright/valid-title": "error",
 };
 
+// Opt-in for workspaces migrating to Via, so LeafyGreen usage stays visible until it's gone.
+/** @type {NonNullable<import("oxlint").OxlintConfig["overrides"]>[number]} */
+export const leafygreenImportWarning = {
+  files: ["src/**/*.{ts,tsx}"],
+  rules: {
+    "no-restricted-imports": [
+      "warn",
+      {
+        patterns: [
+          {
+            group: [
+              "@leafygreen-ui/*",
+              "@lg-chat/*",
+              "@lg-charts/*",
+              "@lg-tools/*",
+            ],
+            message:
+              "LeafyGreen dependency — use the Via equivalent where available.",
+          },
+        ],
+      },
+    ],
+  },
+};
+
 /** @type {import("oxlint").OxlintConfig} */
 export default {
   // Only run the rules configured below, like ESLint.
