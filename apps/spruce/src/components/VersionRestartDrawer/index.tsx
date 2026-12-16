@@ -138,7 +138,7 @@ export const VersionRestartDrawer: React.FC<VersionRestartDrawerProps> = ({
         }
       }}
     >
-      <Drawer data-testid="version-restart-drawer">
+      <Drawer className={styles.drawer} data-testid="version-restart-drawer">
         <Header>
           <Text slot="title">Modify Version</Text>
           <DrawerCloseButton />
@@ -189,31 +189,35 @@ export const VersionRestartDrawer: React.FC<VersionRestartDrawerProps> = ({
                   <br />
                 </div>
               )}
-              <Body
-                className={styles.confirmationMessage}
-                data-testid="confirmation-message"
-              >
-                Are you sure you want to restart the {selectedTotal} selected
-                tasks?
-              </Body>
-              <Checkbox
-                isSelected={shouldAbortInProgressTasks}
-                onChange={setShouldAbortInProgressTasks}
-              >
-                Abort in progress tasks
-              </Checkbox>
             </>
           )}
         </Content>
-        <Footer>
-          <Button slot="close">Cancel</Button>
-          <Button
-            isDisabled={selectedTotal === 0 || mutationLoading}
-            onPress={handlePatchRestart}
-            variant="primary"
-          >
-            Restart
-          </Button>
+        <Footer className={styles.footer}>
+          <div className={styles.summary}>
+            <Body
+              className={styles.summaryMessage}
+              data-testid="confirmation-message"
+            >
+              Are you sure you want to restart the {selectedTotal} selected
+              tasks?
+            </Body>
+            <Checkbox
+              isSelected={shouldAbortInProgressTasks}
+              onChange={setShouldAbortInProgressTasks}
+            >
+              Abort in progress tasks
+            </Checkbox>
+          </div>
+          <div className={styles.actions}>
+            <Button slot="close">Cancel</Button>
+            <Button
+              isDisabled={selectedTotal === 0 || mutationLoading}
+              onPress={handlePatchRestart}
+              variant="primary"
+            >
+              Restart
+            </Button>
+          </div>
         </Footer>
       </Drawer>
     </DrawerRoot>
