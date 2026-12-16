@@ -1,7 +1,7 @@
 import { cloneElement, useState } from "react";
 import { skipToken, useQuery } from "@apollo/client/react";
 import { Menu, MenuItem } from "@leafygreen-ui/menu";
-import { PlusButton, Size, Variant } from "components/Buttons";
+import { PlusButton } from "components/Buttons";
 import {
   UserProjectSettingsPermissionsQuery,
   UserProjectSettingsPermissionsQueryVariables,
@@ -12,11 +12,7 @@ import { CreateProjectModal } from "./CreateProjectModal";
 import { ProjectType } from "./tabs/utils";
 
 const NewProjectButton = (
-  <PlusButton
-    data-testid="new-project-button"
-    size={Size.Small}
-    variant={Variant.Primary}
-  >
+  <PlusButton data-testid="new-project-button" size="small" variant="primary">
     New project
   </PlusButton>
 );
@@ -64,7 +60,7 @@ export const CreateDuplicateProjectButton: React.FC<Props> = ({
       {projectType === ProjectType.Repo ? (
         // Use cloneElement so that the same component can be used as a button and a Menu trigger
         cloneElement(NewProjectButton, {
-          onClick: () => setCreateModalOpen(true),
+          onPress: () => setCreateModalOpen(true),
         })
       ) : (
         <Menu

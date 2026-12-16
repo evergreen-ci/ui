@@ -1,16 +1,15 @@
 import { useEffect, useState } from "react";
-import { Button, Size as ButtonSize } from "@leafygreen-ui/button";
-import { Tooltip, TriggerEvent } from "@leafygreen-ui/tooltip";
+import { Button } from "@via-ds/components/button";
+import { CopyButton as ViaCopyButton } from "@via-ds/components/copyable";
 import Checkmark from "@via-ds/icons/Checkmark";
 import Copy from "@via-ds/icons/Copy";
-import { copyToClipboard } from "@evg-ui/lib/utils/string";
 
 interface Props {
   textToCopy: string;
   tooltipLabel: string;
 }
 
-const COPY_TIMEOUT = 1500;
+const COPY_TIMEOUT = 2000;
 
 export const CopyButton: React.FC<Props> = ({ textToCopy, tooltipLabel }) => {
   const [copied, setCopied] = useState(false);
@@ -24,25 +23,15 @@ export const CopyButton: React.FC<Props> = ({ textToCopy, tooltipLabel }) => {
     }
   }, [copied]);
 
-  const copyText = async () => {
-    await copyToClipboard(textToCopy);
-    setCopied(true);
-  };
-
   return (
-    <Tooltip
-      data-testid="copy-button-tooltip"
-      trigger={
-        <Button
-          data-testid="copy-button"
-          leftGlyph={copied ? <Checkmark /> : <Copy />}
-          onClick={copyText}
-          size={ButtonSize.XSmall}
-        />
-      }
-      triggerEvent={TriggerEvent.Hover}
+    <ViaCopyButton
+      copyText={textToCopy}
+      hoverLabel={tooltipLabel}
+      onCopy={() => setCopied(true)}
     >
-      {copied ? "Copied!" : tooltipLabel}
-    </Tooltip>
+      <Button aria-label={tooltipLabel} data-testid="copy-button" size="small">
+        {copied ? <Checkmark /> : <Copy />}
+      </Button>
+    </ViaCopyButton>
   );
 };

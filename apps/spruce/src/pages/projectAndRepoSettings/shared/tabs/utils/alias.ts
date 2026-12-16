@@ -307,7 +307,7 @@ export const baseProps = {
       },
     },
     uiSchema: {
-      "ui:addButtonSize": "xsmall",
+      "ui:addButtonSize": "small",
       "ui:addButtonText": "Add task tag",
       "ui:orderable": false,
       "ui:sectionId": "task-tags-field",
@@ -349,7 +349,7 @@ export const baseProps = {
       },
     },
     uiSchema: {
-      "ui:addButtonSize": "xsmall",
+      "ui:addButtonSize": "small",
       "ui:addButtonText": "Add variant tag",
       "ui:orderable": false,
       "ui:sectionId": "variant-tags-field",
