@@ -1,12 +1,8 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@apollo/client/react";
-import {
-  Badge,
-  BadgeVariant,
-  Button,
-  Disclaimer,
-  H2,
-} from "@via-ds/components";
+import { Badge, BadgeVariant } from "@via-ds/components/badge";
+import { Button } from "@via-ds/components/button";
+import { Disclaimer, H2 } from "@via-ds/components/typography";
 import { Pagination } from "@evg-ui/lib/components/Pagination";
 import {
   TableControlInnerRow,

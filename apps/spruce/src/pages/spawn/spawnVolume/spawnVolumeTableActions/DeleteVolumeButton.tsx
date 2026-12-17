@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
 import { Button, Size } from "@leafygreen-ui/button";
-import { Checkbox } from "@via-ds/components";
+import { Checkbox } from "@via-ds/components/checkbox";
 import Trash from "@via-ds/icons/Trash";
 import Popconfirm from "@evg-ui/lib/components/Popconfirm";
 import { useToastContext } from "@evg-ui/lib/context/toast";

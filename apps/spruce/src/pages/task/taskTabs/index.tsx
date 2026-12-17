@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo } from "react";
 import { useQuery } from "@apollo/client/react";
 import styled from "@emotion/styled";
 import { Body } from "@leafygreen-ui/typography";
-import { BadgeVariant } from "@via-ds/components";
+import { BadgeVariant } from "@via-ds/components/badge";
 import { useNavigate, useParams } from "react-router-dom";
 import { StyledLink } from "@evg-ui/lib/components/styles";
 import { size } from "@evg-ui/lib/constants/tokens";

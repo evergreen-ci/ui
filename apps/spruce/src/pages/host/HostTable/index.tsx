@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { H4 } from "@via-ds/components";
+import { H4 } from "@via-ds/components/typography";
 import { Pagination } from "@evg-ui/lib/components/Pagination";
 import {
   ColumnFiltersState,

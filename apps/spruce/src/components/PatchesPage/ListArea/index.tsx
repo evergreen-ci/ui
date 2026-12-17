@@ -1,4 +1,6 @@
-import { BasicEmptyState, Skeleton, Text } from "@via-ds/components";
+import { BasicEmptyState } from "@via-ds/components/empty-state";
+import { Skeleton } from "@via-ds/components/skeleton";
+import { Text } from "@via-ds/components/typography";
 import { PatchesPagePatchesFragment } from "gql/generated/types";
 import PatchCard from "./PatchCard";
 import patchCardStyles from "./PatchCard/index.module.css";

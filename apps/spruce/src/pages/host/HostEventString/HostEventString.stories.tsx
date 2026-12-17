@@ -1,4 +1,4 @@
-import { Body } from "@via-ds/components";
+import { Body } from "@via-ds/components/typography";
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
 import { HostEventLogData, HostEventType } from "gql/generated/types";
 import styles from "./HostEventString.stories.module.css";

@@ -1,5 +1,6 @@
 import React, { Component, ErrorInfo } from "react";
-import { Button, H1, Text } from "@via-ds/components";
+import { Button } from "@via-ds/components/button";
+import { H1, Text } from "@via-ds/components/typography";
 import ArrowRight from "@via-ds/icons/ArrowRight";
 import { Navigate } from "react-router-dom";
 import { reportError } from "@evg-ui/lib/utils/errorReporting";
