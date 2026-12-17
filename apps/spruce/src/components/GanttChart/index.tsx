@@ -84,11 +84,12 @@ const GanttChart: React.FC<Props> = ({ data, loading = false, onRowClick }) => {
             fontName: "Euclid Circular A",
             fontSize: 14,
           },
+          // Google Charts only accepts hex palette colors: --via-color-green-500 and --via-color-neutral-900.
           palette: [
             {
-              dark: "var(--via-color-green-500)",
-              light: "var(--via-color-green-500)",
-              color: "var(--via-color-neutral-900)",
+              dark: "#00A35C",
+              light: "#00A35C",
+              color: "#001E2B",
             },
           ],
         },
