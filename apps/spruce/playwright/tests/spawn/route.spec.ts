@@ -20,7 +20,7 @@ test.describe("Navigating to Spawn Host and Spawn Volume pages", () => {
   }) => {
     await page.goto("/spawn/host");
     await page
-      .getByRole("navigation", { name: "Hosts & Volumes" })
+      .getByRole("navigation", { name: "Hosts & Volumes", exact: true })
       .getByRole("link", { name: "Volumes", exact: true })
       .click();
     await expect(page).toHaveURL("/spawn/volume");
@@ -31,7 +31,7 @@ test.describe("Navigating to Spawn Host and Spawn Volume pages", () => {
   }) => {
     await page.goto("/spawn/volume");
     await page
-      .getByRole("navigation", { name: "Hosts & Volumes" })
+      .getByRole("navigation", { name: "Hosts & Volumes", exact: true })
       .getByRole("link", { name: "Hosts", exact: true })
       .click();
     await expect(page).toHaveURL("/spawn/host");

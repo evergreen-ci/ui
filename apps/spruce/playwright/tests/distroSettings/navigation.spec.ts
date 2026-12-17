@@ -24,7 +24,7 @@ test.describe("distroSettings/navigation", () => {
     }) => {
       await expect(
         page
-          .getByRole("navigation", { name: "Distro Settings" })
+          .getByRole("navigation", { name: "Distro Settings", exact: true })
           .getByRole("link", { name: "Task Queue", exact: true }),
       ).toHaveAttribute("href", "/task-queue/localhost");
     });
@@ -34,7 +34,7 @@ test.describe("distroSettings/navigation", () => {
     }) => {
       await expect(
         page
-          .getByRole("navigation", { name: "Distro Settings" })
+          .getByRole("navigation", { name: "Distro Settings", exact: true })
           .getByRole("link", { name: "Image Build Information", exact: true }),
       ).toHaveAttribute("href", "/image/ubuntu2204/build-information");
     });
@@ -44,7 +44,7 @@ test.describe("distroSettings/navigation", () => {
     }) => {
       await expect(
         page
-          .getByRole("navigation", { name: "Distro Settings" })
+          .getByRole("navigation", { name: "Distro Settings", exact: true })
           .getByRole("link", { name: "Image Event Log", exact: true }),
       ).toHaveAttribute("href", "/image/ubuntu2204/event-log");
     });

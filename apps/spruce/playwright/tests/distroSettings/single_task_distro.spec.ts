@@ -6,7 +6,7 @@ test.describe("single task distro", () => {
   test("should render allowed projects and tasks", async ({ page }) => {
     await page.goto("/distro/archlinux-test/settings");
     await page
-      .getByRole("navigation", { name: "Distro Settings" })
+      .getByRole("navigation", { name: "Distro Settings", exact: true })
       .getByRole("link", { name: "Single Task Distros", exact: true })
       .click();
     await expect(page).toHaveURL(
@@ -57,7 +57,7 @@ test.describe("single task distro", () => {
     await expect(spawnableCheckbox).toBeChecked();
 
     await page
-      .getByRole("navigation", { name: "Distro Settings" })
+      .getByRole("navigation", { name: "Distro Settings", exact: true })
       .getByRole("link", { name: "General Settings", exact: true })
       .click();
     await expect(page).toHaveURL("/distro/ubuntu1604-small/settings/general");
@@ -70,7 +70,7 @@ test.describe("single task distro", () => {
     await validateToast(page, "success", "Updated distro.");
 
     await page
-      .getByRole("navigation", { name: "Distro Settings" })
+      .getByRole("navigation", { name: "Distro Settings", exact: true })
       .getByRole("link", { name: "Host Settings", exact: true })
       .click();
     await expect(page).toHaveURL("/distro/ubuntu1604-small/settings/host");
