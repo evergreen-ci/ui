@@ -51,6 +51,14 @@
   grid-template-columns: repeat(auto-fill, minmax(0, 170px));
 }
 
+.radioBoxGroup.radioBoxGroup [slot="indicator"] {
+  display: none;
+}
+
+.radioBox {
+  justify-content: center;
+}
+
 .segmentedControl {
   box-sizing: border-box;
   margin-bottom: var(--via-space-400);

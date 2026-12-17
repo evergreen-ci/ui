@@ -153,7 +153,7 @@ export const RadioBoxWidget: React.FC<
         </Banner>
       )}
       <SelectionBoxGroup
-        alignment="left"
+        alignment="center"
         aria-describedby={showDescription ? descriptionId : undefined}
         aria-label={shouldShowLabel ? undefined : label}
         aria-labelledby={shouldShowLabel ? labelId : undefined}
@@ -177,6 +177,7 @@ export const RadioBoxWidget: React.FC<
         {enumOptions.map((option, index) => (
           <SelectionBox
             key={`${typeof option.value}:${option.value}`}
+            className={styles.radioBox}
             isDisabled={enumDisabled?.includes(option.value)}
             value={String(index)}
           >
