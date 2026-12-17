@@ -10,6 +10,7 @@ import {
   SelectionBoxGroup,
 } from "@via-ds/components/selection-box-group";
 import { Text } from "@via-ds/components/typography";
+import { cx } from "@evg-ui/lib/utils/css";
 import ElementWrapper from "../ElementWrapper";
 import styles from "./LeafyGreenWidgets.module.css";
 import { EnumSpruceWidgetProps } from "./types";
@@ -27,6 +28,7 @@ export const RadioWidget: React.FC<EnumSpruceWidgetProps> = ({
   value,
 }) => {
   const {
+    bold,
     "data-testid": dataTestId,
     description,
     elementWrapperCSS,
@@ -37,17 +39,35 @@ export const RadioWidget: React.FC<EnumSpruceWidgetProps> = ({
   } = options;
   const { errors, hasError } = processErrors(rawErrors ?? []);
   const widgetLabel = labelValue(label, hideLabel);
+  const labelId = `${id}-label`;
   return (
     <ElementWrapper className={elementWrapperClassName} css={elementWrapperCSS}>
+      {widgetLabel && (
+        <div
+          className={cx(
+            styles.radioLabelContainer,
+            inline && styles.radioLabelContainerInline,
+          )}
+          data-disabled={disabled || undefined}
+        >
+          <Text
+            elementType="div"
+            id={labelId}
+            textStyle={bold ? "heading6" : undefined}
+          >
+            {widgetLabel}
+          </Text>
+        </div>
+      )}
       <RadioGroup
         aria-label={widgetLabel ? undefined : label}
+        aria-labelledby={widgetLabel ? labelId : undefined}
         data-testid={dataTestId}
         description={description}
         errorMessage={hasError ? errors.join(", ") : undefined}
         id={id}
         isDisabled={disabled || readonly}
         isInvalid={hasError}
-        label={widgetLabel}
         name={id}
         onChange={(key) => onChange(enumOptionsValueForIndex(key, enumOptions))}
         orientation={inline ? "horizontal" : "vertical"}
@@ -117,7 +137,7 @@ export const RadioBoxWidget: React.FC<
     <ElementWrapper className={elementWrapperClassName} css={elementWrapperCSS}>
       {shouldShowLabel && (
         <div
-          className={styles.radioBoxLabelContainer}
+          className={styles.radioLabelContainer}
           data-disabled={disabled || undefined}
         >
           <Text elementType="div" id={labelId} textStyle="heading6">

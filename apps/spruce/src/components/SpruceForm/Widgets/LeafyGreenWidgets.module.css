@@ -35,15 +35,19 @@
   margin-bottom: var(--via-space-400);
 }
 
-.radioBoxLabelContainer {
+.radioLabelContainer {
   margin-bottom: var(--via-space-200);
+}
+
+.radioLabelContainerInline {
+  margin-bottom: 0;
 }
 
 .radioBoxDescription {
   color: var(--via-color-text-secondary);
 }
 
-.radioBoxLabelContainer[data-disabled] > * {
+.radioLabelContainer[data-disabled] > * {
   color: var(--via-color-text-read-only);
 }
 
