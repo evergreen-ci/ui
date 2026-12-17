@@ -32,7 +32,9 @@ export const InvalidTaskRegex: CustomStoryObj<typeof ConfigurePatchCore> = {
   ...ConfigureTasksDefault,
   play: async ({ canvas, userEvent }) => {
     const search = await canvas.findByPlaceholderText("Search tasks regex");
-    const checkbox = canvas.getByRole("checkbox", { name: /Select all tasks/ });
+    const checkbox = await canvas.findByRole("checkbox", {
+      name: /Select all tasks/,
+    });
     const tasks = canvas.getByTestId("configurePatch-tasks");
     const positions = () =>
       [search, checkbox, tasks].map(
