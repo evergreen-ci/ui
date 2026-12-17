@@ -1,3 +1,6 @@
+# pull_request_target is required so fork PRs get a write token, but it runs with
+# base-repo privileges. Never check out or run PR code, or interpolate PR-controlled
+# text into `run:`, in this workflow.
 name: "Label Via PRs"
 on:
   pull_request_target:
