@@ -2,8 +2,7 @@ import { useQuery } from "@apollo/client/react";
 import { Badge, BadgeVariant } from "@via-ds/components/badge";
 import { LinkButton } from "@via-ds/components/button";
 import { InfoSprinkle } from "@via-ds/components/info-sprinkle";
-import { Skeleton } from "@via-ds/components/skeleton";
-import { Body } from "@via-ds/components/typography";
+import { Skeleton, SkeletonWrapper } from "@via-ds/components/skeleton";
 import { TaskStatus } from "@evg-ui/lib/types/task";
 import { getTaskRoute } from "constants/routes";
 import {
@@ -21,19 +20,17 @@ interface StepbackStatusProps {
 const StepbackStatus: React.FC<StepbackStatusProps> = ({
   finished,
   isLoading,
-}) => {
-  if (isLoading) {
-    return (
-      <Skeleton isLoading>
-        <Body>In progress</Body>
-      </Skeleton>
-    );
-  }
-  if (!finished) {
-    return <Badge variant={BadgeVariant.Status}>In progress</Badge>;
-  }
-  return <Badge variant={BadgeVariant.Success}>Complete</Badge>;
-};
+}) => (
+  <Skeleton isLoading={isLoading}>
+    <SkeletonWrapper>
+      {finished ? (
+        <Badge variant={BadgeVariant.Success}>Complete</Badge>
+      ) : (
+        <Badge variant={BadgeVariant.Status}>In progress</Badge>
+      )}
+    </SkeletonWrapper>
+  </Skeleton>
+);
 
 interface StepbackProps {
   execution: number;
