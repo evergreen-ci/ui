@@ -45,14 +45,7 @@ export const ButtonDropdown: React.FC<Props> = ({
       isDisabled={disabled}
       isPending={loading}
     >
-      {label ? (
-        <>
-          {label}
-          <CaretDown />
-        </>
-      ) : (
-        <Ellipsis />
-      )}
+      {label ? [label, <CaretDown key="caret" />] : <Ellipsis />}
     </Button>
     <MenuPopover>
       <Menu className={styles.menu} data-testid="card-dropdown">
