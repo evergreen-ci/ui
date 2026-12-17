@@ -26,3 +26,7 @@
 .tree:not([data-expanded]) .header {
   display: none;
 }
+
+.rail:not([data-pinned]) .tree [slot="chevron"] {
+  visibility: hidden;
+}
