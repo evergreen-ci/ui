@@ -8,7 +8,7 @@ import {
 import { useVersionAnalytics } from "analytics";
 import { getFileDiffRoute } from "constants/routes";
 import { FileDiffsFragment } from "gql/generated/types";
-import { FileDiffText } from "./Badge";
+import { FileDiffText } from "./DiffStat";
 
 interface TableProps {
   disableDiffLinks?: boolean;

@@ -10,7 +10,7 @@ import {
   CodeChangesQueryVariables,
 } from "gql/generated/types";
 import { CODE_CHANGES } from "gql/queries";
-import { Badge } from "./Badge";
+import { DiffStat } from "./DiffStat";
 import styles from "./index.module.css";
 import { Table } from "./Table";
 
@@ -37,7 +37,7 @@ export const CodeChanges: React.FC<CodeChangesProps> = ({
         <Skeleton isLoading>
           <div className={styles.titleContainer}>
             <Body>Changes on branch:</Body>
-            <Badge additions={0} deletions={0} />
+            <DiffStat additions={0} deletions={0} />
           </div>
         </Skeleton>
         <Table fileDiffs={[]} loading moduleIndex={0} patchId={patchId} />
@@ -128,7 +128,7 @@ export const CodeChanges: React.FC<CodeChangesProps> = ({
                   </LinkButton>
                 </>
               )}
-              <Badge additions={additions} deletions={deletions} />
+              <DiffStat additions={additions} deletions={deletions} />
             </div>
             {codeChanges}
           </div>
