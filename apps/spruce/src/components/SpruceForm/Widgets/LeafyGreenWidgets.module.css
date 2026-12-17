@@ -35,10 +35,20 @@
   margin-bottom: var(--via-space-400);
 }
 
+.radioBoxLabelContainer {
+  margin-bottom: var(--via-space-200);
+}
+
+.radioBoxDescription {
+  color: var(--via-color-text-secondary);
+}
+
+.radioBoxLabelContainer[data-disabled] > * {
+  color: var(--via-color-text-read-only);
+}
+
 .radioBoxGroup.radioBoxGroup div:has(> label) {
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  grid-template-columns: none;
+  grid-template-columns: repeat(auto-fill, minmax(0, 170px));
 }
 
 .segmentedControl {

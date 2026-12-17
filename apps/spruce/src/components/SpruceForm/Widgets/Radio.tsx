@@ -110,8 +110,30 @@ export const RadioBoxWidget: React.FC<
     return null;
   }
   const validation = processErrors(rawErrors ?? []);
+  const labelId = `${id}-label`;
+  const descriptionId = `${id}-description`;
+  const showDescription = shouldShowLabel && !!description;
   return (
     <ElementWrapper className={elementWrapperClassName} css={elementWrapperCSS}>
+      {shouldShowLabel && (
+        <div
+          className={styles.radioBoxLabelContainer}
+          data-disabled={disabled || undefined}
+        >
+          <Text elementType="div" id={labelId} textStyle="heading6">
+            {widgetLabel}
+          </Text>
+          {showDescription && (
+            <Text
+              className={styles.radioBoxDescription}
+              elementType="div"
+              id={descriptionId}
+            >
+              {description}
+            </Text>
+          )}
+        </div>
+      )}
       {!!errors?.length && (
         <Banner
           className={styles.banner}
@@ -132,17 +154,17 @@ export const RadioBoxWidget: React.FC<
       )}
       <SelectionBoxGroup
         alignment="left"
-        aria-label={widgetLabel ? undefined : label}
+        aria-describedby={showDescription ? descriptionId : undefined}
+        aria-label={shouldShowLabel ? undefined : label}
+        aria-labelledby={shouldShowLabel ? labelId : undefined}
         className={styles.radioBoxGroup}
         data-testid={dataTestId}
-        description={shouldShowLabel ? description : undefined}
         errorMessage={
           validation.hasError ? validation.errors.join(", ") : undefined
         }
         id={id}
         isDisabled={disabled || readonly}
         isInvalid={validation.hasError}
-        label={widgetLabel}
         name={id}
         onChange={(keys) => {
           if (keys.length) {
