@@ -49,7 +49,6 @@ const JiraIssueTable: React.FC<JiraIssueTableProps> = ({
           <OpenNewTab role="presentation" />
         </LinkButton>
       </Text>
-      {/* build baron related jira tickets */}
       <JiraTicketList jiraIssues={suggestions.issues} />
     </>
   );

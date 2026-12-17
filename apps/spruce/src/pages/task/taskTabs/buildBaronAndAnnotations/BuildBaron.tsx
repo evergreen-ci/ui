@@ -66,16 +66,19 @@ const BuildBaron: React.FC<Props> = ({
         />
       )}
       {(createdTickets.length > 0 || annotationCreatedIssues.length > 0) && (
-        <TicketsTitle>Tickets Created From This Task</TicketsTitle>
+        <>
+          <TicketsTitle>Tickets Created From This Task</TicketsTitle>
+          <JiraTicketList jiraIssues={createdTickets} />
+          <AnnotationCreatedTickets tickets={annotationCreatedIssues} />
+        </>
       )}
-      <JiraTicketList jiraIssues={createdTickets} />
-      <AnnotationCreatedTickets tickets={annotationCreatedIssues} />
       <AnnotationNote
         execution={execution}
         note={note}
         taskId={taskId}
         userCanModify={userCanModify}
       />
+      {/* Issues */}
       <AnnotationTickets
         execution={execution}
         isIssue
@@ -86,6 +89,7 @@ const BuildBaron: React.FC<Props> = ({
         tickets={annotation?.issues ?? []}
         userCanModify={userCanModify}
       />
+      {/* Suspected Issues */}
       <AnnotationTickets
         execution={execution}
         isIssue={false}
@@ -97,7 +101,7 @@ const BuildBaron: React.FC<Props> = ({
         userCanModify={userCanModify}
       />
       {!!ticketSearchProjects.length && (
-        <Suspense>
+        <Suspense fallback={<ParagraphSkeleton />}>
           <JiraIssueTable execution={execution} taskId={taskId} />
         </Suspense>
       )}
