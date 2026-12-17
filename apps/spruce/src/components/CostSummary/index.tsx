@@ -56,7 +56,7 @@ export const CostSummary: React.FC<CostSummaryProps> = ({
             }}
             size="small"
           >
-            Cost Details
+            Cost details
           </Button>
         )}
       </MetadataItem>
