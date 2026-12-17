@@ -1,5 +1,5 @@
 import { WordBreak } from "@evg-ui/lib/components/styles";
-import { LGColumnDef } from "@evg-ui/lib/components/Table";
+import { ViaColumnDef } from "@evg-ui/lib/components/Table";
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
 import { SkippedTestsModal } from ".";
 
@@ -7,7 +7,7 @@ type StoryRow = {
   testName: string;
 };
 
-const columns: LGColumnDef<StoryRow>[] = [
+const columns: ViaColumnDef<StoryRow>[] = [
   {
     id: "testName",
     header: "Test Name",
