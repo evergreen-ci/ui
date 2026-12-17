@@ -112,9 +112,9 @@ const DistroSettings: React.FC = () => {
                 sendEvent({ name: "Clicked link", link: "Task Queue" })
               }
             >
-              <Text>
-                Task Queue{" "}
-                <ArrowRight className={styles.linkArrow} role="presentation" />
+              <Text className={styles.resourceLink}>
+                Task Queue
+                <ArrowRight role="presentation" />
               </Text>
             </SideNavItem>
             {imageId && (
@@ -127,12 +127,9 @@ const DistroSettings: React.FC = () => {
                   })
                 }
               >
-                <Text>
-                  Image Build Information{" "}
-                  <ArrowRight
-                    className={styles.linkArrow}
-                    role="presentation"
-                  />
+                <Text className={styles.resourceLink}>
+                  Image Build Information
+                  <ArrowRight role="presentation" />
                 </Text>
               </SideNavItem>
             )}
@@ -146,12 +143,9 @@ const DistroSettings: React.FC = () => {
                   })
                 }
               >
-                <Text>
-                  Image Event Log{" "}
-                  <ArrowRight
-                    className={styles.linkArrow}
-                    role="presentation"
-                  />
+                <Text className={styles.resourceLink}>
+                  Image Event Log
+                  <ArrowRight role="presentation" />
                 </Text>
               </SideNavItem>
             )}
