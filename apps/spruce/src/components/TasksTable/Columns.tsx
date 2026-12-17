@@ -6,6 +6,7 @@ import {
 } from "@via-ds/components/tooltip";
 import pluralize from "pluralize";
 import TaskStatusBadge from "@evg-ui/lib/components/Badge/TaskStatusBadge";
+import IconWithTooltip from "@evg-ui/lib/components/IconWithTooltip";
 import { StyledRouterLink } from "@evg-ui/lib/components/styles";
 import { ViaColumnDef } from "@evg-ui/lib/components/Table";
 import { TreeDataEntry } from "@evg-ui/lib/components/TreeSelect";
@@ -112,6 +113,11 @@ export const getColumnsTemplate = ({
 
       return (
         <div className={styles.flexWrapper}>
+          {hasErrors && (
+            <IconWithTooltip fill="var(--via-color-icon-error)" glyph="Warning">
+              {errors.join(", ")}
+            </IconWithTooltip>
+          )}
           <FailureDetailsTooltip
             execution={execution}
             status={status}
@@ -124,15 +130,6 @@ export const getColumnsTemplate = ({
               status={status as TaskStatus}
             />
           </FailureDetailsTooltip>
-          {hasErrors && (
-            <InfoSprinkle
-              align="center"
-              aria-label="Task error details"
-              side="top"
-            >
-              {errors.join(", ")}
-            </InfoSprinkle>
-          )}
         </div>
       );
     },

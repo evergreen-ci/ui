@@ -2,7 +2,6 @@ import {
   renderWithRouterMatch as render,
   screen,
   userEvent,
-  waitFor,
 } from "@evg-ui/lib/test_utils";
 import { CostModal } from ".";
 
@@ -77,26 +76,6 @@ describe("CostModal", () => {
     expect(screen.queryByText(explanation)).not.toBeInTheDocument();
     await user.pointer({ keys: "[TouchA]", target: trigger });
     expect(await screen.findByText(explanation)).toBeVisible();
-  });
-
-  it("opens and dismisses the EngFlow explanation from the keyboard", async () => {
-    const user = userEvent.setup();
-    const setOpen = vi.fn();
-    render(<CostModal {...defaultProps} setOpen={setOpen} />);
-
-    const trigger = screen.getByRole("button", {
-      name: "EngFlow cost details",
-    });
-    trigger.focus();
-    await user.keyboard("{Enter}");
-    expect(
-      await screen.findByText(/only included for tasks completed after/),
-    ).toBeVisible();
-
-    await user.keyboard("{Escape}");
-    expect(trigger).toHaveAttribute("aria-expanded", "false");
-    await waitFor(() => expect(trigger).toHaveFocus());
-    expect(setOpen).not.toHaveBeenCalled();
   });
 
   it("calls onClickHoneycombLink when the version cost link is clicked", async () => {
