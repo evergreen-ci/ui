@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
 import styled from "@emotion/styled";
 import { Variant } from "@leafygreen-ui/button";
-import { Text } from "@via-ds/components/typography";
 import Popconfirm from "@evg-ui/lib/components/Popconfirm";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { useToastContext } from "@evg-ui/lib/context/toast";
@@ -13,7 +12,6 @@ import {
   BuildBaronCreateTicketMutationVariables,
 } from "gql/generated/types";
 import { FILE_JIRA_TICKET } from "gql/mutations";
-import { ButtonWrapper } from "./BBComponents";
 
 interface FileTicketProps {
   taskId: string;
@@ -44,11 +42,11 @@ const FileTicketButton: React.FC<FileTicketProps> = ({
     refetchQueries: ["BuildBaron"],
     onQueryUpdated(observableQuery) {
       // Because the Jira ticket is created via job and not synchronously, wait a moment before updating the list of tickets
-      setTimeout(() => observableQuery.refetch(), 1000);
+      setTimeout(() => observableQuery.refetch(), 2000);
     },
   });
 
-  const [buttonText, setButtonText] = useState<string>("File ticket");
+  const [buttonText, setButtonText] = useState<string>("File failure ticket");
   const annotationAnalytics = useAnnotationAnalytics();
   const onClickFile = () => {
     annotationAnalytics.sendEvent({ name: "Created build baron ticket" });
@@ -57,21 +55,18 @@ const FileTicketButton: React.FC<FileTicketProps> = ({
 
   return (
     <Container>
-      <Text textStyle="subtitle">Create a New Ticket</Text>
       <Popconfirm
         confirmDisabled={loadingFileJiraTicket}
         data-testid="file-ticket-popconfirm"
         onConfirm={onClickFile}
         side="right"
         trigger={
-          <ButtonWrapper>
-            <PlusButton
-              data-testid="file-ticket-button"
-              variant={Variant.Primary}
-            >
-              {buttonText}
-            </PlusButton>
-          </ButtonWrapper>
+          <PlusButton
+            data-testid="file-ticket-button"
+            variant={Variant.Primary}
+          >
+            {buttonText}
+          </PlusButton>
         }
       >
         Do you want to create a failure ticket for this task in the{" "}
