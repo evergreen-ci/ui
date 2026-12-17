@@ -41,7 +41,7 @@ export const TaskErrorsModal: React.FC<TaskErrorsModalProps> = ({
       size="large"
       title={`${taskErrors.length} ${pluralize("task", taskErrors.length)} could not be modified`}
     >
-      <Content isScrollable={table.getState().pagination.pageSize > 10}>
+      <Content isScrollable>
         <ViaBaseTable
           numTotalItems={taskErrors.length}
           shouldAlternateRowColor
