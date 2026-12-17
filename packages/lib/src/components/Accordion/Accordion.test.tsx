@@ -35,7 +35,7 @@ describe("accordion", () => {
     );
   });
 
-  it("calls onToggle when accordion is toggled", async () => {
+  it("calls onToggle once per mouse or keyboard activation of the caret", async () => {
     const user = userEvent.setup();
     const onToggle = vi.fn();
     render(
@@ -43,13 +43,14 @@ describe("accordion", () => {
         accordion content
       </Accordion>,
     );
-    await user.click(screen.getByTestId("accordion-toggle"));
+    const caret = screen.getByRole("button", { name: "Accordion icon" });
+    await user.click(caret);
     expect(screen.getByTestId("accordion-collapse-container")).toHaveAttribute(
       "aria-expanded",
       "true",
     );
     expect(onToggle).toHaveBeenCalledTimes(1);
-    await user.click(screen.getByTestId("accordion-toggle"));
+    await user.keyboard("{Enter}");
     expect(screen.getByTestId("accordion-collapse-container")).toHaveAttribute(
       "aria-expanded",
       "false",

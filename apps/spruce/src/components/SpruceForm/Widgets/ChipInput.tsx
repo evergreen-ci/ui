@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { labelValue } from "@rjsf/utils";
-import { Button } from "@via-ds/components/button";
 import { TextField } from "@via-ds/components/text-field";
-import Plus from "@via-ds/icons/Plus";
 import { CharKey } from "@evg-ui/lib/constants/keys";
 import { cx } from "@evg-ui/lib/utils/css";
+import { PlusButton } from "components/Buttons";
 import FilterChips from "../../FilterChips/index";
 import ElementWrapper from "../ElementWrapper";
 import styles from "./ChipInput.module.css";
@@ -56,15 +55,13 @@ export const ChipInput: React.FC<SpruceWidgetProps> = ({
         onKeyDown={(e) => e.key === CharKey.Enter && text && handleAdd()}
         value={text}
       >
-        <Button
+        <PlusButton
           aria-label={`Add ${label}`}
           isDisabled={isDisabled || text.trim().length === 0}
           onPress={handleAdd}
           slot="trailing"
           variant="tertiary"
-        >
-          <Plus />
-        </Button>
+        />
       </TextField>
       {chips.length > 0 && (
         <FilterChips

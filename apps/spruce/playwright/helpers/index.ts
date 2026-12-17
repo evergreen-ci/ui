@@ -224,6 +224,15 @@ export const hoverForTooltip = async (
   return tooltip;
 };
 
+/**
+ * Closes an open Spruce Dropdown. The open menu is modal, so its trigger is
+ * inert and can't be clicked; Escape closes it like a keyboard user would.
+ * @param page - The Playwright page object
+ */
+export const closeDropdown = async (page: Page) => {
+  await page.keyboard.press("Escape");
+};
+
 // Re-export shared helpers from the playwright-config package.
 export {
   validateToast,

@@ -1,4 +1,4 @@
-import { Button, Size as ButtonSize } from "@leafygreen-ui/button";
+import { Button } from "@leafygreen-ui/button";
 import {
   ArrayFieldItemTemplateProps,
   ArrayFieldTemplateProps,
@@ -44,9 +44,9 @@ export const ArrayFieldTemplate: React.FC<
       />
       <PlusButton
         data-testid="add-permission-button"
-        disabled={isDisabled}
-        onClick={onAddClick}
-        size={ButtonSize.Small}
+        isDisabled={isDisabled}
+        onPress={() => onAddClick()}
+        size="small"
       >
         Add permission
       </PlusButton>

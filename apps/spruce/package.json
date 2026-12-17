@@ -1,6 +1,6 @@
 {
   "name": "spruce",
-  "version": "6.6.15",
+  "version": "6.6.20",
   "private": true,
   "type": "module",
   "scripts": {
@@ -91,7 +91,6 @@
     "@leafygreen-ui/select": "^17.0.2",
     "@leafygreen-ui/side-nav": "^17.0.11",
     "@leafygreen-ui/skeleton-loader": "^3.0.6",
-    "@leafygreen-ui/split-button": "^6.3.0",
     "@leafygreen-ui/table": "^15.2.2",
     "@leafygreen-ui/text-area": "^12.1.4",
     "@leafygreen-ui/text-input": "^16.2.0",
@@ -139,7 +138,7 @@
     "@graphql-codegen/typescript": "5.0.10",
     "@graphql-codegen/typescript-operations": "5.1.0",
     "@playwright/test": "^1.63.0",
-    "@sentry/vite-plugin": "^5.4.0",
+    "@sentry/vite-plugin": "^11.27.0",
     "@storybook/addon-docs": "^10.6.1",
     "@storybook/addon-links": "^10.6.1",
     "@storybook/react-vite": "^10.6.1",

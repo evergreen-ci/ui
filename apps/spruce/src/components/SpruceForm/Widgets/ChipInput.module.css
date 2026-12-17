@@ -4,6 +4,6 @@
   gap: var(--via-space-200);
 }
 
-.textInput.textInput {
+.textInput {
   min-width: 0;
 }

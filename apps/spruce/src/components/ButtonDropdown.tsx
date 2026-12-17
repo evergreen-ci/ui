@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import {
   Button,
   Menu,
@@ -22,6 +22,7 @@ type Props = {
   loading?: boolean;
   open?: boolean;
   setOpen?: (open: boolean) => void;
+  size?: React.ComponentProps<typeof Button>["size"];
   triggerRef?: React.Ref<HTMLButtonElement>;
 };
 
@@ -34,25 +35,20 @@ export const ButtonDropdown: React.FC<Props> = ({
   loading = false,
   open,
   setOpen,
+  size,
   triggerRef,
 }) => (
   <MenuRoot isOpen={open} onOpenChange={setOpen}>
     <Button
       ref={triggerRef}
       aria-label={label ? undefined : "More actions"}
-      className={styles.trigger}
+      className={size === undefined ? styles.trigger : undefined}
       data-testid={dataTestId}
       isDisabled={disabled}
       isPending={loading}
+      size={size}
     >
-      {label ? (
-        <>
-          {label}
-          <CaretDown />
-        </>
-      ) : (
-        <Ellipsis />
-      )}
+      {label ? [label, <CaretDown key="caret" />] : <Ellipsis />}
     </Button>
     <MenuPopover>
       <Menu className={styles.menu} data-testid="card-dropdown">
@@ -79,15 +75,13 @@ export const DisabledItemTooltip: React.FC<{
   </TooltipRoot>
 );
 
-export const usePopconfirmAnchor = ({
+export const usePopconfirmMenuItemProps = ({
   isOpen,
   onClose,
 }: {
   isOpen: boolean;
   onClose: () => void;
 }) => {
-  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
-
   useEffect(() => {
     if (!isOpen) {
       return undefined;
@@ -102,23 +96,10 @@ export const usePopconfirmAnchor = ({
     return () => document.removeEventListener("keydown", closeOnEscape, true);
   }, [isOpen, onClose]);
 
-  const getItemProps = (
-    id: string,
-    onAction: () => void,
-    isPopconfirmOpen: boolean,
-  ) => ({
+  return (id: string, onAction: () => void, isPopconfirmOpen: boolean) => ({
     className: isPopconfirmOpen ? styles.openItem : undefined,
     id,
-    onAction: () => {
-      setAnchorEl(
-        document.querySelector<HTMLElement>(
-          `[role="menuitem"][data-key="${id}"]`,
-        ),
-      );
-      onAction();
-    },
+    onAction,
     shouldCloseOnSelect: false,
   });
-
-  return { anchorRef: { current: anchorEl }, getItemProps };
 };

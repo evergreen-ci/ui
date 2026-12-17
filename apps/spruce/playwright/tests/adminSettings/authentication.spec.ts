@@ -1,5 +1,5 @@
 import { expect, test } from "../../fixtures";
-import { clickCheckbox, validateToast } from "../../helpers";
+import { clickCheckbox, closeDropdown, validateToast } from "../../helpers";
 import { save } from "./utils";
 
 test.describe("authentication", () => {
@@ -74,7 +74,7 @@ test.describe("authentication", () => {
       name: "Okta",
     });
     await clickCheckbox(oktaCheckbox);
-    await page.getByTestId("multi-read-write").click();
+    await closeDropdown(page);
 
     // Multi read-only section.
     await page.getByTestId("multi-read-only").click();
@@ -83,7 +83,7 @@ test.describe("authentication", () => {
       name: "Naive",
     });
     await clickCheckbox(naiveCheckbox);
-    await page.getByTestId("multi-read-only").click();
+    await closeDropdown(page);
 
     // Kanopy section.
     const kanopy = page.getByTestId("kanopy");
@@ -174,11 +174,11 @@ test.describe("authentication", () => {
     // Verify Multi settings.
     await page.getByTestId("multi-read-write").click();
     await expect(oktaCheckbox).toBeChecked();
-    await page.getByTestId("multi-read-write").click();
+    await closeDropdown(page);
 
     await page.getByTestId("multi-read-only").click();
     await expect(naiveCheckbox).toBeChecked();
-    await page.getByTestId("multi-read-only").click();
+    await closeDropdown(page);
 
     // Verify Kanopy settings.
     await expect(kanopy.getByLabel("Header Name")).toHaveValue(
