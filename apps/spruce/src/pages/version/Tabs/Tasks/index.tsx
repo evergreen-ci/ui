@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { useQuery } from "@apollo/client/react";
 import { PaginationQueryParams } from "@evg-ui/lib/constants/pagination";
 import { useErrorToast } from "@evg-ui/lib/hooks";
@@ -87,6 +87,8 @@ const Tasks: React.FC<Props> = ({ setActiveTaskIds, versionId }) => {
   const { isPatch, taskCount, tasks } = version || {};
   const { count = 0, data: tasksData = [] } = tasks || {};
 
+  const onToggleAll = useCallback(() => toggleAll(count), [toggleAll, count]);
+
   const activeTaskIds = useMemo(
     () => tasksData.map(({ id }) => id),
     [tasksData],
@@ -111,7 +113,7 @@ const Tasks: React.FC<Props> = ({ setActiveTaskIds, versionId }) => {
       limit={limit ?? 0}
       loading={tasksData.length === 0 && loading}
       onFilterChange={clearSelection}
-      onToggleAll={() => toggleAll(count)}
+      onToggleAll={onToggleAll}
       onToggleRows={toggleRows}
       page={page ?? 0}
       selectedCount={selectedCount}
