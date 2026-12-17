@@ -1,10 +1,9 @@
 import { useQuery } from "@apollo/client/react";
-import { Badge, Variant as BadgeVariant } from "@leafygreen-ui/badge";
-import { Button, Size as ButtonSize } from "@leafygreen-ui/button";
-import { InfoSprinkle } from "@leafygreen-ui/info-sprinkle";
-import { Skeleton, Size as SkeletonSize } from "@leafygreen-ui/skeleton-loader";
-import { BaseFontSize } from "@leafygreen-ui/tokens";
-import { Link } from "react-router-dom";
+import { Badge, BadgeVariant } from "@via-ds/components/badge";
+import { LinkButton } from "@via-ds/components/button";
+import { InfoSprinkle } from "@via-ds/components/info-sprinkle";
+import { Skeleton } from "@via-ds/components/skeleton";
+import { Body } from "@via-ds/components/typography";
 import { TaskStatus } from "@evg-ui/lib/types/task";
 import { getTaskRoute } from "constants/routes";
 import {
@@ -24,12 +23,16 @@ const StepbackStatus: React.FC<StepbackStatusProps> = ({
   isLoading,
 }) => {
   if (isLoading) {
-    return <Skeleton size={SkeletonSize.Small} />;
+    return (
+      <Skeleton isLoading>
+        <Body>In progress</Body>
+      </Skeleton>
+    );
   }
   if (!finished) {
-    return <Badge variant={BadgeVariant.LightGray}>In progress</Badge>;
+    return <Badge variant={BadgeVariant.Status}>In progress</Badge>;
   }
-  return <Badge variant={BadgeVariant.Green}>Complete</Badge>;
+  return <Badge variant={BadgeVariant.Success}>Complete</Badge>;
 };
 
 interface StepbackProps {
@@ -67,7 +70,7 @@ export const Stepback: React.FC<StepbackProps> = ({
       <b className={styles.boldLabel}>Stepback: </b>
       <StepbackStatus finished={finished} isLoading={loading} />
       {!isPopup && (
-        <InfoSprinkle baseFontSize={BaseFontSize.Body1}>
+        <InfoSprinkle aria-label="About Stepback">
           When Stepback is completed you can access the breaking commit via the
           Stepback dropdown.
         </InfoSprinkle>
@@ -76,24 +79,23 @@ export const Stepback: React.FC<StepbackProps> = ({
         (currentTaskIsBreaking ? (
           <em>Current task is breaking</em>
         ) : (
-          <Button
-            as={Link}
+          <LinkButton
             className={styles.breakingTaskButton}
             data-testid="breaking-task-button"
-            disabled={
-              loading || !finished || !breakingTask || currentTaskIsBreaking
-            }
-            size={ButtonSize.Small}
-            to={
+            href={
               breakingTask
                 ? getTaskRoute(breakingTask.id, {
                     execution: breakingTask.execution,
                   })
-                : ""
+                : undefined
             }
+            isDisabled={
+              loading || !finished || !breakingTask || currentTaskIsBreaking
+            }
+            size="small"
           >
             Go to breaking task
-          </Button>
+          </LinkButton>
         ))}
     </div>
   );

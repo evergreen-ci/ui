@@ -1,6 +1,6 @@
-import { IconButton } from "@leafygreen-ui/icon-button";
-import { palette } from "@leafygreen-ui/palette";
-import { Tooltip } from "@leafygreen-ui/tooltip";
+import { Button, ButtonVariant } from "@via-ds/components/button";
+import { Popover, PopoverFrame, PopoverRoot } from "@via-ds/components/popover";
+import { Body } from "@via-ds/components/typography";
 import Megaphone from "@via-ds/icons/Megaphone";
 import { StyledLink } from "@evg-ui/lib/components/styles";
 import {
@@ -8,8 +8,7 @@ import {
   getJiraImprovementUrl,
 } from "constants/externalResources";
 import { useSpruceConfig } from "hooks";
-
-const { green } = palette;
+import styles from "./index.module.css";
 
 export const Feedback: React.FC = () => {
   const spruceConfig = useSpruceConfig();
@@ -21,25 +20,25 @@ export const Feedback: React.FC = () => {
   const jiraImprovementUrl = getJiraImprovementUrl(jiraHost);
 
   return (
-    <Tooltip
-      align="left"
-      justify="end"
-      trigger={
-        <IconButton aria-label="Show Feedback form">
-          <Megaphone color={green.dark1} size="medium" />
-        </IconButton>
-      }
-      triggerEvent="click"
-    >
-      Feedback for the Evergreen team?{" "}
-      <StyledLink href={jiraImprovementUrl} target="_blank">
-        Suggest an improvement
-      </StyledLink>{" "}
-      or{" "}
-      <StyledLink href={jiraBugUrl} target="_blank">
-        report a bug
-      </StyledLink>
-      .
-    </Tooltip>
+    <PopoverRoot align="end" side="left" triggerType="dialog">
+      <Button aria-label="Show Feedback form" variant={ButtonVariant.Tertiary}>
+        <Megaphone fill="var(--via-color-green-500)" size="medium" />
+      </Button>
+      <Popover aria-label="Feedback">
+        <PopoverFrame className={styles.popover}>
+          <Body>
+            Feedback for the Evergreen team?{" "}
+            <StyledLink href={jiraImprovementUrl} target="_blank">
+              Suggest an improvement
+            </StyledLink>{" "}
+            or{" "}
+            <StyledLink href={jiraBugUrl} target="_blank">
+              report a bug
+            </StyledLink>
+            .
+          </Body>
+        </PopoverFrame>
+      </Popover>
+    </PopoverRoot>
   );
 };
