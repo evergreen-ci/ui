@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import { Button, ButtonVariant, Content, Text } from "@via-ds/components";
+import { Button, ButtonVariant } from "@via-ds/components/button";
 import {
   AlertDialog,
   AlertDialogVariant,
   DialogRoot,
 } from "@via-ds/components/dialog";
+import { Content } from "@via-ds/components/structure";
+import { Text } from "@via-ds/components/typography";
 import { useNavigate, useParams } from "react-router-dom";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useProjectSettingsAnalytics } from "analytics";
