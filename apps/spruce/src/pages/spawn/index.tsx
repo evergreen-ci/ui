@@ -31,7 +31,7 @@ const Spawn: React.FC = () => {
           <SideNavItem
             href={routes.spawnHost}
             isCurrent={tab === SpawnTab.Host}
-            onPress={() =>
+            onClick={() =>
               spawnAnalytics.sendEvent({
                 name: "Changed tab",
                 tab: SpawnTab.Host,
@@ -43,7 +43,7 @@ const Spawn: React.FC = () => {
           <SideNavItem
             href={routes.spawnVolume}
             isCurrent={tab === SpawnTab.Volume}
-            onPress={() =>
+            onClick={() =>
               spawnAnalytics.sendEvent({
                 name: "Changed tab",
                 tab: SpawnTab.Volume,

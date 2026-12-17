@@ -38,7 +38,7 @@ const Preferences: React.FC = () => {
           <SideNavItem
             href={getPreferencesRoute(PreferencesTabRoutes.Profile)}
             isCurrent={tab === PreferencesTabRoutes.Profile}
-            onPress={() =>
+            onClick={() =>
               sendEvent({
                 name: "Changed tab",
                 tab: PreferencesTabRoutes.Profile,
@@ -50,7 +50,7 @@ const Preferences: React.FC = () => {
           <SideNavItem
             href={getPreferencesRoute(PreferencesTabRoutes.Notifications)}
             isCurrent={tab === PreferencesTabRoutes.Notifications}
-            onPress={() =>
+            onClick={() =>
               sendEvent({
                 name: "Changed tab",
                 tab: PreferencesTabRoutes.Notifications,
@@ -62,7 +62,7 @@ const Preferences: React.FC = () => {
           <SideNavItem
             href={getPreferencesRoute(PreferencesTabRoutes.CLI)}
             isCurrent={tab === PreferencesTabRoutes.CLI}
-            onPress={() =>
+            onClick={() =>
               sendEvent({
                 name: "Changed tab",
                 tab: PreferencesTabRoutes.CLI,
@@ -74,7 +74,7 @@ const Preferences: React.FC = () => {
           <SideNavItem
             href={getPreferencesRoute(PreferencesTabRoutes.PublicKeys)}
             isCurrent={tab === PreferencesTabRoutes.PublicKeys}
-            onPress={() =>
+            onClick={() =>
               sendEvent({
                 name: "Changed tab",
                 tab: PreferencesTabRoutes.PublicKeys,
@@ -86,7 +86,7 @@ const Preferences: React.FC = () => {
           <SideNavItem
             href={getPreferencesRoute(PreferencesTabRoutes.UISettings)}
             isCurrent={tab === PreferencesTabRoutes.UISettings}
-            onPress={() =>
+            onClick={() =>
               sendEvent({
                 name: "Changed tab",
                 tab: PreferencesTabRoutes.UISettings,
@@ -98,7 +98,7 @@ const Preferences: React.FC = () => {
           {/* TODO: DEVPROD-33674 - Restore SageBotSettings tab when GitHub OAuth credentials are implemented
           <SideNavItem
             isCurrent={tab === PreferencesTabRoutes.SageBotSettings}
-            onPress={() =>
+            onClick={() =>
               sendEvent({
                 name: "Changed tab",
                 tab: PreferencesTabRoutes.SageBotSettings,

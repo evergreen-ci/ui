@@ -108,7 +108,7 @@ const DistroSettings: React.FC = () => {
             <SideNavItem
               // @ts-expect-error: FIXME. This comment was added by an automated script.
               href={getTaskQueueRoute(distroId)}
-              onPress={() =>
+              onClick={() =>
                 sendEvent({ name: "Clicked link", link: "Task Queue" })
               }
             >
@@ -120,7 +120,7 @@ const DistroSettings: React.FC = () => {
             {imageId && (
               <SideNavItem
                 href={getImageRoute(imageId, ImageTabRoutes.BuildInformation)}
-                onPress={() =>
+                onClick={() =>
                   sendEvent({
                     name: "Clicked link",
                     link: "Image Build Information",
@@ -136,7 +136,7 @@ const DistroSettings: React.FC = () => {
             {imageId && (
               <SideNavItem
                 href={getImageRoute(imageId, ImageTabRoutes.EventLog)}
-                onPress={() =>
+                onClick={() =>
                   sendEvent({
                     name: "Clicked link",
                     link: "Image Event Log",
