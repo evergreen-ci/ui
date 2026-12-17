@@ -72,15 +72,16 @@ const useTabConfig = (
   const { fileCount } = files ?? {};
   const { id: projectId, identifier: projectIdentifier } = project || {};
   const isFailedTask = isFailedTaskStatus(displayStatus);
-  const { bbTicketCreationDefined, buildBaronConfigured } =
+  const { ticketCreateProject, ticketSearchProjects } =
     useProjectBuildBaronSettings({
-      projectId,
       projectIdentifier,
-      shouldFetch: isFailedTask,
     });
   const showBuildBaron =
     isFailedTask &&
-    (buildBaronConfigured || !!annotation || canModifyAnnotation);
+    (!!ticketCreateProject ||
+      !!ticketSearchProjects.length ||
+      !!annotation ||
+      canModifyAnnotation);
 
   const tabIsActive: Record<TaskTab, boolean> = {
     // Display tasks have no execution logs, but the Logs tab still surfaces
@@ -156,12 +157,11 @@ const useTabConfig = (
       name: "Failure Details",
       content: (
         <BuildBaron
-          /* @ts-expect-error: FIXME. This comment was added by an automated script. */
-          annotation={annotation}
-          bbTicketCreationDefined={bbTicketCreationDefined}
-          buildBaronConfigured={buildBaronConfigured}
           execution={execution}
+          note={annotation?.note}
           taskId={id}
+          ticketCreateProject={ticketCreateProject}
+          ticketSearchProjects={ticketSearchProjects}
           userCanModify={canModifyAnnotation}
         />
       ),

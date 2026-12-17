@@ -8715,6 +8715,37 @@ export type BaseVersionAndTaskQuery = {
   } | null;
 };
 
+export type BuildBaronSuggestionsQueryVariables = Exact<{
+  taskId: Scalars["String"]["input"];
+  execution: Scalars["Int"]["input"];
+}>;
+
+export type BuildBaronSuggestionsQuery = {
+  __typename?: "Query";
+  task?: {
+    __typename?: "Task";
+    id: string;
+    execution: number;
+    buildBaronSuggestions?: {
+      __typename?: "SearchReturnInfo";
+      search: string;
+      issues: Array<{
+        __typename?: "JiraTicket";
+        key: string;
+        fields: {
+          __typename?: "TicketFields";
+          assigneeDisplayName?: string | null;
+          created: string;
+          resolutionName?: string | null;
+          summary: string;
+          updated: string;
+          status: { __typename?: "JiraStatus"; id: string; name: string };
+        };
+      }>;
+    } | null;
+  } | null;
+};
+
 export type BuildBaronQueryVariables = Exact<{
   taskId: Scalars["String"]["input"];
   execution: Scalars["Int"]["input"];
@@ -8757,6 +8788,58 @@ export type BuildBaronQuery = {
           time: Date;
         } | null;
       }> | null;
+      issues?: Array<{
+        __typename?: "IssueLink";
+        confidenceScore?: number | null;
+        issueKey?: string | null;
+        url?: string | null;
+        jiraTicket?: {
+          __typename?: "JiraTicket";
+          key: string;
+          fields: {
+            __typename?: "TicketFields";
+            assignedTeam?: string | null;
+            assigneeDisplayName?: string | null;
+            created: string;
+            resolutionName?: string | null;
+            summary: string;
+            updated: string;
+            status: { __typename?: "JiraStatus"; id: string; name: string };
+          };
+        } | null;
+        source?: {
+          __typename?: "Source";
+          author: string;
+          requester: string;
+          time: Date;
+        } | null;
+      }> | null;
+      suspectedIssues?: Array<{
+        __typename?: "IssueLink";
+        confidenceScore?: number | null;
+        issueKey?: string | null;
+        url?: string | null;
+        jiraTicket?: {
+          __typename?: "JiraTicket";
+          key: string;
+          fields: {
+            __typename?: "TicketFields";
+            assignedTeam?: string | null;
+            assigneeDisplayName?: string | null;
+            created: string;
+            resolutionName?: string | null;
+            summary: string;
+            updated: string;
+            status: { __typename?: "JiraStatus"; id: string; name: string };
+          };
+        } | null;
+        source?: {
+          __typename?: "Source";
+          author: string;
+          requester: string;
+          time: Date;
+        } | null;
+      }> | null;
     } | null;
     buildBaronCreatedTickets?: Array<{
       __typename?: "JiraTicket";
@@ -8771,23 +8854,6 @@ export type BuildBaronQuery = {
         status: { __typename?: "JiraStatus"; id: string; name: string };
       };
     }>;
-    buildBaronSuggestions?: {
-      __typename?: "SearchReturnInfo";
-      search: string;
-      issues: Array<{
-        __typename?: "JiraTicket";
-        key: string;
-        fields: {
-          __typename?: "TicketFields";
-          assigneeDisplayName?: string | null;
-          created: string;
-          resolutionName?: string | null;
-          summary: string;
-          updated: string;
-          status: { __typename?: "JiraStatus"; id: string; name: string };
-        };
-      }>;
-    } | null;
   } | null;
 };
 
@@ -9417,94 +9483,6 @@ export type InstanceTypesQueryVariables = Exact<{ [key: string]: never }>;
 export type InstanceTypesQuery = {
   __typename?: "Query";
   instanceTypes: Array<string>;
-};
-
-export type IssuesQueryVariables = Exact<{
-  taskId: Scalars["String"]["input"];
-  execution?: InputMaybe<Scalars["Int"]["input"]>;
-}>;
-
-export type IssuesQuery = {
-  __typename?: "Query";
-  task?: {
-    __typename?: "Task";
-    id: string;
-    execution: number;
-    annotation?: {
-      __typename?: "Annotation";
-      id: string;
-      issues?: Array<{
-        __typename?: "IssueLink";
-        confidenceScore?: number | null;
-        issueKey?: string | null;
-        url?: string | null;
-        jiraTicket?: {
-          __typename?: "JiraTicket";
-          key: string;
-          fields: {
-            __typename?: "TicketFields";
-            assignedTeam?: string | null;
-            assigneeDisplayName?: string | null;
-            created: string;
-            resolutionName?: string | null;
-            summary: string;
-            updated: string;
-            status: { __typename?: "JiraStatus"; id: string; name: string };
-          };
-        } | null;
-        source?: {
-          __typename?: "Source";
-          author: string;
-          requester: string;
-          time: Date;
-        } | null;
-      }> | null;
-    } | null;
-  } | null;
-};
-
-export type SuspectedIssuesQueryVariables = Exact<{
-  taskId: Scalars["String"]["input"];
-  execution?: InputMaybe<Scalars["Int"]["input"]>;
-}>;
-
-export type SuspectedIssuesQuery = {
-  __typename?: "Query";
-  task?: {
-    __typename?: "Task";
-    id: string;
-    execution: number;
-    annotation?: {
-      __typename?: "Annotation";
-      id: string;
-      suspectedIssues?: Array<{
-        __typename?: "IssueLink";
-        confidenceScore?: number | null;
-        issueKey?: string | null;
-        url?: string | null;
-        jiraTicket?: {
-          __typename?: "JiraTicket";
-          key: string;
-          fields: {
-            __typename?: "TicketFields";
-            assignedTeam?: string | null;
-            assigneeDisplayName?: string | null;
-            created: string;
-            resolutionName?: string | null;
-            summary: string;
-            updated: string;
-            status: { __typename?: "JiraStatus"; id: string; name: string };
-          };
-        } | null;
-        source?: {
-          __typename?: "Source";
-          author: string;
-          requester: string;
-          time: Date;
-        } | null;
-      }> | null;
-    } | null;
-  } | null;
 };
 
 export type MainlineCommitsForHistoryQueryVariables = Exact<{

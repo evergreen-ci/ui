@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
 import styled from "@emotion/styled";
-import { Button, Size, Variant } from "@leafygreen-ui/button";
+import { Variant } from "@leafygreen-ui/button";
+import { Text } from "@via-ds/components/typography";
 import Popconfirm from "@evg-ui/lib/components/Popconfirm";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useAnnotationAnalytics } from "analytics";
+import { PlusButton } from "components/Buttons";
 import {
   BuildBaronCreateTicketMutation,
   BuildBaronCreateTicketMutationVariables,
@@ -15,10 +17,15 @@ import { ButtonWrapper } from "./BBComponents";
 
 interface FileTicketProps {
   taskId: string;
+  ticketCreateProject: string;
   execution: number;
 }
 
-const FileTicketButton: React.FC<FileTicketProps> = ({ execution, taskId }) => {
+const FileTicketButton: React.FC<FileTicketProps> = ({
+  execution,
+  taskId,
+  ticketCreateProject,
+}) => {
   const dispatchToast = useToastContext();
 
   const [fileJiraTicket, { loading: loadingFileJiraTicket }] = useMutation<
@@ -35,6 +42,10 @@ const FileTicketButton: React.FC<FileTicketProps> = ({ execution, taskId }) => {
       );
     },
     refetchQueries: ["BuildBaron"],
+    onQueryUpdated(observableQuery) {
+      // Because the Jira ticket is created via job and not synchronously, wait a moment before updating the list of tickets
+      setTimeout(() => observableQuery.refetch(), 1000);
+    },
   });
 
   const [buttonText, setButtonText] = useState<string>("File ticket");
@@ -46,6 +57,7 @@ const FileTicketButton: React.FC<FileTicketProps> = ({ execution, taskId }) => {
 
   return (
     <Container>
+      <Text textStyle="subtitle">Create a New Ticket</Text>
       <Popconfirm
         confirmDisabled={loadingFileJiraTicket}
         data-testid="file-ticket-popconfirm"
@@ -53,17 +65,17 @@ const FileTicketButton: React.FC<FileTicketProps> = ({ execution, taskId }) => {
         side="right"
         trigger={
           <ButtonWrapper>
-            <Button
+            <PlusButton
               data-testid="file-ticket-button"
-              size={Size.XSmall}
               variant={Variant.Primary}
             >
               {buttonText}
-            </Button>
+            </PlusButton>
           </ButtonWrapper>
         }
       >
-        Do you want to create a failure ticket for this task?
+        Do you want to create a failure ticket for this task in the{" "}
+        {ticketCreateProject} project on Jira?
       </Popconfirm>
     </Container>
   );

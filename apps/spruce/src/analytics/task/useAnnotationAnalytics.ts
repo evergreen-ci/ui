@@ -74,7 +74,9 @@ export const useAnnotationAnalytics = () => {
   const { id: projectId, identifier } = project || {};
   const isLatestExecution = latestExecution === execution;
 
-  const { buildBaronConfigured } = useProjectBuildBaronSettings({ projectId });
+  const { ticketCreateProject } = useProjectBuildBaronSettings({
+    projectIdentifier: identifier ?? projectId,
+  });
 
   return useAnalyticsRoot<Action, AnalyticsIdentifier>("Annotations", {
     "task.display_status": displayStatus || "",
@@ -87,6 +89,6 @@ export const useAnnotationAnalytics = () => {
     "task.status": taskStatus || "",
     "version.is_patch": isPatch,
     "version.requester": requester,
-    "task.build_baron_configured": buildBaronConfigured,
+    "task.build_baron_configured": !!ticketCreateProject,
   });
 };
