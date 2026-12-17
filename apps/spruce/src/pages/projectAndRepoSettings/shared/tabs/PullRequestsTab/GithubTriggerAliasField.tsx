@@ -1,12 +1,8 @@
 import { Field } from "@rjsf/utils";
-import {
-  Align,
-  InlineDefinition,
-  Side,
-  Text,
-  Tooltip,
-} from "@via-ds/components";
-import { InlineCode } from "@via-ds/components/typography";
+import { InlineDefinition } from "@via-ds/components/inline-definition";
+import { Tooltip } from "@via-ds/components/tooltip";
+import { Align, ColorScheme, Side } from "@via-ds/components/types";
+import { InlineCode, Text } from "@via-ds/components/typography";
 import { PatchTriggerAliasStatus } from "../utils";
 import styles from "./GithubTriggerAliasField.module.css";
 
@@ -73,9 +69,15 @@ export const GithubTriggerAliasField: Field = ({ formData }) => {
                     <>Patch Alias: {patchAlias}</>
                   ) : (
                     <>
-                      Variants: <InlineCode>{variantRegex}</InlineCode>
+                      Variants:{" "}
+                      <InlineCode colorScheme={ColorScheme.Dark}>
+                        {variantRegex}
+                      </InlineCode>
                       <br />
-                      Tasks: <InlineCode>{taskRegex}</InlineCode>
+                      Tasks:{" "}
+                      <InlineCode colorScheme={ColorScheme.Dark}>
+                        {taskRegex}
+                      </InlineCode>
                     </>
                   )}
                 </li>
