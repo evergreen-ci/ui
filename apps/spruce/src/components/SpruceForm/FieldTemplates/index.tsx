@@ -1,5 +1,5 @@
-import { Banner } from "@leafygreen-ui/banner";
 import { FieldTemplateProps, getUiOptions } from "@rjsf/utils";
+import { Banner } from "@via-ds/components/banner";
 import { cx } from "@evg-ui/lib/utils/css";
 import { TitleField as CustomTitleField } from "../CustomFields";
 import { emotionCssToClassName } from "../utils";
@@ -28,6 +28,7 @@ export const DefaultFieldTemplate: React.FC<FieldTemplateProps> = ({
   const fielddataTestId = uiSchema["ui:field-data-testid"];
   const descriptionNode = uiSchema["ui:descriptionNode"];
   const fieldCss = uiSchema["ui:fieldCss"];
+  const fieldClassName = uiSchema["ui:fieldClassName"];
   const errors = uiSchema["ui:errors"] ?? (rawErrors?.length ? rawErrors : []);
   const warnings: NonNullable<SpruceWidgetProps["options"]["warnings"]> =
     uiSchema["ui:warnings"] ?? [];
@@ -42,7 +43,7 @@ export const DefaultFieldTemplate: React.FC<FieldTemplateProps> = ({
         <Banner
           className={styles.banner}
           data-testid="error-banner"
-          variant="danger"
+          variant="error"
         >
           {errors.join(", ")}
         </Banner>
@@ -68,6 +69,7 @@ export const DefaultFieldTemplate: React.FC<FieldTemplateProps> = ({
           border === "top" && styles.borderTop,
           border === "bottom" && styles.borderBottom,
           emotionCssToClassName(fieldCss),
+          fieldClassName,
           classNames,
         )}
         data-testid={fielddataTestId}

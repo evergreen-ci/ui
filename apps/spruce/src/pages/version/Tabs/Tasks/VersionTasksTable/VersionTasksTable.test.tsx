@@ -1,6 +1,6 @@
 import { InMemoryCache } from "@apollo/client";
-import { getTestUtils as getTableUtils } from "@leafygreen-ui/table/testing";
-import { getTestUtils } from "@leafygreen-ui/toggle/testing";
+import { LocalState } from "@apollo/client/local-state";
+import { ToastProvider } from "@evg-ui/lib/context/toast";
 import {
   MockedProvider,
   renderWithRouterMatch as render,
@@ -10,11 +10,18 @@ import {
   waitFor,
   within,
 } from "@evg-ui/lib/test_utils";
+import { parseQueryString } from "@evg-ui/lib/utils/query-string";
 import * as db from "components/TaskReview/db";
 import { getTaskRoute, getVariantHistoryRoute } from "constants/routes";
-import { SortDirection, TaskSortCategory } from "gql/generated/types";
+import {
+  SortDirection,
+  TaskSortCategory,
+  VersionTasksQueryVariables,
+} from "gql/generated/types";
 import { VERSION_TASKS } from "gql/queries";
 import { TaskTab } from "types/task";
+import Tasks from "..";
+import { TaskSelectionProvider } from "../../../TaskSelection";
 import { versionTasks } from "./testData";
 import { VersionTasksTable, getInitialState } from ".";
 
@@ -44,6 +51,27 @@ cache.writeQuery({
   data: versionTasks.data,
 });
 
+const getRows = () =>
+  within(screen.getByTestId("tasks-table")).queryAllByTestId("via-table-row");
+
+const getToggle = (taskId?: string) =>
+  within(screen.getByTestId(`reviewed-${taskId}`)).getByRole("switch");
+
+const tagFilters = [
+  {
+    testId: "task-tag-filter",
+    label: "Filter by Task Tag",
+    param: "taskTags",
+    existing: "old-task",
+  },
+  {
+    testId: "variant-tag-filter",
+    label: "Filter by Variant Tag",
+    param: "variantTags",
+    existing: "old-variant",
+  },
+];
+
 describe("VersionTasksTable", () => {
   beforeAll(() => {
     stubGetClientRects();
@@ -59,7 +87,11 @@ describe("VersionTasksTable", () => {
         <VersionTasksTable {...sharedProps} />
       </MockedProvider>,
     );
-    expect(screen.queryAllByTestId("tasks-table-row")).toHaveLength(4);
+    expect(getRows()).toHaveLength(4);
+    expect(screen.getByRole("button", { name: "Sort by Name" })).toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Sort by Variant" }),
+    ).toBeVisible();
   });
 
   it("opens nested row on click", async () => {
@@ -70,9 +102,7 @@ describe("VersionTasksTable", () => {
       </MockedProvider>,
     );
     expect(screen.queryByText("e2e_spruce_0")).toBeNull();
-    const expandRowButton = within(
-      screen.getAllByTestId("tasks-table-row")[3],
-    ).getByRole("button");
+    const expandRowButton = within(getRows()[3]).getByRole("button");
     await user.click(expandRowButton);
     expect(screen.queryByText("e2e_spruce_0")).toBeVisible();
   });
@@ -101,12 +131,12 @@ describe("VersionTasksTable", () => {
       </MockedProvider>,
     );
 
-    const displayTaskRow = screen.getAllByTestId("tasks-table-row")[1];
+    const displayTaskRow = getRows()[1];
     await user.click(within(displayTaskRow).getByRole("button"));
     expect(screen.getAllByText("e2e_spruce_0")).toHaveLength(2);
 
     await user.click(within(displayTaskRow).getByRole("button"));
-    expect(screen.getAllByTestId("tasks-table-row")).toHaveLength(2);
+    expect(getRows()).toHaveLength(2);
 
     rerender(
       <MockedProvider cache={cache}>
@@ -114,7 +144,7 @@ describe("VersionTasksTable", () => {
       </MockedProvider>,
     );
     expect(screen.queryByText("e2e_spruce_0")).not.toBeInTheDocument();
-    expect(screen.getAllByTestId("tasks-table-row")).toHaveLength(1);
+    expect(getRows()).toHaveLength(1);
     consoleError.mockRestore();
     expect(duplicateKeyWarnings).toHaveLength(0);
   });
@@ -125,9 +155,9 @@ describe("VersionTasksTable", () => {
         <VersionTasksTable {...sharedProps} />
       </MockedProvider>,
     );
-    const variantLink = within(
-      screen.getAllByTestId("tasks-table-row")[0],
-    ).getByRole("link", { name: tasks[0].buildVariantDisplayName ?? "" });
+    const variantLink = within(getRows()[0]).getByRole("link", {
+      name: tasks[0].buildVariantDisplayName ?? "",
+    });
     expect(variantLink).toHaveAttribute(
       "href",
       getVariantHistoryRoute(
@@ -149,7 +179,7 @@ describe("VersionTasksTable", () => {
       tab: TaskTab.History,
     });
 
-    const firstRow = screen.getAllByTestId("tasks-table-row")[0];
+    const firstRow = getRows()[0];
     const lastRunStatusCell = within(
       firstRow.querySelector('[data-column="last-run-status"]') as HTMLElement,
     );
@@ -167,7 +197,7 @@ describe("VersionTasksTable", () => {
         <VersionTasksTable {...sharedProps} />
       </MockedProvider>,
     );
-    const secondRow = screen.getAllByTestId("tasks-table-row")[1];
+    const secondRow = getRows()[1];
     const lastRunStatusCell = within(
       secondRow.querySelector('[data-column="last-run-status"]') as HTMLElement,
     );
@@ -185,9 +215,201 @@ describe("VersionTasksTable", () => {
         />
       </MockedProvider>,
     );
-    expect(screen.queryAllByTestId("tasks-table-row")).toHaveLength(4);
+    expect(getRows()).toHaveLength(4);
     await user.click(screen.getByTestId("clear-all-filters"));
     expect(clearQueryParams).toHaveBeenCalledTimes(1);
+  });
+
+  describe("tag filters", () => {
+    it("queries with inherited tags and removes both tag filters on clear all", async () => {
+      const user = userEvent.setup();
+      const taggedVariables: VersionTasksQueryVariables = {
+        versionId,
+        includeNeverActivatedTasks: false,
+        taskFilterOptions: {
+          baseStatuses: [],
+          includeNeverActivatedTasks: false,
+          limit: 10,
+          page: 0,
+          sorts: [
+            { Key: TaskSortCategory.Status, Direction: SortDirection.Asc },
+            { Key: TaskSortCategory.BaseStatus, Direction: SortDirection.Desc },
+          ],
+          statuses: [],
+          taskName: "",
+          taskTags: ["compile"],
+          variant: "",
+          variantTags: ["linux"],
+        },
+      };
+      const unfilteredResult = vi.fn(() => ({ data: versionTasks.data }));
+      const { router } = render(
+        <MockedProvider
+          cache={
+            new InMemoryCache({
+              typePolicies: {
+                Task: { fields: { reviewed: { read: () => false } } },
+              },
+            })
+          }
+          localState={new LocalState()}
+          mocks={[
+            {
+              request: { query: VERSION_TASKS, variables: taggedVariables },
+              result: { data: versionTasks.data },
+            },
+            {
+              request: {
+                query: VERSION_TASKS,
+                variables: {
+                  ...taggedVariables,
+                  taskFilterOptions: {
+                    ...taggedVariables.taskFilterOptions,
+                    taskTags: [],
+                    variantTags: [],
+                  },
+                },
+              },
+              result: unfilteredResult,
+            },
+          ]}
+        >
+          <ToastProvider>
+            <TaskSelectionProvider versionId={versionId}>
+              <Tasks setActiveTaskIds={vi.fn()} versionId={versionId} />
+            </TaskSelectionProvider>
+          </ToastProvider>
+        </MockedProvider>,
+        {
+          route:
+            "/?limit=10&taskTags=compile&variantTags=linux&sorts=STATUS:ASC;BASE_STATUS:DESC",
+        },
+      );
+
+      await waitFor(() => expect(screen.getByText("snapshots")).toBeVisible());
+      await user.click(screen.getByTestId("clear-all-filters"));
+      expect(parseQueryString(router.state.location.search)).not.toHaveProperty(
+        "taskTags",
+      );
+      expect(parseQueryString(router.state.location.search)).not.toHaveProperty(
+        "variantTags",
+      );
+      await waitFor(() => expect(unfilteredResult).toHaveBeenCalledOnce());
+      await user.click(screen.getByTestId("task-tag-filter"));
+      expect(
+        screen.getByRole("textbox", { name: "Filter by Task Tag" }),
+      ).toHaveValue("");
+    });
+
+    it.each(tagFilters)(
+      "adds to $testId without removing other filters",
+      async ({ existing, label, param, testId }) => {
+        const user = userEvent.setup();
+        const onFilterChange = vi.fn();
+        const { router } = render(
+          <MockedProvider cache={cache}>
+            <VersionTasksTable
+              {...sharedProps}
+              onFilterChange={onFilterChange}
+            />
+          </MockedProvider>,
+          {
+            route:
+              "/?page=2&taskName=compile&statuses=failed&taskTags=old-task&variantTags=old-variant",
+          },
+        );
+        await user.click(screen.getByTestId(testId));
+        const input = screen.getByRole("textbox", { name: label });
+        expect(input).toHaveValue("");
+        expect(screen.getByText(existing)).toBeVisible();
+        await user.type(input, "new-tag|literal.*{enter}");
+        expect(parseQueryString(router.state.location.search)).toMatchObject({
+          page: 0,
+          taskName: "compile",
+          statuses: "failed",
+          taskTags: "old-task",
+          variantTags: "old-variant",
+          [param]: [existing, "new-tag|literal.*"],
+        });
+        expect(onFilterChange).toHaveBeenCalledOnce();
+        expect(screen.getByRole("textbox", { name: label })).toHaveValue("");
+        expect(screen.getAllByTestId(`${testId}-chip`)).toHaveLength(2);
+      },
+    );
+
+    it.each(tagFilters)(
+      "removes $testId when the last chip is dismissed",
+      async ({ existing, param, testId }) => {
+        const user = userEvent.setup();
+        const { router } = render(
+          <MockedProvider cache={cache}>
+            <VersionTasksTable {...sharedProps} />
+          </MockedProvider>,
+          { route: "/?taskTags=old-task&variantTags=old-variant" },
+        );
+        await user.click(screen.getByTestId(testId));
+        await user.click(
+          screen.getByRole("button", {
+            name: `Remove ${existing}`,
+          }),
+        );
+        expect(
+          parseQueryString(router.state.location.search)[param],
+        ).toBeUndefined();
+      },
+    );
+
+    it("keeps tag filters when changing a name filter", async () => {
+      const user = userEvent.setup();
+      const { router } = render(
+        <MockedProvider cache={cache}>
+          <VersionTasksTable {...sharedProps} />
+        </MockedProvider>,
+        { route: "/?taskTags=compile&variantTags=linux" },
+      );
+      await user.click(screen.getByTestId("task-name-filter"));
+      await user.type(
+        screen.getByPlaceholderText("Task name regex"),
+        "test{enter}",
+      );
+      expect(parseQueryString(router.state.location.search)).toMatchObject({
+        taskTags: "compile",
+        variantTags: "linux",
+        taskName: "test",
+      });
+    });
+
+    it("adds tags to multiple inherited tags without closing the popover", async () => {
+      const user = userEvent.setup();
+      const { router } = render(
+        <MockedProvider cache={cache}>
+          <VersionTasksTable {...sharedProps} />
+        </MockedProvider>,
+        { route: "/?taskTags=compile,lint" },
+      );
+      await user.click(screen.getByTestId("task-tag-filter"));
+      expect(screen.getAllByTestId("task-tag-filter-chip")).toHaveLength(2);
+      const input = screen.getByRole("textbox", {
+        name: "Filter by Task Tag",
+      });
+      expect(input).toHaveValue("");
+      await user.type(input, "test{enter}other{enter}");
+      expect(parseQueryString(router.state.location.search).taskTags).toEqual([
+        "compile",
+        "lint",
+        "test",
+        "other",
+      ]);
+      expect(input).toBeVisible();
+      expect(screen.getAllByTestId("task-tag-filter-chip")).toHaveLength(4);
+      await user.click(screen.getByRole("button", { name: /Remove compile/ }));
+      expect(parseQueryString(router.state.location.search).taskTags).toEqual([
+        "lint",
+        "test",
+        "other",
+      ]);
+      expect(input).toBeVisible();
+    });
   });
 
   describe("marking tasks as reviewed", () => {
@@ -200,18 +422,13 @@ describe("VersionTasksTable", () => {
       );
       expect(screen.queryAllByLabelText("Mark as reviewed")).toHaveLength(4);
 
-      const { getInput, getInputValue, isDisabled } = getTestUtils(
-        `lg-reviewed-${tasks[0].id}`,
-      );
-      expect(isDisabled()).toBe(false);
-      expect(getInputValue()).toBe(false);
+      expect(getToggle(tasks[0].id)).toBeEnabled();
+      expect(getToggle(tasks[0].id)).not.toBeChecked();
 
       // Click once to mark as reviewed.
-      await user.click(getInput());
+      await user.click(getToggle(tasks[0].id));
       await waitFor(() => {
-        expect(getTestUtils(`lg-reviewed-${tasks[0].id}`).getInputValue()).toBe(
-          true,
-        );
+        expect(getToggle(tasks[0].id)).toBeChecked();
       });
       expect(db.setItem).toHaveBeenCalledExactlyOnceWith(
         [tasks[0].id, tasks[0].execution],
@@ -219,11 +436,9 @@ describe("VersionTasksTable", () => {
       );
 
       // Click again to mark as unreviewed.
-      await user.click(getTestUtils(`lg-reviewed-${tasks[0].id}`).getInput());
+      await user.click(getToggle(tasks[0].id));
       await waitFor(() => {
-        expect(getTestUtils(`lg-reviewed-${tasks[0].id}`).getInputValue()).toBe(
-          false,
-        );
+        expect(getToggle(tasks[0].id)).not.toBeChecked();
       });
       await waitFor(() => {
         expect(db.setItem).toHaveBeenCalledTimes(2);
@@ -241,9 +456,7 @@ describe("VersionTasksTable", () => {
         </MockedProvider>,
       );
 
-      expect(getTestUtils(`lg-reviewed-${tasks[1].id}`).isDisabled()).toBe(
-        true,
-      );
+      expect(getToggle(tasks[1].id)).toBeDisabled();
     });
 
     it("toggling a display task marks unsuccessful children", async () => {
@@ -255,42 +468,30 @@ describe("VersionTasksTable", () => {
       );
       expect(screen.queryAllByLabelText("Mark as reviewed")).toHaveLength(4);
 
-      let displayTask = getTestUtils(`lg-reviewed-${tasks[3].id}`);
-      expect(displayTask.isDisabled()).toBe(false);
-      expect(displayTask.getInputValue()).toBe(false);
+      expect(getToggle(tasks[3].id)).toBeEnabled();
+      expect(getToggle(tasks[3].id)).not.toBeChecked();
 
-      await user.click(displayTask.getInput());
+      await user.click(getToggle(tasks[3].id));
       expect(db.setItem).not.toHaveBeenCalled();
       expect(db.setItems).toHaveBeenCalledOnce();
 
-      const { getRowByIndex } = getTableUtils();
-      const expandButton = getRowByIndex(3)?.getExpandButton();
-      await user.click(expandButton!);
-
-      expect(getTestUtils(`lg-reviewed-${tasks[3].id}`).getInputValue()).toBe(
-        true,
+      await user.click(
+        within(getRows()[3]).getByRole("button", { name: "Expand row" }),
       );
 
-      const executionTask0 = getTestUtils(
-        `lg-reviewed-${tasks[3]?.executionTasksFull?.[0]?.id}`,
-      );
-      const executionTask1 = getTestUtils(
-        `lg-reviewed-${tasks[3]?.executionTasksFull?.[1]?.id}`,
-      );
-      const executionTask2 = getTestUtils(
-        `lg-reviewed-${tasks[3]?.executionTasksFull?.[2]?.id}`,
-      );
-      const executionTask3 = getTestUtils(
-        `lg-reviewed-${tasks[3]?.executionTasksFull?.[3]?.id}`,
-      );
-      expect(executionTask0.getInputValue()).toBe(true);
-      expect(executionTask1.getInputValue()).toBe(true);
-      expect(executionTask2.getInputValue()).toBe(true);
-      expect(executionTask3.getInputValue()).toBe(false);
+      expect(getToggle(tasks[3].id)).toBeChecked();
 
-      await user.click(executionTask0.getInput());
+      const executionTaskIds = (tasks[3].executionTasksFull ?? []).map(
+        ({ id }) => id,
+      );
+      expect(getToggle(executionTaskIds[0])).toBeChecked();
+      expect(getToggle(executionTaskIds[1])).toBeChecked();
+      expect(getToggle(executionTaskIds[2])).toBeChecked();
+      expect(getToggle(executionTaskIds[3])).not.toBeChecked();
+
+      await user.click(getToggle(executionTaskIds[0]));
       await waitFor(() => {
-        expect(executionTask0.getInputValue()).toBe(false);
+        expect(getToggle(executionTaskIds[0])).not.toBeChecked();
       });
       expect(db.setItem).toHaveBeenNthCalledWith(
         1,
@@ -306,16 +507,15 @@ describe("VersionTasksTable", () => {
         false,
       );
 
-      displayTask = getTestUtils(`lg-reviewed-${tasks[3].id}`);
-      expect(displayTask.getInputValue()).toBe(false);
+      expect(getToggle(tasks[3].id)).not.toBeChecked();
 
-      await user.click(executionTask1.getInput());
-      await user.click(executionTask2.getInput());
+      await user.click(getToggle(executionTaskIds[1]));
+      await user.click(getToggle(executionTaskIds[2]));
       await waitFor(() => {
-        expect(executionTask1.getInputValue()).toBe(false);
+        expect(getToggle(executionTaskIds[1])).not.toBeChecked();
       });
-      expect(executionTask2.getInputValue()).toBe(false);
-      expect(displayTask.getInputValue()).toBe(false);
+      expect(getToggle(executionTaskIds[2])).not.toBeChecked();
+      expect(getToggle(tasks[3].id)).not.toBeChecked();
     });
   });
 });

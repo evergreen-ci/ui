@@ -1,12 +1,18 @@
 import { useQuery } from "@apollo/client/react";
 import { AppLayout } from "@via-ds/components/app-layout";
-import { Outlet } from "react-router-dom";
+import { BottomPanelGroup } from "@via-ds/components/bottom-panel";
+import {
+  TableDetailsPanel,
+  TableDetailsProvider,
+} from "@via-ds/components/table";
+import { Outlet, useMatch } from "react-router-dom";
 import { FullPageLoad } from "@evg-ui/lib/components/FullPageLoad";
 import { useAuthProviderContext } from "@evg-ui/lib/context/AuthProvider";
 import { useAnalyticsAttributes } from "analytics";
 import { Feedback } from "components/Feedback";
 import { Header } from "components/Header";
 import { TaskStatusIconLegend } from "components/TaskStatusIconLegend";
+import { routes } from "constants/routes";
 import { UserQuery, UserQueryVariables } from "gql/generated/types";
 import { USER } from "gql/queries";
 import { WaterfallScrollToTop } from "pages/waterfall/ScrollToTop";
@@ -14,6 +20,12 @@ import styles from "./Layout.module.css";
 
 export const Layout: React.FC = () => {
   const { isAuthenticated } = useAuthProviderContext();
+  // Only pages with a Table Details table render the bottom panel. The
+  // provider stays app-wide because it has to wrap the page that registers
+  // the table.
+  const spawnMatch = useMatch(`${routes.spawn}/*`);
+  const preferencesMatch = useMatch(`${routes.preferences}/*`);
+  const hasTableDetails = !!spawnMatch || !!preferencesMatch;
 
   // this top-level query is required for authentication to work
   // afterware is used at apollo link level to authenticate or deauthenticate user based on response to query
@@ -28,15 +40,22 @@ export const Layout: React.FC = () => {
 
   return (
     <AppLayout className={styles.appLayout}>
-      <div className={styles.content} slot="content">
-        <Header />
-        <Outlet />
-        <div className={styles.floatingContent}>
-          <WaterfallScrollToTop />
-          <TaskStatusIconLegend />
-          <Feedback />
+      <TableDetailsProvider placement="bottom">
+        <div className={styles.content} slot="content">
+          <Header />
+          <Outlet />
+          <div className={styles.floatingContent}>
+            <WaterfallScrollToTop />
+            <TaskStatusIconLegend />
+            <Feedback />
+          </div>
         </div>
-      </div>
+        {hasTableDetails && (
+          <BottomPanelGroup aria-label="Details" slot="bottompanel">
+            <TableDetailsPanel />
+          </BottomPanelGroup>
+        )}
+      </TableDetailsProvider>
     </AppLayout>
   );
 };

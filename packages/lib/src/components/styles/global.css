@@ -140,8 +140,7 @@
 }
 
 body {
-  font-family: "Euclid Circular A", "Helvetica Neue", Helvetica, Arial,
-    sans-serif;
+  font-family: var(--via-font-family-body);
   font-size: 13px;
   margin: 0;
 }

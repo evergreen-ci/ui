@@ -6,6 +6,7 @@ import { useErrorToast, useQueryParam } from "@evg-ui/lib/hooks";
 import { useProjectPatchesAnalytics } from "analytics/patches/useProjectPatchesAnalytics";
 import { ProjectBanner } from "components/Banners";
 import { PatchesPage } from "components/PatchesPage";
+import { MergeQueueStats } from "components/PatchesPage/MergeQueueStats";
 import { usePatchesQueryParams } from "components/PatchesPage/usePatchesQueryParams";
 import { ProjectSelect } from "components/ProjectSelect";
 import { INCLUDE_COMMIT_QUEUE_PROJECT_PATCHES } from "constants/cookies";
@@ -105,6 +106,11 @@ export const ProjectPatches = () => {
         pageTitle={`${displayName ?? ""} Patches`}
         pageType="project"
         patches={patches}
+        summaryComp={
+          isGitHubMergeQueueCheckboxChecked ? (
+            <MergeQueueStats projectIdentifier={projectIdentifier} />
+          ) : null
+        }
       />
     </>
   );

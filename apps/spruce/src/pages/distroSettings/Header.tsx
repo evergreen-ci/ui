@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { H2 } from "@leafygreen-ui/typography";
+import { H2 } from "@via-ds/components/typography";
 import { StickyHeaderContainer } from "components/Settings/sharedStyles";
 import { DistroSettingsTabRoutes } from "constants/routes";
 import { DistroQuery } from "gql/generated/types";
@@ -32,7 +32,7 @@ export const Header: React.FC<Props> = ({ distro, tab }) => {
     <>
       <div ref={headerScrollRef} />
       <StickyHeaderContainer saveable={saveable} showShadow={showShadow}>
-        <H2 data-testid="distro-settings-tab-title">{title}</H2>
+        <H2>{title}</H2>
         {saveable && (
           <HeaderButtons
             distro={distro}

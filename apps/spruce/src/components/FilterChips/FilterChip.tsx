@@ -3,7 +3,7 @@ import {
   Variant as ChipVariant,
   TruncationLocation,
 } from "@leafygreen-ui/chip";
-import Icon, { type IconProps } from "@evg-ui/lib/components/Icon";
+import { Icon, type IconProps } from "@evg-ui/lib/components/Icon";
 
 interface FilterChipType {
   key: string;

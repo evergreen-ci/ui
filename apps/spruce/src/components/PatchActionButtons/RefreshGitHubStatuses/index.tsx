@@ -1,8 +1,8 @@
 import { useMutation } from "@apollo/client/react";
-import { Button, Size as ButtonSize } from "@leafygreen-ui/button";
-import Icon from "@evg-ui/lib/components/Icon";
+import { Text } from "@via-ds/components";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useVersionAnalytics } from "analytics";
+import { DropdownItem } from "components/ButtonDropdown";
 import {
   RefreshGithubStatusesMutation,
   RefreshGithubStatusesMutationVariables,
@@ -10,10 +10,14 @@ import {
 import { REFRESH_GITHUB_STATUSES } from "gql/mutations";
 
 interface Props {
+  disabled: boolean;
   versionId: string;
 }
 
-export const RefreshGitHubStatuses: React.FC<Props> = ({ versionId }) => {
+export const RefreshGitHubStatuses: React.FC<Props> = ({
+  disabled,
+  versionId,
+}) => {
   const dispatchToast = useToastContext();
   const { sendEvent } = useVersionAnalytics(versionId);
 
@@ -30,15 +34,18 @@ export const RefreshGitHubStatuses: React.FC<Props> = ({ versionId }) => {
   });
 
   return (
-    <Button
-      leftGlyph={<Icon glyph="GitHub" />}
-      onClick={() => {
+    <DropdownItem
+      isDisabled={disabled}
+      onAction={() => {
         sendEvent({ name: "Clicked refresh GitHub statuses button" });
         refreshGitHubStatuses({ variables: { versionId } });
       }}
-      size={ButtonSize.Small}
+      textValue="Refresh GitHub statuses"
     >
-      Refresh statuses
-    </Button>
+      Refresh GitHub statuses
+      <Text slot="description">
+        Equivalent to &quot;evergreen refresh&quot;
+      </Text>
+    </DropdownItem>
   );
 };

@@ -19,7 +19,6 @@ const localGlyphs = {
   PrideLogo: icons.PrideLogo,
   FallLogo: icons.FallLogo,
   WinterLogo: icons.WinterLogo,
-  SpringLogo: icons.SpringLogo,
 } as const;
 
 export type LocalGlyphName = keyof typeof localGlyphs;
@@ -59,7 +58,4 @@ export {
   PrideLogo,
   FallLogo,
   WinterLogo,
-  SpringLogo,
 } from "./icons";
-
-export default Icon;

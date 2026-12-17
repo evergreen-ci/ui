@@ -1,0 +1,12 @@
+.stickyCard {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - var(--via-space-1600) - 2 * var(--via-space-600));
+  position: sticky;
+  top: 0;
+  overflow: hidden;
+}
+
+.stickyCard > :last-child {
+  overflow-y: auto;
+}

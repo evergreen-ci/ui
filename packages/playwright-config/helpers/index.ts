@@ -1,5 +1,5 @@
 import { expect, Locator, Page, Request } from "@playwright/test";
-import { evergreenUrl, toastTestId, users } from "./constants";
+import { evergreenUrl, users } from "./constants";
 
 /**
  * Logs in a user via API request
@@ -36,22 +36,21 @@ export const validateToast = async (
   message: string,
   shouldClose?: boolean,
 ) => {
-  await expect(page.getByTestId(toastTestId)).toBeVisible();
-  await expect(page.getByTestId(toastTestId)).toHaveAttribute(
-    "data-variant",
-    status,
-  );
+  const title = page
+    .getByTestId("toast-title")
+    .and(page.locator(`[data-variant=${JSON.stringify(status)}]`));
+  const notification = page
+    .getByRole("region", { name: "Notifications", exact: true })
+    .locator("[data-sonner-toast]")
+    .filter({ has: title, hasText: message || undefined });
 
-  if (message) {
-    await expect(page.getByTestId(toastTestId)).toContainText(message);
-  }
+  await expect(notification).toBeVisible();
 
   if (shouldClose) {
-    await page
-      .getByTestId(toastTestId)
-      .locator("button[aria-label='Close Message']")
+    await notification
+      .getByRole("button", { name: "Close", exact: true })
       .click();
-    await expect(page.getByTestId(toastTestId)).toBeHidden();
+    await expect(notification).toBeHidden();
   }
 };
 
@@ -62,7 +61,7 @@ const clickHiddenElementByLabel = async (locator: Locator) => {
     ? locator.page().locator(`label[for="${id}"]`)
     : locator.locator("xpath=ancestor::label[1]");
   await label.click();
-}
+};
 
 /**
  * Checkboxes are not visible in LG so they cannot be clicked directly.
@@ -146,6 +145,9 @@ export function hasOperationName(
  * @param operationName - The operation name to check for
  * @returns True if the request targets the GraphQL endpoint with the specified operation name
  */
-export const isGraphQLQuery = (request: Request, operationName: string): boolean =>
+export const isGraphQLQuery = (
+  request: Request,
+  operationName: string,
+): boolean =>
   request.url().endsWith("/graphql/query") &&
   hasOperationName(request.postDataJSON(), operationName);

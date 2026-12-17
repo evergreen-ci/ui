@@ -1,8 +1,6 @@
-import { palette } from "@leafygreen-ui/palette";
 import { msToDuration } from "utils/string";
 import { TaskDurationData } from "./types";
 
-const { gray, green, red } = palette;
 const DURATION_DIFFERENCE_THRESHOLD = 0.1;
 const MIN_DURATION_DIFFERENCE_MS = 5000;
 
@@ -56,9 +54,11 @@ const getDifferenceColor = (difference: number, baseTimeTaken: number) => {
       baseTimeTaken * DURATION_DIFFERENCE_THRESHOLD,
     );
   if (!shouldHighlight) {
-    return gray.dark1;
+    return "var(--via-color-neutral-500)";
   }
-  return difference > 0 ? red.dark2 : green.dark2;
+  return difference > 0
+    ? "var(--via-color-red-600)"
+    : "var(--via-color-green-600)";
 };
 
 const getDifferenceSign = (difference: number) => {

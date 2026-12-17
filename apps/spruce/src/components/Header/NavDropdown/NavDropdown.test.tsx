@@ -2,6 +2,7 @@ import {
   renderWithRouterMatch as render,
   screen,
   userEvent,
+  waitFor,
 } from "@evg-ui/lib/test_utils";
 import { NavDropdown } from ".";
 
@@ -14,7 +15,7 @@ const menuItems = [
   {
     "data-testid": "item-2",
     text: "Item 2",
-    to: "/item2",
+    href: "/item2",
   },
 ];
 describe("navDropdown", () => {
@@ -30,7 +31,7 @@ describe("navDropdown", () => {
     expect(screen.getByText("Item 1")).toBeInTheDocument();
     expect(screen.getByText("Item 2")).toBeInTheDocument();
   });
-  it("should link to both router and non-router links", async () => {
+  it("should link menu items", async () => {
     const user = userEvent.setup();
     render(<NavDropdown menuItems={menuItems} title="Dropdown" />);
     await user.click(screen.getByText("Dropdown"));
@@ -43,6 +44,21 @@ describe("navDropdown", () => {
       "href",
       "/item2",
     );
+    expect(screen.getByTestId("item-1")).toHaveAttribute("href", "/item1");
+  });
+  it("closes the menu after an item is selected", async () => {
+    const user = userEvent.setup();
+    render(
+      <NavDropdown
+        menuItems={[{ text: "Log out", onClick: vi.fn() }]}
+        title="Dropdown"
+      />,
+    );
+    await user.click(screen.getByText("Dropdown"));
+    await user.click(screen.getByText("Log out"));
+    await waitFor(() => {
+      expect(screen.queryByText("Log out")).not.toBeInTheDocument();
+    });
   });
   it("clicking on a link triggers a callback", async () => {
     const user = userEvent.setup();

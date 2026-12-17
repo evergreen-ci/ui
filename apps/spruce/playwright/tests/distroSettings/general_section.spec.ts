@@ -10,9 +10,7 @@ test.describe("general section", () => {
 
   test("can update fields and those changes will persist", async ({ page }) => {
     await expect(page.getByTestId("save-settings-button")).toBeDisabled();
-    await expect(
-      page.getByRole("button", { name: "Add alias" }),
-    ).toHaveAttribute("aria-disabled", "false");
+    await expect(page.getByRole("button", { name: "Add alias" })).toBeEnabled();
     await page.getByRole("button", { name: "Add alias" }).click();
     await page.getByLabel("Alias").fill("localhost-alias");
     await page.getByLabel("Notes").fill("this is a note");
@@ -99,7 +97,7 @@ test.describe("general section", () => {
         name: "Mark distro as managed by IaC",
       });
       const saveButton = page.getByTestId("save-settings-button");
-      const modal = page.getByTestId("save-modal");
+      const modal = page.getByRole("alertdialog", { name: "Save page" });
       const iacBanner = modal.getByTestId("iac-managed-banner");
 
       // Enabling IaC management for the first time shows no banner, because the saved distro is not yet IaC managed.

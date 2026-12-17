@@ -1,7 +1,6 @@
 import { ProjectSettingsInput, RepoSettingsInput } from "gql/generated/types";
 import { data } from "../testData";
 import { formToGql, gqlToForm } from "./transformers";
-
 import { PluginsFormState } from "./types";
 
 const { projectBase, repoBase } = data;

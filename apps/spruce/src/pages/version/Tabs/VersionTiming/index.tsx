@@ -1,11 +1,9 @@
 import { useEffect } from "react";
 import { useQuery } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { Body, H2 } from "@leafygreen-ui/typography";
+import { Body, H2 } from "@via-ds/components/typography";
 import { useNavigate } from "react-router-dom";
 import { TableControl } from "@evg-ui/lib/components/Table";
 import { PaginationQueryParams } from "@evg-ui/lib/constants/pagination";
-import { fontSize, size } from "@evg-ui/lib/constants/tokens";
 import { useErrorToast, useQueryParams } from "@evg-ui/lib/hooks";
 import { useVersionAnalytics } from "analytics";
 import GanttChart from "components/GanttChart";
@@ -24,6 +22,7 @@ import { VersionPageTabs } from "types/patch";
 import { PatchTasksQueryParams } from "types/task";
 import { applyStrictRegex } from "utils/string";
 import { useQueryVariables } from "../useQueryVariables";
+import styles from "./index.module.css";
 import {
   getDownstreamVersionId,
   transformTaskDurationDataToTaskGanttChartData,
@@ -125,7 +124,9 @@ const VersionTiming: React.FC<Props> = ({ versionId }) => {
   return (
     <>
       <H2>{isVariantTimingView ? "Variant" : "Version"} Timing</H2>
-      <StyledBody>{description}</StyledBody>
+      <Body className={styles.description} elementType="p">
+        {description}
+      </Body>
       <TableControl
         disabled={!isVariantTimingView}
         filteredCount={isVariantTimingView ? count : chartData.length - 1}
@@ -163,9 +164,5 @@ const VersionTiming: React.FC<Props> = ({ versionId }) => {
     </>
   );
 };
-const StyledBody = styled(Body)`
-  font-size: ${fontSize.m};
-  margin-bottom: ${size.s};
-`;
 
 export default VersionTiming;

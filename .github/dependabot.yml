@@ -47,6 +47,12 @@ updates:
         applies-to: version-updates
         patterns:
           - "@opentelemetry/*"
+      oxc:
+        applies-to: version-updates
+        patterns:
+          - "oxfmt"
+          - "oxlint"
+          - "oxlint-tsgolint"
       react:
         applies-to: version-updates
         patterns:

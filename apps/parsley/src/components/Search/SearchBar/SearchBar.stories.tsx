@@ -1,6 +1,5 @@
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
 import { SearchSuggestionGroup } from "./SearchPopover/types";
-
 import SearchBar from ".";
 
 export default {
@@ -13,8 +12,8 @@ export const Default: CustomStoryObj<typeof SearchBar> = {
     validator: {
       // @ts-expect-error: FIXME. This comment was added by an automated script.
       control: "func",
-      defaultValue: "() => true",
       description: "Function to validate input",
+      table: { defaultValue: { summary: "() => true" } },
     },
   },
   args: {
@@ -62,8 +61,8 @@ export const WithSearchSuggestions: CustomStoryObj<typeof SearchBar> = {
     validator: {
       // @ts-expect-error: FIXME. This comment was added by an automated script.
       control: "func",
-      defaultValue: "() => true",
       description: "Function to validate input",
+      table: { defaultValue: { summary: "() => true" } },
     },
   },
   args: {

@@ -2,10 +2,6 @@
 import { AttributeStore } from "./utils/observability/AttributeStore/types";
 
 declare global {
-  module "*.svg" {
-    const content: string;
-    export default content;
-  }
   interface Window {
     /**
      * `AttributeStore` is an interface that provides a way to set and remove global attributes for use in OpenTelemetry spans.

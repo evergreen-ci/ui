@@ -16,7 +16,6 @@ type Version = NonNullable<VersionQuery["version"]>;
 const toastContextValue = {
   error: vi.fn(),
   info: vi.fn(),
-  progress: vi.fn(),
   success: vi.fn(),
   warning: vi.fn(),
 };

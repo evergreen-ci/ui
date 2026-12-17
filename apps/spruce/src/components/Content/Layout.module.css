@@ -1,11 +1,20 @@
 .appLayout {
-  overflow: visible;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+.appLayout:not([data-bottompanel-open])::before {
+  border-block-start-width: 0;
 }
 
 .content {
   display: flex;
   flex-flow: column;
   height: 100vh;
+}
+
+.appLayout > .content::after {
+  content: none;
 }
 
 .floatingContent {

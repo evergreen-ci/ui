@@ -1,12 +1,14 @@
-import styled from "@emotion/styled";
-import { Card } from "@leafygreen-ui/card";
-import Accordion, {
-  AccordionCaretAlign,
-} from "@evg-ui/lib/components/Accordion";
+import {
+  Card,
+  Disclosure,
+  DisclosureHeader,
+  DisclosurePanel,
+  DisclosureTrigger,
+} from "@via-ds/components";
 import TaskStatusBadge from "@evg-ui/lib/components/Badge/TaskStatusBadge";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { TaskStatus } from "@evg-ui/lib/types/task";
 import { TaskBuildVariantField } from "../../types";
+import styles from "../index.module.css";
 import FailedTestGroupTable from "./FailedTestGroupTable";
 
 interface FailedTestGroupProps {
@@ -23,25 +25,27 @@ const FailedTestGroup: React.FC<FailedTestGroupProps> = ({
     a[0].localeCompare(b[0]),
   );
   return (
-    <Accordion
-      caretAlign={AccordionCaretAlign.Start}
-      title={
-        <TitleContainer>
-          <Title>{testName}</Title>
-          {sortedStatuses.map(([status, count]) => (
-            <TaskStatusBadge
-              key={status}
-              status={status as TaskStatus}
-              taskCount={count}
-            />
-          ))}
-        </TitleContainer>
-      }
-    >
-      <StyledCard>
-        <FailedTestGroupTable tasks={tasks} />
-      </StyledCard>
-    </Accordion>
+    <Disclosure>
+      <DisclosureHeader>
+        <DisclosureTrigger>
+          <span className={styles.groupHeader}>
+            <span className={styles.testName}>{testName}</span>
+            {sortedStatuses.map(([status, count]) => (
+              <TaskStatusBadge
+                key={status}
+                status={status as TaskStatus}
+                taskCount={count}
+              />
+            ))}
+          </span>
+        </DisclosureTrigger>
+      </DisclosureHeader>
+      <DisclosurePanel>
+        <Card className={styles.groupDetails}>
+          <FailedTestGroupTable tasks={tasks} />
+        </Card>
+      </DisclosurePanel>
+    </Disclosure>
   );
 };
 
@@ -65,23 +69,5 @@ const countStatuses = (tasks: TaskBuildVariantField[]) => {
   );
   return statuses;
 };
-
-const TitleContainer = styled.div`
-  display: flex;
-  gap: ${size.xs};
-  align-items: flex-start;
-  width: 100%;
-`;
-
-const StyledCard = styled(Card)`
-  margin: ${size.xs} 0;
-`;
-
-const Title = styled.div`
-  display: inline-block;
-  max-width: 60vw;
-  overflow: hidden;
-  word-break: break-all;
-`;
 
 export default FailedTestGroup;

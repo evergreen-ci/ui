@@ -11,8 +11,24 @@
   cursor: help;
 }
 
+.duration {
+  width: 100%;
+  padding: var(--via-space-400) 0;
+}
+
+.bar {
+  border-radius: var(--via-border-radius-600);
+  height: 6px;
+}
+
+/* TODO(UXE-1623): Remove once Via cell content fills the cell. */
+.table [data-column="duration"] > div > div,
+.table [data-column="baseTaskDuration"] > div > div {
+  flex: 1;
+}
+
 /* Match the last column's padding so both duration bars share a visual scale. */
-.table.table [data-column="duration"] {
+.table [data-column="duration"] {
   padding-right: var(--via-space-600);
 }
 

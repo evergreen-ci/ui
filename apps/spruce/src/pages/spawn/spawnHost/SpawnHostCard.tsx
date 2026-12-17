@@ -44,12 +44,10 @@ const HostExpiration: React.FC<MyHost> = ({ expiration, noExpiration }) => {
 const spawnHostCardFieldMaps = (
   sendEvent: ExtractAnalyticsSendEvent<typeof useSpawnAnalytics>,
 ) => ({
-  ID: (host: MyHost) => (
-    <span>
-      {host?.id} (
-      <StyledRouterLink to={getHostRoute(host?.id)}>Event Log</StyledRouterLink>
-      )
-    </span>
+  "Event Log": (host: MyHost) => (
+    <StyledRouterLink to={getHostRoute(host?.id)}>
+      View event log
+    </StyledRouterLink>
   ),
   "Created at": HostUptime,
   "Started at": HostUptime,

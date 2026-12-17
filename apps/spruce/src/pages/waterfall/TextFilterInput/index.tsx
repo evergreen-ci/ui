@@ -9,7 +9,7 @@ import {
   TooltipRoot,
   TooltipTrigger,
 } from "@via-ds/components/tooltip";
-import Icon, { IconProps } from "@evg-ui/lib/components/Icon";
+import { Icon, IconProps } from "@evg-ui/lib/components/Icon";
 import TextInput from "components/TextInputWithValidation";
 import styles from "./index.module.css";
 
@@ -74,7 +74,6 @@ const TextFilterInput: React.FC<TextFilterInputProps> = ({
         <SegmentedControl
           aria-label={`${ariaLabel} Filter Type`}
           className={styles.segmentedControl}
-          name={`${id}-filter-type`}
           onChange={handleChange}
           size="small"
           value={selected}

@@ -1,0 +1,14 @@
+.project {
+  margin-block: var(--via-space-200);
+}
+
+.title,
+.metadata {
+  display: flex;
+  align-items: center;
+  gap: var(--via-space-200);
+}
+
+.metadata {
+  margin-inline-start: var(--via-space-800);
+}

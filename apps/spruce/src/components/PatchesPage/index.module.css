@@ -42,7 +42,12 @@
   margin-top: var(--via-space-400);
 }
 
-.pageTitle {
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--via-space-200) var(--via-space-400);
   margin-bottom: var(--via-space-400);
 }
 
@@ -50,9 +55,7 @@
   margin-inline-start: auto;
 }
 
-/* Via caps Field width; fill the flex item so filter spacing stays even.
-   Doubled selector outranks Via's own class regardless of CSS chunk order. */
-.filterField.filterField {
+.filterField {
   max-width: none;
   width: 100%;
 }

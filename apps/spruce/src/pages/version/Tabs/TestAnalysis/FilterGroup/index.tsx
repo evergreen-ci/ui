@@ -1,18 +1,20 @@
 import { useMemo } from "react";
-import styled from "@emotion/styled";
-import { Button } from "@leafygreen-ui/button";
-import { Combobox, ComboboxOption } from "@leafygreen-ui/combobox";
-import { Body, Disclaimer } from "@leafygreen-ui/typography";
+import {
+  Body,
+  Button,
+  Combobox,
+  ComboboxItem,
+  Disclaimer,
+} from "@via-ds/components";
 import pluralize from "pluralize";
 import { taskStatusToCopy } from "@evg-ui/lib/constants/task";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { useQueryParam, useQueryParams } from "@evg-ui/lib/hooks";
-import { TaskStatus } from "@evg-ui/lib/types/task";
 import { useVersionAnalytics } from "analytics";
 import TextInputWithValidation from "components/TextInputWithValidation";
 import { TestAnalysisQueryParams } from "types/task";
 import { validateRegexp } from "utils/validators";
 import { TaskBuildVariantField } from "../types";
+import styles from "./index.module.css";
 import { getAllBuildVariants, getAllTaskStatuses } from "./utils";
 
 interface FilterGroupProps {
@@ -60,18 +62,13 @@ const FilterGroup: React.FC<FilterGroupProps> = ({
 
   return (
     <>
-      <FilterContainer>
+      <div className={styles.filters}>
         <TextInputWithValidation
-          aria-labelledby="test-failure-search-label"
           id="test-failure-search-input"
           isDisabled={!hasResults}
           label="Search Test Failures"
           onSubmit={(value) => {
-            if (value === "") {
-              setTestName(undefined);
-            } else {
-              setTestName(value);
-            }
+            setTestName(value || undefined);
             sendEvent({
               name: "Filtered test analysis tab",
               "filter.by": "test name",
@@ -81,95 +78,80 @@ const FilterGroup: React.FC<FilterGroupProps> = ({
           validator={validateRegexp}
           value={testName}
         />
-        <Combobox
-          disabled={!hasResults}
+        <Combobox<object, "multiple">
+          isDisabled={!hasResults}
           label="Failure Type"
-          multiselect
-          onChange={(value: string[]) => {
-            setSelectedTaskStatuses(value);
+          onChange={(keys) => {
+            setSelectedTaskStatuses(keys.map(String));
             sendEvent({
               name: "Filtered test analysis tab",
               "filter.by": "task statuses",
             });
           }}
           placeholder="Select a task status"
+          selectionMode="multiple"
           value={selectedTaskStatuses}
         >
-          {taskStatuses.map((status) => (
-            <ComboboxOption
-              key={status}
-              data-testid={`task-status-${status}-option`}
-              displayName={taskStatusToCopy[status as TaskStatus]}
-              value={status}
-            />
-          ))}
+          {taskStatuses.map((status) => {
+            const label = taskStatusToCopy[status] ?? status;
+            return (
+              <ComboboxItem key={status} id={status} textValue={label}>
+                {label}
+              </ComboboxItem>
+            );
+          })}
         </Combobox>
-        <Combobox
-          disabled={!hasResults}
+        <Combobox<object, "multiple">
+          dropdownWidthBasis="option"
+          isDisabled={!hasResults}
           label="Build Variant"
-          multiselect
-          onChange={(value: string[]) => {
-            setSelectedBuildVariants(value);
+          onChange={(keys) => {
+            setSelectedBuildVariants(keys.map(String));
             sendEvent({
               name: "Filtered test analysis tab",
               "filter.by": "build variant",
             });
           }}
-          overflow="scroll-x"
           placeholder="Select a build variant"
+          selectionMode="multiple"
           value={selectedBuildVariants}
         >
-          {buildVariants.map((bv) => (
-            <ComboboxOption
-              key={bv.buildVariant}
-              data-testid={`build-variant-${bv.buildVariant}-option`}
-              displayName={bv.buildVariantDisplayName}
-              value={bv.buildVariant}
-            />
+          {buildVariants.map(({ buildVariant, buildVariantDisplayName }) => (
+            <ComboboxItem
+              key={buildVariant}
+              id={buildVariant}
+              textValue={buildVariantDisplayName}
+            >
+              {buildVariantDisplayName}
+            </ComboboxItem>
           ))}
         </Combobox>
-      </FilterContainer>
+      </div>
       {hasResults && (
-        <FilterSubheaderContainer>
-          <Body weight="medium">
+        <div className={styles.subheader}>
+          <Body>
             {totalFilteredTestCount}/{totalTestCount} Failed{" "}
             {pluralize("Test", totalFilteredTestCount)}
           </Body>
           <Button
             data-testid="clear-filter-button"
-            disabled={!hasFiltersApplied}
-            onClick={() => {
+            isDisabled={!hasFiltersApplied}
+            onPress={() => {
               setQueryParams({
                 [TestAnalysisQueryParams.Statuses]: [],
                 [TestAnalysisQueryParams.Variants]: [],
                 [TestAnalysisQueryParams.TestName]: "",
               });
             }}
-            size="xsmall"
+            size="small"
           >
             Clear Filters
           </Button>
           {hasFiltersApplied && <Disclaimer>Filters applied</Disclaimer>}
-        </FilterSubheaderContainer>
+        </div>
       )}
     </>
   );
 };
-const FilterSubheaderContainer = styled.div`
-  display: flex;
-  margin-bottom: ${size.m};
-  gap: ${size.xs};
-  align-items: center;
-`;
-
-const FilterContainer = styled.div`
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: ${size.m};
-  margin-top: ${size.s};
-  > * {
-    flex-basis: 30%;
-  }
-`;
 
 export default FilterGroup;

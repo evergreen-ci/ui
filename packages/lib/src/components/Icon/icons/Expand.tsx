@@ -1,7 +1,4 @@
-import { palette } from "@leafygreen-ui/palette";
 import { createGlyphComponent } from "@via-ds/icons";
-
-const { black } = palette;
 
 export const Expand = createGlyphComponent(
   "Expand",
@@ -24,5 +21,5 @@ export const Expand = createGlyphComponent(
       stroke="currentColor"
     />
   </>,
-  { defaultFill: black },
+  { defaultFill: "var(--via-color-neutral-900)" },
 );

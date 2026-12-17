@@ -27,13 +27,17 @@ describe("files table", () => {
     );
     render(<Component />, { wrapper });
     await waitFor(() => {
-      expect(screen.queryAllByTestId("files-table-row")).toHaveLength(10);
+      expect(screen.getByTestId("files-table")).toHaveAttribute(
+        "data-loading",
+        "false",
+      );
+      expect(screen.queryAllByTestId("via-table-row")).toHaveLength(10);
     });
     const expectedNames = (
       imageFilesMock.result?.data?.image?.files.data || []
     ).map(({ name }) => name);
 
-    const rows = screen.getAllByTestId("files-table-row");
+    const rows = screen.getAllByTestId("via-table-row");
     expectedNames.forEach((expectedName, i) => {
       expect(within(rows[i]).getAllByRole("cell")[0]).toHaveTextContent(
         expectedName,
@@ -47,13 +51,17 @@ describe("files table", () => {
     );
     render(<Component />, { wrapper });
     await waitFor(() => {
-      expect(screen.queryAllByTestId("files-table-row")).toHaveLength(10);
+      expect(screen.getByTestId("files-table")).toHaveAttribute(
+        "data-loading",
+        "false",
+      );
+      expect(screen.queryAllByTestId("via-table-row")).toHaveLength(10);
     });
     const expectedPaths = (
       imageFilesMock.result?.data?.image?.files.data || []
     ).map(({ path }) => path);
 
-    const rows = screen.getAllByTestId("files-table-row");
+    const rows = screen.getAllByTestId("via-table-row");
     expectedPaths.forEach((expectedPath, i) => {
       expect(within(rows[i]).getAllByRole("cell")[1]).toHaveTextContent(
         expectedPath,
@@ -67,13 +75,17 @@ describe("files table", () => {
     );
     render(<Component />, { wrapper });
     await waitFor(() => {
-      expect(screen.queryAllByTestId("files-table-row")).toHaveLength(10);
+      expect(screen.getByTestId("files-table")).toHaveAttribute(
+        "data-loading",
+        "false",
+      );
+      expect(screen.queryAllByTestId("via-table-row")).toHaveLength(10);
     });
     const expectedVersions = (
       imageFilesMock.result?.data?.image?.files.data || []
     ).map(({ version }) => version);
 
-    const rows = screen.getAllByTestId("files-table-row");
+    const rows = screen.getAllByTestId("via-table-row");
     expectedVersions.forEach((expectedVersion, i) => {
       expect(within(rows[i]).getAllByRole("cell")[2]).toHaveTextContent(
         expectedVersion,
@@ -88,7 +100,11 @@ describe("files table", () => {
     );
     render(<Component />, { wrapper });
     await waitFor(() => {
-      expect(screen.getAllByTestId("files-table-row")).toHaveLength(10);
+      expect(screen.getByTestId("files-table")).toHaveAttribute(
+        "data-loading",
+        "false",
+      );
+      expect(screen.getAllByTestId("via-table-row")).toHaveLength(10);
     });
     await user.click(screen.getByTestId("file-name-filter"));
     await user.type(
@@ -96,9 +112,13 @@ describe("files table", () => {
       "my-special-cert.pem{enter}",
     );
     await waitFor(() => {
-      expect(screen.getAllByTestId("files-table-row")).toHaveLength(1);
+      expect(screen.getByTestId("files-table")).toHaveAttribute(
+        "data-loading",
+        "false",
+      );
+      expect(screen.getAllByTestId("via-table-row")).toHaveLength(1);
     });
-    expect(screen.getByText("1 - 1 of 1 item")).toBeInTheDocument();
+    expect(screen.getByText("1–1 of 1 item")).toBeInTheDocument();
   });
 
   it("supports pagination", async () => {
@@ -108,16 +128,56 @@ describe("files table", () => {
     );
     render(<Component />, { wrapper });
     await waitFor(() => {
-      expect(screen.getAllByTestId("files-table-row")).toHaveLength(10);
+      expect(screen.getByTestId("files-table")).toHaveAttribute(
+        "data-loading",
+        "false",
+      );
+      expect(screen.getAllByTestId("via-table-row")).toHaveLength(10);
     });
 
     const nextPageButton = screen.getByRole("button", { name: "Next page" });
-    expect(nextPageButton).toHaveAttribute("aria-disabled", "false");
+    expect(nextPageButton).toBeEnabled();
     await user.click(nextPageButton);
     await waitFor(() => {
-      expect(screen.getAllByTestId("files-table-row")).toHaveLength(1);
+      expect(screen.getByTestId("files-table")).toHaveAttribute(
+        "data-loading",
+        "false",
+      );
+      expect(screen.getAllByTestId("via-table-row")).toHaveLength(1);
     });
-    expect(screen.getByText("11 - 11 of 11 items")).toBeInTheDocument();
+    expect(screen.getByText("11–11 of 11 items")).toBeInTheDocument();
+  });
+
+  it("keeps the item total while the next page loads", async () => {
+    const user = userEvent.setup();
+    const { Component } = RenderFakeToastContext(
+      <FilesTable imageId="ubuntu2204" />,
+    );
+    render(<Component />, {
+      wrapper: ({ children }) => (
+        <MockedProvider
+          mocks={[
+            imageFilesMock,
+            { ...imageFilesNextPageMock, delay: Infinity },
+          ]}
+        >
+          {children}
+        </MockedProvider>
+      ),
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId("files-table")).toHaveAttribute(
+        "data-loading",
+        "false",
+      );
+    });
+
+    await user.click(screen.getByRole("button", { name: "Next page" }));
+    expect(screen.getByTestId("files-table")).toHaveAttribute(
+      "data-loading",
+      "true",
+    );
+    expect(screen.getByText("11–11 of 11 items")).toBeInTheDocument();
   });
 });
 

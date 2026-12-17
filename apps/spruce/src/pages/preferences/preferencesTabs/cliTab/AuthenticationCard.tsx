@@ -1,9 +1,10 @@
 import { useQuery } from "@apollo/client/react";
 import styled from "@emotion/styled";
-import { Button, Variant } from "@leafygreen-ui/button";
-import { Code } from "@leafygreen-ui/code";
+import { Button as LeafyGreenButton, Variant } from "@leafygreen-ui/button";
 import { CardSkeleton } from "@leafygreen-ui/skeleton-loader";
 import { Subtitle } from "@leafygreen-ui/typography";
+import { Button, CodeBlock, CodeSnippet, CopyButton } from "@via-ds/components";
+import Copy from "@via-ds/icons/Copy";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { usePreferencesAnalytics } from "analytics";
 import { SettingsCard } from "components/SettingsCard";
@@ -51,11 +52,18 @@ oauth:
     <SettingsCard>
       <Subtitle>Authentication</Subtitle>
       <CodeContainer>
-        <Code language="yaml">{authCode}</Code>
+        <CodeBlock language="yaml">
+          <CodeSnippet>{authCode}</CodeSnippet>
+          <CopyButton copyText={authCode}>
+            <Button aria-label="Copy">
+              <Copy role="presentation" />
+            </Button>
+          </CopyButton>
+        </CodeBlock>
       </CodeContainer>
-      <Button onClick={downloadFile} variant={Variant.Primary}>
+      <LeafyGreenButton onClick={downloadFile} variant={Variant.Primary}>
         Download file
-      </Button>
+      </LeafyGreenButton>
     </SettingsCard>
   );
 };

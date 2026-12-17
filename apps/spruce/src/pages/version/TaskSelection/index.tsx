@@ -59,6 +59,7 @@ interface TaskSelectionContextState {
   clearSelection: () => void;
   isSelected: (taskId: string) => boolean;
   selectedCount: number;
+  selectTasks: (taskIds: string[]) => void;
   taskSelection: SelectionState | null;
   toggleAll: (filteredCount: number) => void;
   toggleRows: (taskIds: string[]) => void;
@@ -92,6 +93,15 @@ const TaskSelectionProvider: React.FC<TaskSelectionProviderProps> = ({
     [],
   );
 
+  const selectTasks = useCallback(
+    (taskIds: string[]) =>
+      setSelectionState({
+        mode: SelectedMode.Include,
+        taskIds: new Set(taskIds),
+      }),
+    [],
+  );
+
   const isSelected = useCallback(
     (taskId: string) =>
       selectionState.mode === SelectedMode.Include
@@ -116,18 +126,18 @@ const TaskSelectionProvider: React.FC<TaskSelectionProviderProps> = ({
       if (filteredCount === 0) {
         return;
       }
-      if (selectedCount === filteredCount) {
-        setSelectionState(EMPTY_SELECTION);
-      } else {
-        setSelectionState({
-          mode: SelectedMode.All,
-          excludedIds: new Set(),
-          filter: taskFilterOptions,
-          totalCount: filteredCount,
-        });
-      }
+      setSelectionState((prev) =>
+        getSelectedCount(prev) === filteredCount
+          ? EMPTY_SELECTION
+          : {
+              mode: SelectedMode.All,
+              excludedIds: new Set(),
+              filter: taskFilterOptions,
+              totalCount: filteredCount,
+            },
+      );
     },
-    [taskFilterOptions, selectedCount],
+    [taskFilterOptions],
   );
 
   const taskSelection = selectedCount === 0 ? null : selectionState;
@@ -137,6 +147,7 @@ const TaskSelectionProvider: React.FC<TaskSelectionProviderProps> = ({
       clearSelection,
       isSelected,
       selectedCount,
+      selectTasks,
       taskSelection,
       toggleAll,
       toggleRows,
@@ -145,6 +156,7 @@ const TaskSelectionProvider: React.FC<TaskSelectionProviderProps> = ({
       clearSelection,
       isSelected,
       selectedCount,
+      selectTasks,
       taskSelection,
       toggleAll,
       toggleRows,

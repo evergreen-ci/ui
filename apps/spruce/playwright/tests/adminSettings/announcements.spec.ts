@@ -9,7 +9,7 @@ test.describe("announcements", () => {
 
   test("can save after making changes", async ({ page }) => {
     await expect(page.getByTestId("save-settings-button")).toBeDisabled();
-    const bannerText = page.getByTestId("banner-text");
+    const bannerText = page.getByTestId("banner-text").getByRole("textbox");
     await bannerText.clear();
     await bannerText.fill("some more banner text");
 

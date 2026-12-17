@@ -1,19 +1,16 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import TaskStatusBadge from "@evg-ui/lib/components/Badge/TaskStatusBadge";
 import {
-  BaseTable,
-  ColumnFiltering,
   ColumnFiltersState,
-  LGColumnDef,
-  LeafyGreenTable,
-  OnChangeFn,
-  RowSorting,
   SortingState,
   TablePlaceholder,
+  ViaBaseTable,
+  ViaColumnDef,
+  ViaTable,
   getFacetedMinMaxValues,
   onChangeHandler,
-  useLeafyGreenTable,
+  useTable,
 } from "@evg-ui/lib/components/Table";
 import { TreeDataEntry } from "@evg-ui/lib/components/TreeSelect";
 import { useQueryParams } from "@evg-ui/lib/hooks";
@@ -30,9 +27,6 @@ import { BaseTaskDurationCell } from "./BaseTaskDurationCell";
 import { TaskDurationCell } from "./TaskDurationCell";
 import styles from "./TaskDurationTable.module.css";
 import { TaskDurationData } from "./types";
-
-const { getDefaultOptions: getDefaultFiltering } = ColumnFiltering;
-const { getDefaultOptions: getDefaultSorting } = RowSorting;
 
 interface TaskDurationQueryParams {
   [PatchTasksQueryParams.TaskName]?: string;
@@ -66,9 +60,9 @@ const TaskDurationTable: React.FC<Props> = ({
     () => getInitialParams(queryParams),
     [], // eslint-disable-line react-hooks/exhaustive-deps
   );
-  const setFilters = (f: ColumnFiltersState) =>
-    // @ts-expect-error: FIXME. This comment was added by an automated script.
-    getDefaultFiltering(table).onColumnFiltersChange(f);
+  const [columnFilters, setColumnFilters] =
+    useState<ColumnFiltersState>(initialFilters);
+  const [sorting, setSorting] = useState<SortingState>(initialSort);
 
   const updateFilters = (filterState: ColumnFiltersState) => {
     const updatedParams = {
@@ -91,8 +85,6 @@ const TaskDurationTable: React.FC<Props> = ({
     });
   };
 
-  const setSorting: OnChangeFn<SortingState> = (s) =>
-    getDefaultSorting?.(table).onSortingChange?.(s);
   const tableSortHandler = useTableSort({
     sendAnalyticsEvents: (sorter) =>
       sendEvent({
@@ -101,54 +93,51 @@ const TaskDurationTable: React.FC<Props> = ({
       }),
   });
 
-  const columns: LGColumnDef<TaskDurationData>[] = useMemo(
+  const columns: ViaColumnDef<TaskDurationData>[] = useMemo(
     () => getColumns(statusOptions, isPatch),
     [statusOptions, isPatch],
   );
 
-  const table: LeafyGreenTable<TaskDurationData> =
-    useLeafyGreenTable<TaskDurationData>({
-      columns,
-      // @ts-expect-error: FIXME. This comment was added by an automated script.
-      data: tasks ?? [],
-      defaultColumn: {
-        enableMultiSort: true,
-        // Handle bug in sorting order
-        // https://github.com/TanStack/table/issues/4289
-        sortDescFirst: false,
+  const table = useTable<TaskDurationData>({
+    columns,
+    // @ts-expect-error: FIXME. This comment was added by an automated script.
+    data: tasks ?? [],
+    defaultColumn: {
+      enableMultiSort: true,
+      // Handle bug in sorting order
+      // https://github.com/TanStack/table/issues/4289
+      sortDescFirst: false,
+    },
+    isMultiSortEvent: () => true, // Override default requirement for shift-click to multisort.
+    getFacetedMinMaxValues: getFacetedMinMaxValues(),
+    state: {
+      columnFilters,
+      sorting,
+    },
+    manualFiltering: true,
+    manualPagination: true,
+    manualSorting: true,
+    onColumnFiltersChange: onChangeHandler<ColumnFiltersState>(
+      setColumnFilters,
+      (updatedState) => {
+        updateFilters(updatedState);
+        table.resetRowSelection();
       },
-      isMultiSortEvent: () => true, // Override default requirement for shift-click to multisort.
-      getFacetedMinMaxValues: getFacetedMinMaxValues(),
-      initialState: {
-        columnFilters: initialFilters,
-        sorting: initialSort,
-      },
-      manualFiltering: true,
-      manualPagination: true,
-      manualSorting: true,
-      onColumnFiltersChange: onChangeHandler<ColumnFiltersState>(
-        // @ts-expect-error: FIXME. This comment was added by an automated script.
-        setFilters,
-        (updatedState) => {
-          updateFilters(updatedState);
-          table.resetRowSelection();
-        },
-      ),
-      onSortingChange: onChangeHandler<SortingState>(setSorting, (sorts) => {
-        tableSortHandler(
-          sorts.map(({ desc, id }) => ({
-            id: columnIdToSortCategory[id],
-            desc,
-          })),
-        );
-      }),
-    });
+    ),
+    onSortingChange: onChangeHandler<SortingState>(setSorting, (sorts) => {
+      tableSortHandler(
+        sorts.map(({ desc, id }) => ({
+          id: columnIdToSortCategory[id],
+          desc,
+        })),
+      );
+    }),
+  });
 
   return (
-    <BaseTable
+    <ViaBaseTable
       className={styles.table}
       data-testid="task-duration-table"
-      data-testid-row="task-duration-table-row"
       emptyComponent={<TablePlaceholder message="No tasks found." />}
       loading={loading}
       loadingRows={numLoadingRows}
@@ -161,7 +150,7 @@ const TaskDurationTable: React.FC<Props> = ({
 const getColumns = (
   statusOptions: TreeDataEntry[],
   isPatch: boolean | undefined,
-): LGColumnDef<TaskDurationData>[] => [
+): ViaColumnDef<TaskDurationData>[] => [
   {
     id: PatchTasksQueryParams.TaskName,
     accessorKey: "displayName",
@@ -260,7 +249,7 @@ const getComparisonLabel = (isPatch: boolean | undefined) => {
 };
 
 const getMaxTimeTaken = (
-  table: Pick<LeafyGreenTable<TaskDurationData>, "getColumn">,
+  table: Pick<ViaTable<TaskDurationData>, "getColumn">,
 ) =>
   Math.max(
     table

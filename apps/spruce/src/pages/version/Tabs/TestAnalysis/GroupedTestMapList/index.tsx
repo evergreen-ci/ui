@@ -1,7 +1,6 @@
-import styled from "@emotion/styled";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { TaskBuildVariantField } from "../types";
 import FailedTestGroup from "./FailedTestGroup";
+import styles from "./index.module.css";
 
 interface GroupedTestMapListProps {
   groupedTestsMapEntries: [string, TaskBuildVariantField[]][];
@@ -9,17 +8,11 @@ interface GroupedTestMapListProps {
 const GroupedTestMapList: React.FC<GroupedTestMapListProps> = ({
   groupedTestsMapEntries,
 }) => (
-  <Container>
+  <div className={styles.groups}>
     {groupedTestsMapEntries.map(([testName, tasks]) => (
       <FailedTestGroup key={testName} tasks={tasks} testName={testName} />
     ))}
-  </Container>
+  </div>
 );
-
-const Container = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${size.xs};
-`;
 
 export default GroupedTestMapList;

@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { action } from "storybook/actions";
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
-
 import styles from "./VisibilityContainer.stories.module.css";
 import VisibilityContainer from ".";
 

@@ -2,12 +2,12 @@ import { useState } from "react";
 import { useQuery } from "@apollo/client/react";
 import { WordBreak } from "@evg-ui/lib/components/styles";
 import {
-  BaseTable,
   ColumnFiltersState,
-  LGColumnDef,
   PaginationState,
+  ViaBaseTable,
+  ViaColumnDef,
   onChangeHandler,
-  useLeafyGreenTable,
+  useTable,
 } from "@evg-ui/lib/components/Table";
 import { DEFAULT_PAGE_SIZE } from "@evg-ui/lib/constants/pagination";
 import { useErrorToast } from "@evg-ui/lib/hooks";
@@ -35,6 +35,7 @@ export const FilesTable: React.FC<FilesTableProps> = ({ imageId }) => {
     data: imageData,
     error,
     loading,
+    previousData,
   } = useQuery<ImageFilesQuery, ImageFilesQueryVariables>(IMAGE_FILES, {
     variables: {
       imageId,
@@ -51,11 +52,10 @@ export const FilesTable: React.FC<FilesTableProps> = ({ imageId }) => {
 
   const files = imageData?.image?.files?.data ?? [];
 
-  const numTotalItems =
-    imageData?.image?.files?.filteredCount ??
-    imageData?.image?.files?.totalCount;
+  const { files: fileCounts } = (imageData ?? previousData)?.image ?? {};
+  const numTotalItems = fileCounts?.filteredCount ?? fileCounts?.totalCount;
 
-  const table = useLeafyGreenTable<ImageFile>({
+  const table = useTable<ImageFile>({
     columns,
     data: files,
     defaultColumn: {
@@ -86,8 +86,9 @@ export const FilesTable: React.FC<FilesTableProps> = ({ imageId }) => {
   });
 
   return (
-    <BaseTable
-      data-testid-row="files-table-row"
+    <ViaBaseTable
+      data-loading={loading}
+      data-testid="files-table"
       loading={loading}
       loadingRows={pagination.pageSize}
       numTotalItems={numTotalItems}
@@ -98,7 +99,7 @@ export const FilesTable: React.FC<FilesTableProps> = ({ imageId }) => {
   );
 };
 
-const columns: LGColumnDef<ImageFile>[] = [
+const columns: ViaColumnDef<ImageFile>[] = [
   {
     header: "Name",
     accessorKey: "name",
@@ -119,6 +120,6 @@ const columns: LGColumnDef<ImageFile>[] = [
   {
     header: "File SHA",
     accessorKey: "version",
-    cell: ({ getValue }) => <WordBreak>{getValue() as string}</WordBreak>,
+    cell: ({ getValue }) => <WordBreak all>{getValue() as string}</WordBreak>,
   },
 ];

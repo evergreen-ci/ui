@@ -3,7 +3,7 @@ import { useQuery } from "@apollo/client/react";
 import styled from "@emotion/styled";
 import { Subtitle } from "@leafygreen-ui/typography";
 import Cookies from "js-cookie";
-import { size, transitionDuration } from "@evg-ui/lib/constants/tokens";
+import { size } from "@evg-ui/lib/constants/tokens";
 import {
   useErrorToast,
   useQueryParam,
@@ -208,7 +208,7 @@ const Container = styled.div``;
 
 const StickyHeader = styled.div<{ showShadow: boolean }>`
   position: sticky;
-  top: -${size.m};
+  top: calc(-1 * ${size.m});
   z-index: 1;
 
   display: flex;
@@ -217,14 +217,14 @@ const StickyHeader = styled.div<{ showShadow: boolean }>`
   background: white;
   padding: ${size.xs} 0;
 
-  margin: 0 -${size.xs};
+  margin: 0 calc(-1 * ${size.xs});
   padding: ${size.xs} ${size.xs};
 
   ${({ showShadow }) =>
     showShadow
       ? "box-shadow: 0 3px 4px -4px rgba(0, 0, 0, 0.6);"
       : "box-shadow: unset;"}
-  transition: box-shadow ${transitionDuration.default}ms ease-in-out;
+  transition: box-shadow var(--via-duration-default) ease-in-out;
 `;
 
 const ListContent = styled.div`

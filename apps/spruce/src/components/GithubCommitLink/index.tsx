@@ -1,6 +1,6 @@
 import { palette } from "@leafygreen-ui/palette";
 import { Link } from "@leafygreen-ui/typography";
-import Icon from "@evg-ui/lib/components/Icon";
+import { Icon } from "@evg-ui/lib/components/Icon";
 import { RevisionLink } from "components/RevisionLink";
 import {
   getGithubCommitUrl,

@@ -1,7 +1,6 @@
 import { action } from "storybook/actions";
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
 import { TaskStatus, TaskStatusUmbrella } from "@evg-ui/lib/types/task";
-
 import styles from "./GroupedTaskStatusBadge.stories.module.css";
 import { GroupedTaskStatus, GroupedTaskStatusBadge } from ".";
 

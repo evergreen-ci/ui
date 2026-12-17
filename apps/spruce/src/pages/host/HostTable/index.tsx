@@ -2,12 +2,11 @@ import { useMemo, useState } from "react";
 import { H4 } from "@via-ds/components";
 import { Pagination } from "@evg-ui/lib/components/Pagination";
 import {
-  BaseTable,
   ColumnFiltersState,
-  LGColumnDef,
-  LeafyGreenTable,
+  ViaBaseTable,
+  ViaColumnDef,
   onChangeHandler,
-  useLeafyGreenTable,
+  useTable,
 } from "@evg-ui/lib/components/Table";
 import { ALL_VALUE } from "@evg-ui/lib/components/TreeSelect";
 import { useQueryParams } from "@evg-ui/lib/hooks";
@@ -83,12 +82,12 @@ const HostTable: React.FC<HostTableProps> = ({
 
   const hostEvents = useMemo(() => eventLogEntries ?? [], [eventLogEntries]);
 
-  const columns: LGColumnDef<HostEvent>[] = useMemo(
+  const columns: ViaColumnDef<HostEvent>[] = useMemo(
     () => getColumns(getDateCopy, eventTypeFilterOptions),
     [getDateCopy, eventTypeFilterOptions],
   );
 
-  const table: LeafyGreenTable<HostEvent> = useLeafyGreenTable<HostEvent>({
+  const table = useTable<HostEvent>({
     columns,
     data: hostEvents,
     defaultColumn: {
@@ -133,10 +132,9 @@ const HostTable: React.FC<HostTableProps> = ({
           />
         </div>
       </div>
-      <BaseTable
+      <ViaBaseTable
         data-loading={loading}
-        data-testid-row="host-events-table-row"
-        data-testid-table="host-events-table"
+        data-testid="host-events-table"
         loading={loading}
         loadingRows={limit}
         shouldAlternateRowColor
@@ -149,7 +147,7 @@ const HostTable: React.FC<HostTableProps> = ({
 const getColumns = (
   getDateCopy: (date: Date) => string,
   eventTypeFilterOptions: { title: string; value: string; key: string }[],
-): LGColumnDef<HostEvent>[] => [
+): ViaColumnDef<HostEvent>[] => [
   {
     header: "Date",
     accessorKey: "timestamp",

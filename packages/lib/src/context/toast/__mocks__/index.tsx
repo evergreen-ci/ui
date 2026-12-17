@@ -13,7 +13,6 @@ const RenderFakeToastContext = (Component: React.ReactElement = <div />) => {
   const dispatchToast: ReturnType<typeof useToastContext> = {
     error: vi.fn(),
     info: vi.fn(),
-    progress: vi.fn(),
     success: vi.fn(),
     warning: vi.fn(),
   };

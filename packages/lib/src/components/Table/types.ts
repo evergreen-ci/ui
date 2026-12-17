@@ -4,8 +4,8 @@ import type { TreeDataEntry } from "../TreeSelect";
 // Define typing of columns' meta field
 // https://tanstack.com/table/v8/docs/api/core/column-def#meta
 declare module "@tanstack/table-core" {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   interface ColumnMeta<TData extends RowData, TValue> {
+    headerActions?: React.ReactNode;
     search?: {
       "data-testid"?: string;
       placeholder?: string;

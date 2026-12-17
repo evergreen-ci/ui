@@ -1,0 +1,56 @@
+/* Via has no 28px button, which is what the adjacent LeafyGreen Small buttons
+   are. Remove with the rest of this override when those move to Via. */
+.trigger {
+  --via-size-control-height-md: 28px;
+}
+
+.menu {
+  max-inline-size: 240px;
+}
+
+/* Via only colors an item's children, and disabled items make those inherit,
+   so a disabled link item falls back to the browser's link blue. */
+.menu a[role="menuitem"] {
+  color: var(--via-color-text-primary);
+}
+
+/* Preserve Spruce's green menu highlight after Via changed its interaction styles. */
+.menu
+  [role="menuitem"]:not([data-disabled]):is(
+    .openItem,
+    [data-hovered],
+    [data-focused]:not([data-focus-visible])
+  ) {
+  background-color: light-dark(
+    var(--via-color-green-100),
+    var(--via-color-green-700)
+  );
+  background-image: none;
+  color: var(--via-color-text-success);
+  font-weight: 600;
+
+  & > :is([slot="label"], [slot="icon"], :not([slot])) {
+    color: inherit;
+    font-weight: inherit;
+  }
+
+  &::before {
+    position: absolute;
+    border-radius: 0 var(--via-border-radius-150) var(--via-border-radius-150) 0;
+    background-color: var(--via-color-icon-success);
+    block-size: 24px;
+    content: "";
+    inline-size: var(--via-space-100);
+    inset-block-start: 50%;
+    inset-inline-start: 0;
+    transform: translateY(-50%);
+  }
+
+  &:has(> [slot="description"])::before {
+    block-size: 40px;
+  }
+}
+
+.disabledItemTooltip[role="tooltip"] {
+  color: var(--via-color-text-inverse-primary);
+}

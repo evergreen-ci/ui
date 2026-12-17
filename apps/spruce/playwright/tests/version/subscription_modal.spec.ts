@@ -220,10 +220,7 @@ test.describe("Version Subscription Modal", () => {
       );
       await selectJiraComment(page);
       await page.getByTestId("jira-comment-input").fill("EVG-2000");
-      await expect(page.getByRole("button", { name: "Save" })).toHaveAttribute(
-        "aria-disabled",
-        "false",
-      );
+      await expect(page.getByRole("button", { name: "Save" })).toBeEnabled();
       await page.getByRole("button", { name: "Save" }).click();
       await validateToast(page, "success", "Your subscription has been added");
     });
@@ -261,9 +258,9 @@ test.describe("Version Subscription Modal", () => {
       const addCriteriaButton = page.getByRole("button", {
         name: "Add additional criteria",
       });
-      await expect(addCriteriaButton).toHaveAttribute("aria-disabled", "false");
+      await expect(addCriteriaButton).toBeEnabled();
       await addCriteriaButton.click();
-      await expect(addCriteriaButton).toHaveAttribute("aria-disabled", "false");
+      await expect(addCriteriaButton).toBeEnabled();
       await addCriteriaButton.click();
       await expect(addCriteriaButton).toBeHidden();
     });

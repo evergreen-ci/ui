@@ -7,7 +7,7 @@ import Refresh from "@via-ds/icons/Refresh";
 import Settings from "@via-ds/icons/Settings";
 import Wrench from "@via-ds/icons/Wrench";
 import X from "@via-ds/icons/X";
-import Icon from "@evg-ui/lib/components/Icon";
+import { Icon } from "@evg-ui/lib/components/Icon";
 import { TaskStatus } from "@evg-ui/lib/types/task";
 
 const { blue, gray, green, purple, red, yellow } = palette;

@@ -1,11 +1,11 @@
-import { LeafyGreenTableRow } from "@leafygreen-ui/table";
-import { Toggle, Size as ToggleSize } from "@leafygreen-ui/toggle";
+import { Switch } from "@via-ds/components/switch";
+import { ViaTableRow } from "@evg-ui/lib/components/Table";
 import { TaskStatus } from "@evg-ui/lib/types/task";
 import { useTaskReview } from "components/TaskReview/useTaskReview";
 import { TaskTableInfo } from "./types";
 
 export const ReviewedToggle: React.FC<{
-  row: LeafyGreenTableRow<TaskTableInfo>;
+  row: ViaTableRow<TaskTableInfo>;
 }> = ({ row }) => {
   const { checked, task, updateDisplayTask, updateTask } = useTaskReview({
     taskId: row.original.id,
@@ -21,14 +21,13 @@ export const ReviewedToggle: React.FC<{
   };
 
   return (
-    <Toggle
+    <Switch
       aria-label={`Mark as ${checked ? "un" : ""}reviewed`}
-      checked={checked}
-      data-lgid={`lg-reviewed-${row.original.id}`}
       data-testid={`reviewed-${row.original.id}`}
-      disabled={task.displayStatus === TaskStatus.Succeeded}
+      isDisabled={task.displayStatus === TaskStatus.Succeeded}
+      isSelected={checked}
       onChange={handleClick}
-      size={ToggleSize.XSmall}
+      size="small"
     />
   );
 };

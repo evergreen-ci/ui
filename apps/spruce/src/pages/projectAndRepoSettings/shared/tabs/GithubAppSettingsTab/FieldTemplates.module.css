@@ -1,0 +1,12 @@
+/* TODO(UXE-1623): Remove once Via cell content fills the cell. */
+.table [data-column="fields"] > div > div {
+  flex: 1;
+}
+
+.headerLabel {
+  width: 100%;
+}
+
+.columnOffset {
+  margin-left: var(--via-space-800);
+}

@@ -5,7 +5,6 @@ import { ProjectBanner, RepotrackerBanner } from "components/Banners";
 import { WalkthroughGuideCueRef } from "components/WalkthroughGuideCue";
 import { OMIT_INACTIVE_WATERFALL_BUILDS } from "constants/cookies";
 import { slugs } from "constants/routes";
-import { waterfallPageContainerId } from "./constants";
 import styles from "./index.module.css";
 import { Pagination } from "./types";
 import WaterfallErrorBoundary from "./WaterfallErrorBoundary";
@@ -30,11 +29,7 @@ const Waterfall: React.FC = () => {
   );
 
   return (
-    <div
-      className={styles.pageContainer}
-      data-testid="waterfall-page"
-      id={waterfallPageContainerId}
-    >
+    <div className={styles.pageContainer} data-testid="waterfall-page">
       <ProjectBanner projectIdentifier={projectIdentifier ?? ""} />
       <RepotrackerBanner projectIdentifier={projectIdentifier ?? ""} />
       <WaterfallFilters

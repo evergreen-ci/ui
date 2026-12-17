@@ -1,7 +1,6 @@
 import { ProjectSettingsInput } from "gql/generated/types";
 import { data } from "../testData";
 import { formToGql, gqlToForm } from "./transformers";
-
 import { PermissionGroupsFormState } from "./types";
 
 const { projectBase } = data;

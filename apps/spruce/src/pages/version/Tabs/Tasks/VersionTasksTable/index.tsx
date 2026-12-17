@@ -1,25 +1,23 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
-  BaseTable,
   ColumnFiltersState,
-  LeafyGreenTable,
   OnChangeFn,
   RowSelectionState,
   SortingState,
   TableControl,
   TablePlaceholder,
   TableWrapper,
+  ViaBaseTable,
   onChangeHandler,
-  useLeafyGreenTable,
+  useTable,
 } from "@evg-ui/lib/components/Table";
-import { useQueryParams } from "@evg-ui/lib/hooks";
+import { useQueryParam, useQueryParams } from "@evg-ui/lib/hooks";
 import { getLocalStorageBoolean } from "@evg-ui/lib/utils/localStorage";
 import { useVersionAnalytics } from "analytics";
 import { getColumnsTemplate } from "components/TasksTable/Columns";
 import { getSelectColumn } from "components/TasksTable/SelectColumn";
 import { TaskTableInfo } from "components/TasksTable/types";
 import { DISABLE_TASK_REVIEW } from "constants/cookies";
-import { showSelectableTaskRows } from "constants/featureFlags";
 import { TableQueryParams } from "constants/queryParams";
 import { SortDirection, TaskSortCategory } from "gql/generated/types";
 import { useTableSort, useTaskStatuses } from "hooks";
@@ -30,9 +28,12 @@ import {
   emptyFilterQueryParams,
   mapIdToFilterParam,
 } from "./constants";
+import { TagFilterPopover } from "./TagFilterPopover";
 
 const getTaskRowId = (taskId: string, parentRowId?: string) =>
   parentRowId ? `${parentRowId}.${taskId}` : taskId;
+
+const tagQueryParamOptions = { parseNumbers: false, parseBooleans: false };
 
 // Create a more specific enum because duration is not a valid category to sort / filter by in the tasks table.
 enum VersionTaskCategory {
@@ -84,6 +85,16 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
   versionId,
 }) => {
   const [queryParams, setQueryParams] = useQueryParams();
+  const [taskTags] = useQueryParam<string[]>(
+    PatchTasksQueryParams.TaskTags,
+    [],
+    tagQueryParamOptions,
+  );
+  const [variantTags] = useQueryParam<string[]>(
+    PatchTasksQueryParams.VariantTags,
+    [],
+    tagQueryParamOptions,
+  );
   const { sendEvent } = useVersionAnalytics(versionId);
   const taskReviewEnabled = !getLocalStorageBoolean(DISABLE_TASK_REVIEW, false);
 
@@ -95,15 +106,42 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
   const allSelected = filteredCount > 0 && selectedCount === filteredCount;
   const someSelected = selectedCount > 0;
 
-  const columns = useMemo(
-    () => [
-      ...(showSelectableTaskRows
-        ? [getSelectColumn({ allSelected, onToggleAll, someSelected })]
-        : []),
-      ...getColumnsTemplate({
+  const updateTagFilter = useCallback(
+    (
+      key: PatchTasksQueryParams.TaskTags | PatchTasksQueryParams.VariantTags,
+      tags: string[],
+    ) => {
+      onFilterChange();
+      setQueryParams((current) => ({
+        ...current,
+        page: "0",
+        [key]: tags.length ? tags : undefined,
+      }));
+      sendEvent({ name: "Filtered tasks table", "filter.by": [key] });
+    },
+    [onFilterChange, sendEvent, setQueryParams],
+  );
+
+  const selectColumn = useMemo(
+    () => getSelectColumn({ allSelected, onToggleAll, someSelected }),
+    [allSelected, someSelected, onToggleAll],
+  );
+
+  const templateColumns = useMemo(
+    () =>
+      getColumnsTemplate({
         baseStatusOptions,
         statusOptions,
         isPatch,
+        nameHeaderActions: (
+          <TagFilterPopover
+            kind="task"
+            onConfirm={(tags) =>
+              updateTagFilter(PatchTasksQueryParams.TaskTags, tags)
+            }
+            value={taskTags}
+          />
+        ),
         onClickTaskLink: (taskId: string, status?: string) =>
           sendEvent({
             name: "Clicked task table task link",
@@ -121,17 +159,30 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
             "task.status": status,
             column: column,
           }),
+        variantHeaderActions: (
+          <TagFilterPopover
+            kind="variant"
+            onConfirm={(tags) =>
+              updateTagFilter(PatchTasksQueryParams.VariantTags, tags)
+            }
+            value={variantTags}
+          />
+        ),
       }),
-    ],
     [
-      allSelected,
       baseStatusOptions,
       isPatch,
-      onToggleAll,
       sendEvent,
-      someSelected,
       statusOptions,
+      taskTags,
+      updateTagFilter,
+      variantTags,
     ],
+  );
+
+  const columns = useMemo(
+    () => [selectColumn, ...templateColumns],
+    [selectColumn, templateColumns],
   );
 
   const [columnFilters, setColumnFilters] =
@@ -197,38 +248,37 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
     onToggleRows(changedRows.map(({ taskId }) => taskId));
   };
 
-  const table: LeafyGreenTable<TaskTableInfo> =
-    useLeafyGreenTable<TaskTableInfo>({
-      columns,
-      data: tasks ?? [],
-      defaultColumn: {
-        enableMultiSort: true,
-        // Handle bug in sorting order (https://github.com/TanStack/table/issues/4289)
-        sortDescFirst: false,
-      },
-      getRowId: (originalRow, _index, parentRow) =>
-        getTaskRowId(originalRow.id, parentRow?.id),
-      initialState: {
-        columnVisibility: { reviewed: taskReviewEnabled },
-      },
-      isMultiSortEvent: () => true, // Override default requirement for shift-click to multisort.
-      state: {
-        columnFilters,
-        rowSelection,
-        sorting,
-      },
-      maxMultiSortColCount: 2,
-      manualFiltering: true,
-      manualPagination: true,
-      manualSorting: true,
-      onColumnFiltersChange: onChangeHandler<ColumnFiltersState>(
-        setColumnFilters,
-        (updatedState) => updateFilters(updatedState),
-      ),
-      onRowSelectionChange: updateSelection,
-      onSortingChange: onChangeHandler<SortingState>(setSorting, updateSorting),
-      getSubRows: (row) => row.executionTasksFull || [],
-    });
+  const table = useTable<TaskTableInfo>({
+    columns,
+    data: tasks ?? [],
+    defaultColumn: {
+      enableMultiSort: true,
+      // Handle bug in sorting order (https://github.com/TanStack/table/issues/4289)
+      sortDescFirst: false,
+    },
+    getRowId: (originalRow, _index, parentRow) =>
+      getTaskRowId(originalRow.id, parentRow?.id),
+    initialState: {
+      columnVisibility: { reviewed: taskReviewEnabled },
+    },
+    isMultiSortEvent: () => true, // Override default requirement for shift-click to multisort.
+    state: {
+      columnFilters,
+      rowSelection,
+      sorting,
+    },
+    maxMultiSortColCount: 2,
+    manualFiltering: true,
+    manualPagination: true,
+    manualSorting: true,
+    onColumnFiltersChange: onChangeHandler<ColumnFiltersState>(
+      setColumnFilters,
+      (updatedState) => updateFilters(updatedState),
+    ),
+    onRowSelectionChange: updateSelection,
+    onSortingChange: onChangeHandler<SortingState>(setSorting, updateSorting),
+    getSubRows: (row) => row.executionTasksFull || [],
+  });
 
   return (
     <TableWrapper
@@ -246,16 +296,15 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
             sendEvent({ name: "Changed page size", "page.size": size })
           }
           page={page}
-          selectedCount={showSelectableTaskRows ? selectedCount : undefined}
+          selectedCount={selectedCount}
           totalCount={totalCount}
         />
       }
       shouldShowBottomTableControl={limit > 10}
     >
-      <BaseTable
+      <ViaBaseTable
         data-loading={loading}
         data-testid="tasks-table"
-        data-testid-row="tasks-table-row"
         emptyComponent={<TablePlaceholder message="No tasks found." />}
         loading={loading}
         loadingRows={limit}

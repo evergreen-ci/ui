@@ -1,4 +1,8 @@
-import { Tooltip } from "@leafygreen-ui/tooltip";
+import {
+  Tooltip,
+  TooltipRoot,
+  TooltipTrigger,
+} from "@via-ds/components/tooltip";
 import { StyledRouterLink } from "@evg-ui/lib/components/styles";
 import { taskStatusToCopy } from "@evg-ui/lib/constants/task";
 import { TaskStatus } from "@evg-ui/lib/types/task";
@@ -40,15 +44,14 @@ export const BaseTaskDurationCell: React.FC<BaseTaskDurationCellProps> = ({
       timeTaken={baseTask.timeTaken}
     />
   ) : (
-    <Tooltip
-      trigger={
+    <TooltipRoot>
+      <TooltipTrigger>
         <button className={styles.tooltipTrigger} type="button">
           Unavailable
         </button>
-      }
-    >
-      {getUnavailableReason(baseTask)}
-    </Tooltip>
+      </TooltipTrigger>
+      <Tooltip>{getUnavailableReason(baseTask)}</Tooltip>
+    </TooltipRoot>
   );
 
 const getUnavailableReason = (baseTask: TaskDurationData["baseTask"]) => {
