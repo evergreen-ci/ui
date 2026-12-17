@@ -1,7 +1,6 @@
 import { addMilliseconds } from "date-fns";
 import {
   MockedProvider,
-  fireEvent,
   renderWithRouterMatch as render,
   screen,
   stubGetClientRects,
@@ -80,7 +79,7 @@ describe("metadata", () => {
 
     expect(screen.getByTestId("task-metadata-command")).toBeInTheDocument();
     expect(screen.getByText("more")).toBeInTheDocument();
-    fireEvent.pointerMove(document.body);
+    await user.pointer({ target: document.body });
     await user.hover(screen.getByText("more"));
     await screen.findByTestId("task-metadata-command-tooltip");
     expect(
@@ -239,7 +238,7 @@ describe("metadata", () => {
       />,
       { route: `/task/${taskId}`, path: "/task/:id", wrapper },
     );
-    fireEvent.pointerMove(document.body);
+    await user.pointer({ target: document.body });
     await user.hover(screen.getByText("more"));
     expect(
       await screen.findByTestId("task-metadata-command-tooltip"),

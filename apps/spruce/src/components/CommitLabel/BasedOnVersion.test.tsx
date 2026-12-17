@@ -1,6 +1,5 @@
 import {
   MockedProvider,
-  fireEvent,
   renderWithRouterMatch,
   screen,
   userEvent,
@@ -45,7 +44,7 @@ describe("basedOnVersion", () => {
   it("shows the base version details on hover", async () => {
     const user = userEvent.setup();
     renderBasedOnVersion();
-    fireEvent.pointerMove(document.body);
+    await user.pointer({ target: document.body });
     await user.hover(screen.getByRole("link", { name: "abcdef1" }));
     const tooltip = await screen.findByTestId("based-on-version-tooltip");
     expect(tooltip).toHaveTextContent("Upstream User");
