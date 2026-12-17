@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { H2 } from "@leafygreen-ui/typography";
+import { H2 } from "@via-ds/components/typography";
 import { StickyHeaderContainer } from "components/Settings/sharedStyles";
 import { AdminSettingsTabRoutes } from "constants/routes";
 import useIntersectionObserver from "hooks/useIntersectionObserver";
