@@ -169,7 +169,7 @@ export const useTaskAnalytics = () => {
   return useAnalyticsRoot<Action, AnalyticsIdentifier>("Task", {
     "task.display_status": displayStatus || "",
     "task.execution": execution,
-    "task.failed_test_count": failedTestCount || "",
+    "task.failed_test_count": failedTestCount || 0,
     "task.id": taskId || "",
     "task.is_latest_execution": isLatestExecution,
     "task.name": displayName || "",
