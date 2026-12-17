@@ -1,4 +1,6 @@
-import { InlineDefinition, Text, Tooltip } from "@via-ds/components";
+import { InlineDefinition } from "@via-ds/components/inline-definition";
+import { Tooltip } from "@via-ds/components/tooltip";
+import { Text } from "@via-ds/components/typography";
 import { CustomKeyValueRenderConfig } from "components/Settings/EventLog/EventDiffTable/utils/keyRenderer";
 import { ProjectSettingsTabRoutes } from "constants/routes";
 

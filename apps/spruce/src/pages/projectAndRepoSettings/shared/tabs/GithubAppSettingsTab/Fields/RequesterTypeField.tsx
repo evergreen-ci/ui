@@ -1,6 +1,7 @@
 import { Field } from "@rjsf/utils";
-import { InlineDefinition, Text, Tooltip } from "@via-ds/components";
-import { Body } from "@via-ds/components/typography";
+import { InlineDefinition } from "@via-ds/components/inline-definition";
+import { Tooltip } from "@via-ds/components/tooltip";
+import { Body, Text } from "@via-ds/components/typography";
 import {
   Requester,
   requesterToDescription,
