@@ -1,4 +1,3 @@
-import { Button, ButtonVariant } from "@via-ds/components/button";
 import {
   SideNavItem,
   SideNavSection,
@@ -7,6 +6,7 @@ import {
 import { Text } from "@via-ds/components/typography";
 import LinkIcon from "@via-ds/icons/Link";
 import Settings from "@via-ds/icons/Settings";
+import { userEvent, within } from "storybook/test";
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
 import { ViaSideNav } from "./ViaSideNav";
 
@@ -51,10 +51,7 @@ export const WithHeader: CustomStoryObj<typeof ViaSideNav> = {
     width: 250,
   },
   render: (args) => (
-    <ViaSideNav
-      {...args}
-      header={<Button variant={ButtonVariant.Primary}>New distro</Button>}
-    >
+    <ViaSideNav {...args} header={<Text>Distro</Text>}>
       <SideNavItem href="#" isCurrent>
         General Settings
       </SideNavItem>
@@ -68,4 +65,31 @@ export const WithHeader: CustomStoryObj<typeof ViaSideNav> = {
       </SideNavSection>
     </ViaSideNav>
   ),
+};
+
+const collapse = async (canvasElement: HTMLElement) => {
+  await userEvent.click(
+    within(canvasElement).getByRole("button", {
+      name: "Collapse side navigation",
+    }),
+  );
+};
+
+export const Collapsed: CustomStoryObj<typeof ViaSideNav> = {
+  ...WithHeader,
+  play: async ({ canvasElement }) => {
+    await collapse(canvasElement);
+  },
+};
+
+export const CollapsedAndHovered: CustomStoryObj<typeof ViaSideNav> = {
+  ...WithHeader,
+  play: async ({ canvasElement }) => {
+    await collapse(canvasElement);
+    await userEvent.hover(
+      within(canvasElement).getByRole("navigation", {
+        name: "Distro Settings",
+      }),
+    );
+  },
 };
