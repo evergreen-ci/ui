@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { Link } from "@via-ds/components";
 import {
   Tooltip,
@@ -23,30 +24,42 @@ export const BaseTaskDurationCell: React.FC<BaseTaskDurationCellProps> = ({
   comparisonLabel,
   maxTimeTaken,
   task: { baseTask, displayName },
-}) =>
-  baseTask?.finishTime && baseTask.timeTaken != null ? (
-    <DurationBar
-      label={
-        <>
-          <span>{msToDuration(baseTask.timeTaken)}</span>
-          <span aria-hidden="true"> · </span>
-          <Link
-            aria-label={`View ${comparisonLabel.toLowerCase()} task for ${displayName}`}
-            href={getTaskRoute(baseTask.id, { execution: baseTask.execution })}
-          >
-            <span
-              title={`${taskStatusToCopy[baseTask.displayStatus as TaskStatus] ?? baseTask.displayStatus}, execution ${formatZeroIndexForDisplay(baseTask.execution)}; ${baseTask.timeTaken / 1000}s`}
+}) => {
+  const descriptionId = useId();
+
+  if (baseTask?.finishTime && baseTask.timeTaken != null) {
+    const status =
+      taskStatusToCopy[baseTask.displayStatus as TaskStatus] ??
+      baseTask.displayStatus;
+    const description = `${status}, execution ${formatZeroIndexForDisplay(baseTask.execution)}; ${baseTask.timeTaken / 1000}s`;
+    return (
+      <DurationBar
+        label={
+          <>
+            <span>{msToDuration(baseTask.timeTaken)}</span>
+            <span aria-hidden="true"> · </span>
+            <Link
+              aria-describedby={descriptionId}
+              aria-label={`View ${comparisonLabel.toLowerCase()} task for ${displayName}`}
+              href={getTaskRoute(baseTask.id, {
+                execution: baseTask.execution,
+              })}
             >
-              View task
+              <span title={description}>View task</span>
+            </Link>
+            <span hidden id={descriptionId}>
+              {description}
             </span>
-          </Link>
-        </>
-      }
-      maxTimeTaken={maxTimeTaken}
-      status={baseTask.displayStatus}
-      timeTaken={baseTask.timeTaken}
-    />
-  ) : (
+          </>
+        }
+        maxTimeTaken={maxTimeTaken}
+        status={baseTask.displayStatus}
+        timeTaken={baseTask.timeTaken}
+      />
+    );
+  }
+
+  return (
     <TooltipRoot>
       <TooltipTrigger>
         <button className={styles.tooltipTrigger} type="button">
@@ -56,6 +69,7 @@ export const BaseTaskDurationCell: React.FC<BaseTaskDurationCellProps> = ({
       <Tooltip>{getUnavailableReason(baseTask)}</Tooltip>
     </TooltipRoot>
   );
+};
 
 const getUnavailableReason = (baseTask: TaskDurationData["baseTask"]) => {
   if (!baseTask) {
