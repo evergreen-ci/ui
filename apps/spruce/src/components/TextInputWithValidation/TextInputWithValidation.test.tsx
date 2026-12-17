@@ -17,6 +17,13 @@ describe("textInputWithValidation", () => {
     expect(input).toHaveValue("test");
     await user.type(input, "{enter}");
     expect(onSubmit).not.toHaveBeenCalledWith("test");
+    expect(input).toBeInvalid();
+    expect(input).toHaveAccessibleDescription("Invalid input");
+    expect(screen.getByText("Invalid input")).toBeVisible();
+
+    await user.type(input, "12");
+    expect(input).not.toBeInvalid();
+    expect(screen.queryByText("Invalid input")).not.toBeInTheDocument();
   });
   it("should not validate without a validation function", async () => {
     const user = userEvent.setup();

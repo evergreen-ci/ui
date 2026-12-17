@@ -16,6 +16,14 @@
   gap: var(--via-space-200);
 }
 
+.labelContainer {
+  margin-bottom: var(--via-space-200);
+}
+
+.inlineLabelContainer {
+  margin-bottom: 0;
+}
+
 .passwordInput.passwordInput p {
   /* Fixes positioning of the LeafyGreen "Optional" label. */
   margin: 0;
@@ -35,17 +43,25 @@
   margin-top: var(--via-space-100);
 }
 
-.banner.banner {
+.banner {
   margin-bottom: var(--via-space-400);
 }
 
-.radioBoxGroup.radioBoxGroup div:has(> label) {
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  grid-template-columns: none;
+.radioGroupInline.radioGroupInline {
+  display: flex;
+  flex-direction: row;
+  gap: var(--via-space-800);
 }
 
-.segmentedControl.segmentedControl {
+.radioBox.radioBox {
+  line-height: 1.25;
+}
+
+.radioBoxGroup.radioBoxGroup {
+  flex-wrap: wrap;
+}
+
+.segmentedControl {
   box-sizing: border-box;
   margin-bottom: var(--via-space-400);
 }
