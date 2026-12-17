@@ -1,6 +1,6 @@
 {
   "name": "spruce",
-  "version": "6.6.19",
+  "version": "6.6.20",
   "private": true,
   "type": "module",
   "scripts": {
