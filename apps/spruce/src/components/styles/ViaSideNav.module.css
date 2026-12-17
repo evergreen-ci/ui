@@ -23,6 +23,6 @@
   padding: var(--via-space-400) var(--via-space-400) var(--via-space-300);
 }
 
-.nav:not([data-expanded]) .header {
+.tree:not([data-expanded]) .header {
   display: none;
 }

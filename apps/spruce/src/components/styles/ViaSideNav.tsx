@@ -2,6 +2,7 @@ import { CSSProperties } from "react";
 import { AppLayoutProvider, useAppLayout } from "@via-ds/components/app-layout";
 import {
   PrimarySideNav,
+  SideNav,
   SideNavFooter,
   SideNavHeader,
   SideNavToggle,
@@ -31,15 +32,17 @@ const Rail: React.FC<ViaSideNavProps> = ({
       data-pinned={isSideNavExpanded || undefined}
       style={style}
     >
-      <PrimarySideNav aria-label={ariaLabel} className={styles.nav}>
-        {header && (
-          <SideNavHeader className={styles.header}>{header}</SideNavHeader>
-        )}
-        {children}
-        <SideNavFooter>
-          <SideNavToggle />
-        </SideNavFooter>
-      </PrimarySideNav>
+      <SideNav className={styles.nav}>
+        <PrimarySideNav aria-label={ariaLabel} className={styles.tree}>
+          {header && (
+            <SideNavHeader className={styles.header}>{header}</SideNavHeader>
+          )}
+          {children}
+          <SideNavFooter>
+            <SideNavToggle />
+          </SideNavFooter>
+        </PrimarySideNav>
+      </SideNav>
     </div>
   );
 };
