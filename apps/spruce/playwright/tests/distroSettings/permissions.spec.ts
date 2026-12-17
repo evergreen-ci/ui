@@ -10,7 +10,9 @@ test.describe("distro permissions", () => {
       page,
     }) => {
       await page.goto(distroRoute);
-      await expect(page.getByTestId("new-distro-button")).toHaveCount(0);
+      await expect(
+        page.getByRole("button", { name: "New distro", exact: true }),
+      ).toHaveCount(0);
       await expect(
         page.getByRole("button", { name: "Delete distro", exact: true }),
       ).toBeEnabled();

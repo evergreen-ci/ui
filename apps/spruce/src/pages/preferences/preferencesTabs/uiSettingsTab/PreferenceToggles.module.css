@@ -1,0 +1,5 @@
+.toggles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--via-space-400);
+}

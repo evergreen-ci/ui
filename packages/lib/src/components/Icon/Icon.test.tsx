@@ -42,14 +42,14 @@ describe("Icon", () => {
   });
 
   it("renders seasonal logos at their intrinsic default size with artwork intact", () => {
-    render(<Icon data-testid="spring" glyph="SpringLogo" />);
-    const svg = screen.getByTestId("spring");
-    expect(svg).toHaveAttribute("width", "75");
-    expect(svg).toHaveAttribute("height", "75");
-    expect(svg).toHaveAttribute("viewBox", "0 -10 359 445");
+    render(<Icon data-testid="winter" glyph="WinterLogo" />);
+    const svg = screen.getByTestId("winter");
+    expect(svg).toHaveAttribute("width", "54");
+    expect(svg).toHaveAttribute("height", "54");
+    expect(svg).toHaveAttribute("viewBox", "0 0 40 39");
     // SMIL animation and custom fills survive the factory's content passthrough
-    expect(svg.querySelector("animate")).not.toBeNull();
-    expect(svg.querySelector('[fill="#00A35C"]')).not.toBeNull();
+    expect(svg.querySelector("animateTransform")).not.toBeNull();
+    expect(svg.querySelector('[fill="#00a35c"]')).not.toBeNull();
   });
 
   it("honors explicit sizes on seasonal logos", () => {

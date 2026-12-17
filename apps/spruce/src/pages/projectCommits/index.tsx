@@ -1,11 +1,11 @@
 import { useCallback, useState } from "react";
 import { skipToken, useQuery } from "@apollo/client/react";
+import { Button } from "@via-ds/components/button";
 import { H2 } from "@via-ds/components/typography";
 import { useParams } from "react-router-dom";
 import { usePageTitle } from "@evg-ui/lib/hooks/usePageTitle";
 import { useProjectHistoryAnalytics } from "analytics";
 import { ProjectBanner } from "components/Banners";
-import { LoadingButton } from "components/Buttons";
 import { ProjectSelect } from "components/ProjectSelect";
 import { PageButtonRow, PageWrapper } from "components/styles";
 import { getProjectCommitsRoute, slugs } from "constants/routes";
@@ -98,13 +98,13 @@ const ProjectCommits: React.FC = () => {
       />
       {data?.project?.commits?.pagination?.hasNextPage && (
         <div className={styles.loadMoreButton}>
-          <LoadingButton
-            loading={loadingMore}
-            onClick={handleFetchMore}
+          <Button
+            isPending={loadingMore}
+            onPress={handleFetchMore}
             variant="primary"
           >
             Show more commits
-          </LoadingButton>
+          </Button>
         </div>
       )}
     </PageWrapper>

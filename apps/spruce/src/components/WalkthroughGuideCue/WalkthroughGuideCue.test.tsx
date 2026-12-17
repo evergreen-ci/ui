@@ -103,7 +103,9 @@ describe("walkthrough guide cue", async () => {
     target.dataset.guideCueId = walkthroughSteps[0].targetId;
     document.body.appendChild(target);
 
-    await guideCueIsVisible();
+    expect(
+      await screen.findByText(walkthroughSteps[0].title),
+    ).toBeInTheDocument();
     target.remove();
   });
 
