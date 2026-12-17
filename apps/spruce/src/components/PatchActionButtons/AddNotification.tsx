@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button } from "@leafygreen-ui/button";
+import { Button } from "@via-ds/components";
 import { useVersionAnalytics } from "analytics";
 import { NotificationModalSource } from "types/subscription";
 import { PatchNotificationModal } from "./addNotification/PatchNotificationModal";
@@ -17,7 +17,7 @@ export const AddNotification: React.FC<Props> = ({ patchId }) => {
     <>
       <Button
         data-testid="notify-patch"
-        onClick={() => {
+        onPress={() => {
           sendEvent({
             name: "Viewed notification modal",
             "notification.source": NotificationModalSource.NotifyMeButton,

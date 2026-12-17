@@ -204,6 +204,7 @@ describe("filters", () => {
       />,
     );
     expect(screen.getByTestId("validation-error-icon")).toBeInTheDocument();
+    await user.pointer({ target: document.body });
     await user.hover(screen.getByTestId("validation-error-icon"));
     await expect(
       screen.findByText("Invalid Regular Expression: Unterminated group"),

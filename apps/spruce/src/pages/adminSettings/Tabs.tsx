@@ -1,7 +1,7 @@
-import styled from "@emotion/styled";
 import { Navigate, Route, Routes, useParams } from "react-router-dom";
 import { AdminSettingsTabRoutes, slugs } from "constants/routes";
 import { Header } from "./Header";
+import styles from "./Tabs.module.css";
 import { EventLogsTab } from "./tabs/EventLogsTab/EventLogsTab";
 import { GeneralTab } from "./tabs/GeneralTab/GeneralTab";
 import { RestartTasksTab } from "./tabs/RestartTasksTab/RestartTasksTab";
@@ -13,7 +13,7 @@ export const AdminSettingsTabs: React.FC = () => {
   }>();
 
   return (
-    <TabsContent>
+    <div className={styles.tabsContent}>
       <Header tab={tab as AdminSettingsTabRoutes} />
       <Routes>
         <Route element={<GeneralTab />} path={AdminSettingsTabRoutes.General} />
@@ -34,15 +34,8 @@ export const AdminSettingsTabs: React.FC = () => {
           path="*"
         />
       </Routes>
-    </TabsContent>
+    </div>
   );
 };
-
-export const TabsContent = styled.div`
-  display: flex;
-  flex-direction: column;
-  min-width: 600px;
-  width: 60%;
-`;
 
 export default AdminSettingsTabs;
