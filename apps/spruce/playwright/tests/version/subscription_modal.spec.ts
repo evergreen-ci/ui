@@ -220,10 +220,7 @@ test.describe("Version Subscription Modal", () => {
       );
       await selectJiraComment(page);
       await page.getByTestId("jira-comment-input").fill("EVG-2000");
-      await expect(page.getByRole("button", { name: "Save" })).toHaveAttribute(
-        "aria-disabled",
-        "false",
-      );
+      await expect(page.getByRole("button", { name: "Save" })).toBeEnabled();
       await page.getByRole("button", { name: "Save" }).click();
       await validateToast(page, "success", "Your subscription has been added");
     });
