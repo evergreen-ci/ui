@@ -8,9 +8,7 @@
 }
 
 .taskList {
+  display: grid;
+  gap: var(--via-space-100);
   padding-inline-start: var(--via-space-600);
-}
-
-.taskList > li + li {
-  margin-block-start: var(--via-space-100);
 }
