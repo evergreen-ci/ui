@@ -4,6 +4,7 @@ import {
   SideNavSectionHeader,
 } from "@via-ds/components/side-nav";
 import { Text } from "@via-ds/components/typography";
+import Cloud from "@via-ds/icons/Cloud";
 import { Navigate, Route, Routes, useParams } from "react-router-dom";
 import { useSpawnAnalytics } from "analytics";
 import {
@@ -24,6 +25,7 @@ const Spawn: React.FC = () => {
       <ViaSideNav aria-label="Hosts & Volumes">
         <SideNavSection id="hosts-and-volumes" isCollapsible={false}>
           <SideNavSectionHeader>
+            <Cloud role="presentation" />
             <Text>Hosts & Volumes</Text>
           </SideNavSectionHeader>
           <SideNavItem
