@@ -94,6 +94,24 @@ describe("VersionTasksTable", () => {
     ).toBeVisible();
   });
 
+  it("shows task error details when the info button is tapped", async () => {
+    const user = userEvent.setup();
+    const error = "Task failed to start.";
+    render(
+      <MockedProvider cache={cache}>
+        <VersionTasksTable
+          {...sharedProps}
+          tasks={[{ ...tasks[0], errors: [error] }]}
+        />
+      </MockedProvider>,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Task error details" });
+    expect(screen.queryByText(error)).not.toBeInTheDocument();
+    await user.pointer({ keys: "[TouchA]", target: trigger });
+    expect(await screen.findByText(error)).toBeVisible();
+  });
+
   it("opens nested row on click", async () => {
     const user = userEvent.setup();
     render(
