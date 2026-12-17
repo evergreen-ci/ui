@@ -36,6 +36,9 @@ export const GithubTriggerAliasField: Field = ({ formData }) => {
           <div>
             <strong>Variant/Task Regex Pairs</strong>
           </div>
+          {/* Via Tooltip leaves its content in the page's light scheme, so the
+              code chips need the dark scheme. Drop colorScheme once fixed:
+              https://jira.mongodb.org/browse/UXE-1378 */}
           <ul className={styles.list}>
             {taskSpecifiers.map(
               // @ts-expect-error: FIXME. This comment was added by an automated script.
