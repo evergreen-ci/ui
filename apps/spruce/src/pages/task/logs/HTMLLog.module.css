@@ -1,11 +1,6 @@
-/* Streamed lines are created imperatively by useHTMLStream, so their
-   class names are not CSS-module scoped. */
+/* useHTMLStream adds these class names imperatively, so they can't be module-scoped. */
 .log :global(.selected-line) {
-  background-color: #ffc !important;
-}
-
-.log :global(.selected-line) :global(.line-link) {
-  opacity: 1 !important;
+  background-color: #ffc;
 }
 
 .log :global(.line) {
@@ -14,7 +9,6 @@
 }
 
 .log :global(.line-link) {
-  cursor: pointer;
   margin-right: 8px;
   padding: 0 4px;
   opacity: 0.4;
@@ -22,6 +16,7 @@
   user-select: none;
 }
 
+.log :global(.selected-line) :global(.line-link),
 .log :global(.line-link):hover {
   opacity: 1;
 }
