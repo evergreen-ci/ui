@@ -22,7 +22,7 @@ const Spawn: React.FC = () => {
 
   return (
     <SideNavPageWrapper>
-      <ViaSideNav aria-label="Hosts & Volumes">
+      <ViaSideNav aria-label="Hosts & Volumes" width={184}>
         <SideNavSection id="hosts-and-volumes" isCollapsible={false}>
           <SideNavSectionHeader>
             <Cloud role="presentation" />

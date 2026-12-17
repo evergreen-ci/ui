@@ -29,7 +29,7 @@ const Preferences: React.FC = () => {
 
   return (
     <SideNavPageWrapper>
-      <ViaSideNav aria-label="Preferences">
+      <ViaSideNav aria-label="Preferences" width={184}>
         <SideNavSection id="preferences" isCollapsible={false}>
           <SideNavSectionHeader>
             <Settings role="presentation" />
