@@ -6,19 +6,25 @@ import { DisplayModal } from "components/DisplayModal";
 import FilterChip, { FilterChipType, getKeyedFilterChips } from "./FilterChip";
 import styles from "./SeeMoreModal.module.css";
 
-interface SeeMoreModalProps {
+interface SeeMoreModalContentProps {
   chips: FilterChipType[];
-  notVisibleCount: number;
   onRemoveChip: (chip: FilterChipType) => void;
   onClearAll: () => void;
   showValueOnly: boolean;
   truncateChipLength: number;
 }
+
+interface SeeMoreModalProps extends SeeMoreModalContentProps {
+  defaultOpen?: boolean;
+  notVisibleCount: number;
+}
+
 export const SeeMoreModal: React.FC<SeeMoreModalProps> = ({
+  defaultOpen = false,
   notVisibleCount,
   ...contentProps
 }) => {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   return (
     <>
       <Button
@@ -43,7 +49,7 @@ export const SeeMoreModal: React.FC<SeeMoreModalProps> = ({
   );
 };
 
-const SeeMoreContent: React.FC<Omit<SeeMoreModalProps, "notVisibleCount">> = ({
+const SeeMoreContent: React.FC<SeeMoreModalContentProps> = ({
   chips,
   onClearAll,
   onRemoveChip,

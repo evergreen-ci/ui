@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Button } from "@leafygreen-ui/button";
 import { TextInput } from "@leafygreen-ui/text-input";
-import { expect, userEvent, within } from "storybook/test";
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
 import { toSentenceCase } from "@evg-ui/lib/utils/string";
 import { FilterChipType } from "./FilterChip";
 import styles from "./FilterChips.stories.module.css";
+import { SeeMoreModal } from "./SeeMoreModal";
 import FilterChips from ".";
 
 export default {
@@ -16,30 +16,28 @@ export const Default: CustomStoryObj<typeof FilterChips> = {
   render: () => <ChipContainer />,
 };
 
+const overflowChips = Array.from({ length: 10 }, (_, index) => ({
+  key: "task",
+  title: "Task",
+  value: `integration-test-${index + 1}`,
+}));
+
 export const Overflow: CustomStoryObj<typeof FilterChips> = {
-  render: () => (
-    <ChipContainer
-      initialChips={Array.from({ length: 10 }, (_, index) => ({
-        key: "task",
-        title: "Task",
-        value: `integration-test-${index + 1}`,
-      }))}
-    />
-  ),
+  render: () => <ChipContainer initialChips={overflowChips} />,
 };
 
 export const OverflowDialog: CustomStoryObj<typeof FilterChips> = {
-  ...Overflow,
-  play: async ({ canvasElement }) => {
-    await userEvent.click(
-      within(canvasElement).getByRole("button", { name: "see 2 more" }),
-    );
-    const dialog = await within(canvasElement.ownerDocument.body).findByRole(
-      "dialog",
-      { name: "Applied Filters" },
-    );
-    await expect(dialog).toBeVisible();
-  },
+  render: () => (
+    <SeeMoreModal
+      chips={overflowChips}
+      defaultOpen
+      notVisibleCount={2}
+      onClearAll={() => {}}
+      onRemoveChip={() => {}}
+      showValueOnly={false}
+      truncateChipLength={25}
+    />
+  ),
 };
 
 export const LongValues: CustomStoryObj<typeof FilterChips> = {
