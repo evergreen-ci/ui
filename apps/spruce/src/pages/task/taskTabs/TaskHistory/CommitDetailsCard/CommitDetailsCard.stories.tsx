@@ -4,6 +4,7 @@ import { SortedTaskStatus, TaskStatus } from "@evg-ui/lib/types/task";
 import { TestStatus } from "@evg-ui/lib/types/test";
 import { Requester } from "constants/requesters";
 import { TaskQuery, TestResult } from "gql/generated/types";
+import { getSpruceConfigMock } from "gql/mocks/getSpruceConfig";
 import { taskQuery } from "gql/mocks/taskData";
 import { UpstreamProject } from "gql/mocks/upstreamProject";
 import { TaskHistoryContextProvider } from "../context";
@@ -39,6 +40,11 @@ type CommitDetailsCardType = React.ComponentProps<typeof CommitDetailsCard> & {
 export default {
   component: CommitDetailsCard,
   decorators: [(Story: () => React.JSX.Element) => WithToastContext(Story)],
+  parameters: {
+    apolloClient: {
+      mocks: [getSpruceConfigMock],
+    },
+  },
   args: {
     activated: true,
     canRestart: true,
