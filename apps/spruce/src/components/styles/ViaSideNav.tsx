@@ -1,5 +1,5 @@
-import { CSSProperties } from "react";
-import { AppLayoutProvider, useAppLayout } from "@via-ds/components/app-layout";
+import { CSSProperties, useState } from "react";
+import { AppLayoutProvider } from "@via-ds/components/app-layout";
 import {
   PrimarySideNav,
   SideNav,
@@ -16,39 +16,38 @@ interface ViaSideNavProps {
   width?: number;
 }
 
-const Rail: React.FC<ViaSideNavProps> = ({
+export const ViaSideNav: React.FC<ViaSideNavProps> = ({
   "aria-label": ariaLabel,
   children,
   header,
   width,
 }) => {
-  const { isSideNavExpanded } = useAppLayout();
+  const [isPinned, setIsPinned] = useState(true);
   const style = width
     ? ({ "--via-layout-sidenav-expanded-width": `${width}px` } as CSSProperties)
     : undefined;
   return (
-    <div
-      className={styles.rail}
-      data-pinned={isSideNavExpanded || undefined}
-      style={style}
+    <AppLayoutProvider
+      isSideNavPinned={isPinned}
+      onSideNavPinnedChange={setIsPinned}
     >
-      <SideNav className={styles.nav}>
-        <PrimarySideNav aria-label={ariaLabel} className={styles.tree}>
-          {header && (
-            <SideNavHeader className={styles.header}>{header}</SideNavHeader>
-          )}
-          {children}
-          <SideNavFooter>
-            <SideNavToggle />
-          </SideNavFooter>
-        </PrimarySideNav>
-      </SideNav>
-    </div>
+      <div
+        className={styles.rail}
+        data-pinned={isPinned || undefined}
+        style={style}
+      >
+        <SideNav className={styles.nav}>
+          <PrimarySideNav aria-label={ariaLabel} className={styles.tree}>
+            {header && (
+              <SideNavHeader className={styles.header}>{header}</SideNavHeader>
+            )}
+            {children}
+            <SideNavFooter>
+              <SideNavToggle />
+            </SideNavFooter>
+          </PrimarySideNav>
+        </SideNav>
+      </div>
+    </AppLayoutProvider>
   );
 };
-
-export const ViaSideNav: React.FC<ViaSideNavProps> = (props) => (
-  <AppLayoutProvider>
-    <Rail {...props} />
-  </AppLayoutProvider>
-);
