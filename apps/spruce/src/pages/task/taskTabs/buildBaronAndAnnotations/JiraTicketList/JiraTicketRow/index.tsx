@@ -23,6 +23,7 @@ const JiraTicketRow: React.FC<JiraTicketRowProps> = ({ fields, jiraKey }) => {
   return (
     <div className={styles.container} data-testid="jira-ticket-row">
       <Link
+        aria-label={`${jiraKey}: ${summary}`}
         className={styles.jiraSummaryLink}
         data-testid={jiraKey}
         href={url}
