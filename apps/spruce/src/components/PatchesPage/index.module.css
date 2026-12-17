@@ -55,9 +55,7 @@
   margin-inline-start: auto;
 }
 
-/* Via caps Field width; fill the flex item so filter spacing stays even.
-   Doubled selector outranks Via's own class regardless of CSS chunk order. */
-.filterField.filterField {
+.filterField {
   max-width: none;
   width: 100%;
 }

@@ -65,6 +65,7 @@ export { TASK_ANALYTICS } from "./task-analytics";
 export { TASK_COMPLETED_BY } from "./task-completed-by";
 export { TASK_CONFIG } from "./task-config";
 export { TASK_EVENT_LOGS } from "./task-event-logs";
+export { TASK_FAILURE_DETAILS } from "./task-failure-details";
 export { TASK_FILES } from "./task-files";
 export { TASK_HISTORY } from "./task-history";
 export { TASK_LOGS } from "./task-logs";
