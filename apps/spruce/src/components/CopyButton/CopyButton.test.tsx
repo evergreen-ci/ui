@@ -15,7 +15,7 @@ describe("copy button", () => {
     });
     await user.click(copyButton);
     await waitFor(() => {
-      expect(screen.getByRole("tooltip")).toHaveTextContent("Copied!");
+      expect(screen.getByRole("status")).toHaveTextContent("Copied");
     });
   });
 
