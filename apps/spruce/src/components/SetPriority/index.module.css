@@ -27,9 +27,7 @@
   color: var(--via-color-red-300);
 }
 
-/* Doubled selector outranks LeafyGreen's runtime-injected Emotion styles.
-   Remove when this component migrates to Via. */
-.icon.icon {
+.icon {
   flex-shrink: 0;
   margin-top: 2px;
 }

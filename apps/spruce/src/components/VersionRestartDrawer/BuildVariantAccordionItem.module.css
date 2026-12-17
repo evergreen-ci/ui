@@ -7,7 +7,10 @@
   margin: var(--via-space-200) 0;
 }
 
-.flexContainer {
-  display: flex;
-  align-items: center;
+.wrapper .checkbox {
+  flex-shrink: 1;
+}
+
+.panel {
+  padding-inline-start: var(--via-space-800);
 }

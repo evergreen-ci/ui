@@ -172,7 +172,7 @@ describe("patch card dropdown menu", () => {
     });
   });
 
-  it("clears the restart selection when the modal is cancelled and reopened", async () => {
+  it("clears the restart selection when the drawer is cancelled and reopened", async () => {
     const user = userEvent.setup();
     renderMenu();
 
@@ -189,16 +189,16 @@ describe("patch card dropdown menu", () => {
     await user.click(screen.getByText("Ubuntu"));
     const restartButton = () => screen.getByRole("button", { name: "Restart" });
     await waitFor(() => {
-      expect(restartButton()).toHaveAttribute("aria-disabled", "false");
+      expect(restartButton()).toBeEnabled();
     });
 
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     await waitFor(() => {
-      expect(screen.getByTestId("version-restart-modal")).not.toBeVisible();
+      expect(screen.getByTestId("version-restart-drawer")).not.toBeVisible();
     });
 
     await openRestartModal();
-    expect(restartButton()).toHaveAttribute("aria-disabled", "true");
+    expect(restartButton()).toBeDisabled();
     expect(screen.getByTestId("task-status-badge")).toHaveTextContent(
       "0 of 1 Selected",
     );

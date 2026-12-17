@@ -1,13 +1,8 @@
 import { useMutation } from "@apollo/client/react";
-import {
-  Button,
-  LinkButton,
-  Tooltip,
-  TooltipRoot,
-  TooltipTrigger,
-} from "@via-ds/components";
+import { Button, LinkButton } from "@via-ds/components";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useQueryParams } from "@evg-ui/lib/hooks";
+import { DisabledButtonTooltip } from "components/DisabledButtonTooltip";
 import { getParsleyTaskLogLink } from "constants/externalResources";
 import { getTaskRoute } from "constants/routes";
 import {
@@ -82,20 +77,14 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
         Filter
       </Button>
       {displayOnly ? (
-        <TooltipRoot>
-          <TooltipTrigger>
-            <span
-              className={styles.disabledTooltipTrigger}
-              // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The disabled button cannot receive focus for its tooltip.
-              tabIndex={0}
-            >
-              <Button isDisabled size="small">
-                Logs
-              </Button>
-            </span>
-          </TooltipTrigger>
-          <Tooltip>Display tasks do not have logs.</Tooltip>
-        </TooltipRoot>
+        <DisabledButtonTooltip
+          isDisabled
+          reason="Display tasks do not have logs."
+        >
+          <Button isDisabled size="small">
+            Logs
+          </Button>
+        </DisabledButtonTooltip>
       ) : (
         <LinkButton
           href={getParsleyTaskLogLink(LogTypes.Task, taskId, execution)}

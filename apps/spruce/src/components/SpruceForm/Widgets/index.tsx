@@ -6,6 +6,8 @@ import {
   LeafyGreenCheckBox,
   LeafyGreenCombobox,
   LeafyGreenCopyable,
+  LeafyGreenRadio,
+  LeafyGreenRadioBox,
   LeafyGreenSegmentedControl,
   LeafyGreenSelect,
   LeafyGreenTextArea,
@@ -13,7 +15,6 @@ import {
   LeafyGreenToggle,
 } from "./LeafyGreenWidgets";
 import { MultiSelect } from "./MultiSelect";
-import { RadioBoxWidget, RadioWidget } from "./Radio";
 
 const widgets = {
   CheckboxWidget: LeafyGreenCheckBox,
@@ -24,8 +25,8 @@ const widgets = {
   DateTimeWidget: DateTimePicker,
   DayPickerWidget,
   MultiSelectWidget: MultiSelect,
-  RadioWidget,
-  RadioBoxWidget,
+  RadioWidget: LeafyGreenRadio,
+  RadioBoxWidget: LeafyGreenRadioBox,
   SegmentedControlWidget: LeafyGreenSegmentedControl,
   SelectWidget: LeafyGreenSelect,
   TimeWidget: TimePicker,

@@ -5,7 +5,7 @@
   align-items: center;
 }
 
-.dateWrapper.dateWrapper {
+.dateWrapper {
   white-space: nowrap;
   padding-right: var(--via-space-600);
   text-transform: uppercase;

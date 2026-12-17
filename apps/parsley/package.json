@@ -1,6 +1,6 @@
 {
   "name": "parsley",
-  "version": "3.2.34",
+  "version": "3.2.35",
   "private": true,
   "type": "module",
   "scripts": {
@@ -102,7 +102,7 @@
     "@graphql-codegen/typescript": "5.0.10",
     "@graphql-codegen/typescript-operations": "5.1.0",
     "@playwright/test": "^1.63.0",
-    "@sentry/vite-plugin": "^5.4.0",
+    "@sentry/vite-plugin": "^11.27.0",
     "@storybook/addon-docs": "^10.6.1",
     "@storybook/addon-links": "^10.6.1",
     "@storybook/react-vite": "^10.6.1",
