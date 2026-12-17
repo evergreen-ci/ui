@@ -1,0 +1,13 @@
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--via-space-400);
+}
+
+.bar {
+  height: var(--via-space-800);
+}
+
+.bar:last-child {
+  width: 70%;
+}
