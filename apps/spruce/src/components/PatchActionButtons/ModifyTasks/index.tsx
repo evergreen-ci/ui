@@ -87,6 +87,7 @@ export const ModifyTasks: React.FC<ModifyTasksProps> = ({ versionId }) => {
               setUnscheduleOpen(false);
             }
           }}
+          size="small"
         />
       </DisabledButtonTooltip>
       {unscheduleOpen && (

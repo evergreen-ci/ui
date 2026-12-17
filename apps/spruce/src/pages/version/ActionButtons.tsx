@@ -155,6 +155,7 @@ export const ActionButtons: React.FC<ActionButtonProps> = ({
             setPopconfirm(null);
           }
         }}
+        size="small"
       />
       {popconfirm === "unschedule" && (
         <UnscheduleTasksPopover
