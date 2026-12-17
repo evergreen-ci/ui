@@ -11,6 +11,17 @@ export default {
   component: SpruceForm,
 } satisfies CustomMeta<typeof SpruceForm>;
 
+export const Example1: CustomStoryObj<typeof SpruceForm> = {
+  render: () => (
+    <BaseForm
+      data={example1Def.formData}
+      schema={example1Def.schema}
+      title="Distro Projects"
+      uiSchema={example1Def.uiSchema}
+    />
+  ),
+};
+
 export const ChipInputNarrow: CustomStoryObj<typeof SpruceForm> = {
   render: () => (
     <div className={styles.chipInputNarrow} data-testid="narrow-chip-input">
@@ -38,17 +49,6 @@ export const ChipInputNarrow: CustomStoryObj<typeof SpruceForm> = {
       container.getBoundingClientRect().right,
     );
   },
-};
-
-export const Example1: CustomStoryObj<typeof SpruceForm> = {
-  render: () => (
-    <BaseForm
-      data={example1Def.formData}
-      schema={example1Def.schema}
-      title="Distro Projects"
-      uiSchema={example1Def.uiSchema}
-    />
-  ),
 };
 
 export const Example2: CustomStoryObj<typeof SpruceForm> = {

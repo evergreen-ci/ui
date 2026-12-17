@@ -1,12 +1,10 @@
 .content {
+  overflow-y: auto;
+  overscroll-behavior-block: contain;
   /* Keep keyboard focus rings inside the scroll viewport. */
   scroll-padding-block: var(--via-space-200);
 }
 
 .chipContainer {
   margin: var(--via-space-400) 0;
-}
-
-.clearButton {
-  margin-block-end: var(--via-space-200);
 }

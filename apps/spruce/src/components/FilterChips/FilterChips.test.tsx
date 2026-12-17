@@ -170,6 +170,24 @@ describe("filterChips", () => {
     expect(onClearAll).toHaveBeenCalledTimes(1);
   });
 
+  it("removes only the chosen chip when a filter appears twice in the dialog", async () => {
+    const user = userEvent.setup();
+    const onRemove = vi.fn();
+    const repeatedChip = { ...chips[0] };
+    render(
+      <FilterChips chips={[...chips, repeatedChip]} onRemove={onRemove} />,
+    );
+    await user.click(screen.getByRole("button", { name: "see 3 more" }));
+    const dialog = screen.getByRole("dialog", { name: "Applied Filters" });
+    const duplicateButtons = within(dialog).getAllByRole("button", {
+      name: "Remove Test 1: value1",
+    });
+    expect(duplicateButtons).toHaveLength(2);
+    await user.click(duplicateButtons[1]);
+    expect(onRemove).toHaveBeenCalledTimes(1);
+    expect(onRemove.mock.calls[0][0]).toBe(repeatedChip);
+  });
+
   it("keeps keyboard focus on the next filter after repeated deletion", async () => {
     const user = userEvent.setup();
     render(<StatefulFilters />);

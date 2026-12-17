@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button } from "@leafygreen-ui/button";
 import { TextInput } from "@leafygreen-ui/text-input";
+import { expect, userEvent, within } from "storybook/test";
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
 import { toSentenceCase } from "@evg-ui/lib/utils/string";
 import { FilterChipType } from "./FilterChip";
@@ -25,6 +26,20 @@ export const Overflow: CustomStoryObj<typeof FilterChips> = {
       }))}
     />
   ),
+};
+
+export const OverflowDialog: CustomStoryObj<typeof FilterChips> = {
+  ...Overflow,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole("button", { name: "see 2 more" }),
+    );
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole(
+      "dialog",
+      { name: "Applied Filters" },
+    );
+    await expect(dialog).toBeVisible();
+  },
 };
 
 export const LongValues: CustomStoryObj<typeof FilterChips> = {

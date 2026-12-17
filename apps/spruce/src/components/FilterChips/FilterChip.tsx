@@ -72,16 +72,19 @@ const FilterChip: React.FC<FilterChipProps> = ({
   );
 };
 
-const filterChipId = (chips: FilterChipType[], index: number) => {
-  const chip = chips[index];
-  const occurrence = chips
-    .slice(0, index)
-    .filter(
-      (previous) => previous.key === chip.key && previous.value === chip.value,
-    ).length;
-  return encodeURIComponent(JSON.stringify([chip.key, chip.value, occurrence]));
+const getKeyedFilterChips = (chips: FilterChipType[]) => {
+  const occurrences = new Map<string, number>();
+  return chips.map((chip) => {
+    const identity = JSON.stringify([chip.key, chip.value]);
+    const occurrence = occurrences.get(identity) ?? 0;
+    occurrences.set(identity, occurrence + 1);
+    const id = encodeURIComponent(
+      JSON.stringify([chip.key, chip.value, occurrence]),
+    );
+    return { chip, id };
+  });
 };
 
 export default FilterChip;
 export type { FilterChipType };
-export { filterChipId };
+export { getKeyedFilterChips };

@@ -1,6 +1,6 @@
 import { Button } from "@via-ds/components/button";
 import { ChipGroup } from "@via-ds/components/chip";
-import FilterChip, { FilterChipType, filterChipId } from "./FilterChip";
+import FilterChip, { FilterChipType, getKeyedFilterChips } from "./FilterChip";
 import styles from "./index.module.css";
 import { SeeMoreModal } from "./SeeMoreModal";
 import useFilterChipQueryParams from "./useFilterChipQueryParams";
@@ -27,34 +27,34 @@ const FilterChips: React.FC<FilterChipsProps> = ({
   const handleClearAll = () => {
     onClearAll();
   };
-  const visibleChips = chips.slice(0, 8);
-  const notVisibleCount = chips.slice(8, chips.length).length;
+  const visibleChips = getKeyedFilterChips(chips.slice(0, 8));
+  const notVisibleCount = chips.length - visibleChips.length;
   return (
     <div className={styles.container}>
       {visibleChips.length > 0 && (
         <ChipGroup
           aria-label="Applied filters"
           onRemove={(keys) => {
-            visibleChips.forEach((chip, index) => {
-              if (keys.has(filterChipId(visibleChips, index))) {
+            visibleChips.forEach(({ chip, id }) => {
+              if (keys.has(id)) {
                 handleOnRemove(chip);
               }
             });
           }}
           size="medium"
         >
-          {visibleChips.map((chip, index) => (
+          {visibleChips.map(({ chip, id }) => (
             <FilterChip
-              key={filterChipId(visibleChips, index)}
+              key={id}
               chip={chip}
-              id={filterChipId(visibleChips, index)}
+              id={id}
               showValueOnly={showValueOnly}
               truncateChipLength={truncateChipLength}
             />
           ))}
         </ChipGroup>
       )}
-      {chips.length > 8 && (
+      {notVisibleCount > 0 && (
         <SeeMoreModal
           chips={chips}
           notVisibleCount={notVisibleCount}
