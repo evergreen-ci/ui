@@ -36,7 +36,7 @@ export const Pagination: React.FC<Props> = ({
   totalResults,
 }) => {
   const { setLimit, setPage } = usePagination();
-  const pageSizeResetPending = useRef(false);
+  const changingPageSize = useRef(false);
 
   const [prevTotalResults, setPrevTotalResults] = useState(totalResults);
   if (!loading && totalResults !== prevTotalResults) {
@@ -44,8 +44,7 @@ export const Pagination: React.FC<Props> = ({
   }
 
   const handlePageChange = (newPage: number) => {
-    if (pageSizeResetPending.current && newPage === 1) {
-      pageSizeResetPending.current = false;
+    if (changingPageSize.current) {
       return;
     }
     setPage(newPage - 1);
@@ -53,7 +52,10 @@ export const Pagination: React.FC<Props> = ({
   };
 
   const handlePageSizeChange = (newPageSize: number) => {
-    pageSizeResetPending.current = currentPage > 0;
+    changingPageSize.current = true;
+    queueMicrotask(() => {
+      changingPageSize.current = false;
+    });
     setLimit(newPageSize);
     onPageSizeChange?.(newPageSize);
   };

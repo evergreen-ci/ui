@@ -1,4 +1,5 @@
 import { renderWithRouterMatch, screen, userEvent } from "test_utils";
+import usePagination from "../../hooks/usePagination";
 import { Pagination } from ".";
 
 describe("pagination", () => {
@@ -77,18 +78,28 @@ describe("pagination", () => {
     it("changing the page size away from the first page should keep the new limit and reset the page", async () => {
       const user = userEvent.setup();
       const onPageChange = vi.fn();
-      const { router } = renderWithRouterMatch(
-        <Pagination
-          currentPage={2}
-          onPageChange={onPageChange}
-          pageSize={10}
-          totalResults={50}
-        />,
-      );
+      const RoutedPagination = () => {
+        const { limit, page } = usePagination();
+        return (
+          <Pagination
+            currentPage={Number(page)}
+            onPageChange={onPageChange}
+            pageSize={Number(limit)}
+            totalResults={50}
+          />
+        );
+      };
+      const { router } = renderWithRouterMatch(<RoutedPagination />, {
+        route: "/?limit=10&page=2",
+      });
       await user.click(screen.getByRole("button", { name: /Items per page/ }));
       await user.click(screen.getByRole("option", { name: "20" }));
       expect(router.state.location.search).toBe("?limit=20&page=0");
       expect(onPageChange).not.toHaveBeenCalled();
+
+      await user.click(screen.getByRole("button", { name: "Next page" }));
+      expect(router.state.location.search).toBe("?limit=20&page=1");
+      expect(onPageChange).toHaveBeenCalledExactlyOnceWith(1);
     });
   });
 
