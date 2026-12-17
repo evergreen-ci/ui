@@ -1,5 +1,8 @@
 import { RefObject, useState } from "react";
-import { Button, GuideCue, GuideCueStep, Side, Text } from "@via-ds/components";
+import { Button } from "@via-ds/components/button";
+import { GuideCue, GuideCueStep } from "@via-ds/components/guide-cue";
+import { Side } from "@via-ds/components/types";
+import { Text } from "@via-ds/components/typography";
 import Cookies from "js-cookie";
 import { SEEN_GITHUB_NAV_GUIDE_CUE } from "constants/cookies";
 
@@ -18,7 +21,12 @@ export const GithubNavGuideCue: React.FC<Props> = ({ refEl }) => {
   };
 
   return (
-    <GuideCue isOpen={open} onOpenChange={setOpen}>
+    <GuideCue
+      isOpen={open}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) close();
+      }}
+    >
       <GuideCueStep referenceElement={refEl} tooltipSide={Side.Right}>
         <Text slot="title">New: GitHub settings group</Text>
         <Text slot="content">
