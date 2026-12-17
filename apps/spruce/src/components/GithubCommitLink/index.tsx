@@ -33,6 +33,8 @@ export const GithubCommitLink: React.FC<GithubCommitLinkProps> = ({
     }
     linkStyle="internal"
     onPress={onClick}
+    rel="noopener noreferrer"
+    target="_blank"
   >
     <span className={styles.icon}>
       <Icon fill="var(--via-color-neutral-900)" glyph="GitHub" />
