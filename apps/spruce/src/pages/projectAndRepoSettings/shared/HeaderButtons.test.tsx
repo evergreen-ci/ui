@@ -246,5 +246,16 @@ describe("HeaderButtons", () => {
       expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
       expect(saveSettings).not.toHaveBeenCalled();
     });
+
+    it("closes the confirmation without saving on Escape", async () => {
+      const user = userEvent.setup();
+      renderGeneralTab();
+      await openConfirmation(user);
+
+      await user.keyboard("{Escape}");
+
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+      expect(saveSettings).not.toHaveBeenCalled();
+    });
   });
 });
