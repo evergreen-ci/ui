@@ -12,6 +12,7 @@ describe("icon with tooltip", () => {
     expect(screen.queryByText("Some Text")).toBeNull();
 
     const trigger = await screen.findByTestId("Icon");
+    await user.pointer({ target: document.body });
     await user.hover(trigger);
     await waitFor(() => {
       expect(screen.getByText("Some Text")).toBeVisible();
