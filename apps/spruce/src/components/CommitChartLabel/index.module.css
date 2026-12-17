@@ -13,7 +13,7 @@
   overflow-wrap: anywhere;
 }
 
-.labelText.labelText {
+.labelText {
   color: var(--via-color-neutral-600);
   font-size: 12px;
 }
