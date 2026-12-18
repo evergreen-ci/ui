@@ -1,3 +1,4 @@
+import { Combobox, ComboboxItem } from "@via-ds/components/combobox";
 import {
   SideNavItem,
   SideNavSection,
@@ -51,7 +52,23 @@ export const WithHeader: CustomStoryObj<typeof ViaSideNav> = {
     width: 250,
   },
   render: (args) => (
-    <ViaSideNav {...args} header={<Text>Distro</Text>}>
+    <ViaSideNav
+      {...args}
+      header={
+        <Combobox
+          defaultValue="ubuntu2204-small"
+          label="Distro"
+          placeholder="Select a distro"
+        >
+          <ComboboxItem id="ubuntu2204-small" textValue="ubuntu2204-small">
+            ubuntu2204-small
+          </ComboboxItem>
+          <ComboboxItem id="rhel8-small" textValue="rhel8-small">
+            rhel8-small
+          </ComboboxItem>
+        </Combobox>
+      }
+    >
       <SideNavItem href="#" isCurrent>
         General Settings
       </SideNavItem>
