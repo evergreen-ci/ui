@@ -37,8 +37,8 @@
     content: "";
     position: absolute;
     left: 5px;
-    top: calc(50% + 5px);
-    bottom: -12px;
+    top: calc(var(--via-space-400) / 2 + 5px);
+    bottom: calc(-12px - (var(--via-space-400) - 10px) / 2);
 
     border-left: 1px dashed var(--via-color-blue-400);
   }
@@ -48,7 +48,7 @@
     content: "";
     position: absolute;
     left: 0;
-    top: var(--via-space-100);
+    top: calc((var(--via-space-400) - 10px) / 2);
 
     width: 10px;
     height: 10px;
