@@ -91,6 +91,7 @@ export const LeafyGreenTextInput: React.FC<
 export const LeafyGreenCheckBox: React.FC<SpruceWidgetProps> = ({
   disabled,
   hideLabel,
+  id,
   label,
   onChange,
   options,
@@ -143,6 +144,7 @@ export const LeafyGreenCheckBox: React.FC<SpruceWidgetProps> = ({
         data-testid={dataTestId}
         description={description}
         disabled={disabled || readonly}
+        id={id}
         label={checkboxLabel}
         onChange={(e) => onChange(e.target.checked)}
       />
