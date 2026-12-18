@@ -1,8 +1,7 @@
 import { useCallback, useRef, useState } from "react";
-import styled from "@emotion/styled";
-import { GuideCue } from "@leafygreen-ui/guide-cue";
-import { palette } from "@leafygreen-ui/palette";
-import { Link } from "@via-ds/components/typography";
+import { Button } from "@via-ds/components/button";
+import { GuideCue, GuideCueStep } from "@via-ds/components/guide-cue";
+import { Link, Text } from "@via-ds/components/typography";
 import Cookies from "js-cookie";
 import { useTaskAnalytics } from "analytics";
 import { MetadataItem } from "components/MetadataCard";
@@ -13,8 +12,7 @@ import {
 } from "constants/externalResources";
 import { getSpawnHostRoute } from "constants/routes";
 import useIntersectionObserver from "hooks/useIntersectionObserver";
-
-const { green } = palette;
+import styles from "./DebugSpawnHostGuideCue.module.css";
 
 interface DebugSpawnHostGuideCueProps {
   enabled: boolean;
@@ -52,35 +50,41 @@ export const DebugSpawnHostGuideCue: React.FC<DebugSpawnHostGuideCueProps> = ({
 
   return (
     <MetadataItem>
-      <GuideCue
-        currentStep={1}
-        enabled={enabled}
-        numberOfSteps={1}
-        onPrimaryButtonClick={() => {
-          closeGuideCue();
-          sendEvent({
-            name: "Clicked to dismiss debug spawn host guide cue",
-          });
-        }}
-        open={open && isVisible}
-        refEl={refEl}
-        setOpen={setOpen}
-        title="New: Debug Spawn Hosts"
-      >
-        This task can be debugged using <GreenText>debug spawn hosts</GreenText>
-        , which allows you to interactively re-run and inspect failed commands.
-        Read more in{" "}
-        <Link href={debugSpawnHostsDocumentationUrl} isStandalone={false}>
-          the docs
-        </Link>
-        .
-        <br />
-        <br />
-        If not yet enabled, reach out to your{" "}
-        <Link href={debugSpawnHostsAdminDocumentationUrl} isStandalone={false}>
-          project admin
-        </Link>
-        .
+      <GuideCue isOpen={enabled && open && isVisible} onOpenChange={setOpen}>
+        <GuideCueStep referenceElement={refEl}>
+          <Text slot="title">New: Debug Spawn Hosts</Text>
+          <Text>
+            This task can be debugged using{" "}
+            <span className={styles.greenText}>debug spawn hosts</span>, which
+            allows you to interactively re-run and inspect failed commands. Read
+            more in{" "}
+            <Link href={debugSpawnHostsDocumentationUrl} isStandalone={false}>
+              the docs
+            </Link>
+            .
+            <br />
+            <br />
+            If not yet enabled, reach out to your{" "}
+            <Link
+              href={debugSpawnHostsAdminDocumentationUrl}
+              isStandalone={false}
+            >
+              project admin
+            </Link>
+            .
+          </Text>
+          <Button
+            onPress={() => {
+              closeGuideCue();
+              sendEvent({
+                name: "Clicked to dismiss debug spawn host guide cue",
+              });
+            }}
+            slot="primary"
+          >
+            Got it
+          </Button>
+        </GuideCueStep>
       </GuideCue>
       <span ref={refEl}>
         <Link
@@ -104,7 +108,3 @@ export const DebugSpawnHostGuideCue: React.FC<DebugSpawnHostGuideCueProps> = ({
     </MetadataItem>
   );
 };
-
-const GreenText = styled.span`
-  color: ${green.base};
-`;

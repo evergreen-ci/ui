@@ -1,0 +1,10 @@
+.badgeWrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--via-space-100);
+  vertical-align: middle;
+}
+
+.greenText {
+  color: var(--via-color-text-success);
+}

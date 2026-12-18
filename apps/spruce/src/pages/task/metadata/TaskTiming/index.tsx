@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import styled from "@emotion/styled";
 import { Link } from "@via-ds/components/typography";
 import { useTaskAnalytics } from "analytics";
 import MetadataCard, {
@@ -13,6 +12,7 @@ import {
 import { TASK_TIMING_CONFIG_KEY } from "constants/index";
 import { setObject } from "utils/localStorage";
 import { createInitialState } from "./state";
+import styles from "./TaskTiming.module.css";
 import { TaskTimingConfigMenu } from "./TaskTimingConfig";
 
 interface TaskTimingProps {
@@ -54,13 +54,13 @@ export const TaskTimingMetadata: React.FC<TaskTimingProps> = ({
   return (
     <MetadataCard
       title={
-        <CardHeader>
+        <div className={styles.cardHeader}>
           <MetadataCardTitle>Historical Task Timing</MetadataCardTitle>
           <TaskTimingConfigMenu
             configState={configState}
             setConfigState={setConfigState}
           />
-        </CardHeader>
+        </div>
       }
     >
       <MetadataItem label="Total time">
@@ -81,8 +81,3 @@ export const TaskTimingMetadata: React.FC<TaskTimingProps> = ({
     </MetadataCard>
   );
 };
-
-const CardHeader = styled.div`
-  display: flex;
-  justify-content: space-between;
-`;

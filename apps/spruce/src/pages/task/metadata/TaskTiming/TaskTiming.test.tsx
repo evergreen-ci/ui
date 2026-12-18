@@ -3,6 +3,7 @@ import {
   renderWithRouterMatch as render,
   screen,
   userEvent,
+  waitFor,
 } from "@evg-ui/lib/test_utils";
 import { getUserMock } from "gql/mocks/getUser";
 import { TaskTimingMetadata } from ".";
@@ -71,11 +72,17 @@ describe("task timing metadata", () => {
           );
         });
         await user.click(screen.getByRole("button", { name: "Config" }));
-        expect(screen.getByLabelText(label)).not.toBeChecked();
-        await user.click(screen.getByText(label));
-        expect(screen.getByLabelText(label)).toBeChecked();
-        await user.click(document.body);
-        expect(screen.getByLabelText(label)).not.toBeVisible();
+        expect(
+          screen.getByRole("menuitemcheckbox", { name: label }),
+        ).not.toBeChecked();
+        await user.click(screen.getByRole("menuitemcheckbox", { name: label }));
+        expect(
+          screen.getByRole("menuitemcheckbox", { name: label }),
+        ).toBeChecked();
+        await user.keyboard("{Escape}");
+        await waitFor(() => {
+          expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+        });
 
         expect(screen.getAllByRole("link")).toHaveLength(3);
         screen.getAllByRole("link").forEach((l) => {
@@ -97,11 +104,19 @@ describe("task timing metadata", () => {
 
       await user.click(screen.getByRole("button", { name: "Config" }));
       expect(
-        screen.getByLabelText("Only include successful runs"),
+        screen.getByRole("menuitemcheckbox", {
+          name: "Only include successful runs",
+        }),
       ).not.toBeChecked();
-      await user.click(screen.getByText("Only include successful runs"));
+      await user.click(
+        screen.getByRole("menuitemcheckbox", {
+          name: "Only include successful runs",
+        }),
+      );
       expect(
-        screen.getByLabelText("Only include successful runs"),
+        screen.getByRole("menuitemcheckbox", {
+          name: "Only include successful runs",
+        }),
       ).toBeChecked();
       unmount();
 
@@ -115,7 +130,9 @@ describe("task timing metadata", () => {
       );
       await user.click(screen.getByRole("button", { name: "Config" }));
       expect(
-        screen.getByLabelText("Only include successful runs"),
+        screen.getByRole("menuitemcheckbox", {
+          name: "Only include successful runs",
+        }),
       ).toBeChecked();
       await user.click(screen.getByText("Only include waterfall commits"));
       unmountBaz();
@@ -130,10 +147,14 @@ describe("task timing metadata", () => {
       );
       await user.click(screen.getByRole("button", { name: "Config" }));
       expect(
-        screen.getByLabelText("Only include successful runs"),
+        screen.getByRole("menuitemcheckbox", {
+          name: "Only include successful runs",
+        }),
       ).toBeChecked();
       expect(
-        screen.getByLabelText("Only include waterfall commits"),
+        screen.getByRole("menuitemcheckbox", {
+          name: "Only include waterfall commits",
+        }),
       ).toBeChecked();
     });
   });

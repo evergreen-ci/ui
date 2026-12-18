@@ -154,7 +154,7 @@ describe("mark as reviewed button", () => {
         />
       </MockedProvider>,
     );
-    expect(screen.getByRole("button")).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("button")).toBeDisabled();
   });
 
   it("updates parent state when all children are marked as reviewed", async () => {
@@ -178,7 +178,7 @@ describe("mark as reviewed button", () => {
     await user.click(buttons[0]);
     await user.click(buttons[1]);
     await user.click(buttons[2]);
-    expect(buttons[3]).toHaveAttribute("aria-disabled", "true");
+    expect(buttons[3]).toBeDisabled();
     expect(db.setItem).toHaveBeenCalledTimes(4);
     expect(db.setItem).toHaveBeenCalledWith(
       [displayTaskData.id, displayTaskData.execution],

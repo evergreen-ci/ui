@@ -182,7 +182,7 @@ export const Header: React.FC<HeaderProps> = ({
           </Button>
         )}
         <NotifyMeButton
-          buttonSize={ButtonSize.XSmall}
+          buttonSize="small"
           source={NotificationModalSource.TaskHistory}
           taskId={taskId}
         />

@@ -1,0 +1,4 @@
+.oomTrackerMessage {
+  color: var(--via-color-text-error);
+  font-weight: 500;
+}

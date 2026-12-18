@@ -1,13 +1,11 @@
 import { useState } from "react";
-import styled from "@emotion/styled";
-import { Button, Size as ButtonSize } from "@leafygreen-ui/button";
-import { InfoSprinkle } from "@leafygreen-ui/info-sprinkle";
-import { BaseFontSize } from "@leafygreen-ui/tokens";
+import { Button } from "@via-ds/components/button";
+import { InfoSprinkle } from "@via-ds/components/info-sprinkle";
 import pluralize from "pluralize";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { useTaskAnalytics } from "analytics";
 import { MetadataItem, MetadataLabel } from "components/MetadataCard";
 import { SkippedTestsDetails } from "./SkippedTestsDetails";
+import styles from "./SkippedTestsMetadata.module.css";
 
 type Props = {
   count: number;
@@ -40,33 +38,39 @@ export const SkippedTestsMetadata: React.FC<Props> = ({
   return (
     <>
       <MetadataItem elementType="div">
-        <MetadataContent data-testid="skipped-tests-metadata">
-          <SummaryRow>
+        <span
+          className={styles.metadataContent}
+          data-testid="skipped-tests-metadata"
+        >
+          <span className={styles.summaryRow}>
             <MetadataLabel>Tests skipped by TSS:</MetadataLabel>
-            <Count data-testid="skipped-tests-metadata-count">
+            <span
+              className={styles.count}
+              data-testid="skipped-tests-metadata-count"
+            >
               {count} {pluralize("test", count)}
-            </Count>
-            <InfoSprinkle baseFontSize={BaseFontSize.Body1}>
+            </span>
+            <InfoSprinkle>
               Tests skipped by TSS when this execution ran. This snapshot may
               differ from what TSS would skip now.
               {execution !== latestExecution &&
                 " Test names are only available for the latest execution."}
             </InfoSprinkle>
-          </SummaryRow>
+          </span>
           {detailsAvailable && (
             <Button
-              onClick={() => {
+              onPress={() => {
                 sendEvent({
                   name: "Clicked skipped tests details button",
                 });
                 setDetailsOpen(true);
               }}
-              size={ButtonSize.XSmall}
+              size="small"
             >
               Details
             </Button>
           )}
-        </MetadataContent>
+        </span>
       </MetadataItem>
       {detailsAvailable && detailsOpen && (
         <SkippedTestsDetails
@@ -80,22 +84,3 @@ export const SkippedTestsMetadata: React.FC<Props> = ({
     </>
   );
 };
-
-const MetadataContent = styled.span`
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: ${size.xxs};
-`;
-
-const SummaryRow = styled.span`
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  column-gap: ${size.xxs};
-  row-gap: ${size.xxs};
-`;
-
-const Count = styled.span`
-  white-space: nowrap;
-`;

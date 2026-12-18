@@ -1,10 +1,8 @@
 import { useRef } from "react";
-import styled from "@emotion/styled";
-import { Badge, Variant as BadgeVariant } from "@leafygreen-ui/badge";
-import { InfoSprinkle } from "@leafygreen-ui/info-sprinkle";
-import { BaseFontSize } from "@leafygreen-ui/tokens";
-import { size } from "@evg-ui/lib/constants/tokens";
+import { Badge, BadgeVariant } from "@via-ds/components/badge";
+import { InfoSprinkle } from "@via-ds/components/info-sprinkle";
 import { MetadataItem } from "components/MetadataCard";
+import styles from "./TestSelection.module.css";
 import { TestSelectionGuideCue } from "./TestSelectionGuideCue";
 
 type Props = {
@@ -19,26 +17,19 @@ export const TestSelection: React.FC<Props> = ({ testSelectionEnabled }) => {
         enabled={testSelectionEnabled}
         refEl={testSelectionGuideCue}
       />
-      <BadgeWrapper ref={testSelectionGuideCue}>
-        <InfoSprinkle baseFontSize={BaseFontSize.Body1}>
+      <div ref={testSelectionGuideCue} className={styles.badgeWrapper}>
+        <InfoSprinkle>
           If enabled, a subset of tests will run based on the project&apos;s
           optimization strategies.
         </InfoSprinkle>
         <Badge
           variant={
-            testSelectionEnabled ? BadgeVariant.Blue : BadgeVariant.LightGray
+            testSelectionEnabled ? BadgeVariant.Info : BadgeVariant.Status
           }
         >
           {testSelectionEnabled ? "enabled" : "disabled"}
         </Badge>
-      </BadgeWrapper>
+      </div>
     </MetadataItem>
   );
 };
-
-const BadgeWrapper = styled.div`
-  display: inline-flex;
-  align-items: center;
-  gap: ${size.xxs};
-  vertical-align: middle;
-`;

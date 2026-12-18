@@ -1,17 +1,18 @@
 import { useState } from "react";
-import { Button, Size as ButtonSize } from "@leafygreen-ui/button";
+import { Button } from "@via-ds/components/button";
+import { Size } from "@via-ds/components/types";
 import { useTaskAnalytics } from "analytics";
 import { NotificationModalSource } from "types/subscription";
 import { TaskNotificationModal } from "./TaskNotificationModal";
 
 interface Props {
-  buttonSize?: ButtonSize;
+  buttonSize?: Size;
   source?: NotificationModalSource;
   taskId: string;
 }
 
 export const NotifyMeButton: React.FC<Props> = ({
-  buttonSize = ButtonSize.Small,
+  buttonSize = Size.Small,
   source = NotificationModalSource.NotifyMeButton,
   taskId,
 }) => {
@@ -23,7 +24,7 @@ export const NotifyMeButton: React.FC<Props> = ({
       <Button
         key="notifications"
         data-testid="notify-task"
-        onClick={() => {
+        onPress={() => {
           taskAnalytics.sendEvent({
             name: "Viewed notification modal",
             "notification.source": source,
