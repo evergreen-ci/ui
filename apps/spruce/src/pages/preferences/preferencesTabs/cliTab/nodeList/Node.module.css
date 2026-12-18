@@ -1,0 +1,32 @@
+.circle {
+  align-items: center;
+  background-color: var(--via-color-green-500);
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  min-height: 56px;
+  min-width: 56px;
+}
+
+.index {
+  color: var(--via-color-neutral-000);
+}
+
+.nodeTitle {
+  align-self: center;
+  margin-left: var(--via-space-600);
+}
+
+.nodeContainer {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: var(--via-space-1800);
+}
+
+.nodeHeader {
+  display: flex;
+}
+
+.childContainer {
+  margin-left: var(--via-space-1800);
+}

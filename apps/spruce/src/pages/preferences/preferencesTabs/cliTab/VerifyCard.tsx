@@ -1,14 +1,13 @@
 import { useQuery } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { Body, InlineCode } from "@leafygreen-ui/typography";
 import { CodeBlock, CodeSnippet } from "@via-ds/components/code-block";
-import { size } from "@evg-ui/lib/constants/tokens";
+import { Body, InlineCode } from "@via-ds/components/typography";
 import { SettingsCard } from "components/SettingsCard";
 import {
   ClientConfigQuery,
   ClientConfigQueryVariables,
 } from "gql/generated/types";
 import { CLIENT_CONFIG } from "gql/queries";
+import styles from "./VerifyCard.module.css";
 
 export const VerifyCard = () => {
   const { data } = useQuery<ClientConfigQuery, ClientConfigQueryVariables>(
@@ -21,17 +20,13 @@ export const VerifyCard = () => {
 
   return (
     <SettingsCard>
-      <StyledBody>
+      <Body className={styles.body}>
         On the command line, type <InlineCode>evergreen get-update</InlineCode>.
         It should display:
-      </StyledBody>
+      </Body>
       <CodeBlock language="shell">
         <CodeSnippet>{verificationCode}</CodeSnippet>
       </CodeBlock>
     </SettingsCard>
   );
 };
-
-const StyledBody = styled(Body)`
-  margin-bottom: ${size.s};
-`;

@@ -1,17 +1,15 @@
 import { useQuery } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { Button } from "@leafygreen-ui/button";
-import { Card } from "@leafygreen-ui/card";
-import { CardSkeleton } from "@leafygreen-ui/skeleton-loader";
+import { LinkButton } from "@via-ds/components/button";
+import { Card } from "@via-ds/components/card";
+import { Skeleton } from "@via-ds/components/skeleton";
 import {
   Body,
   Disclaimer,
+  H4,
   InlineCode,
-  Subtitle,
-} from "@leafygreen-ui/typography";
+} from "@via-ds/components/typography";
 import Accordion from "@evg-ui/lib/components/Accordion";
 import { StyledLink } from "@evg-ui/lib/components/styles";
-import { fontSize, size } from "@evg-ui/lib/constants/tokens";
 import { usePreferencesAnalytics } from "analytics";
 import { SettingsCard } from "components/SettingsCard";
 import { cliDocumentationUrl } from "constants/externalResources";
@@ -21,6 +19,7 @@ import {
   ClientConfigQueryVariables,
 } from "gql/generated/types";
 import { CLIENT_CONFIG } from "gql/queries";
+import styles from "./DownloadCard.module.css";
 
 export const DownloadCard = () => {
   const { data, loading } = useQuery<
@@ -29,7 +28,14 @@ export const DownloadCard = () => {
   >(CLIENT_CONFIG);
 
   if (loading) {
-    return <CardSkeleton />;
+    return (
+      <Skeleton isLoading>
+        <SettingsCard>
+          <H4>Command-Line Client</H4>
+          <Body>Loading client binaries</Body>
+        </SettingsCard>
+      </Skeleton>
+    );
   }
   // @ts-expect-error: FIXME. This comment was added by an automated script.
   const { clientConfig } = data;
@@ -42,17 +48,15 @@ export const DownloadCard = () => {
 
   return (
     <SettingsCard>
-      <Subtitle>Command-Line Client</Subtitle>
-      <CardDescription>
-        <Body>
-          View the{" "}
-          <StyledLink href={cliDocumentationUrl}>documentation</StyledLink> or
-          run <InlineCode>evergreen --help</InlineCode> or{" "}
-          <InlineCode>evergreen [command] --help</InlineCode> for additional
-          assistance.
-        </Body>
-      </CardDescription>
-      <CardGroup>
+      <H4>Command-Line Client</H4>
+      <Body className={styles.cardDescription}>
+        View the{" "}
+        <StyledLink href={cliDocumentationUrl}>documentation</StyledLink> or run{" "}
+        <InlineCode>evergreen --help</InlineCode> or{" "}
+        <InlineCode>evergreen [command] --help</InlineCode> for additional
+        assistance.
+      </Body>
+      <div className={styles.cardGroup}>
         {/* @ts-expect-error: FIXME. This comment was added by an automated script. */}
         {topBinaries.map((binary) => (
           <CliDownloadBox
@@ -66,7 +70,7 @@ export const DownloadCard = () => {
             }
           />
         ))}
-      </CardGroup>
+      </div>
       <Accordion title="Show More" toggledTitle="Show Less">
         <ExpandableLinkContents clientBinaries={otherBinaries} />
       </Accordion>
@@ -86,14 +90,14 @@ const CliDownloadBox: React.FC<CliDownloadBoxProps> = ({
 }) => {
   const { sendEvent } = usePreferencesAnalytics();
   return (
-    <CliDownloadCard>
-      <CliDownloadTitle>{title}</CliDownloadTitle>
+    <Card className={styles.cliDownloadCard} density="compact">
+      <H4>{title}</H4>
       {description && <Disclaimer>{description}</Disclaimer>}
-      <CliDownloadButton
-        as="a"
-        disabled={!link}
+      <LinkButton
+        className={styles.cliDownloadButton}
         href={link ?? undefined}
-        onClick={() => {
+        isDisabled={!link}
+        onPress={() => {
           sendEvent({
             name: "Clicked CLI download link",
             "download.name": title,
@@ -102,8 +106,8 @@ const CliDownloadBox: React.FC<CliDownloadBoxProps> = ({
         size="small"
       >
         Download
-      </CliDownloadButton>
-    </CliDownloadCard>
+      </LinkButton>
+    </Card>
   );
 };
 
@@ -115,7 +119,7 @@ const ExpandableLinkContents: React.FC<ExpandableLinkContentsProps> = ({
 }) => {
   const { sendEvent } = usePreferencesAnalytics();
   return (
-    <LinkContainer>
+    <div className={styles.linkContainer}>
       {clientBinaries.map((binary) => (
         <StyledLink
           key={`link_${binary.url}`}
@@ -130,7 +134,7 @@ const ExpandableLinkContents: React.FC<ExpandableLinkContentsProps> = ({
           {binary.displayName}
         </StyledLink>
       ))}
-    </LinkContainer>
+    </div>
   );
 };
 
@@ -147,36 +151,3 @@ const prettyDisplayNameTop = {
 const filterBinaries = (binary: ClientBinary) =>
   // @ts-expect-error: FIXME. This comment was added by an automated script.
   /darwin_arm64\/|linux_amd64\/|windows_amd64\//.test(binary.url);
-
-const CardGroup = styled.div`
-  display: flex;
-  gap: ${size.xs};
-  margin-bottom: ${size.s};
-`;
-
-const CliDownloadCard = styled(Card)`
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: ${size.s};
-`;
-
-const CliDownloadButton = styled(Button)`
-  align-self: flex-start;
-  margin-top: ${size.xs};
-`;
-
-const CliDownloadTitle = styled(Subtitle)`
-  font-weight: bold;
-`;
-
-const CardDescription = styled.div`
-  font-size: ${fontSize.m};
-  margin-bottom: ${size.m};
-`;
-
-const LinkContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  margin-bottom: ${size.s};
-`;

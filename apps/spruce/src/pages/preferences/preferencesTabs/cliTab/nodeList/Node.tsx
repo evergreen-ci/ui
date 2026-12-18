@@ -1,9 +1,5 @@
-import styled from "@emotion/styled";
-import { palette } from "@leafygreen-ui/palette";
-import { Subtitle } from "@leafygreen-ui/typography";
-import { size } from "@evg-ui/lib/constants/tokens";
-
-const { green, white } = palette;
+import { H4 } from "@via-ds/components/typography";
+import styles from "./Node.module.css";
 
 export type NodeType = {
   title: React.ReactNode;
@@ -14,13 +10,13 @@ interface NodeProps extends NodeType {
   stepNumber: number;
 }
 export const Node: React.FC<NodeProps> = ({ child, stepNumber, title }) => (
-  <NodeContainer>
-    <NodeHeader>
+  <div className={styles.nodeContainer}>
+    <div className={styles.nodeHeader}>
       <Step stepNumber={stepNumber} />
-      <NodeTitle>{title}</NodeTitle>
-    </NodeHeader>
-    {child && <ChildContainer>{child}</ChildContainer>}
-  </NodeContainer>
+      <H4 className={styles.nodeTitle}>{title}</H4>
+    </div>
+    {child && <div className={styles.childContainer}>{child}</div>}
+  </div>
 );
 
 interface StepProps {
@@ -28,40 +24,9 @@ interface StepProps {
 }
 
 const Step: React.FC<StepProps> = ({ stepNumber }) => (
-  <Circle>
-    <Index>{stepNumber}</Index>
-  </Circle>
+  <div className={styles.circle}>
+    <H4 className={styles.index} elementType="span">
+      {stepNumber}
+    </H4>
+  </div>
 );
-
-const Circle = styled.div`
-  min-height: 56px;
-  min-width: 56px;
-  background-color: ${green.dark1};
-  border-radius: 50%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-`;
-
-const Index = styled(Subtitle)`
-  color: ${white};
-`;
-
-const NodeTitle = styled(Subtitle)`
-  align-self: center;
-  margin-left: ${size.m};
-`;
-
-const NodeContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  margin-bottom: ${size.xxl};
-`;
-
-const NodeHeader = styled.div`
-  display: flex;
-`;
-
-const ChildContainer = styled.div`
-  margin-left: ${size.xxl};
-`;
