@@ -75,7 +75,7 @@ describe("pagination", () => {
       expect(router.state.location.search).toBe("?page=0");
     });
 
-    it("changing the page size away from the first page should keep the new limit and reset the page", async () => {
+    it("changing the page size should keep the new limit and the first visible row in view", async () => {
       const user = userEvent.setup();
       const onPageChange = vi.fn();
       const RoutedPagination = () => {
@@ -94,12 +94,12 @@ describe("pagination", () => {
       });
       await user.click(screen.getByRole("button", { name: /Items per page/ }));
       await user.click(screen.getByRole("option", { name: "20" }));
-      expect(router.state.location.search).toBe("?limit=20&page=0");
-      expect(onPageChange).not.toHaveBeenCalled();
-
-      await user.click(screen.getByRole("button", { name: "Next page" }));
       expect(router.state.location.search).toBe("?limit=20&page=1");
       expect(onPageChange).toHaveBeenCalledExactlyOnceWith(1);
+
+      await user.click(screen.getByRole("button", { name: "Next page" }));
+      expect(router.state.location.search).toBe("?limit=20&page=2");
+      expect(onPageChange).toHaveBeenLastCalledWith(2);
     });
   });
 

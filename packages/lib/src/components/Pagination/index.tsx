@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Pagination as ViaPagination } from "@via-ds/components/pagination";
 import { PAGE_SIZES } from "../../constants/pagination";
 import usePagination from "../../hooks/usePagination";
@@ -36,7 +36,6 @@ export const Pagination: React.FC<Props> = ({
   totalResults,
 }) => {
   const { setLimit, setPage } = usePagination();
-  const changingPageSize = useRef(false);
 
   const [prevTotalResults, setPrevTotalResults] = useState(totalResults);
   if (!loading && totalResults !== prevTotalResults) {
@@ -44,20 +43,11 @@ export const Pagination: React.FC<Props> = ({
   }
 
   const handlePageChange = (newPage: number) => {
-    if (changingPageSize.current) {
-      return;
-    }
     setPage(newPage - 1);
     onPageChange?.(newPage - 1);
   };
 
   const handlePageSizeChange = (newPageSize: number) => {
-    // Via calls onPageChange synchronously after onPageSizeChange to keep the first visible row in view; ignore it so the page resets to 0.
-    // shortcut: relies on Via firing both callbacks in one task; drop once Via lets consumers tell the two apart.
-    changingPageSize.current = true;
-    queueMicrotask(() => {
-      changingPageSize.current = false;
-    });
     setLimit(newPageSize);
     onPageSizeChange?.(newPageSize);
   };
