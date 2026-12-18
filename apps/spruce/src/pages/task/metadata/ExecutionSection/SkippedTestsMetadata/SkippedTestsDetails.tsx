@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useLazyQuery, useQuery } from "@apollo/client/react";
 import pluralize from "pluralize";
 import { WordBreak } from "@evg-ui/lib/components/styles";
-import { LGColumnDef } from "@evg-ui/lib/components/Table";
+import { ViaColumnDef } from "@evg-ui/lib/components/Table";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { downloadObjectAsJson } from "@evg-ui/lib/utils/request";
 import { useTaskAnalytics } from "analytics";
@@ -143,7 +143,7 @@ export const SkippedTestsDetails: React.FC<SkippedTestsDetailsProps> = ({
 const getEntryName = ({ displayTestName, testName }: SkippedTestEntry) =>
   displayTestName || testName;
 
-const columns: LGColumnDef<SkippedTestEntry>[] = [
+const columns: ViaColumnDef<SkippedTestEntry>[] = [
   {
     id: "testName",
     header: "Test Name",

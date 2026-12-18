@@ -288,7 +288,7 @@ const aliasesUiSchema = {
       `,
     },
     requiredLabels: {
-      "ui:addButtonSize": "xsmall",
+      "ui:addButtonSize": "small",
       "ui:elementWrapperCSS": css`
         margin-left: ${size.m};
       `,

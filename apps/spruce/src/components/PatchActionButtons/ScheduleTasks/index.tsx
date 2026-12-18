@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button } from "@leafygreen-ui/button";
+import { Button } from "@via-ds/components";
 import { useVersionAnalytics } from "analytics";
 import { ScheduleTasksDrawer } from "components/ScheduleTasksDrawer";
 
@@ -18,8 +18,8 @@ export const ScheduleTasks: React.FC<ScheduleTasksProps> = ({
     <>
       <Button
         data-testid="schedule-patch"
-        disabled={disabled}
-        onClick={() => {
+        isDisabled={disabled}
+        onPress={() => {
           sendEvent({ name: "Viewed schedule tasks modal" });
           setOpen(true);
         }}

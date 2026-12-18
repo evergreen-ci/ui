@@ -2054,6 +2054,7 @@ export type Mutation = {
   saveRepoSettingsForSection: RepoSettings;
   saveSubscription: Scalars["Boolean"]["output"];
   schedulePatch: Patch;
+  /** @deprecated Use scheduleTasksByIds instead */
   scheduleTasks: Array<Task>;
   scheduleTasksByFilter: BulkTaskOperationResult;
   scheduleTasksByIds: BulkTaskOperationResult;
@@ -2071,6 +2072,7 @@ export type Mutation = {
   unquarantineTask: Task;
   unquarantineTest: TestResult;
   unquarantineVariant: VariantQuarantineStatus;
+  /** @deprecated Use unscheduleTasksByIds instead */
   unscheduleTask: Task;
   unscheduleTasksByFilter: BulkTaskOperationResult;
   unscheduleTasksByIds: BulkTaskOperationResult;

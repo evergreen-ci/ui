@@ -20,6 +20,7 @@ import {
 import { TaskSortCategory } from "gql/generated/types";
 import { TaskTab } from "types/task";
 import styles from "./Columns.module.css";
+import { FailureDetailsTooltip } from "./FailureDetailsTooltip";
 import { ReviewedToggle } from "./ReviewedToggle";
 import { TaskLink } from "./TaskLink";
 import { TaskTableInfo } from "./types";
@@ -112,17 +113,23 @@ export const getColumnsTemplate = ({
 
       return (
         <div className={styles.flexWrapper}>
-          <TaskStatusBadgeWithLink
-            execution={execution}
-            id={id}
-            onClick={() => onClickTaskStatusBadge(id, status, column.id)}
-            status={status as TaskStatus}
-          />
           {hasErrors && (
             <IconWithTooltip fill="var(--via-color-icon-error)" glyph="Warning">
               {errors.join(", ")}
             </IconWithTooltip>
           )}
+          <FailureDetailsTooltip
+            execution={execution}
+            status={status}
+            taskId={id}
+          >
+            <TaskStatusBadgeWithLink
+              execution={execution}
+              id={id}
+              onClick={() => onClickTaskStatusBadge(id, status, column.id)}
+              status={status as TaskStatus}
+            />
+          </FailureDetailsTooltip>
         </div>
       );
     },
@@ -148,12 +155,18 @@ export const getColumnsTemplate = ({
     }) => {
       const status = getValue() as TaskStatus;
       return baseTask ? (
-        <TaskStatusBadgeWithLink
-          execution={baseTask?.execution}
-          id={baseTask?.id}
-          onClick={() => onClickTaskStatusBadge(id, status, column.id)}
+        <FailureDetailsTooltip
+          execution={baseTask.execution}
           status={status}
-        />
+          taskId={baseTask.id}
+        >
+          <TaskStatusBadgeWithLink
+            execution={baseTask.execution}
+            id={baseTask.id}
+            onClick={() => onClickTaskStatusBadge(id, status, column.id)}
+            status={status}
+          />
+        </FailureDetailsTooltip>
       ) : (
         <TaskStatusBadge status={status} />
       );
@@ -192,19 +205,25 @@ export const getColumnsTemplate = ({
 
       if (prevTaskCompleted) {
         return (
-          <TaskStatusBadgeWithLink
+          <FailureDetailsTooltip
             execution={prevTaskCompleted.execution}
-            id={prevTaskCompleted.id}
-            onClick={() =>
-              onClickTaskStatusBadge(
-                id,
-                prevTaskCompleted.displayStatus,
-                column.id,
-              )
-            }
-            status={prevTaskCompleted.displayStatus as TaskStatus}
-            tab={TaskTab.History}
-          />
+            status={prevTaskCompleted.displayStatus}
+            taskId={prevTaskCompleted.id}
+          >
+            <TaskStatusBadgeWithLink
+              execution={prevTaskCompleted.execution}
+              id={prevTaskCompleted.id}
+              onClick={() =>
+                onClickTaskStatusBadge(
+                  id,
+                  prevTaskCompleted.displayStatus,
+                  column.id,
+                )
+              }
+              status={prevTaskCompleted.displayStatus as TaskStatus}
+              tab={TaskTab.History}
+            />
+          </FailureDetailsTooltip>
         );
       }
 

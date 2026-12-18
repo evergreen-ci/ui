@@ -7,6 +7,7 @@ describe("copy button", () => {
     render(<CopyButton textToCopy="hello world" tooltipLabel="Copy me!" />);
 
     const copyButton = screen.getByTestId("copy-button");
+    await user.hover(document.body);
     await user.hover(copyButton);
 
     await waitFor(() => {

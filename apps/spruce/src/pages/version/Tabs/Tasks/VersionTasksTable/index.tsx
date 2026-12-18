@@ -18,7 +18,6 @@ import { getColumnsTemplate } from "components/TasksTable/Columns";
 import { getSelectColumn } from "components/TasksTable/SelectColumn";
 import { TaskTableInfo } from "components/TasksTable/types";
 import { DISABLE_TASK_REVIEW } from "constants/cookies";
-import { showSelectableTaskRows } from "constants/featureFlags";
 import { TableQueryParams } from "constants/queryParams";
 import { SortDirection, TaskSortCategory } from "gql/generated/types";
 import { useTableSort, useTaskStatuses } from "hooks";
@@ -123,12 +122,14 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
     [onFilterChange, sendEvent, setQueryParams],
   );
 
-  const columns = useMemo(
-    () => [
-      ...(showSelectableTaskRows
-        ? [getSelectColumn({ allSelected, onToggleAll, someSelected })]
-        : []),
-      ...getColumnsTemplate({
+  const selectColumn = useMemo(
+    () => getSelectColumn({ allSelected, onToggleAll, someSelected }),
+    [allSelected, someSelected, onToggleAll],
+  );
+
+  const templateColumns = useMemo(
+    () =>
+      getColumnsTemplate({
         baseStatusOptions,
         statusOptions,
         isPatch,
@@ -168,19 +169,20 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
           />
         ),
       }),
-    ],
     [
-      allSelected,
       baseStatusOptions,
       isPatch,
-      onToggleAll,
       sendEvent,
-      someSelected,
       statusOptions,
       taskTags,
       updateTagFilter,
       variantTags,
     ],
+  );
+
+  const columns = useMemo(
+    () => [selectColumn, ...templateColumns],
+    [selectColumn, templateColumns],
   );
 
   const [columnFilters, setColumnFilters] =
@@ -294,7 +296,7 @@ export const VersionTasksTable: React.FC<VersionTasksTableProps> = ({
             sendEvent({ name: "Changed page size", "page.size": size })
           }
           page={page}
-          selectedCount={showSelectableTaskRows ? selectedCount : undefined}
+          selectedCount={selectedCount}
           totalCount={totalCount}
         />
       }

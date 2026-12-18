@@ -80,10 +80,7 @@ describe("notificationModal", () => {
     expect(
       screen.queryByTestId("save-slack-username-checkbox"),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Save" })).toHaveAttribute(
-      "aria-disabled",
-      "false",
-    );
+    expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
   });
 
   it("remembers the selections when the user saves", async () => {
