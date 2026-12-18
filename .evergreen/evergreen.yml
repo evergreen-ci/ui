@@ -63,6 +63,7 @@ buildvariants:
       - name: lint
       - name: storybook
       - name: test
+        run_on: ubuntu2204-large
       - name: type_check
       - name: deploy-spruce-prod
         git_tag_only: true
@@ -75,6 +76,8 @@ buildvariants:
           - e2e_spruce_2
           - e2e_spruce_3
           - e2e_spruce_4
+          - e2e_spruce_5
+          - e2e_spruce_6
 
   - name: parsley
     display_name: Parsley

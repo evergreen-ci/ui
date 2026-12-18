@@ -14,3 +14,7 @@ export const Default: CustomStoryObj<typeof TextInputWithValidation> = {
     label: "Some search field",
   },
 };
+
+export const Invalid: CustomStoryObj<typeof TextInputWithValidation> = {
+  args: { ...Default.args, value: "bad" },
+};
