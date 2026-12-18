@@ -67,11 +67,11 @@ export const getFormSchema = (
       "ui:ObjectFieldTemplate": CardFieldTemplate,
       "ui:description": (
         <span>
-          Team names can be found in{" "}
+          Team names can be found in the{" "}
           <StyledLink href="https://github.com/10gen/team-data">
             10gen/team-data
           </StyledLink>{" "}
-          .
+          repo.
         </span>
       ),
       defaultMothraTeam: {
