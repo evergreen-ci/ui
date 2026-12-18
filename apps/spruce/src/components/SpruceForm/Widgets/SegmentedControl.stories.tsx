@@ -1,78 +1,45 @@
+import { fn } from "storybook/test";
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
-import { getFormSchema as getPeriodicBuildsForm } from "pages/projectAndRepoSettings/shared/tabs/PeriodicBuildsTab/getFormSchema";
-import { IntervalSpecifier } from "pages/projectAndRepoSettings/shared/tabs/PeriodicBuildsTab/types";
-import { ProjectType } from "pages/projectAndRepoSettings/shared/tabs/utils";
-import { getFormSchema as getFiltersForm } from "pages/projectAndRepoSettings/shared/tabs/ViewsAndFiltersTab/getFormSchema";
-import { SpruceForm, SpruceFormContainer } from "..";
+import { SpruceForm } from "..";
+
+const viewOptions = {
+  "ui:widget": "SegmentedControlWidget",
+};
 
 export default {
   title: "Components/SpruceForm/Segmented control",
   component: SpruceForm,
+  args: {
+    onChange: fn(),
+    schema: {
+      type: "object",
+      properties: {
+        view: {
+          type: "string",
+          title: "View",
+          enum: ["List", "Grid", "Table"],
+          default: "List",
+        },
+      },
+    },
+    uiSchema: { view: viewOptions },
+  },
 } satisfies CustomMeta<typeof SpruceForm>;
 
-export const PeriodicBuild: CustomStoryObj<typeof SpruceForm> = {
-  render: () => {
-    const { fields, schema, uiSchema } = getPeriodicBuildsForm(
-      ProjectType.Project,
-      "UTC",
-    );
-    const periodicBuilds = uiSchema?.periodicBuilds;
+export const Default: CustomStoryObj<typeof SpruceForm> = {};
 
-    return (
-      <div style={{ maxWidth: 640 }}>
-        <SpruceFormContainer title="Periodic Builds">
-          <SpruceForm
-            fields={fields}
-            formData={{
-              periodicBuildsOverride: true,
-              periodicBuilds: [
-                {
-                  interval: {
-                    specifier: IntervalSpecifier.Hours,
-                    intervalHours: 24,
-                  },
-                  configFile: ".evergreen.yml",
-                  alias: "nightly",
-                },
-              ],
-            }}
-            schema={schema}
-            uiSchema={{
-              ...uiSchema,
-              periodicBuilds: {
-                ...periodicBuilds,
-                items: (itemData: unknown) => ({
-                  ...periodicBuilds?.items?.(itemData),
-                  nextRunTime: { "ui:widget": "hidden" },
-                  timezone: { "ui:widget": "hidden" },
-                }),
-              },
-            }}
-          />
-        </SpruceFormContainer>
-      </div>
-    );
+export const DisabledOption: CustomStoryObj<typeof SpruceForm> = {
+  args: {
+    uiSchema: {
+      view: { ...viewOptions, "ui:enumDisabled": ["Grid"] },
+    },
   },
 };
 
-export const ParsleyFilters: CustomStoryObj<typeof SpruceForm> = {
-  render: () => (
-    <div style={{ maxWidth: 640 }}>
-      <SpruceFormContainer title="Views and Filters">
-        <SpruceForm
-          {...getFiltersForm(ProjectType.Project)}
-          formData={{
-            parsleyFilters: [
-              {
-                expression: "ERROR",
-                description: "Error messages",
-                caseSensitive: false,
-                exactMatch: true,
-              },
-            ],
-          }}
-        />
-      </SpruceFormContainer>
-    </div>
-  ),
+export const Disabled: CustomStoryObj<typeof SpruceForm> = {
+  args: {
+    uiSchema: {
+      view: { ...viewOptions, "ui:disabled": true },
+    },
+  },
 };

@@ -48,19 +48,6 @@ export const SegmentedControlWidget: React.FC<EnumSpruceWidgetProps> = ({
             onChange(enumOptionsValueForIndex(String(key), enumOptions));
           }
         }}
-        onFocus={({ currentTarget, relatedTarget }) => {
-          // Via uses toolbar focus management, which enters on the first or last item.
-          if (
-            !currentTarget.contains(relatedTarget) &&
-            currentTarget.querySelector(":focus-visible")
-          ) {
-            currentTarget
-              .querySelector<HTMLButtonElement>(
-                'button[aria-checked="true"]:enabled',
-              )
-              ?.focus();
-          }
-        }}
         size={sizeVariant as SegmentedControlProps["size"]}
         value={selectedKey}
       >
