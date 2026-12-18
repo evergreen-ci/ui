@@ -1,4 +1,4 @@
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
 import { SpruceForm, SpruceFormContainer } from "..";
 
@@ -43,15 +43,27 @@ export const OpenMenu: CustomStoryObj<typeof SpruceForm> = {
   ...MultipleSelection,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("combobox", { name: "Languages" }));
+    await userEvent.click(
+      canvas.getByRole("button", { name: /show suggestions/i }),
+    );
 
-    const body = within(canvasElement.ownerDocument.body);
-    const menu = await body.findByRole("listbox");
-    await expect(
-      within(menu).getByRole("option", { name: "Go", selected: true }),
-    ).toBeVisible();
-    await expect(
-      within(menu).getByRole("option", { name: "Rust", selected: false }),
-    ).toBeVisible();
+    const popover = await canvas.findByTestId("via-popover");
+    await waitFor(async () => {
+      const menu = within(popover).getByRole("listbox", { hidden: true });
+      await expect(
+        within(menu).getByRole("option", {
+          name: "Go",
+          selected: true,
+          hidden: true,
+        }),
+      ).toBeVisible();
+      await expect(
+        within(menu).getByRole("option", {
+          name: "Rust",
+          selected: false,
+          hidden: true,
+        }),
+      ).toBeVisible();
+    });
   },
 };
