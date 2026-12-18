@@ -1,0 +1,12 @@
+.buttonsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--via-space-200);
+}
+
+.resourceLink {
+  display: flex;
+  align-items: center;
+  gap: var(--via-space-100);
+  color: var(--via-color-text-link);
+}

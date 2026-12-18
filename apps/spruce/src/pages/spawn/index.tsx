@@ -1,11 +1,16 @@
-import { Link, Navigate, Route, Routes, useParams } from "react-router-dom";
+import {
+  SideNavItem,
+  SideNavSection,
+  SideNavSectionHeader,
+} from "@via-ds/components/side-nav";
+import { Text } from "@via-ds/components/typography";
+import Cloud from "@via-ds/icons/Cloud";
+import { Navigate, Route, Routes, useParams } from "react-router-dom";
 import { useSpawnAnalytics } from "analytics";
 import {
-  SideNav,
-  SideNavGroup,
-  SideNavItem,
   SideNavPageContent,
   SideNavPageWrapper,
+  ViaSideNav,
 } from "components/styles";
 import { SpawnTab, routes, slugs } from "constants/routes";
 import { SpawnHost } from "./SpawnHost";
@@ -17,38 +22,39 @@ const Spawn: React.FC = () => {
 
   return (
     <SideNavPageWrapper>
-      <SideNav aria-label="Hosts & Volumes">
-        <SideNavGroup header="Hosts & Volumes">
+      <ViaSideNav aria-label="Hosts & Volumes" width={184}>
+        <SideNavSection id="hosts-and-volumes" isCollapsible={false}>
+          <SideNavSectionHeader>
+            <Cloud role="presentation" />
+            <Text>Hosts & Volumes</Text>
+          </SideNavSectionHeader>
           <SideNavItem
-            active={tab === SpawnTab.Host}
-            as={Link}
-            data-testid="host-nav-tab"
+            href={routes.spawnHost}
+            isCurrent={tab === SpawnTab.Host}
+            // TODO(UXE-1832): switch to onPress once Via stops forwarding it to the row, see https://jira.mongodb.org/browse/UXE-1832
             onClick={() =>
               spawnAnalytics.sendEvent({
                 name: "Changed tab",
                 tab: SpawnTab.Host,
               })
             }
-            to={routes.spawnHost}
           >
             Hosts
           </SideNavItem>
           <SideNavItem
-            active={tab === SpawnTab.Volume}
-            as={Link}
-            data-testid="volume-nav-tab"
+            href={routes.spawnVolume}
+            isCurrent={tab === SpawnTab.Volume}
             onClick={() =>
               spawnAnalytics.sendEvent({
                 name: "Changed tab",
                 tab: SpawnTab.Volume,
               })
             }
-            to={routes.spawnVolume}
           >
             Volumes
           </SideNavItem>
-        </SideNavGroup>
-      </SideNav>
+        </SideNavSection>
+      </ViaSideNav>
       <SideNavPageContent>
         <Routes>
           <Route element={<SpawnHost />} path={SpawnTab.Host} />

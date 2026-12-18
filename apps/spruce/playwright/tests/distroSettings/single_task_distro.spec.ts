@@ -5,7 +5,10 @@ import { save } from "./utils";
 test.describe("single task distro", () => {
   test("should render allowed projects and tasks", async ({ page }) => {
     await page.goto("/distro/archlinux-test/settings");
-    await page.getByTestId("navitem-single-task-distros").click();
+    await page
+      .getByRole("navigation", { name: "Distro Settings", exact: true })
+      .getByRole("link", { name: "Single Task Distros", exact: true })
+      .click();
     await expect(page).toHaveURL(
       "/distro/archlinux-test/settings/single-task-distros",
     );
@@ -53,7 +56,10 @@ test.describe("single task distro", () => {
     await expect(spawnableCheckbox).toBeEnabled();
     await expect(spawnableCheckbox).toBeChecked();
 
-    await page.getByTestId("navitem-general").click();
+    await page
+      .getByRole("navigation", { name: "Distro Settings", exact: true })
+      .getByRole("link", { name: "General Settings", exact: true })
+      .click();
     await expect(page).toHaveURL("/distro/ubuntu1604-small/settings/general");
     const singleTaskCheckbox = page.getByRole("checkbox", {
       name: "Set distro as Single Task Distro",
@@ -63,7 +69,10 @@ test.describe("single task distro", () => {
     await save(page);
     await validateToast(page, "success", "Updated distro.");
 
-    await page.getByTestId("navitem-host").click();
+    await page
+      .getByRole("navigation", { name: "Distro Settings", exact: true })
+      .getByRole("link", { name: "Host Settings", exact: true })
+      .click();
     await expect(page).toHaveURL("/distro/ubuntu1604-small/settings/host");
     await expect(spawnableCheckbox).toBeDisabled();
     await expect(spawnableCheckbox).not.toBeChecked();

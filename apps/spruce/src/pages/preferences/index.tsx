@@ -1,13 +1,17 @@
+import {
+  SideNavItem,
+  SideNavSection,
+  SideNavSectionHeader,
+} from "@via-ds/components/side-nav";
+import { Text } from "@via-ds/components/typography";
 import Settings from "@via-ds/icons/Settings";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { usePageTitle } from "@evg-ui/lib/hooks/usePageTitle";
 import { usePreferencesAnalytics } from "analytics";
 import {
-  SideNav,
-  SideNavGroup,
-  SideNavItem,
   SideNavPageContent,
   SideNavPageWrapper,
+  ViaSideNav,
 } from "components/styles";
 import {
   PreferencesTabRoutes,
@@ -25,96 +29,89 @@ const Preferences: React.FC = () => {
 
   return (
     <SideNavPageWrapper>
-      <SideNav aria-label="Preferences">
-        <SideNavGroup glyph={<Settings />} header="Preferences">
+      <ViaSideNav aria-label="Preferences" width={184}>
+        <SideNavSection id="preferences" isCollapsible={false}>
+          <SideNavSectionHeader>
+            <Settings role="presentation" />
+            <Text>Preferences</Text>
+          </SideNavSectionHeader>
           <SideNavItem
-            active={tab === PreferencesTabRoutes.Profile}
-            as={Link}
-            data-testid="profile-nav-tab"
+            href={getPreferencesRoute(PreferencesTabRoutes.Profile)}
+            isCurrent={tab === PreferencesTabRoutes.Profile}
+            // TODO(UXE-1832): switch to onPress once Via stops forwarding it to the row, see https://jira.mongodb.org/browse/UXE-1832
             onClick={() =>
               sendEvent({
                 name: "Changed tab",
                 tab: PreferencesTabRoutes.Profile,
               })
             }
-            to={getPreferencesRoute(PreferencesTabRoutes.Profile)}
           >
             Profile
           </SideNavItem>
           <SideNavItem
-            active={tab === PreferencesTabRoutes.Notifications}
-            as={Link}
-            data-testid="notifications-nav-tab"
+            href={getPreferencesRoute(PreferencesTabRoutes.Notifications)}
+            isCurrent={tab === PreferencesTabRoutes.Notifications}
             onClick={() =>
               sendEvent({
                 name: "Changed tab",
                 tab: PreferencesTabRoutes.Notifications,
               })
             }
-            to={getPreferencesRoute(PreferencesTabRoutes.Notifications)}
           >
             Notifications
           </SideNavItem>
           <SideNavItem
-            active={tab === PreferencesTabRoutes.CLI}
-            as={Link}
-            data-testid="cli-nav-tab"
+            href={getPreferencesRoute(PreferencesTabRoutes.CLI)}
+            isCurrent={tab === PreferencesTabRoutes.CLI}
             onClick={() =>
               sendEvent({
                 name: "Changed tab",
                 tab: PreferencesTabRoutes.CLI,
               })
             }
-            to={getPreferencesRoute(PreferencesTabRoutes.CLI)}
           >
             CLI & API
           </SideNavItem>
           <SideNavItem
-            active={tab === PreferencesTabRoutes.PublicKeys}
-            as={Link}
-            data-testid="publickeys-nav-tab"
+            href={getPreferencesRoute(PreferencesTabRoutes.PublicKeys)}
+            isCurrent={tab === PreferencesTabRoutes.PublicKeys}
             onClick={() =>
               sendEvent({
                 name: "Changed tab",
                 tab: PreferencesTabRoutes.PublicKeys,
               })
             }
-            to={getPreferencesRoute(PreferencesTabRoutes.PublicKeys)}
           >
             Public Keys
           </SideNavItem>
           <SideNavItem
-            active={tab === PreferencesTabRoutes.UISettings}
-            as={Link}
-            data-testid="ui-settings-nav-tab"
+            href={getPreferencesRoute(PreferencesTabRoutes.UISettings)}
+            isCurrent={tab === PreferencesTabRoutes.UISettings}
             onClick={() =>
               sendEvent({
                 name: "Changed tab",
                 tab: PreferencesTabRoutes.UISettings,
               })
             }
-            to={getPreferencesRoute(PreferencesTabRoutes.UISettings)}
           >
             UI Settings
           </SideNavItem>
           {/* TODO: DEVPROD-33674 - Restore SageBotSettings tab when GitHub OAuth credentials are implemented
           <SideNavItem
-            active={tab === PreferencesTabRoutes.SageBotSettings}
-            as={Link}
-            data-testid="sage-bot-settings-nav-tab"
+            isCurrent={tab === PreferencesTabRoutes.SageBotSettings}
             onClick={() =>
               sendEvent({
                 name: "Changed tab",
                 tab: PreferencesTabRoutes.SageBotSettings,
               })
             }
-            to={getPreferencesRoute(PreferencesTabRoutes.SageBotSettings)}
+            href={getPreferencesRoute(PreferencesTabRoutes.SageBotSettings)}
           >
             Sage Bot Settings
           </SideNavItem>
           */}
-        </SideNavGroup>
-      </SideNav>
+        </SideNavSection>
+      </ViaSideNav>
       <SideNavPageContent>
         <PreferencesTabs />
       </SideNavPageContent>

@@ -14,6 +14,7 @@ import {
 import { ShortenedRouterLink } from "./Link";
 import { SideNav, SideNavGroup, SideNavItem } from "./SideNav";
 import { SiderCard } from "./SiderCard";
+import { ViaSideNav } from "./ViaSideNav";
 
 export {
   ShortenedRouterLink,
@@ -32,4 +33,5 @@ export {
   SideNavPageWrapper,
   SiderCard,
   SettingsPageContent,
+  ViaSideNav,
 };

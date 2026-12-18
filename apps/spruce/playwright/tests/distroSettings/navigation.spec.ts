@@ -22,17 +22,20 @@ test.describe("distroSettings/navigation", () => {
     test("can navigate to the task queue for the selected distro", async ({
       page,
     }) => {
-      await expect(page.getByTestId("navitem-task-queue-link")).toHaveAttribute(
-        "href",
-        "/task-queue/localhost",
-      );
+      await expect(
+        page
+          .getByRole("navigation", { name: "Distro Settings", exact: true })
+          .getByRole("link", { name: "Task Queue", exact: true }),
+      ).toHaveAttribute("href", "/task-queue/localhost");
     });
 
     test("can navigate to the image build information for the selected distro", async ({
       page,
     }) => {
       await expect(
-        page.getByTestId("navitem-image-build-information-link"),
+        page
+          .getByRole("navigation", { name: "Distro Settings", exact: true })
+          .getByRole("link", { name: "Image Build Information", exact: true }),
       ).toHaveAttribute("href", "/image/ubuntu2204/build-information");
     });
 
@@ -40,7 +43,9 @@ test.describe("distroSettings/navigation", () => {
       page,
     }) => {
       await expect(
-        page.getByTestId("navitem-image-event-log-link"),
+        page
+          .getByRole("navigation", { name: "Distro Settings", exact: true })
+          .getByRole("link", { name: "Image Event Log", exact: true }),
       ).toHaveAttribute("href", "/image/ubuntu2204/event-log");
     });
 
