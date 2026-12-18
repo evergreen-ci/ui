@@ -1,10 +1,6 @@
 import { useEffect } from "react";
 import { ErrorLike } from "@apollo/client";
 import { useQuery } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { palette } from "@leafygreen-ui/palette";
-import { ParagraphSkeleton } from "@leafygreen-ui/skeleton-loader";
-import { fontSize, size } from "@evg-ui/lib/constants/tokens";
 import { useErrorToast } from "@evg-ui/lib/hooks";
 import { DEFAULT_POLL_INTERVAL } from "constants/index";
 import {
@@ -29,10 +25,10 @@ import {
   TASK_LOGS,
 } from "gql/queries";
 import { usePolling } from "hooks";
+import { LogSkeleton } from "pages/task/logs/LogSkeleton";
+import styles from "./LogTypes.module.css";
 import { LogMessageLine } from "./logTypes/LogMessageLine";
 import { TaskEventLogLine } from "./logTypes/TaskEventLogLine";
-
-const { gray } = palette;
 
 interface TaskEventLogEntryType extends TaskEventLogEntry {
   kind?: "taskEventLogEntry";
@@ -45,14 +41,6 @@ interface Props {
   taskId: string;
   execution: number;
 }
-
-const StyledPre = styled.pre`
-  border: 1px solid ${gray.light2};
-  border-radius: ${size.xxs};
-  font-size: ${fontSize.m};
-  overflow: scroll hidden;
-  padding: ${size.xs};
-`;
 
 const LogBody: React.FC<{
   loading: boolean;
@@ -68,7 +56,7 @@ const LogBody: React.FC<{
   }, [setNoLogs, noLogs]);
 
   if (loading) {
-    return <ParagraphSkeleton />;
+    return <LogSkeleton />;
   }
   if (noLogs) {
     return <div data-testid="no-logs">No logs found</div>;
@@ -92,7 +80,7 @@ const LogBody: React.FC<{
     );
   }
   return (
-    <StyledPre>
+    <pre className={styles.logPre}>
       {data.map((d, index) => {
         const logMessage = d as LogMessageType;
         return (
@@ -102,7 +90,7 @@ const LogBody: React.FC<{
           />
         );
       })}
-    </StyledPre>
+    </pre>
   );
 };
 

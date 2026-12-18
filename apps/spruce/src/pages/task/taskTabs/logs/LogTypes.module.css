@@ -1,0 +1,7 @@
+.logPre {
+  border: 1px solid var(--via-color-neutral-200);
+  border-radius: var(--via-border-radius-100);
+  font-size: 14px;
+  overflow: scroll hidden;
+  padding: var(--via-space-200);
+}

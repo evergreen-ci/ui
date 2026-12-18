@@ -4,11 +4,11 @@ test.describe("task logs", () => {
   const LOGS_ROUTE =
     "/task/evergreen_ubuntu1604_test_model_patch_5e823e1f28baeaa22ae00823d83e03082cd148ab_5e4ff3abe3c3317e352062e4_20_02_21_15_13_48/logs";
 
-  const taskLogsButton = "button[id='task-option']";
-  const agentLogsButton = "button[id='agent-option']";
-  const systemLogsButton = "button[id='system-option']";
-  const eventLogsButton = "button[id='event-option']";
-  const allLogsButton = "button[id='all-option']";
+  const taskLogsButton = { name: "Task Logs" };
+  const agentLogsButton = { name: "Agent Logs" };
+  const systemLogsButton = { name: "System Logs" };
+  const eventLogsButton = { name: "Event Logs" };
+  const allLogsButton = { name: "Combined" };
 
   test.beforeEach(async ({ page }) => {
     await page.goto(LOGS_ROUTE);
@@ -17,8 +17,8 @@ test.describe("task logs", () => {
   test("Should default to the task logs page when logtype is not indicated in URL query param", async ({
     page,
   }) => {
-    await expect(page.locator(taskLogsButton)).toHaveAttribute(
-      "aria-selected",
+    await expect(page.getByRole("radio", taskLogsButton)).toHaveAttribute(
+      "aria-checked",
       "true",
     );
   });
@@ -46,9 +46,9 @@ test.describe("task logs", () => {
   test("Should link to Parsley, HTML and Raw version of logs", async ({
     page,
   }) => {
-    await page.locator(systemLogsButton).click();
-    await expect(page.locator(systemLogsButton)).toHaveAttribute(
-      "aria-selected",
+    await page.getByRole("radio", systemLogsButton).click();
+    await expect(page.getByRole("radio", systemLogsButton)).toHaveAttribute(
+      "aria-checked",
       "true",
     );
 
@@ -70,9 +70,9 @@ test.describe("task logs", () => {
   test("Event logs should not have an HTML button, Raw button, or Parsley button", async ({
     page,
   }) => {
-    await page.locator(eventLogsButton).click();
-    await expect(page.locator(eventLogsButton)).toHaveAttribute(
-      "aria-selected",
+    await page.getByRole("radio", eventLogsButton).click();
+    await expect(page.getByRole("radio", eventLogsButton)).toHaveAttribute(
+      "aria-checked",
       "true",
     );
     await expect(page.getByTestId("html-log-btn")).toBeHidden();
@@ -83,9 +83,9 @@ test.describe("task logs", () => {
   test("Should update logtype query param to agent after checking agent radio button", async ({
     page,
   }) => {
-    await page.locator(agentLogsButton).click();
-    await expect(page.locator(agentLogsButton)).toHaveAttribute(
-      "aria-selected",
+    await page.getByRole("radio", agentLogsButton).click();
+    await expect(page.getByRole("radio", agentLogsButton)).toHaveAttribute(
+      "aria-checked",
       "true",
     );
     await expect(page).toHaveURL(new RegExp(LOGS_ROUTE));
@@ -95,9 +95,9 @@ test.describe("task logs", () => {
   test("Should update logtype query param to event after checking event radio button", async ({
     page,
   }) => {
-    await page.locator(eventLogsButton).click();
-    await expect(page.locator(eventLogsButton)).toHaveAttribute(
-      "aria-selected",
+    await page.getByRole("radio", eventLogsButton).click();
+    await expect(page.getByRole("radio", eventLogsButton)).toHaveAttribute(
+      "aria-checked",
       "true",
     );
     await expect(page).toHaveURL(new RegExp(LOGS_ROUTE));
@@ -107,9 +107,9 @@ test.describe("task logs", () => {
   test("Should update logtype query param to system after checking system radio button", async ({
     page,
   }) => {
-    await page.locator(systemLogsButton).click();
-    await expect(page.locator(systemLogsButton)).toHaveAttribute(
-      "aria-selected",
+    await page.getByRole("radio", systemLogsButton).click();
+    await expect(page.getByRole("radio", systemLogsButton)).toHaveAttribute(
+      "aria-checked",
       "true",
     );
     await expect(page).toHaveURL(new RegExp(LOGS_ROUTE));
@@ -119,9 +119,9 @@ test.describe("task logs", () => {
   test("Should update logtype query param to all after checking all radio button", async ({
     page,
   }) => {
-    await page.locator(allLogsButton).click();
-    await expect(page.locator(allLogsButton)).toHaveAttribute(
-      "aria-selected",
+    await page.getByRole("radio", allLogsButton).click();
+    await expect(page.getByRole("radio", allLogsButton)).toHaveAttribute(
+      "aria-checked",
       "true",
     );
     await expect(page).toHaveURL(new RegExp(LOGS_ROUTE));
@@ -132,8 +132,8 @@ test.describe("task logs", () => {
     page,
   }) => {
     await page.goto(`${LOGS_ROUTE}?logtype=task`);
-    await expect(page.locator(taskLogsButton)).toHaveAttribute(
-      "aria-selected",
+    await expect(page.getByRole("radio", taskLogsButton)).toHaveAttribute(
+      "aria-checked",
       "true",
     );
   });
@@ -142,8 +142,8 @@ test.describe("task logs", () => {
     page,
   }) => {
     await page.goto(`${LOGS_ROUTE}?logtype=soeiantsrein`);
-    await expect(page.locator(taskLogsButton)).toHaveAttribute(
-      "aria-selected",
+    await expect(page.getByRole("radio", taskLogsButton)).toHaveAttribute(
+      "aria-checked",
       "true",
     );
   });
@@ -152,8 +152,8 @@ test.describe("task logs", () => {
     page,
   }) => {
     await page.goto(`${LOGS_ROUTE}?logtype=agent`);
-    await expect(page.locator(agentLogsButton)).toHaveAttribute(
-      "aria-selected",
+    await expect(page.getByRole("radio", agentLogsButton)).toHaveAttribute(
+      "aria-checked",
       "true",
     );
   });
@@ -162,8 +162,8 @@ test.describe("task logs", () => {
     page,
   }) => {
     await page.goto(`${LOGS_ROUTE}?logtype=system`);
-    await expect(page.locator(systemLogsButton)).toHaveAttribute(
-      "aria-selected",
+    await expect(page.getByRole("radio", systemLogsButton)).toHaveAttribute(
+      "aria-checked",
       "true",
     );
   });
@@ -172,8 +172,8 @@ test.describe("task logs", () => {
     page,
   }) => {
     await page.goto(`${LOGS_ROUTE}?logtype=event`);
-    await expect(page.locator(eventLogsButton)).toHaveAttribute(
-      "aria-selected",
+    await expect(page.getByRole("radio", eventLogsButton)).toHaveAttribute(
+      "aria-checked",
       "true",
     );
   });
@@ -182,8 +182,8 @@ test.describe("task logs", () => {
     page,
   }) => {
     await page.goto(`${LOGS_ROUTE}?logtype=all`);
-    await expect(page.locator(allLogsButton)).toHaveAttribute(
-      "aria-selected",
+    await expect(page.getByRole("radio", allLogsButton)).toHaveAttribute(
+      "aria-checked",
       "true",
     );
   });
