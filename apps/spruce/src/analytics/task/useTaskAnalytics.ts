@@ -9,11 +9,9 @@ import {
   TaskAnalyticsQuery,
   TaskAnalyticsQueryVariables,
   TaskSortCategory,
-  TaskTestCountQuery,
-  TaskTestCountQueryVariables,
   TestSortCategory,
 } from "gql/generated/types";
-import { TASK_ANALYTICS, TASK_TEST_COUNT } from "gql/queries";
+import { TASK_ANALYTICS } from "gql/queries";
 import { CommitType } from "pages/task/ActionButtons/StepbackMenu/types";
 import {
   CreatedNotificationAction,
@@ -131,26 +129,11 @@ export const useTaskAnalytics = () => {
         }
       : skipToken,
   );
-  const { data: taskTestCountData } = useQuery<
-    TaskTestCountQuery,
-    TaskTestCountQueryVariables
-  >(
-    TASK_TEST_COUNT,
-    taskId && execution !== null
-      ? {
-          variables: {
-            taskId,
-            execution,
-          },
-          fetchPolicy: "cache-only",
-        }
-      : skipToken,
-  );
-  const { failedTestCount } = taskTestCountData?.task || {};
 
   const {
     displayName,
     displayStatus,
+    failedTestCount,
     latestExecution,
     project,
     requester = "",

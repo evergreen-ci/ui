@@ -11763,6 +11763,7 @@ export type TaskAnalyticsQuery = {
     displayName: string;
     displayStatus: string;
     execution: number;
+    failedTestCount: number;
     latestExecution: number;
     requester: string;
     startTime?: Date | null;

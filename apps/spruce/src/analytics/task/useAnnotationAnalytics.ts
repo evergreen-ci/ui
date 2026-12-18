@@ -7,10 +7,8 @@ import { slugs } from "constants/routes";
 import {
   TaskAnalyticsQuery,
   TaskAnalyticsQueryVariables,
-  TaskTestCountQuery,
-  TaskTestCountQueryVariables,
 } from "gql/generated/types";
-import { TASK_ANALYTICS, TASK_TEST_COUNT } from "gql/queries";
+import { TASK_ANALYTICS } from "gql/queries";
 import { useProjectBuildBaronSettings } from "hooks";
 import { RequiredQueryParams } from "types/task";
 
@@ -53,21 +51,10 @@ export const useAnnotationAnalytics = () => {
       : skipToken,
   );
 
-  const { data: taskTestCountData } = useQuery<
-    TaskTestCountQuery,
-    TaskTestCountQueryVariables
-  >(TASK_TEST_COUNT, {
-    variables: {
-      taskId: taskId || "",
-      execution: execution,
-    },
-    fetchPolicy: "cache-first",
-  });
-  const { failedTestCount } = taskTestCountData?.task || {};
-
   const {
     displayName,
     displayStatus,
+    failedTestCount,
     latestExecution,
     project,
     requester = "",

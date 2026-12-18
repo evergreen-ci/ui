@@ -8,6 +8,7 @@ export const TASK_ANALYTICS = gql`
       displayName
       displayStatus
       execution
+      failedTestCount
       latestExecution
       project {
         id
