@@ -1,4 +1,4 @@
-import { Content } from "@via-ds/components";
+import { Content } from "@via-ds/components/structure";
 import { Link } from "@via-ds/components/typography";
 import pluralize from "pluralize";
 import {

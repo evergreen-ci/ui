@@ -1,4 +1,4 @@
-import { Button } from "@via-ds/components";
+import { Button } from "@via-ds/components/button";
 import ArrowUp from "@via-ds/icons/ArrowUp";
 import { useMatch } from "react-router-dom";
 import { routes } from "constants/routes";

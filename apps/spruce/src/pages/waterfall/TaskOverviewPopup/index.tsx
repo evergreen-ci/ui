@@ -1,13 +1,9 @@
 import { skipToken, useQuery } from "@apollo/client/react";
-import {
-  Body,
-  CodeBlock,
-  CodeSnippet,
-  CopyButton,
-  Popover,
-  PopoverRoot,
-  Skeleton,
-} from "@via-ds/components";
+import { CodeBlock, CodeSnippet } from "@via-ds/components/code-block";
+import { CopyButton } from "@via-ds/components/copyable";
+import { Popover, PopoverRoot } from "@via-ds/components/popover";
+import { Skeleton } from "@via-ds/components/skeleton";
+import { Body } from "@via-ds/components/typography";
 import TaskStatusBadge from "@evg-ui/lib/components/Badge/TaskStatusBadge";
 import { StyledRouterLink } from "@evg-ui/lib/components/styles";
 import { TaskStatus } from "@evg-ui/lib/types/task";

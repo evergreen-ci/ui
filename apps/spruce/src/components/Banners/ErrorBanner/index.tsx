@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Callout, Text } from "@via-ds/components";
+import { Callout } from "@via-ds/components/callout";
 import {
   Drawer,
   DrawerCloseButton,
   DrawerRoot,
 } from "@via-ds/components/drawer";
 import { Content, Header } from "@via-ds/components/structure";
+import { Text } from "@via-ds/components/typography";
 import Warning from "@via-ds/icons/Warning";
 import {
   BannerContainer,
