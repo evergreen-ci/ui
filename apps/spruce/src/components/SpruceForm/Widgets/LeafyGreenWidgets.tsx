@@ -56,7 +56,6 @@ export const LeafyGreenTextInput: React.FC<
 
   const { errors, hasError } = processErrors(rawErrors ?? []);
   const descriptionId = useId();
-  const descriptionWithError = hasError && description;
   const emptyValue = options.emptyValue ?? "";
   const widgetLabel = labelValue(label, hideLabel, "") ?? "";
   const { maximum, minimum } = schema;
@@ -106,29 +105,31 @@ export const LeafyGreenTextInput: React.FC<
       ) : (
         // A surrounding Via dialog only accepts its own text slots.
         <ViaTextContext.Provider value={null}>
-          <TextField
-            ref={inputType === "number" ? setNumberBounds : undefined}
-            {...inputProps}
-            aria-describedby={descriptionWithError ? descriptionId : undefined}
-            description={descriptionWithError ? undefined : description}
-            isDisabled={disabled}
-            isInvalid={hasError}
-            isOptional={optional}
-            isReadOnly={readonly}
-            isRequired={required}
-            label={widgetLabel || undefined}
-            onChange={handleChange}
-            type={inputType as "email" | "number" | "tel" | "text"}
-          />
-          {descriptionWithError && (
-            <Text
-              className={styles.textFieldDescription}
-              id={descriptionId}
-              textStyle="description"
-            >
-              {descriptionWithError}
-            </Text>
-          )}
+          <div className={description ? styles.describedTextField : undefined}>
+            {description && (
+              <Text
+                className={styles.textFieldDescription}
+                id={descriptionId}
+                textStyle="description"
+              >
+                {description}
+              </Text>
+            )}
+            <TextField
+              ref={inputType === "number" ? setNumberBounds : undefined}
+              {...inputProps}
+              aria-describedby={description ? descriptionId : undefined}
+              className={styles.textField}
+              isDisabled={disabled}
+              isInvalid={hasError}
+              isOptional={optional}
+              isReadOnly={readonly}
+              isRequired={required}
+              label={widgetLabel || undefined}
+              onChange={handleChange}
+              type={inputType as "email" | "number" | "tel" | "text"}
+            />
+          </div>
         </ViaTextContext.Provider>
       )}
       {!!warnings?.length && (

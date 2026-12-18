@@ -89,14 +89,38 @@ export const TextareaWidgets: CustomStoryObj<typeof SpruceForm> = {
 
 export const TextWidgets: CustomStoryObj<typeof SpruceForm> = {
   play: async ({ canvasElement }) => {
-    const field = within(canvasElement).getByRole("textbox", {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("textbox", {
       name: "Text with an error",
     });
+    const label = canvas.getByText("Text with an error");
+    const helpText = "Use the three-letter team code.";
+    const description = canvas.getByText(helpText);
+
+    await expect(field).toHaveAccessibleDescription(helpText);
+    await expect(
+      description.getBoundingClientRect().top,
+    ).toBeGreaterThanOrEqual(label.getBoundingClientRect().bottom);
+    await expect(
+      description.getBoundingClientRect().bottom,
+    ).toBeLessThanOrEqual(field.getBoundingClientRect().top);
+
     await userEvent.type(field, "ABCD");
     await userEvent.tab();
     await expect(field).toBeInvalid();
+    const errorText = "Value cannot exceed 3 characters.";
+    const error = canvas.getByText(errorText);
     await expect(field).toHaveAccessibleDescription(
-      expect.stringContaining("Use the three-letter team code."),
+      expect.stringContaining(helpText),
+    );
+    await expect(field).toHaveAccessibleDescription(
+      expect.stringContaining(errorText),
+    );
+    await expect(
+      description.getBoundingClientRect().bottom,
+    ).toBeLessThanOrEqual(field.getBoundingClientRect().top);
+    await expect(error.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      field.getBoundingClientRect().bottom,
     );
   },
   render: () => (
