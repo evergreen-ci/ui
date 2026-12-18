@@ -1,0 +1,60 @@
+/* Task status colors. Set data-status to a TaskStatus or TaskStatusUmbrella
+   value and read var(--task-status-color). */
+:root {
+  --task-status-color-succeeded: var(--via-color-green-500);
+  --task-status-color-running: var(--via-color-yellow-400);
+  --task-status-color-system-failure: var(--via-color-purple-600);
+  --task-status-color-failed: var(--via-color-red-400);
+  --task-status-color-known-issue: var(--via-color-red-100);
+  --task-status-color-setup-failed: var(--via-color-blue-400);
+  --task-status-color-scheduled: var(--via-color-neutral-500);
+  --task-status-color-inactive: var(--via-color-neutral-300);
+}
+
+[data-status="success"] {
+  --task-status-color: var(--task-status-color-succeeded);
+}
+
+[data-status="started"],
+[data-status="dispatched"],
+[data-status="running-umbrella"] {
+  --task-status-color: var(--task-status-color-running);
+}
+
+[data-status="system-failed"],
+[data-status="system-timed-out"],
+[data-status="system-unresponsive"],
+[data-status="system-failure-umbrella"] {
+  --task-status-color: var(--task-status-color-system-failure);
+}
+
+[data-status="failed"],
+[data-status="task-timed-out"],
+[data-status="test-timed-out"],
+[data-status="failed-umbrella"] {
+  --task-status-color: var(--task-status-color-failed);
+}
+
+[data-status="known-issue"] {
+  --task-status-color: var(--task-status-color-known-issue);
+}
+
+[data-status="setup-failed"] {
+  --task-status-color: var(--task-status-color-setup-failed);
+}
+
+[data-status="undispatched"],
+[data-status="will-run"],
+[data-status="pending"],
+[data-status="unstarted"],
+[data-status="scheduled-umbrella"] {
+  --task-status-color: var(--task-status-color-scheduled);
+}
+
+[data-status="unscheduled"],
+[data-status="aborted"],
+[data-status="blocked"],
+[data-status="inactive"],
+[data-status="undispatched-umbrella"] {
+  --task-status-color: var(--task-status-color-inactive);
+}
