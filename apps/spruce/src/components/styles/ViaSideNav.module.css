@@ -27,6 +27,6 @@
   display: none;
 }
 
-.rail:not([data-pinned]) .tree [slot="chevron"] {
+.rail:not([data-pinned]) .tree [slot="chevron"] { /* TODO(UXE-1831): Via shows this chevron but ignores the press while hover-expanded, see https://jira.mongodb.org/browse/UXE-1831 */
   visibility: hidden;
 }

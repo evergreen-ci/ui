@@ -31,6 +31,7 @@ const Spawn: React.FC = () => {
           <SideNavItem
             href={routes.spawnHost}
             isCurrent={tab === SpawnTab.Host}
+            // TODO(UXE-1832): switch to onPress once Via stops forwarding it to the row, see https://jira.mongodb.org/browse/UXE-1832
             onClick={() =>
               spawnAnalytics.sendEvent({
                 name: "Changed tab",

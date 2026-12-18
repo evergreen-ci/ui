@@ -108,6 +108,7 @@ const DistroSettings: React.FC = () => {
             <SideNavItem
               // @ts-expect-error: FIXME. This comment was added by an automated script.
               href={getTaskQueueRoute(distroId)}
+              // TODO(UXE-1832): switch to onPress once Via stops forwarding it to the row, see https://jira.mongodb.org/browse/UXE-1832
               onClick={() =>
                 sendEvent({ name: "Clicked link", link: "Task Queue" })
               }

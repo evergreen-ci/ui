@@ -38,6 +38,7 @@ const Preferences: React.FC = () => {
           <SideNavItem
             href={getPreferencesRoute(PreferencesTabRoutes.Profile)}
             isCurrent={tab === PreferencesTabRoutes.Profile}
+            // TODO(UXE-1832): switch to onPress once Via stops forwarding it to the row, see https://jira.mongodb.org/browse/UXE-1832
             onClick={() =>
               sendEvent({
                 name: "Changed tab",
