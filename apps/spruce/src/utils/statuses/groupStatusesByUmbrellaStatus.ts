@@ -6,7 +6,7 @@ import {
 } from "constants/task";
 import { deduplicatedAppend, toArray } from "utils/array";
 
-type ColorCount = {
+type UmbrellaStatusCount = {
   count: number;
   statuses: string[];
   umbrellaStatus: TaskStatusUmbrella;
@@ -19,7 +19,7 @@ export const groupStatusesByUmbrellaStatus = (
     count: number;
   }[],
 ) => {
-  const counts: { [key: string]: ColorCount } = {};
+  const counts: { [key: string]: UmbrellaStatusCount } = {};
 
   statusCounts.forEach((stat) => {
     const umbrellaStatus = mapTaskStatusToUmbrellaStatus[stat.status];
@@ -46,9 +46,8 @@ export const groupStatusesByUmbrellaStatus = (
 
   let max = -1;
   let total = 0;
-  const stats: ColorCount[] = [];
+  const stats: UmbrellaStatusCount[] = [];
 
-  // Populate STATS array with ColorCount object in sorted color order
   sortedUmbrellaStatus.forEach((umbrellaStatus) => {
     if (counts[umbrellaStatus]) {
       total += counts[umbrellaStatus].count;
