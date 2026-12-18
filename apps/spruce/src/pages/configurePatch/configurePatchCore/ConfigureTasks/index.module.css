@@ -5,11 +5,6 @@
 .actions {
   display: flex;
   align-items: flex-start;
-  /* Reserve space for regex validation so the list does not shift. */
-  min-block-size: calc(
-    var(--via-size-control-height-md) + var(--via-space-400) +
-      var(--via-space-100)
-  );
   flex-wrap: wrap;
   gap: var(--via-space-400) var(--via-space-1000);
   margin-block-end: var(--via-space-200);
@@ -18,6 +13,11 @@
 .taskFilter {
   width: 300px;
   max-width: 100%;
+  /* Keep the next row stable when Select All wraps below the field. */
+  min-block-size: calc(
+    var(--via-size-control-height-md) + var(--via-space-400) +
+      var(--via-space-100)
+  );
 }
 
 .selectAll {
