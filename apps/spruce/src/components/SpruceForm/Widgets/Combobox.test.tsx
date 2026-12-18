@@ -1,4 +1,5 @@
-import { render, screen, userEvent } from "@evg-ui/lib/test_utils";
+import { ErrorSchemaBuilder } from "@rjsf/utils";
+import { render, screen, userEvent, within } from "@evg-ui/lib/test_utils";
 import { SpruceForm } from "..";
 
 const schema = {
@@ -44,10 +45,13 @@ it("retains multiple selected values and allows deselecting all of them", async 
 
 it.each(["ui:disabled", "ui:readonly"])(
   "protects %s combobox fields",
-  (protection) => {
+  async (protection) => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
     render(
       <SpruceForm
-        formData={{ tasks: [] }}
+        formData={{ tasks: ["compile"] }}
+        onChange={onChange}
         schema={schema}
         uiSchema={{
           tasks: { "ui:widget": "ComboboxWidget", [protection]: true },
@@ -55,8 +59,74 @@ it.each(["ui:disabled", "ui:readonly"])(
       />,
     );
     expect(screen.getByRole("combobox", { name: "Tasks" })).toBeDisabled();
+    const chip = screen.getByRole("row", { name: "compile" });
+    expect(chip).toBeVisible();
+    expect(chip).toHaveAttribute("aria-disabled", "true");
+    expect(
+      screen.queryByRole("button", { name: "Remove compile" }),
+    ).not.toBeInTheDocument();
+    await user.tab();
+    expect(chip).not.toHaveFocus();
+    await user.keyboard("{Delete}{Backspace}");
+    expect(onChange).not.toHaveBeenCalled();
   },
 );
+
+it("keeps help text visible when the UI schema hides field errors", () => {
+  render(
+    <SpruceForm
+      extraErrors={
+        new ErrorSchemaBuilder().setErrors(
+          ["Select a different task."],
+          "tasks",
+        ).ErrorSchema
+      }
+      formData={{ tasks: ["compile"] }}
+      schema={schema}
+      uiSchema={{
+        tasks: {
+          "ui:widget": "ComboboxWidget",
+          "ui:hideError": true,
+          "ui:description": "Choose one or more tasks.",
+        },
+      }}
+    />,
+  );
+  expect(screen.getByText("Choose one or more tasks.")).toBeVisible();
+  expect(
+    screen.queryByText("Select a different task."),
+  ).not.toBeInTheDocument();
+  expect(screen.getByRole("combobox", { name: "Tasks" })).not.toBeInvalid();
+});
+
+it("uses a scalar Select for a single enum field", async () => {
+  const user = userEvent.setup();
+  const onChange = vi.fn();
+  render(
+    <SpruceForm
+      formData={{ task: "compile" }}
+      onChange={onChange}
+      schema={{
+        type: "object",
+        properties: {
+          task: {
+            type: ["string", "null"],
+            title: "Task",
+            enum: ["compile", "test", null],
+          },
+        },
+      }}
+      uiSchema={{ task: { "ui:widget": "ComboboxWidget" } }}
+    />,
+  );
+  const select = screen.getByRole("button", { name: /Task/ });
+  await user.click(select);
+  await user.click(await screen.findByRole("option", { name: "test" }));
+  expect(onChange.mock.lastCall?.[0].formData.task).toBe("test");
+  await user.click(select);
+  await user.click(await screen.findByRole("option", { name: "null" }));
+  expect(onChange.mock.lastCall?.[0].formData.task).toBeNull();
+});
 
 it("prevents selecting disabled enum values", async () => {
   const user = userEvent.setup();
@@ -84,7 +154,7 @@ it("preserves numeric enum values when selecting and removing items", async () =
   const onChange = vi.fn();
   render(
     <SpruceForm
-      formData={{ priorities: [1] }}
+      formData={{ priorities: [2] }}
       onChange={onChange}
       schema={{
         type: "object",
@@ -102,10 +172,41 @@ it("preserves numeric enum values when selecting and removing items", async () =
   );
   const input = screen.getByRole("combobox", { name: "Priorities" });
   await user.click(input);
-  await user.type(input, "2");
-  await user.click(await screen.findByRole("option", { name: "2" }));
-  expect(onChange.mock.lastCall?.[0].formData.priorities).toEqual([1, 2]);
+  await user.type(input, "1");
+  await user.click(await screen.findByRole("option", { name: "1" }));
+  expect(onChange.mock.lastCall?.[0].formData.priorities).toEqual([2, 1]);
   await user.keyboard("{Escape}");
-  await user.click(screen.getByRole("button", { name: "Remove 1" }));
-  expect(onChange.mock.lastCall?.[0].formData.priorities).toEqual([2]);
+  const chips = within(screen.getByRole("grid")).getAllByRole("row");
+  expect(chips.map((chip) => chip.textContent)).toEqual(["2", "1"]);
+  await user.click(screen.getByRole("button", { name: "Remove 2" }));
+  expect(onChange.mock.lastCall?.[0].formData.priorities).toEqual([1]);
+});
+
+it("preserves null as a selected value in a nullable enum", async () => {
+  const user = userEvent.setup();
+  const onChange = vi.fn();
+  render(
+    <SpruceForm
+      formData={{ modes: ["default"] }}
+      onChange={onChange}
+      schema={{
+        type: "object",
+        properties: {
+          modes: {
+            type: "array",
+            title: "Modes",
+            uniqueItems: true,
+            items: { type: ["string", "null"], enum: ["default", null] },
+          },
+        },
+      }}
+      uiSchema={{ modes: { "ui:widget": "ComboboxWidget" } }}
+    />,
+  );
+  await user.click(screen.getByRole("combobox", { name: "Modes" }));
+  await user.click(await screen.findByRole("option", { name: "null" }));
+  expect(onChange.mock.lastCall?.[0].formData.modes).toEqual(["default", null]);
+  await user.keyboard("{Escape}");
+  await user.click(screen.getByRole("button", { name: "Remove default" }));
+  expect(onChange.mock.lastCall?.[0].formData.modes).toEqual([null]);
 });
