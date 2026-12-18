@@ -25,6 +25,7 @@ const JiraIssueTable: React.FC<JiraIssueTableProps> = ({
     BuildBaronSuggestionsQuery,
     BuildBaronSuggestionsQueryVariables
   >(BUILD_BARON_SUGGESTIONS, {
+    errorPolicy: "all",
     variables: {
       execution,
       taskId,

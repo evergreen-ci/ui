@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
 import styled from "@emotion/styled";
 import { Variant } from "@leafygreen-ui/button";
@@ -26,27 +25,29 @@ const FileTicketButton: React.FC<FileTicketProps> = ({
 }) => {
   const dispatchToast = useToastContext();
 
-  const [fileJiraTicket, { loading: loadingFileJiraTicket }] = useMutation<
-    BuildBaronCreateTicketMutation,
-    BuildBaronCreateTicketMutationVariables
-  >(FILE_JIRA_TICKET, {
-    onCompleted: () => {
-      setButtonText("File another ticket");
-      dispatchToast.success(`Successfully requested ticket`);
-    },
-    onError(error) {
-      dispatchToast.error(
-        `There was an error filing the ticket: ${error.message}`,
-      );
-    },
-    refetchQueries: ["BuildBaron"],
-    onQueryUpdated(observableQuery) {
-      // Because the Jira ticket is created via job and not synchronously, wait a moment before updating the list of tickets
-      setTimeout(() => observableQuery.refetch(), 2000);
-    },
-  });
+  const [fileJiraTicket, { called, loading: loadingFileJiraTicket }] =
+    useMutation<
+      BuildBaronCreateTicketMutation,
+      BuildBaronCreateTicketMutationVariables
+    >(FILE_JIRA_TICKET, {
+      onCompleted: () => {
+        dispatchToast.success(`Successfully requested ticket`);
+      },
+      onError(error) {
+        dispatchToast.error(
+          `There was an error filing the ticket: ${error.message}`,
+        );
+      },
+      refetchQueries: ["BuildBaron"],
+      onQueryUpdated(observableQuery) {
+        // Because the Jira ticket is created via job and not synchronously, wait a moment before updating the list of tickets
+        // It would be really nice to optimistically show a ticket entry skeleton
+        setTimeout(() => observableQuery.refetch(), 1500);
+        // Query again just in case the ticket was slow to create
+        setTimeout(() => observableQuery.refetch(), 5000);
+      },
+    });
 
-  const [buttonText, setButtonText] = useState<string>("File failure ticket");
   const annotationAnalytics = useAnnotationAnalytics();
   const onClickFile = () => {
     annotationAnalytics.sendEvent({ name: "Created build baron ticket" });
@@ -65,7 +66,7 @@ const FileTicketButton: React.FC<FileTicketProps> = ({
             data-testid="file-ticket-button"
             variant={Variant.Primary}
           >
-            {buttonText}
+            {called ? "File another ticket" : "File failure ticket"}
           </PlusButton>
         }
       >
