@@ -56,7 +56,7 @@ describe("addIssueModal", () => {
       screen.getByRole("button", {
         name: "Add issue",
       }),
-    ).toHaveAttribute("aria-disabled", "true");
+    ).toBeDisabled();
   });
 
   it("entering values should enable the submit button", async () => {
@@ -83,7 +83,7 @@ describe("addIssueModal", () => {
       screen.getByRole("button", {
         name: "Add issue",
       }),
-    ).not.toHaveAttribute("aria-disabled", "true");
+    ).toBeEnabled();
   });
 
   it("entering an invalid confidence score should disable the submit button", async () => {
@@ -112,15 +112,15 @@ describe("addIssueModal", () => {
     });
 
     await user.type(screen.getByTestId("confidence-level"), "not a number");
-    expect(confirmButton).toHaveAttribute("aria-disabled", "true");
+    expect(confirmButton).toBeDisabled();
 
     await user.clear(screen.getByTestId("confidence-level"));
     await user.type(screen.getByTestId("confidence-level"), "110");
-    expect(confirmButton).toHaveAttribute("aria-disabled", "true");
+    expect(confirmButton).toBeDisabled();
 
     await user.clear(screen.getByTestId("confidence-level"));
     await user.type(screen.getByTestId("confidence-level"), "80");
-    expect(confirmButton).not.toHaveAttribute("aria-disabled", "true");
+    expect(confirmButton).toBeEnabled();
   }, 15000);
 
   it("should be able to successfully add annotation", async () => {
@@ -149,7 +149,7 @@ describe("addIssueModal", () => {
       name: "Add issue",
     });
     await waitFor(() => {
-      expect(confirmButton).not.toHaveAttribute("aria-disabled", "true");
+      expect(confirmButton).toBeEnabled();
     });
     await user.click(confirmButton);
     await waitFor(() => expect(dispatchToast.success).toHaveBeenCalledTimes(1));

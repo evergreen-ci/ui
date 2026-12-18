@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import { ConfirmationModal } from "@leafygreen-ui/confirmation-modal";
+import { Button } from "@via-ds/components/button";
+import { AlertDialog, DialogRoot } from "@via-ds/components/dialog";
+import { Content } from "@via-ds/components/structure";
+import { Text } from "@via-ds/components/typography";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useAnnotationAnalytics } from "analytics";
 import { SpruceForm } from "components/SpruceForm";
@@ -34,7 +37,6 @@ export const AddIssueModal: React.FC<Props> = ({
   setSelectedRowKey,
   taskId,
   visible,
-  ...rest
 }) => {
   const annotationAnalytics = useAnnotationAnalytics();
   const dispatchToast = useToastContext();
@@ -88,41 +90,40 @@ export const AddIssueModal: React.FC<Props> = ({
     });
   };
 
-  const handleCancel = () => {
-    closeModal();
-  };
-
   return (
-    <ConfirmationModal
-      {...rest}
-      cancelButtonProps={{
-        onClick: handleCancel,
+    <DialogRoot
+      isOpen={visible}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          closeModal();
+        }
       }}
-      confirmButtonProps={{
-        children: `Add ${issueString}`,
-        disabled: !canSubmit,
-        onClick: handleSubmit,
-      }}
-      data-testid="add-issue-modal"
-      open={visible}
-      title={title}
     >
-      {jiraHost && (
-        <SpruceForm
-          customFormatFields={{
-            jiraHost,
-          }}
-          formData={formState}
-          onChange={({ errors, formData }) => {
-            setFormState(formData);
-            setCanSubmit(errors.length === 0);
-          }}
-          onSubmit={handleSubmit}
-          schema={addIssueModalSchema.schema}
-          uiSchema={addIssueModalSchema.uiSchema}
-        />
-      )}
-    </ConfirmationModal>
+      <AlertDialog data-testid="add-issue-modal">
+        <Text slot="title">{title}</Text>
+        <Content>
+          {jiraHost && (
+            <SpruceForm
+              customFormatFields={{
+                jiraHost,
+              }}
+              formData={formState}
+              onChange={({ errors, formData }) => {
+                setFormState(formData);
+                setCanSubmit(errors.length === 0);
+              }}
+              onSubmit={handleSubmit}
+              schema={addIssueModalSchema.schema}
+              uiSchema={addIssueModalSchema.uiSchema}
+            />
+          )}
+        </Content>
+        <Button slot="cancel">Cancel</Button>
+        <Button isDisabled={!canSubmit} onPress={handleSubmit} slot="action">
+          {`Add ${issueString}`}
+        </Button>
+      </AlertDialog>
+    </DialogRoot>
   );
 };
 

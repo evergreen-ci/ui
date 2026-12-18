@@ -1,9 +1,7 @@
 import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { Button, Size, Variant } from "@leafygreen-ui/button";
+import { Button, ButtonVariant } from "@via-ds/components/button";
 import Popconfirm from "@evg-ui/lib/components/Popconfirm";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useAnnotationAnalytics } from "analytics";
 import {
@@ -12,6 +10,7 @@ import {
 } from "gql/generated/types";
 import { FILE_JIRA_TICKET } from "gql/mutations";
 import { ButtonWrapper } from "./BBComponents";
+import styles from "./FileTicketButton.module.css";
 
 interface FileTicketProps {
   taskId: string;
@@ -45,32 +44,28 @@ const FileTicketButton: React.FC<FileTicketProps> = ({ execution, taskId }) => {
   };
 
   return (
-    <Container>
-      <Popconfirm
-        confirmDisabled={loadingFileJiraTicket}
-        data-testid="file-ticket-popconfirm"
-        onConfirm={onClickFile}
-        side="right"
-        trigger={
-          <ButtonWrapper>
+    <div className={styles.container}>
+      <ButtonWrapper>
+        <Popconfirm
+          confirmDisabled={loadingFileJiraTicket}
+          data-testid="file-ticket-popconfirm"
+          onConfirm={onClickFile}
+          side="right"
+          trigger={
             <Button
               data-testid="file-ticket-button"
-              size={Size.XSmall}
-              variant={Variant.Primary}
+              size="small"
+              variant={ButtonVariant.Primary}
             >
               {buttonText}
             </Button>
-          </ButtonWrapper>
-        }
-      >
-        Do you want to create a failure ticket for this task?
-      </Popconfirm>
-    </Container>
+          }
+        >
+          Do you want to create a failure ticket for this task?
+        </Popconfirm>
+      </ButtonWrapper>
+    </div>
   );
 };
-
-const Container = styled.div`
-  margin-bottom: ${size.m};
-`;
 
 export default FileTicketButton;
