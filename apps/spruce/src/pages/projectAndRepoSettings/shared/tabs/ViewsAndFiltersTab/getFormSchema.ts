@@ -108,15 +108,13 @@ export const getFormSchema = (
         },
         caseSensitive: {
           "ui:widget": widgets.SegmentedControlWidget,
-          "ui:aria-controls": ["case-insensitive", "case-sensitive"],
           "ui:data-testid": "parsley-filter-case-sensitivity",
-          "ui:sizeVariant": "xsmall",
+          "ui:sizeVariant": "small",
         },
         exactMatch: {
           "ui:widget": widgets.SegmentedControlWidget,
-          "ui:aria-controls": ["exact-match", "inverse-match"],
           "ui:data-testid": "parsley-filter-match-type",
-          "ui:sizeVariant": "xsmall",
+          "ui:sizeVariant": "small",
         },
       }),
     },
@@ -138,11 +136,11 @@ export const getFormSchema = (
           },
           caseSensitive: {
             "ui:widget": widgets.SegmentedControlWidget,
-            "ui:sizeVariant": "xsmall",
+            "ui:sizeVariant": "small",
           },
           exactMatch: {
             "ui:widget": widgets.SegmentedControlWidget,
-            "ui:sizeVariant": "xsmall",
+            "ui:sizeVariant": "small",
           },
         }),
       },

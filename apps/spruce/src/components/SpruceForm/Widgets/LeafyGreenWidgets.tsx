@@ -5,11 +5,6 @@ import { Combobox, ComboboxOption } from "@leafygreen-ui/combobox";
 import { Copyable } from "@leafygreen-ui/copyable";
 import { RadioBox, RadioBoxGroup } from "@leafygreen-ui/radio-box-group";
 import { Radio, RadioGroup } from "@leafygreen-ui/radio-group";
-import {
-  SegmentedControl,
-  SegmentedControlOption,
-  SegmentedControlProps,
-} from "@leafygreen-ui/segmented-control";
 import { Option, Select, Size as SelectSize } from "@leafygreen-ui/select";
 import { TextInput, State as TextInputState } from "@leafygreen-ui/text-input";
 import { Toggle } from "@leafygreen-ui/toggle";
@@ -533,56 +528,6 @@ export const LeafyGreenTextArea: React.FC<SpruceWidgetProps> = ({
         placeholder={placeholder || undefined}
         value={value ?? ""}
       />
-    </ElementWrapper>
-  );
-};
-
-export const LeafyGreenSegmentedControl: React.FC<EnumSpruceWidgetProps> = ({
-  disabled,
-  hideLabel,
-  label,
-  onChange,
-  options,
-  readonly,
-  value,
-}) => {
-  const {
-    "aria-controls": ariaControls,
-    "data-testid": dataTestId,
-    elementWrapperCSS,
-    elementWrapperClassName,
-    enumDisabled,
-    enumOptions,
-    sizeVariant,
-  } = options;
-
-  const isDisabled = disabled || readonly;
-  const widgetLabel = labelValue(label, hideLabel);
-
-  return (
-    <ElementWrapper className={elementWrapperClassName} css={elementWrapperCSS}>
-      <SegmentedControl
-        aria-controls={ariaControls?.join(" ")}
-        className={styles.segmentedControl}
-        data-testid={dataTestId}
-        label={widgetLabel}
-        onChange={onChange}
-        size={sizeVariant as SegmentedControlProps["size"]}
-        value={value}
-      >
-        {enumOptions.map((o) => {
-          const optionDisabled = enumDisabled?.includes(o.value) ?? false;
-          return (
-            <SegmentedControlOption
-              key={o.value}
-              disabled={isDisabled || optionDisabled}
-              value={o.value}
-            >
-              {o.label}
-            </SegmentedControlOption>
-          );
-        })}
-      </SegmentedControl>
     </ElementWrapper>
   );
 };
