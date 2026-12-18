@@ -1,17 +1,15 @@
 import { useMemo } from "react";
-import styled from "@emotion/styled";
-import { Button, Size as ButtonSize } from "@leafygreen-ui/button";
-import { Align, Justify, Tooltip } from "@leafygreen-ui/tooltip";
-import { Subtitle } from "@leafygreen-ui/typography";
-import { StyledLink } from "@evg-ui/lib/components/styles";
+import { Button, LinkButton } from "@via-ds/components/button";
+import { H4, Link } from "@via-ds/components/typography";
 import {
   ViaBaseTable,
   ViaColumnDef,
   useTable,
 } from "@evg-ui/lib/components/Table";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { useTaskAnalytics } from "analytics";
+import { DisabledButtonTooltip } from "components/DisabledButtonTooltip";
 import { processFilesWithAssociatedLinks } from "./AssociatedLinks";
+import styles from "./index.module.css";
 import { FileTableRow, GroupedFilesFile } from "./types";
 
 const getColumns = (
@@ -32,10 +30,11 @@ const getColumns = (
       const parentFile = row.getParentRow()?.original;
       if (parentFile) {
         return (
-          <StyledLink
+          <Link
             data-testid="associated-link"
             href={link}
-            onClick={() => {
+            linkStyle="internal"
+            onPress={() => {
               taskAnalytics.sendEvent({
                 name: "Clicked task file associated link",
                 "file.name": parentFile.name,
@@ -44,14 +43,15 @@ const getColumns = (
             }}
           >
             {name}
-          </StyledLink>
+          </Link>
         );
       }
       return (
-        <StyledLink
+        <Link
           data-testid="file-link"
           href={link}
-          onClick={() => {
+          linkStyle="internal"
+          onPress={() => {
             taskAnalytics.sendEvent({
               name: "Clicked task file link",
               "parsley.is_available": urlParsley !== null,
@@ -60,7 +60,7 @@ const getColumns = (
           }}
         >
           {name}
-        </StyledLink>
+        </Link>
       );
     },
   },
@@ -74,29 +74,30 @@ const getColumns = (
       }
       const { name, urlParsley } = row.original;
       return (
-        <Tooltip
-          align={Align.Top}
-          enabled={urlParsley === null}
-          justify={Justify.Middle}
-          trigger={
-            <Button
+        <DisabledButtonTooltip
+          isDisabled={urlParsley === null}
+          reason="Only plain text files can be opened in Parsley."
+        >
+          {urlParsley === null ? (
+            <Button data-testid="parsley-link" isDisabled size="small">
+              Parsley
+            </Button>
+          ) : (
+            <LinkButton
               data-testid="parsley-link"
-              disabled={urlParsley === null}
-              href={urlParsley ?? undefined}
-              onClick={() => {
+              href={urlParsley}
+              onPress={() => {
                 taskAnalytics.sendEvent({
                   name: "Clicked task file Parsley link",
                   "file.name": name,
                 });
               }}
-              size={ButtonSize.Small}
+              size="small"
             >
               Parsley
-            </Button>
-          }
-        >
-          Only plain text files can be opened in Parsley.
-        </Tooltip>
+            </LinkButton>
+          )}
+        </DisabledButtonTooltip>
       );
     },
   },
@@ -104,11 +105,13 @@ const getColumns = (
 
 interface GroupedFileTableProps {
   files: GroupedFilesFile[];
+  loading?: boolean;
   taskName?: string;
 }
 
 const GroupedFileTable: React.FC<GroupedFileTableProps> = ({
   files,
+  loading,
   taskName,
 }) => {
   const taskAnalytics = useTaskAnalytics();
@@ -135,19 +138,16 @@ const GroupedFileTable: React.FC<GroupedFileTableProps> = ({
   });
 
   return (
-    <Container>
-      {taskName && <Subtitle>{taskName}</Subtitle>}
+    <div className={styles.container}>
+      {taskName && <H4>{taskName}</H4>}
       <ViaBaseTable
         data-testid="files-table"
+        loading={loading}
         shouldAlternateRowColor
         table={table}
       />
-    </Container>
+    </div>
   );
 };
-
-const Container = styled.div`
-  margin-bottom: ${size.m};
-`;
 
 export default GroupedFileTable;

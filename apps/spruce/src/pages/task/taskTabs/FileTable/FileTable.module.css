@@ -1,0 +1,5 @@
+.searchInput {
+  margin-left: var(--via-space-100);
+  margin-bottom: var(--via-space-600);
+  width: 400px;
+}

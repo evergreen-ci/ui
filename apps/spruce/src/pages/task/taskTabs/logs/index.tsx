@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import styled from "@emotion/styled";
-import { Button, Variant } from "@leafygreen-ui/button";
+import { Button, LinkButton } from "@via-ds/components/button";
 import {
   SegmentedControl,
-  SegmentedControlOption,
-} from "@leafygreen-ui/segmented-control";
+  SegmentedControlItem,
+} from "@via-ds/components/segmented-control";
 import Download from "@via-ds/icons/Download";
 import queryString from "query-string";
 import { useLocation } from "react-router-dom";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { downloadFile } from "@evg-ui/lib/utils/request";
 import { useTaskAnalytics } from "analytics";
@@ -18,11 +16,11 @@ import { getTaskHTMLLogRoute } from "constants/routes";
 import { TaskLogLinks } from "gql/generated/types";
 import { useUpdateURLQueryParams } from "hooks";
 import { LogTypes, QueryParams } from "types/task";
+import styles from "./index.module.css";
 import { AgentLog, AllLog, EventLog, SystemLog, TaskLog } from "./LogTypes";
 
 const DEFAULT_LOG_TYPE = LogTypes.Task;
-const FADE_OVERLAY_HEIGHT = 100;
-const MIN_HEIGHT_FOR_FADE = FADE_OVERLAY_HEIGHT + 20;
+const MIN_HEIGHT_FOR_FADE = 120;
 
 const options = {
   [LogTypes.Agent]: AgentLog,
@@ -32,12 +30,12 @@ const options = {
   [LogTypes.All]: AllLog,
 };
 
-const logTypeOptions: { id: string; label: string; value: LogTypes }[] = [
-  { id: "task-option", label: "Task Logs", value: LogTypes.Task },
-  { id: "agent-option", label: "Agent Logs", value: LogTypes.Agent },
-  { id: "system-option", label: "System Logs", value: LogTypes.System },
-  { id: "event-option", label: "Event Logs", value: LogTypes.Event },
-  { id: "all-option", label: "Combined", value: LogTypes.All },
+const logTypeOptions: { label: string; value: LogTypes }[] = [
+  { label: "Task Logs", value: LogTypes.Task },
+  { label: "Agent Logs", value: LogTypes.Agent },
+  { label: "System Logs", value: LogTypes.System },
+  { label: "Event Logs", value: LogTypes.Event },
+  { label: "Combined", value: LogTypes.All },
 ];
 
 const HOST_LOG_TYPES = [LogTypes.Agent, LogTypes.System];
@@ -100,7 +98,7 @@ const Logs: React.FC<Props> = ({
     return () => observer.disconnect();
   }, []);
 
-  const onChangeLog = (value: string): void => {
+  const onChangeLog = (value: React.Key): void => {
     const nextLogType = value as LogTypes;
     setCurrentLog(nextLogType);
     updateQueryParams({ [QueryParams.LogType]: nextLogType });
@@ -119,23 +117,26 @@ const Logs: React.FC<Props> = ({
   const LogComp = options[currentLog];
 
   return (
-    <LogContainer>
-      <LogHeader>
+    <div
+      className={styles.logContainer}
+      style={
+        { "--sider-card-width": `${siderCardWidth}px` } as React.CSSProperties
+      }
+    >
+      <div className={styles.logHeader}>
         <SegmentedControl
-          aria-controls="Select a log type"
           label="Log Tail"
-          name="log-select"
           onChange={onChangeLog}
           value={currentLog}
         >
-          {availableLogTypeOptions.map(({ id, label, value }) => (
-            <SegmentedControlOption key={value} id={id} value={value}>
+          {availableLogTypeOptions.map(({ label, value }) => (
+            <SegmentedControlItem key={value} value={value}>
               {label}
-            </SegmentedControlOption>
+            </SegmentedControlItem>
           ))}
         </SegmentedControl>
-      </LogHeader>
-      <LogContentWrapper>
+      </div>
+      <div className={styles.logContentWrapper}>
         <div ref={logWrapperRef}>
           {LogComp && (
             <LogComp
@@ -147,31 +148,31 @@ const Logs: React.FC<Props> = ({
         </div>
         {(htmlLink || rawLink || parsleyLink) && (
           <>
-            {showFade && <LogFadeOverlay />}
-            <FloatingButtonContainer>
+            {showFade && <div className={styles.logFadeOverlay} />}
+            <div className={styles.floatingButtonContainer}>
               {parsleyLink && (
-                <Button
+                <LinkButton
                   data-testid="parsley-log-btn"
-                  disabled={noLogs}
                   href={parsleyLink}
-                  onClick={() =>
+                  isDisabled={noLogs}
+                  onPress={() =>
                     sendEvent({
                       name: "Clicked log link",
                       "log.type": currentLog,
                       "log.viewer": "parsley",
                     })
                   }
-                  variant={Variant.Primary}
+                  variant="primary"
                 >
                   Complete logs on Parsley
-                </Button>
+                </LinkButton>
               )}
               {htmlLink && (
-                <Button
+                <LinkButton
                   data-testid="html-log-btn"
-                  disabled={noLogs}
                   href={htmlLink}
-                  onClick={() =>
+                  isDisabled={noLogs}
+                  onPress={() =>
                     sendEvent({
                       name: "Clicked log link",
                       "log.type": currentLog,
@@ -180,14 +181,14 @@ const Logs: React.FC<Props> = ({
                   }
                 >
                   HTML
-                </Button>
+                </LinkButton>
               )}
               {rawLink && (
-                <Button
+                <LinkButton
                   data-testid="raw-log-btn"
-                  disabled={noLogs}
                   href={rawLink}
-                  onClick={() =>
+                  isDisabled={noLogs}
+                  onPress={() =>
                     sendEvent({
                       name: "Clicked log link",
                       "log.type": currentLog,
@@ -196,13 +197,14 @@ const Logs: React.FC<Props> = ({
                   }
                 >
                   Raw
-                </Button>
+                </LinkButton>
               )}
               {rawLink && (
                 <Button
+                  aria-label="Download log"
                   data-testid="download-log-btn"
-                  disabled={noLogs}
-                  onClick={() => {
+                  isDisabled={noLogs}
+                  onPress={() => {
                     downloadFile(rawLink, `${taskId}_${currentLog}.log`, () => {
                       success("Log downloaded started");
                     });
@@ -216,52 +218,13 @@ const Logs: React.FC<Props> = ({
                   <Download />
                 </Button>
               )}
-            </FloatingButtonContainer>
+            </div>
           </>
         )}
-      </LogContentWrapper>
-    </LogContainer>
+      </div>
+    </div>
   );
 };
-
-const LogContainer = styled.div`
-  // Subtract sider card width and margins.
-  width: calc(100vw - ${siderCardWidth}px - 80px);
-`;
-
-const LogHeader = styled.div`
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: ${size.s};
-`;
-
-const LogContentWrapper = styled.div`
-  position: relative;
-`;
-
-const LogFadeOverlay = styled.div`
-  position: absolute;
-  margin: 2px;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: ${FADE_OVERLAY_HEIGHT}px;
-  background: linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0.95) 0%,
-    rgba(255, 255, 255, 0.7) 50%,
-    rgba(255, 255, 255, 0) 100%
-  );
-`;
-
-const FloatingButtonContainer = styled.div`
-  position: absolute;
-  top: ${size.xs};
-  right: ${size.xs};
-  display: flex;
-  gap: ${size.xs};
-  z-index: 2;
-`;
 
 interface GetLinksResult {
   htmlLink?: string;
