@@ -11,6 +11,7 @@ export const TTLInfo = ({ children }: React.PropsWithChildren) => (
         retention policy{" "}
         <Link
           href={dataRetentionDocumentationUrl}
+          isStandalone={false}
           linkStyle="internal"
           rel="noopener noreferrer"
           target="_blank"

@@ -79,6 +79,7 @@ export const TaskConfigTab = ({
       scheduled. See documentation on{" "}
       <Link
         href={projectConfigFilesDocumentationUrl}
+        isStandalone={false}
         linkStyle="internal"
         rel="noopener noreferrer"
         target="_blank"

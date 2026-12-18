@@ -1,6 +1,7 @@
 .shortened {
-  display: block;
+  display: inline-block;
   overflow: hidden;
   text-overflow: ellipsis;
+  vertical-align: bottom;
   white-space: nowrap;
 }

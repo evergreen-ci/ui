@@ -221,6 +221,7 @@ const GitTagAliasesDescription = (
     created. These aliases{" "}
     <Link
       href={gitTagAliasesDocumentationUrl}
+      isStandalone={false}
       linkStyle="internal"
       rel="noopener noreferrer"
       target="_blank"

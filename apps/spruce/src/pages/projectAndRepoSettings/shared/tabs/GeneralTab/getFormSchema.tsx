@@ -395,6 +395,7 @@ export const getFormSchema = (
               Sets if project tasks can create{" "}
               <Link
                 href={debugSpawnHostsDocumentationUrl}
+                isStandalone={false}
                 linkStyle="internal"
                 rel="noopener noreferrer"
                 target="_blank"
@@ -404,6 +405,7 @@ export const getFormSchema = (
               . Make sure you review{" "}
               <Link
                 href={`${debugSpawnHostsDocumentationUrl}#prerequisites-and-limitations`}
+                isStandalone={false}
                 linkStyle="internal"
                 rel="noopener noreferrer"
                 target="_blank"
@@ -501,6 +503,7 @@ const VersionControlEnabledDescription = (
     Enabling Version Control allows{" "}
     <Link
       href={versionControlDocumentationUrl}
+      isStandalone={false}
       linkStyle="internal"
       rel="noopener noreferrer"
       target="_blank"

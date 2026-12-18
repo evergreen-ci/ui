@@ -44,6 +44,7 @@ export const TestSelectionGuideCue: React.FC<{
       strategies. Read more about test selection in{" "}
       <Link
         href={`${projectDistroSettingsDocumentationUrl}#test-selection-settings`}
+        isStandalone={false}
         linkStyle="internal"
         rel="noopener noreferrer"
         target="_blank"

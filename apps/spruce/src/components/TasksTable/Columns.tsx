@@ -269,7 +269,10 @@ export const getColumnsTemplate = ({
           <span>
             Mark unsuccessful tasks as reviewed. This is saved only on this
             machine and can be turned off in{" "}
-            <Link href={getPreferencesRoute(PreferencesTabRoutes.UISettings)}>
+            <Link
+              href={getPreferencesRoute(PreferencesTabRoutes.UISettings)}
+              isStandalone={false}
+            >
               UI Settings
             </Link>
             .

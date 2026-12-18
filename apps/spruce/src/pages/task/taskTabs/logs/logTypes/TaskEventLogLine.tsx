@@ -49,7 +49,11 @@ export const TaskEventLogLine: React.FC<TaskEventLogEntry> = ({
       message = (
         <>
           Dispatched to host{" "}
-          {hostId && <Link href={getHostRoute(hostId)}>{hostId}</Link>}
+          {hostId && (
+            <Link href={getHostRoute(hostId)} isStandalone={false}>
+              {hostId}
+            </Link>
+          )}
         </>
       );
       break;
@@ -57,7 +61,11 @@ export const TaskEventLogLine: React.FC<TaskEventLogEntry> = ({
       message = (
         <>
           Undispatched from host{" "}
-          {hostId && <Link href={getHostRoute(hostId)}>{hostId}</Link>}
+          {hostId && (
+            <Link href={getHostRoute(hostId)} isStandalone={false}>
+              {hostId}
+            </Link>
+          )}
         </>
       );
       break;

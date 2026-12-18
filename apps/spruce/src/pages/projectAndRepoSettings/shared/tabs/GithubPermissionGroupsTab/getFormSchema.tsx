@@ -121,6 +121,7 @@ export const getFormSchema = ({
                 identifier,
                 ProjectSettingsTabRoutes.GithubAppSettings,
               )}
+              isStandalone={false}
             >
               GitHub App Settings tab
             </Link>
