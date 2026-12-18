@@ -95,6 +95,23 @@ describe("SaveChangesModal", () => {
     expect(onCancel).not.toHaveBeenCalled();
   });
 
+  it("fires onCancel when Escape is pressed", async () => {
+    const user = userEvent.setup();
+    const onCancel = vi.fn();
+    const onConfirm = vi.fn();
+    renderModal({ onCancel, onConfirm });
+
+    await user.keyboard("{Escape}");
+
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(onConfirm).not.toHaveBeenCalled();
+  });
+
+  it("shows the warning banner when a warning is passed", () => {
+    renderModal({ warning: "Proceed with caution." });
+    expect(screen.getByText("Proceed with caution.")).toBeInTheDocument();
+  });
+
   it("applies customKeyValueRenderConfig to matching keys", () => {
     const customKeyValueRenderConfig: CustomKeyValueRenderConfig = {
       "vars.vars": () => <span data-testid="masked-value">REDACTED</span>,
@@ -129,6 +146,6 @@ describe("SaveChangesModal", () => {
 
   it("is not rendered when open is false", () => {
     renderModal({ open: false });
-    expect(screen.queryByTestId("save-changes-modal")).not.toBeVisible();
+    expect(screen.queryByTestId("save-changes-modal")).not.toBeInTheDocument();
   });
 });

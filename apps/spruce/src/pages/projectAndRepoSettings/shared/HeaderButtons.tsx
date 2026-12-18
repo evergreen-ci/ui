@@ -1,13 +1,6 @@
 import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
 import { Button, ButtonVariant } from "@via-ds/components/button";
-import {
-  AlertDialog,
-  AlertDialogVariant,
-  DialogRoot,
-} from "@via-ds/components/dialog";
-import { Content } from "@via-ds/components/structure";
-import { Text } from "@via-ds/components/typography";
 import { useNavigate, useParams } from "react-router-dom";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useProjectSettingsAnalytics } from "analytics";
@@ -73,8 +66,6 @@ export const HeaderButtons = <T extends WritableProjectSettingsType>({
   const [savePayload, setSavePayload] = useState<
     ProjectSettingsInput | RepoSettingsInput | null
   >(null);
-  const [debugSpawnHostsModalOpen, setDebugSpawnHostsModalOpen] =
-    useState(false);
 
   const { canEdit } = useHasProjectOrRepoEditPermission(id);
 
@@ -168,11 +159,7 @@ export const HeaderButtons = <T extends WritableProjectSettingsType>({
     if (!savePayload) {
       return;
     }
-    if (isDisablingDebugSpawnHosts()) {
-      setDebugSpawnHostsModalOpen(true);
-    } else {
-      performSave(savePayload);
-    }
+    performSave(savePayload);
   };
 
   const onClick = () => {
@@ -249,6 +236,11 @@ export const HeaderButtons = <T extends WritableProjectSettingsType>({
           onConfirm={onSaveConfirm}
           open={saveModalOpen}
           tabTitle={getTabTitle(tab).title}
+          warning={
+            isDisablingDebugSpawnHosts()
+              ? "This change will disable debug spawn hosts. Disabling debug spawn hosts will terminate any existing debug spawn hosts. Please proceed with caution."
+              : undefined
+          }
         />
       )}
       {projectType === ProjectType.AttachedProject && canDefaultToRepo && (
@@ -267,32 +259,6 @@ export const HeaderButtons = <T extends WritableProjectSettingsType>({
           />
         </>
       )}
-      <DialogRoot
-        isOpen={debugSpawnHostsModalOpen}
-        onOpenChange={setDebugSpawnHostsModalOpen}
-      >
-        <AlertDialog variant={AlertDialogVariant.Danger}>
-          <Text slot="title">Disable Debug Spawn Hosts?</Text>
-          <Content>
-            <Text>
-              Are you sure you want to disable debug spawn hosts? Any existing
-              debug spawn hosts will be terminated.
-            </Text>
-          </Content>
-          <Button slot="cancel">Cancel</Button>
-          <Button
-            onPress={() => {
-              setDebugSpawnHostsModalOpen(false);
-              if (savePayload) {
-                performSave(savePayload);
-              }
-            }}
-            slot="action"
-          >
-            Yes, save
-          </Button>
-        </AlertDialog>
-      </DialogRoot>
     </div>
   );
 };

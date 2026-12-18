@@ -107,16 +107,21 @@ vi.mock("./SaveChangesModal", () => ({
     after,
     onConfirm,
     open,
+    warning,
   }: {
     after: unknown;
     onConfirm: () => void;
     open: boolean;
+    warning?: React.ReactNode;
   }) => {
     saveChangesModal({ after });
     return open ? (
-      <button onClick={onConfirm} type="button">
-        Save preview
-      </button>
+      <>
+        {warning && <p>{warning}</p>}
+        <button onClick={onConfirm} type="button">
+          Save preview
+        </button>
+      </>
     ) : null;
   },
 }));
@@ -188,74 +193,60 @@ describe("HeaderButtons", () => {
     });
   });
 
-  describe("disabling debug spawn hosts", () => {
-    const renderGeneralTab = () => {
-      const { Component } = RenderFakeToastContext(
-        <MemoryRouter>
-          <HeaderButtons
-            id="project_id"
-            projectType={ProjectType.Project}
-            tab={ProjectSettingsTabRoutes.General}
-          />
-        </MemoryRouter>,
-      );
-      render(<Component />);
-    };
+  it("does not warn about debug spawn hosts for other changes", async () => {
+    const user = userEvent.setup();
+    const { Component } = RenderFakeToastContext(
+      <MemoryRouter>
+        <HeaderButtons
+          id="project_id"
+          projectType={ProjectType.Project}
+          tab={ProjectSettingsTabRoutes.Notifications}
+        />
+      </MemoryRouter>,
+    );
+    render(<Component />);
 
-    const openConfirmation = async (
-      user: ReturnType<typeof userEvent.setup>,
-    ) => {
-      await user.click(
-        screen.getByRole("button", { name: "Save changes on page" }),
-      );
-      await user.click(screen.getByRole("button", { name: "Save preview" }));
-    };
+    await user.click(
+      screen.getByRole("button", { name: "Save changes on page" }),
+    );
 
-    it("saves and closes the confirmation on Yes, save", async () => {
-      const user = userEvent.setup();
-      renderGeneralTab();
-      await openConfirmation(user);
+    expect(
+      screen.queryByText(/This change will disable debug spawn hosts/),
+    ).not.toBeInTheDocument();
+  });
 
-      expect(
-        screen.getByRole("alertdialog", { name: "Disable Debug Spawn Hosts?" }),
-      ).toBeInTheDocument();
-      expect(saveSettings).not.toHaveBeenCalled();
+  it("warns in the review modal and saves directly when disabling debug spawn hosts", async () => {
+    const user = userEvent.setup();
+    const { Component } = RenderFakeToastContext(
+      <MemoryRouter>
+        <HeaderButtons
+          id="project_id"
+          projectType={ProjectType.Project}
+          tab={ProjectSettingsTabRoutes.General}
+        />
+      </MemoryRouter>,
+    );
+    render(<Component />);
 
-      await user.click(screen.getByRole("button", { name: "Yes, save" }));
+    await user.click(
+      screen.getByRole("button", { name: "Save changes on page" }),
+    );
 
-      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
-      expect(saveSettings).toHaveBeenCalledWith({
-        variables: {
-          projectSettings: expect.objectContaining({
-            projectRef: expect.objectContaining({
-              debugSpawnHostsDisabled: true,
-            }),
+    expect(
+      screen.getByText(/This change will disable debug spawn hosts/),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Save preview" }));
+
+    expect(saveSettings).toHaveBeenCalledWith({
+      variables: {
+        projectSettings: expect.objectContaining({
+          projectRef: expect.objectContaining({
+            debugSpawnHostsDisabled: true,
           }),
-          section: "GENERAL",
-        },
-      });
-    });
-
-    it("closes the confirmation without saving on Cancel", async () => {
-      const user = userEvent.setup();
-      renderGeneralTab();
-      await openConfirmation(user);
-
-      await user.click(screen.getByRole("button", { name: "Cancel" }));
-
-      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
-      expect(saveSettings).not.toHaveBeenCalled();
-    });
-
-    it("closes the confirmation without saving on Escape", async () => {
-      const user = userEvent.setup();
-      renderGeneralTab();
-      await openConfirmation(user);
-
-      await user.keyboard("{Escape}");
-
-      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
-      expect(saveSettings).not.toHaveBeenCalled();
+        }),
+        section: "GENERAL",
+      },
     });
   });
 });
