@@ -1,4 +1,5 @@
 @import "@evg-ui/lib/components/styles/global.css";
+@import "./taskStatusColors.css";
 
 /* Hide underlines on links. */
 a {
