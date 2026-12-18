@@ -234,7 +234,7 @@ const TaskHistoryDisclaimer = styled.div`
 const TaskTabs: React.FC<TaskTabProps> = ({ isDisplayTask, task }) => {
   const { [slugs.tab]: urlTab } = useParams<{ [slugs.tab]: TaskTab }>();
   const taskAnalytics = useTaskAnalytics();
-  const { data: taskTestCountData } = useQuery<
+  const { data: taskTestCountData, loading: taskTestCountLoading } = useQuery<
     TaskTestCountQuery,
     TaskTestCountQueryVariables
   >(TASK_TEST_COUNT, {
@@ -278,6 +278,10 @@ const TaskTabs: React.FC<TaskTabProps> = ({ isDisplayTask, task }) => {
 
   // Update the default tab in the url if it isn't populated or if the tab is not the same as the current tab
   useEffect(() => {
+    // The default tab depends on failedTestCount.
+    if (taskTestCountLoading) {
+      return;
+    }
     if (!isValidTab) {
       navigate(
         getTaskRoute(task.id, {
@@ -295,7 +299,15 @@ const TaskTabs: React.FC<TaskTabProps> = ({ isDisplayTask, task }) => {
       return;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [urlTab, activeTabs, params, task.id, task.execution, tabIndex]);
+  }, [
+    urlTab,
+    activeTabs,
+    params,
+    task.id,
+    task.execution,
+    tabIndex,
+    taskTestCountLoading,
+  ]);
 
   const setURLTab = useCallback(
     (newTabIndex: number) => {

@@ -80,6 +80,7 @@ describe("metadata", () => {
 
     expect(screen.getByTestId("task-metadata-command")).toBeInTheDocument();
     const more = screen.getByText("more");
+    await user.pointer({ target: document.body });
     await user.hover(more);
     expect(
       await screen.findByTestId("task-metadata-command-tooltip"),
@@ -242,6 +243,7 @@ describe("metadata", () => {
       { route: `/task/${taskId}`, path: "/task/:id", wrapper },
     );
     const more = screen.getByText("more");
+    await user.pointer({ target: document.body });
     await user.hover(more);
     expect(
       await screen.findByTestId("task-metadata-command-tooltip"),
