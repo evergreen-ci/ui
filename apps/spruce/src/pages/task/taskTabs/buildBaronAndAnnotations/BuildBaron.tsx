@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@apollo/client/react";
-import { ParagraphSkeleton } from "@leafygreen-ui/skeleton-loader";
+import { Skeleton } from "@via-ds/components/skeleton";
+import { Body } from "@via-ds/components/typography";
 import { useErrorToast } from "@evg-ui/lib/hooks";
 import {
   Annotation,
@@ -54,7 +55,13 @@ const BuildBaron: React.FC<Props> = ({
   const suggestions = data?.task?.buildBaronSuggestions;
   const isLoading = !data && loading; // TODO: Re-evaluate in DEVPROD-33191.
   if (isLoading) {
-    return <ParagraphSkeleton />;
+    return (
+      <Skeleton isLoading>
+        <Body>Loading Build Baron information</Body>
+        <Body>Loading Build Baron information</Body>
+        <Body>Loading Build Baron information</Body>
+      </Skeleton>
+    );
   }
   return (
     <BuildBaronContent

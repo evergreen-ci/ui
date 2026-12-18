@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import { Button, Size, Variant } from "@leafygreen-ui/button";
-import { TextArea } from "@leafygreen-ui/text-area";
-import { Tooltip } from "@leafygreen-ui/tooltip";
+import { Button, ButtonVariant } from "@via-ds/components/button";
+import { TextArea } from "@via-ds/components/text-area";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useAnnotationAnalytics } from "analytics";
+import { DisabledButtonTooltip } from "components/DisabledButtonTooltip";
 import {
   EditAnnotationNoteMutation,
   EditAnnotationNoteMutationVariables,
@@ -67,38 +67,35 @@ const AnnotationNote: React.FC<Props> = ({
   return (
     <>
       <TextArea
-        aria-labelledby="annotation-note-input"
         description={
           note &&
           `Updated: ${getDateCopy(note.source.time, { dateOnly: true })}
           Last Edited By: ${note.source.author}
           `
         }
-        disabled={!userCanModify}
         id="noteInput"
+        isDisabled={!userCanModify}
         label="Note"
-        onChange={(e) => setMessage(e.target.value)}
+        onChange={setMessage}
         rows={4}
         value={newMessage}
       />
-      <Tooltip
-        enabled={!userCanModify}
-        trigger={
-          <ButtonWrapper>
-            <Button
-              data-testid="edit-annotation-button"
-              disabled={originalMessage === newMessage || !userCanModify}
-              onClick={saveAnnotationNote}
-              size={Size.XSmall}
-              variant={Variant.Primary}
-            >
-              Save Note
-            </Button>
-          </ButtonWrapper>
-        }
-      >
-        You are not authorized to edit failure details
-      </Tooltip>
+      <ButtonWrapper>
+        <DisabledButtonTooltip
+          isDisabled={!userCanModify}
+          reason="You are not authorized to edit failure details"
+        >
+          <Button
+            data-testid="edit-annotation-button"
+            isDisabled={originalMessage === newMessage || !userCanModify}
+            onPress={saveAnnotationNote}
+            size="small"
+            variant={ButtonVariant.Primary}
+          >
+            Save Note
+          </Button>
+        </DisabledButtonTooltip>
+      </ButtonWrapper>
     </>
   );
 };

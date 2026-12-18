@@ -1,18 +1,25 @@
-import styled from "@emotion/styled";
-import { Subtitle, SubtitleProps } from "@leafygreen-ui/typography";
-import { size } from "@evg-ui/lib/constants/tokens";
+import { Text } from "@via-ds/components/typography";
+import { cx } from "@evg-ui/lib/utils/css";
+import styles from "./BBComponents.module.css";
 
-export const TicketsTitle = styled(Subtitle)<
-  SubtitleProps & { margin?: boolean }
->`
-  margin-bottom: ${(props) => (props.margin ? size.s : size.xxs)};
-  margin-top: ${(props) => (props.margin ? size.m : size.l)};
-  line-height: ${size.m};
-  font-weight: bold;
-`;
+interface TicketsTitleProps {
+  children: React.ReactNode;
+  margin?: boolean;
+}
 
-export const ButtonWrapper = styled.div`
-  margin-right: ${size.xs};
-  padding-top: ${size.s};
-  width: fit-content;
-`;
+export const TicketsTitle: React.FC<TicketsTitleProps> = ({
+  children,
+  margin,
+}) => (
+  <Text
+    className={cx(styles.ticketsTitle, margin && styles.ticketsTitleMargin)}
+    elementType="h4"
+    textStyle="subtitle"
+  >
+    {children}
+  </Text>
+);
+
+export const ButtonWrapper: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => <div className={styles.buttonWrapper}>{children}</div>;

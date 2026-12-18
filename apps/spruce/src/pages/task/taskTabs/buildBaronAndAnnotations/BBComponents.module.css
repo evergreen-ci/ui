@@ -1,0 +1,15 @@
+.ticketsTitle {
+  margin-top: var(--via-space-800);
+  margin-bottom: var(--via-space-100);
+}
+
+.ticketsTitleMargin {
+  margin-top: var(--via-space-600);
+  margin-bottom: var(--via-space-400);
+}
+
+.buttonWrapper {
+  margin-right: var(--via-space-200);
+  padding-top: var(--via-space-400);
+  width: fit-content;
+}

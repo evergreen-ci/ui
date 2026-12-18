@@ -1,13 +1,11 @@
 import { forwardRef } from "react";
-import styled from "@emotion/styled";
-import { palette } from "@leafygreen-ui/palette";
-import { size } from "@evg-ui/lib/constants/tokens";
+import { cx } from "@evg-ui/lib/utils/css";
 import AnnotationTicketRow, {
   AnnotationTicketRowProps,
 } from "../AnnotationTicketRow";
 import { AnnotationTicketAction } from "./AnnotationTicketAction";
+import styles from "./index.module.css";
 
-const { gray } = palette;
 interface AnnotationTicketRowWithActionsProps extends AnnotationTicketRowProps {
   onRemove: (url: string, issueKey: string) => void;
   userCanModify: boolean;
@@ -35,11 +33,15 @@ const AnnotationTicketRowWithActions = forwardRef<
   ) => {
     const { issueKey = "", loading, url = "" } = rest;
     return (
-      <Container ref={ref} selected={selected}>
+      <div
+        ref={ref}
+        className={cx(styles.container, selected && styles.selected)}
+      >
         <AnnotationTicketRow {...rest} />
         {!loading && (
-          <ButtonContainer>
+          <div className={styles.buttonContainer}>
             <AnnotationTicketAction
+              aria-label={`Move to ${isIssue ? "suspected issues" : "issues"}`}
               confirmMessage={`Do you want to move this ${issueString} to ${isIssue ? "suspected issues" : "issues"}?`}
               data-testid={`move-btn-${issueKey}`}
               iconGlyph={isIssue ? "ArrowDown" : "ArrowUp"}
@@ -49,6 +51,7 @@ const AnnotationTicketRowWithActions = forwardRef<
               userCanModify={userCanModify}
             />
             <AnnotationTicketAction
+              aria-label={`Delete ${issueString}`}
               confirmMessage={`Do you want to delete this ${issueString}?`}
               data-testid={`${issueKey}-delete-btn`}
               iconGlyph="Trash"
@@ -57,26 +60,12 @@ const AnnotationTicketRowWithActions = forwardRef<
               }}
               userCanModify={userCanModify}
             />
-          </ButtonContainer>
+          </div>
         )}
-      </Container>
+      </div>
     );
   },
 );
-
-const ButtonContainer = styled.div`
-  display: flex;
-  justify-content: space-between;
-  gap: ${size.xs};
-`;
-
-const Container = styled.div`
-  display: flex;
-  justify-content: space-between;
-  padding: ${size.xs};
-  ${({ selected }: { selected?: boolean }) =>
-    selected && `background-color: ${gray.light2};`}
-`;
 
 AnnotationTicketRowWithActions.displayName = "AnnotationTicketRowWithActions";
 
