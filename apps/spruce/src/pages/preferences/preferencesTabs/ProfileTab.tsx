@@ -1,5 +1,5 @@
 import { useQuery } from "@apollo/client/react";
-import { CardSkeleton } from "@leafygreen-ui/skeleton-loader";
+import { FormSkeleton } from "components/FormSkeleton";
 import { SettingsCard } from "components/SettingsCard";
 import { AwsRegionsQuery } from "gql/generated/types";
 import { AWS_REGIONS } from "gql/queries";
@@ -13,7 +13,7 @@ export const ProfileTab: React.FC = () => {
   const awsRegions = awsRegionData?.awsRegions || [];
 
   if (loading) {
-    return <CardSkeleton />;
+    return <FormSkeleton />;
   }
   return (
     <SettingsCard>

@@ -1,7 +1,13 @@
 import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import { Button, Variant } from "@leafygreen-ui/button";
-import { ConfirmationModal } from "@leafygreen-ui/confirmation-modal";
+import { Button, ButtonVariant } from "@via-ds/components/button";
+import {
+  AlertDialog,
+  AlertDialogVariant,
+  DialogRoot,
+} from "@via-ds/components/dialog";
+import { Content } from "@via-ds/components/structure";
+import { Text } from "@via-ds/components/typography";
 import pluralize from "pluralize";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { usePreferencesAnalytics } from "analytics";
@@ -42,32 +48,33 @@ export const ClearSubscriptions: React.FC = () => {
     <>
       <Button
         data-testid="clear-subscriptions-button"
-        onClick={() => setShowModal(true)}
-        variant={Variant.Danger}
+        onPress={() => setShowModal(true)}
+        variant={ButtonVariant.Danger}
       >
         Clear all previous subscriptions
       </Button>
-      <ConfirmationModal
-        cancelButtonProps={{
-          onClick: () => setShowModal(false),
-        }}
-        confirmButtonProps={{
-          children: "Clear all",
-          disabled: loading,
-          onClick: () => {
-            clearMySubscriptions();
-            sendEvent({
-              name: "Deleted subscriptions",
-            });
-          },
-        }}
-        open={showModal}
-        title="Clear All Subscriptions"
-        variant="danger"
-      >
-        Are you sure you want to clear all subscriptions you have made on
-        individual version, task, and project pages?
-      </ConfirmationModal>
+      <DialogRoot isOpen={showModal} onOpenChange={setShowModal}>
+        <AlertDialog variant={AlertDialogVariant.Danger}>
+          <Text slot="title">Clear All Subscriptions</Text>
+          <Content>
+            Are you sure you want to clear all subscriptions you have made on
+            individual version, task, and project pages?
+          </Content>
+          <Button slot="cancel">Cancel</Button>
+          <Button
+            isDisabled={loading}
+            onPress={() => {
+              clearMySubscriptions();
+              sendEvent({
+                name: "Deleted subscriptions",
+              });
+            }}
+            slot="action"
+          >
+            Clear all
+          </Button>
+        </AlertDialog>
+      </DialogRoot>
     </>
   );
 };

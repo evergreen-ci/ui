@@ -11,7 +11,7 @@ test.describe("preferences/notifications", () => {
       await page.goto(pageRoute);
       await expect(
         page.getByTestId("save-profile-changes-button"),
-      ).toHaveAttribute("aria-disabled", "true");
+      ).toBeDisabled();
       await page.getByTestId("slack-member-id-field").clear();
       await page.getByTestId("slack-member-id-field").fill("12345");
       await expect(
@@ -77,7 +77,7 @@ test.describe("preferences/notifications", () => {
 
       await clickCheckbox(headerCheckbox);
       await expect(deleteButton).toContainText("Delete");
-      await expect(deleteButton).toHaveAttribute("aria-disabled", "true");
+      await expect(deleteButton).toBeDisabled();
     });
 
     test.describe("Deleting subscriptions", () => {

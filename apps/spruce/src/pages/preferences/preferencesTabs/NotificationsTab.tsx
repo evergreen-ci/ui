@@ -1,4 +1,4 @@
-import { CardSkeleton } from "@leafygreen-ui/skeleton-loader";
+import { FormSkeleton } from "components/FormSkeleton";
 import { SettingsCard } from "components/SettingsCard";
 import { useUserSettings } from "hooks";
 import { Settings } from "./notificationTab/Settings";
@@ -9,7 +9,7 @@ export const NotificationsTab: React.FC = () => {
   const { notifications, slackMemberId, slackUsername } = userSettings ?? {};
 
   if (loading || !userSettings) {
-    return <CardSkeleton />;
+    return <FormSkeleton />;
   }
 
   return (
