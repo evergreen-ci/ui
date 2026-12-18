@@ -25,18 +25,22 @@ export const GithubCommitLink: React.FC<GithubCommitLinkProps> = ({
   revision,
 }) => (
   <Link
+    className={styles.link}
     data-testid={dataTestId}
     href={
       prNumber
         ? getGithubPRUrl(owner, repo, prNumber, revision)
         : getGithubCommitUrl(owner, repo, revision)
     }
+    isStandalone={false}
     onPress={onClick}
   >
     <span className={styles.icon}>
       <Icon glyph="GitHub" />
     </span>
-    {owner}/{repo}@<wbr />
+    <span className={styles.repo}>
+      {owner}/{repo}@<wbr />
+    </span>
     <RevisionLink revision={revision} />
   </Link>
 );
