@@ -1,0 +1,16 @@
+.tableContainer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--via-space-100);
+  margin-top: var(--via-space-100);
+  overflow-x: auto;
+}
+
+.buttonContainer {
+  display: flex;
+  gap: var(--via-space-200);
+
+  > * {
+    flex-shrink: 0;
+  }
+}

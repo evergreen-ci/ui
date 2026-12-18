@@ -1,6 +1,4 @@
-import styled from "@emotion/styled";
-import { Button } from "@leafygreen-ui/button";
-import { size } from "@evg-ui/lib/constants/tokens";
+import { Button, LinkButton } from "@via-ds/components/button";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { TestStatus } from "@evg-ui/lib/types/test";
 import { downloadFile } from "@evg-ui/lib/utils/request";
@@ -11,6 +9,7 @@ import { getTaskRoute, getTestHTMLLogRoute } from "constants/routes";
 import { TaskQuery, TestResult } from "gql/generated/types";
 import { TaskTab } from "types/task";
 import { TaskHistoryOptions } from "../TaskHistory/types";
+import styles from "./LogsColumn.module.css";
 import { TaskHistoryTestsButton } from "./logsColumn/TaskHistoryTestsButton";
 
 interface Props {
@@ -42,62 +41,59 @@ export const LogsColumn: React.FC<Props> = ({ task, testResult }) => {
       : null;
 
   return (
-    <ButtonWrapper>
+    <div className={styles.buttonWrapper}>
       {safeUrlParsley && (
-        <Button
+        <LinkButton
           data-testid="test-table-parsley-btn"
           href={safeUrlParsley}
-          onClick={() =>
+          onPress={() =>
             sendEvent({
               name: "Clicked test log link",
               "log.viewer": "parsley",
               "test.status": status,
             })
           }
-          size="xsmall"
-          title="High-powered log viewer"
+          size="small"
         >
           Parsley
-        </Button>
+        </LinkButton>
       )}
       {testHTMLLogRoute && (
-        <Button
+        <LinkButton
           data-testid="test-table-html-btn"
           href={testHTMLLogRoute}
-          onClick={() =>
+          onPress={() =>
             sendEvent({
               name: "Clicked test log link",
               "log.viewer": "html",
               "test.status": status,
             })
           }
-          size="xsmall"
-          title="Plain, colorized log viewer"
+          size="small"
         >
           HTML
-        </Button>
+        </LinkButton>
       )}
       {safeUrlRaw && (
-        <Button
+        <LinkButton
           data-testid="test-table-raw-btn"
           href={safeUrlRaw}
-          onClick={() =>
+          onPress={() =>
             sendEvent({
               name: "Clicked test log link",
               "log.viewer": "raw",
               "test.status": status,
             })
           }
-          size="xsmall"
-          title="Plain text log viewer"
+          size="small"
         >
           Raw
-        </Button>
+        </LinkButton>
       )}
       {safeUrlRaw && (
         <Button
           data-testid="test-table-download-btn"
-          onClick={() => {
+          onPress={() => {
             const sanitized = testFile.replace(/[^a-zA-Z0-9._-]/g, "_");
             downloadFile(safeUrlRaw, `${taskId}_${sanitized}.log`, () => {
               success("Log downloaded started");
@@ -108,7 +104,7 @@ export const LogsColumn: React.FC<Props> = ({ task, testResult }) => {
               "test.status": status,
             });
           }}
-          size="xsmall"
+          size="small"
         >
           Download
         </Button>
@@ -124,13 +120,6 @@ export const LogsColumn: React.FC<Props> = ({ task, testResult }) => {
           })}
         />
       )}
-    </ButtonWrapper>
+    </div>
   );
 };
-
-const ButtonWrapper = styled.div`
-  > * {
-    margin-right: ${size.xs};
-    margin-top: ${size.xs};
-  }
-`;

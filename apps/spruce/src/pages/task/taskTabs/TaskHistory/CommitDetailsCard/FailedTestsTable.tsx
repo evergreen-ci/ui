@@ -1,24 +1,22 @@
 import { useMemo, useState } from "react";
-import styled from "@emotion/styled";
-import { Button, Size as ButtonSize } from "@leafygreen-ui/button";
-import { Pagination } from "@leafygreen-ui/pagination";
+import { Button, LinkButton } from "@via-ds/components/button";
 import TestStatusBadge from "@evg-ui/lib/components/Badge/TestStatusBadge";
 import { WordBreak } from "@evg-ui/lib/components/styles";
 import {
-  BaseTable,
   ColumnFiltersState,
-  LGColumnDef,
+  ViaBaseTable,
+  ViaColumnDef,
   filterFns,
   getFilteredRowModel,
   onChangeHandler,
-  useLeafyGreenTable,
+  useTable,
 } from "@evg-ui/lib/components/Table";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { useQueryParam } from "@evg-ui/lib/hooks";
 import { TestStatus } from "@evg-ui/lib/types/test";
 import { isValidHttpUrl } from "@evg-ui/lib/utils/url";
 import { useTaskHistoryAnalytics } from "analytics";
 import { TaskHistoryOptions, TaskHistoryTask } from "../types";
+import styles from "./FailedTestsTable.module.css";
 
 type FailedTests = TaskHistoryTask["tests"];
 type FailedTestResult = FailedTests["testResults"][number];
@@ -59,7 +57,7 @@ const FailedTestsTable: React.FC<CommitDetailsCardProps> = ({ tests }) => {
     [sendEvent, setFailingTest],
   );
 
-  const table = useLeafyGreenTable<FailedTestResult>({
+  const table = useTable<FailedTestResult>({
     columns,
     data: testResults ?? [],
     defaultColumn: {
@@ -85,38 +83,19 @@ const FailedTestsTable: React.FC<CommitDetailsCardProps> = ({ tests }) => {
   });
 
   return (
-    <TableContainer>
-      <BaseTable
+    <div className={styles.tableContainer}>
+      <ViaBaseTable
         data-testid="failing-tests-changes-table"
-        data-testid-row="failing-tests-table-row"
+        numTotalItems={table.getFilteredRowModel().rows.length}
         shouldAlternateRowColor
         table={table}
+        usePagination={testResults.length > DEFAULT_PAGE_SIZE}
       />
-      {testResults.length > DEFAULT_PAGE_SIZE ? (
-        <Pagination
-          currentPage={table.getState().pagination.pageIndex + 1}
-          itemsPerPage={DEFAULT_PAGE_SIZE}
-          numTotalItems={table.getFilteredRowModel().rows.length}
-          onBackArrowClick={() => table.previousPage()}
-          onCurrentPageOptionChange={(value: string) => {
-            table.setPageIndex(Number(value) - 1);
-          }}
-          onForwardArrowClick={() => table.nextPage()}
-        />
-      ) : null}
-    </TableContainer>
+    </div>
   );
 };
 
 export default FailedTestsTable;
-
-const TableContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${size.xxs};
-  margin-top: ${size.xxs};
-  overflow-x: auto;
-`;
 
 const getColumns = ({
   onClickLogs,
@@ -124,7 +103,7 @@ const getColumns = ({
 }: {
   onClickLogs: (testName: string) => void;
   onClickSearchFailure: (testName: string) => void;
-}): LGColumnDef<FailedTestResult>[] => [
+}): ViaColumnDef<FailedTestResult>[] => [
   {
     accessorKey: "testFile",
     header: "Test Failure Name",
@@ -159,35 +138,22 @@ const getColumns = ({
     }) => {
       const safeUrlParsley = isValidHttpUrl(urlParsley) ? urlParsley : null;
       return (
-        <ButtonContainer>
-          <StyledButton
-            onClick={() => onClickSearchFailure(testFile)}
-            size={ButtonSize.XSmall}
-          >
+        <div className={styles.buttonContainer}>
+          <Button onPress={() => onClickSearchFailure(testFile)} size="small">
             Search Failure
-          </StyledButton>
+          </Button>
           {safeUrlParsley && (
-            <StyledButton
+            <LinkButton
               href={safeUrlParsley}
-              onClick={() => onClickLogs(testFile)}
-              size={ButtonSize.XSmall}
+              onPress={() => onClickLogs(testFile)}
+              size="small"
               target="_blank"
-              title="Parsley logs"
             >
               Logs
-            </StyledButton>
+            </LinkButton>
           )}
-        </ButtonContainer>
+        </div>
       );
     },
   },
 ];
-
-const ButtonContainer = styled.div`
-  display: flex;
-  gap: ${size.xs};
-`;
-
-const StyledButton = styled(Button)`
-  flex-shrink: 0;
-`;

@@ -1,0 +1,9 @@
+.commitList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--via-space-200);
+  overflow-y: scroll;
+
+  padding-top: var(--sticky-header-offset);
+  margin-top: calc(-1 * var(--sticky-header-offset));
+}

@@ -1,0 +1,26 @@
+.badge {
+  position: absolute;
+  top: 75%;
+  left: 50%;
+  transform: translateX(-50%) translateY(100%);
+  min-width: 80px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.dot {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(100%);
+
+  height: var(--via-space-100);
+  width: var(--via-space-100);
+  border-radius: var(--via-space-600);
+  background-color: var(--via-color-blue-300);
+}
+
+.hoverGroup:hover .badge {
+  opacity: 1;
+  pointer-events: auto;
+}

@@ -613,7 +613,9 @@ test.describe("task history", () => {
         firstCard.getByTestId("failing-tests-changes-table"),
       ).toBeVisible();
       await expect(
-        firstCard.getByTestId("failing-tests-table-row"),
+        firstCard
+          .getByTestId("failing-tests-changes-table")
+          .getByTestId("via-table-row"),
       ).toHaveCount(3);
     });
 
@@ -625,18 +627,30 @@ test.describe("task history", () => {
       await expect(
         page.getByTestId("failing-tests-changes-table"),
       ).toBeVisible();
-      await expect(page.getByTestId("failing-tests-table-row")).toHaveCount(3);
+      await expect(
+        page
+          .getByTestId("failing-tests-changes-table")
+          .getByTestId("via-table-row"),
+      ).toHaveCount(3);
 
       await page.getByTestId("test-name-filter").click();
 
       await page.getByPlaceholder("Test name").fill("test_lint_1");
       await page.getByPlaceholder("Test name").press("Enter");
-      await expect(page.getByTestId("failing-tests-table-row")).toHaveCount(1);
+      await expect(
+        page
+          .getByTestId("failing-tests-changes-table")
+          .getByTestId("via-table-row"),
+      ).toHaveCount(1);
 
       await page.getByTestId("test-name-filter").click();
       await page.getByPlaceholder("Test name").clear();
       await page.getByPlaceholder("Test name").press("Enter");
-      await expect(page.getByTestId("failing-tests-table-row")).toHaveCount(3);
+      await expect(
+        page
+          .getByTestId("failing-tests-changes-table")
+          .getByTestId("via-table-row"),
+      ).toHaveCount(3);
     });
 
     test("clicking 'Search Failure' button'", async ({ page }) => {
@@ -649,11 +663,14 @@ test.describe("task history", () => {
         firstCard.getByTestId("failing-tests-changes-table"),
       ).toBeVisible();
       await expect(
-        firstCard.getByTestId("failing-tests-table-row"),
+        firstCard
+          .getByTestId("failing-tests-changes-table")
+          .getByTestId("via-table-row"),
       ).toHaveCount(3);
 
       await firstCard
-        .getByTestId("failing-tests-table-row")
+        .getByTestId("failing-tests-changes-table")
+        .getByTestId("via-table-row")
         .nth(0)
         .getByRole("button", { name: "Search Failure" })
         .click();

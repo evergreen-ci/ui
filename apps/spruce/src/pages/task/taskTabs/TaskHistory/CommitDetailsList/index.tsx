@@ -1,12 +1,12 @@
-import styled from "@emotion/styled";
-import { ParagraphSkeleton } from "@leafygreen-ui/skeleton-loader";
-import { size } from "@evg-ui/lib/constants/tokens";
+import { Skeleton } from "@via-ds/components/skeleton";
+import { Body } from "@via-ds/components/typography";
 import CommitDetailsCard from "../CommitDetailsCard";
 import { stickyHeaderScrollOffset } from "../constants";
 import { useTaskHistoryContext } from "../context";
 import InactiveCommitsButton from "../InactiveCommitsButton";
 import { GroupedTask } from "../types";
 import DateSeparator from "./DateSeparator";
+import styles from "./index.module.css";
 
 interface CommitDetailsListProps {
   tasks: GroupedTask[];
@@ -20,9 +20,21 @@ const CommitDetailsList: React.FC<CommitDetailsListProps> = ({
   const { expandedTasksMap } = useTaskHistoryContext();
 
   return (
-    <CommitList data-testid="commit-details-list">
+    <div
+      className={styles.commitList}
+      data-testid="commit-details-list"
+      style={
+        {
+          "--sticky-header-offset": `${stickyHeaderScrollOffset}px`,
+        } as React.CSSProperties
+      }
+    >
       {loading ? (
-        <ParagraphSkeleton />
+        <Skeleton isLoading>
+          <Body>Loading commit details</Body>
+          <Body>Loading commit details</Body>
+          <Body>Loading commit details</Body>
+        </Skeleton>
       ) : (
         <>
           {tasks.map((t) => {
@@ -56,18 +68,8 @@ const CommitDetailsList: React.FC<CommitDetailsListProps> = ({
           })}
         </>
       )}
-    </CommitList>
+    </div>
   );
 };
 
 export default CommitDetailsList;
-
-const CommitList = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${size.xs};
-  overflow-y: scroll;
-
-  padding-top: ${stickyHeaderScrollOffset}px;
-  margin-top: -${stickyHeaderScrollOffset}px;
-`;
