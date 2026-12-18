@@ -1,5 +1,3 @@
-import styled from "@emotion/styled";
-import { palette } from "@leafygreen-ui/palette";
 import { StyledRouterLink } from "@evg-ui/lib/components/styles";
 import { useTaskAnalytics } from "analytics";
 import { CostSummary } from "components/CostSummary";
@@ -11,10 +9,9 @@ import { isInStepback } from "utils/stepback";
 import { isPushCompletedVirtualTask } from "utils/tasks/virtualTasks";
 import { AbortMessage } from "./AbortMessage";
 import { DetailsDescription } from "./DetailsDescription";
+import styles from "./ExecutionSection.module.css";
 import { SkippedTestsMetadata } from "./SkippedTestsMetadata";
 import { TestSelection } from "./TestSelection";
-
-const { red } = palette;
 
 type Task = NonNullable<TaskQuery["task"]>;
 
@@ -79,10 +76,12 @@ export const ExecutionSection: React.FC<ExecutionSectionProps> = ({ task }) => {
       ) : null}
       {abortInfo && <AbortMessage {...abortInfo} />}
       {oomTracker && oomTracker.detected && (
-        <OOMTrackerMessage>
-          Out of Memory Kill detected{" "}
-          {oomTracker.pids ? `(PIDs: ${oomTracker.pids.join(", ")})` : ""}
-        </OOMTrackerMessage>
+        <MetadataItem>
+          <span className={styles.oomTrackerMessage}>
+            Out of Memory Kill detected{" "}
+            {oomTracker.pids ? `(PIDs: ${oomTracker.pids.join(", ")})` : ""}
+          </span>
+        </MetadataItem>
       )}
       {resetWhenFinished && (
         <MetadataItem>
@@ -120,8 +119,3 @@ export const ExecutionSection: React.FC<ExecutionSectionProps> = ({ task }) => {
     </MetadataSection>
   );
 };
-
-const OOMTrackerMessage = styled(MetadataItem)`
-  color: ${red.dark2};
-  font-weight: 500;
-`;

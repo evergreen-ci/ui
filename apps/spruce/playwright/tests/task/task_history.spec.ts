@@ -798,10 +798,12 @@ test.describe("task history", () => {
         exact: true,
       });
       await configButton.click();
-      await page.getByText("Only include successful runs").click();
-      const checkbox = page.getByLabel("Only include successful runs");
-      await expect(checkbox).toBeChecked();
-      await configButton.click();
+      const option = page.getByRole("menuitemcheckbox", {
+        name: "Only include successful runs",
+      });
+      await option.click();
+      await expect(option).toBeChecked();
+      await page.keyboard.press("Escape");
       const link = page.getByRole("link", { name: "Activated → Finish" });
       await expect(link).toHaveAttribute("href", /success/);
     });

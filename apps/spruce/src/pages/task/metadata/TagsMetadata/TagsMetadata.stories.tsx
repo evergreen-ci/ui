@@ -1,4 +1,3 @@
-import styled from "@emotion/styled";
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
 import { siderCardWidth } from "components/styles/Layout";
 import TagsMetadata from ".";
@@ -9,9 +8,9 @@ export default {
 
 export const Default: CustomStoryObj<typeof TagsMetadata> = {
   render: (args) => (
-    <Container>
+    <div style={{ width: siderCardWidth }}>
       <TagsMetadata {...args} />
-    </Container>
+    </div>
   ),
   args: {
     tags: ["tag1", "tag2", "tag3"],
@@ -21,9 +20,9 @@ export const Default: CustomStoryObj<typeof TagsMetadata> = {
 
 export const NoTags: CustomStoryObj<typeof TagsMetadata> = {
   render: (args) => (
-    <Container>
+    <div style={{ width: siderCardWidth }}>
       <TagsMetadata {...args} />
-    </Container>
+    </div>
   ),
   args: {
     tags: [],
@@ -33,9 +32,9 @@ export const NoTags: CustomStoryObj<typeof TagsMetadata> = {
 
 export const OnlyFailureMetadataTags: CustomStoryObj<typeof TagsMetadata> = {
   render: (args) => (
-    <Container>
+    <div style={{ width: siderCardWidth }}>
       <TagsMetadata {...args} />
-    </Container>
+    </div>
   ),
   args: {
     tags: [],
@@ -45,16 +44,12 @@ export const OnlyFailureMetadataTags: CustomStoryObj<typeof TagsMetadata> = {
 
 export const OnlyTags: CustomStoryObj<typeof TagsMetadata> = {
   render: (args) => (
-    <Container>
+    <div style={{ width: siderCardWidth }}>
       <TagsMetadata {...args} />
-    </Container>
+    </div>
   ),
   args: {
     tags: ["tag1", "tag2", "tag3"],
     failureMetadataTags: [],
   },
 };
-
-const Container = styled.div`
-  width: ${siderCardWidth}px;
-`;

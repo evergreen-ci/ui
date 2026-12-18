@@ -24,7 +24,7 @@ describe("test selection", () => {
     it("guide cue will not display", async () => {
       await waitFor(() => {
         expect(
-          screen.queryByTestId("test-selection-guide-cue"),
+          screen.queryByText("New: Test Selection"),
         ).not.toBeInTheDocument();
       });
     });
@@ -36,10 +36,10 @@ describe("test selection", () => {
       expect(screen.getByText("enabled")).toBeVisible();
     });
 
-    it("guide cue will display if cookie is 'false'", () => {
+    it("guide cue will display if cookie is 'false'", async () => {
       render(<TestSelection testSelectionEnabled />);
       expect(
-        screen.getByTestId("test-selection-guide-cue"),
+        await screen.findByText("New: Test Selection"),
       ).toBeInTheDocument();
     });
 
@@ -48,7 +48,7 @@ describe("test selection", () => {
       render(<TestSelection testSelectionEnabled />);
       await waitFor(() => {
         expect(
-          screen.queryByTestId("test-selection-guide-cue"),
+          screen.queryByText("New: Test Selection"),
         ).not.toBeInTheDocument();
       });
     });

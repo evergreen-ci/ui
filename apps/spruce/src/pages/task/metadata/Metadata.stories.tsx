@@ -1,4 +1,3 @@
-import styled from "@emotion/styled";
 import {
   ApolloMock,
   CustomMeta,
@@ -23,15 +22,15 @@ export default {
 
 export const Default: CustomStoryObj<typeof Metadata> = {
   render: (args) => (
-    <Container>
+    <div style={{ width: 275 }}>
       <Metadata {...args} task={taskQuery.task} />
-    </Container>
+    </div>
   ),
 };
 
 export const RanInContainer: CustomStoryObj<typeof Metadata> = {
   render: (args) => (
-    <Container>
+    <div style={{ width: 275 }}>
       <Metadata
         {...args}
         task={{
@@ -39,13 +38,13 @@ export const RanInContainer: CustomStoryObj<typeof Metadata> = {
           executionPlatform: ExecutionPlatform.Container,
         }}
       />
-    </Container>
+    </div>
   ),
 };
 
 export const WithDependencies: CustomStoryObj<typeof Metadata> = {
   render: (args) => (
-    <Container>
+    <div style={{ width: 275 }}>
       <Metadata
         {...args}
         task={{
@@ -82,7 +81,7 @@ export const WithDependencies: CustomStoryObj<typeof Metadata> = {
           ],
         }}
       />
-    </Container>
+    </div>
   ),
 };
 
@@ -90,7 +89,7 @@ export const WithAbortMessage: CustomStoryObj<
   { abortInfoSelection: string } & React.ComponentProps<typeof Metadata>
 > = {
   render: ({ abortInfoSelection, ...args }) => (
-    <Container>
+    <div style={{ width: 275 }}>
       <Metadata
         {...args}
         task={{
@@ -99,7 +98,7 @@ export const WithAbortMessage: CustomStoryObj<
           abortInfo: abortInfoMap[abortInfoSelection],
         }}
       />
-    </Container>
+    </div>
   ),
   args: {
     abortInfoSelection: "NoUser",
@@ -119,7 +118,7 @@ export const WithAbortMessage: CustomStoryObj<
 
 export const OOMTracker: CustomStoryObj<typeof Metadata> = {
   render: (args) => (
-    <Container>
+    <div style={{ width: 275 }}>
       <Metadata
         {...args}
         task={{
@@ -139,13 +138,13 @@ export const OOMTracker: CustomStoryObj<typeof Metadata> = {
           },
         }}
       />
-    </Container>
+    </div>
   ),
 };
 
 export const SystemFailure: CustomStoryObj<typeof Metadata> = {
   render: (args) => (
-    <Container>
+    <div style={{ width: 275 }}>
       <Metadata
         {...args}
         task={{
@@ -166,7 +165,7 @@ export const SystemFailure: CustomStoryObj<typeof Metadata> = {
           },
         }}
       />
-    </Container>
+    </div>
   ),
 };
 
@@ -200,7 +199,7 @@ const taskOwnerTeamMock: ApolloMock<
 export const WithRunningETA: CustomStoryObj<typeof Metadata> = {
   parameters: { chromatic: { disableSnapshot: true } },
   render: (args) => (
-    <Container>
+    <div style={{ width: 275 }}>
       <Metadata
         {...args}
         task={{
@@ -213,13 +212,13 @@ export const WithRunningETA: CustomStoryObj<typeof Metadata> = {
           expectedDuration: 5 * 60 * 1000,
         }}
       />
-    </Container>
+    </div>
   ),
 };
 
 export const WithTimeline: CustomStoryObj<typeof Metadata> = {
   render: (args) => (
-    <Container>
+    <div style={{ width: 275 }}>
       <Metadata
         {...args}
         task={{
@@ -230,20 +229,20 @@ export const WithTimeline: CustomStoryObj<typeof Metadata> = {
           finishTime: new Date("2020-09-30T21:32:00.000Z"),
         }}
       />
-    </Container>
+    </div>
   ),
 };
 
 export const WithTaskOwner: CustomStoryObj<typeof Metadata> = {
   render: (args) => (
-    <Container>
+    <div style={{ width: 275 }}>
       <Metadata
         {...args}
         task={{
           ...taskQuery.task,
         }}
       />
-    </Container>
+    </div>
   ),
   parameters: {
     apolloClient: {
@@ -251,10 +250,6 @@ export const WithTaskOwner: CustomStoryObj<typeof Metadata> = {
     },
   },
 };
-
-const Container = styled.div`
-  width: 275px;
-`;
 
 const abortInfoMap: Record<string, AbortInfo> = {
   NoUser: {
