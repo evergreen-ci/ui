@@ -1,6 +1,6 @@
-import { Card } from "@leafygreen-ui/card";
-import { Subtitle } from "@leafygreen-ui/typography";
 import { Button } from "@via-ds/components/button";
+import { Card } from "@via-ds/components/card";
+import { H4 } from "@via-ds/components/typography";
 import EventDiffTable from "./EventDiffTable";
 import { CustomKeyValueRenderConfig } from "./EventDiffTable/utils/keyRenderer";
 import { Header } from "./Header";
@@ -64,7 +64,7 @@ const EventLog: React.FC<EventLogProps> = ({
           Load more events
         </Button>
       )}
-      {allEventsFetched && <Subtitle>{allEventsFetchedCopy}</Subtitle>}
+      {allEventsFetched && <H4 elementType="p">{allEventsFetchedCopy}</H4>}
     </div>
   );
 };
