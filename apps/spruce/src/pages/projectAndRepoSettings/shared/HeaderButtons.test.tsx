@@ -11,11 +11,22 @@ import { HeaderButtons } from "./HeaderButtons";
 import * as notificationUtils from "./tabs/NotificationsTab/utils";
 import { ProjectType } from "./tabs/utils";
 
-const { saveChangesModal, saveSettings, sendEvent } = vi.hoisted(() => ({
-  saveSettings: vi.fn(),
-  sendEvent: vi.fn(),
-  saveChangesModal: vi.fn(),
-}));
+const { generalTab, saveChangesModal, saveSettings, sendEvent } = vi.hoisted(
+  () => ({
+    saveSettings: vi.fn(),
+    sendEvent: vi.fn(),
+    saveChangesModal: vi.fn(),
+    generalTab: {
+      formData: { debugSpawnHostsDisabled: true },
+      hasChanges: true,
+      hasError: false,
+      initialData: {
+        projectId: "project_id",
+        projectRef: { id: "project_id", debugSpawnHostsDisabled: false },
+      },
+    },
+  }),
+);
 
 vi.mock("@apollo/client/react", () => ({
   useMutation: () => [saveSettings],
@@ -31,62 +42,86 @@ vi.mock("hooks", () => ({
 
 vi.mock("./Context", () => ({
   useProjectSettingsContext: () => ({
-    getTab: () => ({
-      formData: {
-        buildBreakSettings: { notifyOnBuildFailure: false },
-        subscriptions: [
-          {
-            subscriptionData: {
-              id: "webhook_subscription",
-              event: {
-                eventSelect: "any-task-finishes",
-                extraFields: {},
-              },
-              notification: {
-                notificationSelect: "evergreen-webhook",
-                webhookInput: {
-                  secretInput: "",
-                  urlInput: "https://example.com/webhook",
-                  httpHeaders: [],
-                  retryInput: 1,
-                  minDelayInput: 100,
-                  timeoutInput: 1000,
+    getTab: (tab: string) =>
+      tab === "general"
+        ? generalTab
+        : {
+            formData: {
+              buildBreakSettings: { notifyOnBuildFailure: false },
+              subscriptions: [
+                {
+                  subscriptionData: {
+                    id: "webhook_subscription",
+                    event: {
+                      eventSelect: "any-task-finishes",
+                      extraFields: {},
+                    },
+                    notification: {
+                      notificationSelect: "evergreen-webhook",
+                      webhookInput: {
+                        secretInput: "",
+                        urlInput: "https://example.com/webhook",
+                        httpHeaders: [],
+                        retryInput: 1,
+                        minDelayInput: 100,
+                        timeoutInput: 1000,
+                      },
+                    },
+                  },
                 },
+              ],
+            },
+            hasChanges: true,
+            hasError: false,
+            initialData: {
+              projectId: "project_id",
+              projectRef: {
+                id: "project_id",
+                notifyOnBuildFailure: false,
               },
+              subscriptions: [],
             },
           },
-        ],
-      },
-      hasChanges: true,
-      hasError: false,
-      initialData: {
-        projectId: "project_id",
-        projectRef: {
-          id: "project_id",
-          notifyOnBuildFailure: false,
-        },
-        subscriptions: [],
-      },
-    }),
     saveTab: vi.fn(),
   }),
 }));
+
+vi.mock("./tabs/transformers", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./tabs/transformers")>();
+  return {
+    formToGqlMap: {
+      ...actual.formToGqlMap,
+      general: (formData: { debugSpawnHostsDisabled: boolean }) => ({
+        projectId: "project_id",
+        projectRef: {
+          id: "project_id",
+          debugSpawnHostsDisabled: formData.debugSpawnHostsDisabled,
+        },
+      }),
+    },
+  };
+});
 
 vi.mock("./SaveChangesModal", () => ({
   SaveChangesModal: ({
     after,
     onConfirm,
     open,
+    warning,
   }: {
     after: unknown;
     onConfirm: () => void;
     open: boolean;
+    warning?: React.ReactNode;
   }) => {
     saveChangesModal({ after });
     return open ? (
-      <button onClick={onConfirm} type="button">
-        Save preview
-      </button>
+      <>
+        {warning && <p>{warning}</p>}
+        <button onClick={onConfirm} type="button">
+          Save preview
+        </button>
+      </>
     ) : null;
   },
 }));
@@ -154,6 +189,99 @@ describe("HeaderButtons", () => {
           ],
         }),
         section: "NOTIFICATIONS",
+      },
+    });
+  });
+
+  it("does not warn about debug spawn hosts for other changes", async () => {
+    const user = userEvent.setup();
+    const { Component } = RenderFakeToastContext(
+      <MemoryRouter>
+        <HeaderButtons
+          id="project_id"
+          projectType={ProjectType.Project}
+          tab={ProjectSettingsTabRoutes.Notifications}
+        />
+      </MemoryRouter>,
+    );
+    render(<Component />);
+
+    await user.click(
+      screen.getByRole("button", { name: "Save changes on page" }),
+    );
+
+    expect(
+      screen.queryByText(/This change will disable debug spawn hosts/),
+    ).not.toBeInTheDocument();
+  });
+
+  it("does not warn when re-enabling debug spawn hosts", async ({
+    onTestFinished,
+  }) => {
+    const originalGeneralTab = { ...generalTab };
+    onTestFinished(() => {
+      Object.assign(generalTab, originalGeneralTab);
+    });
+    Object.assign(generalTab, {
+      formData: { debugSpawnHostsDisabled: false },
+      initialData: {
+        projectId: "project_id",
+        projectRef: { id: "project_id", debugSpawnHostsDisabled: true },
+      },
+    });
+    const user = userEvent.setup();
+    const { Component } = RenderFakeToastContext(
+      <MemoryRouter>
+        <HeaderButtons
+          id="project_id"
+          projectType={ProjectType.Project}
+          tab={ProjectSettingsTabRoutes.General}
+        />
+      </MemoryRouter>,
+    );
+    render(<Component />);
+
+    await user.click(
+      screen.getByRole("button", { name: "Save changes on page" }),
+    );
+
+    expect(screen.getByRole("button", { name: "Save preview" })).toBeVisible();
+    expect(
+      screen.queryByText(/This change will disable debug spawn hosts/),
+    ).not.toBeInTheDocument();
+  });
+
+  it("warns in the review modal and saves directly when disabling debug spawn hosts", async () => {
+    const user = userEvent.setup();
+    const { Component } = RenderFakeToastContext(
+      <MemoryRouter>
+        <HeaderButtons
+          id="project_id"
+          projectType={ProjectType.Project}
+          tab={ProjectSettingsTabRoutes.General}
+        />
+      </MemoryRouter>,
+    );
+    render(<Component />);
+
+    await user.click(
+      screen.getByRole("button", { name: "Save changes on page" }),
+    );
+
+    expect(
+      screen.getByText(/This change will disable debug spawn hosts/),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Save preview" }));
+
+    expect(saveSettings).toHaveBeenCalledWith({
+      variables: {
+        projectSettings: expect.objectContaining({
+          projectRef: expect.objectContaining({
+            debugSpawnHostsDisabled: true,
+          }),
+        }),
+        section: "GENERAL",
       },
     });
   });

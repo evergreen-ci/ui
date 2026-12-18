@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { H2 } from "@leafygreen-ui/typography";
+import { H2 } from "@via-ds/components/typography";
 import { StickyHeaderContainer } from "components/Settings/sharedStyles";
 import { ProjectSettingsTabRoutes } from "constants/routes";
 import useIntersectionObserver from "hooks/useIntersectionObserver";
@@ -33,7 +33,7 @@ export const Header: React.FC<Props> = ({ id, projectType, tab }) => {
     <>
       <div ref={headerScrollRef} />
       <StickyHeaderContainer saveable={saveable} showShadow={showShadow}>
-        <H2 data-testid="project-settings-tab-title">{title}</H2>
+        <H2>{title}</H2>
         {saveable && (
           <HeaderButtons
             id={id}

@@ -68,7 +68,9 @@ test.describe("Nav Bar", () => {
   }) => {
     await page.context().clearCookies({ name: projectCookie });
     await page.goto("/project/spruce/settings");
-    await expect(page.getByTestId("project-settings-tab-title")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "General Settings", exact: true }),
+    ).toBeVisible();
 
     await expect(page.getByTestId("waterfall-link")).toHaveAttribute(
       "href",
