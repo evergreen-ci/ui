@@ -52,6 +52,8 @@ export const Pagination: React.FC<Props> = ({
   };
 
   const handlePageSizeChange = (newPageSize: number) => {
+    // Via calls onPageChange synchronously after onPageSizeChange to keep the first visible row in view; ignore it so the page resets to 0.
+    // shortcut: relies on Via firing both callbacks in one task; drop once Via lets consumers tell the two apart.
     changingPageSize.current = true;
     queueMicrotask(() => {
       changingPageSize.current = false;
