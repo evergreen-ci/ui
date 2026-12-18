@@ -1,4 +1,4 @@
-import { Badge, Variant } from "@leafygreen-ui/badge";
+import { Badge, BadgeVariant } from "@via-ds/components/badge";
 import { StyledLink, StyledRouterLink } from "@evg-ui/lib/components/styles";
 import { useTaskAnalytics } from "analytics";
 import MetadataCard, {
@@ -105,7 +105,7 @@ export const Metadata: React.FC<Props> = ({ error, loading, task }) => {
               data-testid="task-metadata-execution-platform"
               elementType="div"
             >
-              <Badge variant={Variant.Blue}>Container</Badge>
+              <Badge variant={BadgeVariant.Info}>Container</Badge>
             </MetadataItem>
           )}
           {hostId && (

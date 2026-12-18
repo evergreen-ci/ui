@@ -26,9 +26,7 @@ describe("stepbackMenu", () => {
       );
       renderWithRouterMatch(<Component />);
       await waitFor(() => {
-        expect(
-          screen.getByRole("button", { name: "Stepback" }),
-        ).toHaveAttribute("aria-disabled", "true");
+        expect(screen.getByRole("button", { name: "Stepback" })).toBeDisabled();
       });
     });
 

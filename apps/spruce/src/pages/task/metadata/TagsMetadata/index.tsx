@@ -1,12 +1,7 @@
-import styled from "@emotion/styled";
-import {
-  Chip,
-  Variant as ChipVariant,
-  TruncationLocation,
-} from "@leafygreen-ui/chip";
-import { size } from "@evg-ui/lib/constants/tokens";
+import { Chip, ChipGroup, TruncationLocation } from "@via-ds/components/chip";
 import MetadataCard, { MetadataCardTitle } from "components/MetadataCard";
 import { Divider } from "components/styles/Divider";
+import styles from "./TagsMetadata.module.css";
 
 interface TagsMetadataProps {
   tags?: string[];
@@ -29,17 +24,18 @@ const TagsMetadata: React.FC<TagsMetadataProps> = ({
         <div>
           <MetadataCardTitle>Tags</MetadataCardTitle>
           <Divider />
-          <TagsContainer>
+          <ChipGroup aria-label="Tags" className={styles.tagsContainer}>
             {tags.map((t) => (
               <Chip
                 key={`tag-${t}`}
                 chipCharacterLimit={30}
                 chipTruncationLocation={TruncationLocation.End}
-                label={t}
-                variant={ChipVariant.Gray}
-              />
+                id={t}
+              >
+                {t}
+              </Chip>
             ))}
-          </TagsContainer>
+          </ChipGroup>
         </div>
       )}
 
@@ -47,27 +43,25 @@ const TagsMetadata: React.FC<TagsMetadataProps> = ({
         <div>
           <MetadataCardTitle>Failure Metadata Tags</MetadataCardTitle>
           <Divider />
-          <TagsContainer>
+          <ChipGroup
+            aria-label="Failure metadata tags"
+            className={styles.tagsContainer}
+          >
             {failureMetadataTags.map((t) => (
               <Chip
                 key={`failure-tag-${t}`}
                 chipCharacterLimit={30}
                 chipTruncationLocation={TruncationLocation.End}
-                label={t}
-                variant={ChipVariant.Gray}
-              />
+                id={t}
+              >
+                {t}
+              </Chip>
             ))}
-          </TagsContainer>
+          </ChipGroup>
         </div>
       )}
     </MetadataCard>
   );
 };
-
-const TagsContainer = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: ${size.xs};
-`;
 
 export default TagsMetadata;

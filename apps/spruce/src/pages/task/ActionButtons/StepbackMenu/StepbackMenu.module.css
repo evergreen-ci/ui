@@ -1,0 +1,16 @@
+.menuContainer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--via-space-050);
+}
+
+.iconContainer {
+  display: flex;
+  align-items: center;
+  width: var(--via-space-400);
+}
+
+.label {
+  flex-grow: 2;
+}

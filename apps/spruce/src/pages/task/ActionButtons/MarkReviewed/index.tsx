@@ -1,4 +1,4 @@
-import { Button, Size } from "@leafygreen-ui/button";
+import { Button } from "@via-ds/components/button";
 import { TaskStatus } from "@evg-ui/lib/types/task";
 import { getLocalStorageBoolean } from "@evg-ui/lib/utils/localStorage";
 import { useTaskReview } from "components/TaskReview/useTaskReview";
@@ -25,9 +25,9 @@ export const MarkReviewed: React.FC<{
 
   return taskReviewEnabled ? (
     <Button
-      disabled={task.displayStatus === TaskStatus.Succeeded}
-      onClick={handleClick}
-      size={Size.Small}
+      isDisabled={task.displayStatus === TaskStatus.Succeeded}
+      onPress={handleClick}
+      size="small"
     >
       {checked ? "Mark unreviewed" : "Mark reviewed"}
     </Button>

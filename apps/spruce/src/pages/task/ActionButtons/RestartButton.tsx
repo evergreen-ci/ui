@@ -1,6 +1,6 @@
 import { useMutation } from "@apollo/client/react";
-import { Menu, MenuItem } from "@leafygreen-ui/menu";
 import { Button } from "@via-ds/components/button";
+import { Menu, MenuItem, MenuPopover, MenuRoot } from "@via-ds/components/menu";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useQueryParam } from "@evg-ui/lib/hooks";
 import { TaskStatus } from "@evg-ui/lib/types/task";
@@ -70,43 +70,44 @@ export const RestartButton: React.FC<Props> = ({ isDisplayTask, task }) => {
   return (
     <DisabledButtonTooltip isDisabled={disabled} reason={message}>
       {isMenuButton ? (
-        <Menu
-          trigger={
-            <Button
-              data-testid="restart-task"
-              isDisabled={disabled}
-              isPending={loadingRestartTask}
-              size="small"
-            >
-              Restart
-            </Button>
-          }
-        >
-          <MenuItem
-            onClick={() => {
-              restartTask({ variables: { taskId, failedOnly: false } });
-              taskAnalytics.sendEvent({
-                name: "Clicked restart task button",
-                allTasks: true,
-                "task.is_display_task": true,
-              });
-            }}
+        <MenuRoot>
+          <Button
+            data-testid="restart-task"
+            isDisabled={disabled}
+            isPending={loadingRestartTask}
+            size="small"
           >
-            Restart all tasks
-          </MenuItem>
-          <MenuItem
-            onClick={() => {
-              restartTask({ variables: { taskId, failedOnly: true } });
-              taskAnalytics.sendEvent({
-                name: "Clicked restart task button",
-                allTasks: false,
-                "task.is_display_task": true,
-              });
-            }}
-          >
-            Restart unsuccessful tasks
-          </MenuItem>
-        </Menu>
+            Restart
+          </Button>
+          <MenuPopover>
+            <Menu aria-label="Restart options">
+              <MenuItem
+                onAction={() => {
+                  restartTask({ variables: { taskId, failedOnly: false } });
+                  taskAnalytics.sendEvent({
+                    name: "Clicked restart task button",
+                    allTasks: true,
+                    "task.is_display_task": true,
+                  });
+                }}
+              >
+                Restart all tasks
+              </MenuItem>
+              <MenuItem
+                onAction={() => {
+                  restartTask({ variables: { taskId, failedOnly: true } });
+                  taskAnalytics.sendEvent({
+                    name: "Clicked restart task button",
+                    allTasks: false,
+                    "task.is_display_task": true,
+                  });
+                }}
+              >
+                Restart unsuccessful tasks
+              </MenuItem>
+            </Menu>
+          </MenuPopover>
+        </MenuRoot>
       ) : (
         <Button
           key="restart"

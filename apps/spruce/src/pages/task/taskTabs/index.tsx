@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useMemo } from "react";
 import { useQuery } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { Body } from "@leafygreen-ui/typography";
-import { BadgeVariant } from "@via-ds/components";
+import { BadgeVariant } from "@via-ds/components/badge";
+import { Body } from "@via-ds/components/typography";
 import { useNavigate, useParams } from "react-router-dom";
 import { StyledLink } from "@evg-ui/lib/components/styles";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { useQueryParams } from "@evg-ui/lib/hooks";
 import { useTaskAnalytics } from "analytics";
 import { TrendChartsPlugin } from "components/PerfPlugin";
@@ -34,6 +32,7 @@ import Logs from "./logs";
 import { TaskConfigTab } from "./TaskConfig";
 import TaskHistory from "./TaskHistory";
 import { walkthroughHistoryTabProps } from "./TaskHistory/constants";
+import styles from "./TaskTabs.module.css";
 import TestsTable from "./testsTable/TestsTable";
 import { getDefaultTab } from "./utils/getDefaultTab";
 
@@ -178,7 +177,7 @@ const useTabConfig = (
       content: baseTaskId ? (
         <TaskHistory baseTaskId={baseTaskId} task={task} />
       ) : (
-        <TaskHistoryDisclaimer>
+        <div className={styles.taskHistoryDisclaimer}>
           <Body>
             Evergreen cannot show history for this task; try viewing the{" "}
             <StyledLink
@@ -198,7 +197,7 @@ const useTabConfig = (
             (Note that if this is a merge queue task, history may become
             available upon task completion.)
           </Body>
-        </TaskHistoryDisclaimer>
+        </div>
       ),
     },
     [TaskTab.ExecutionTasksTiming]: {
@@ -224,12 +223,6 @@ const useTabConfig = (
 
   return { tabMap, activeTabs };
 };
-
-const TaskHistoryDisclaimer = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${size.xs};
-`;
 
 const TaskTabs: React.FC<TaskTabProps> = ({ isDisplayTask, task }) => {
   const { [slugs.tab]: urlTab } = useParams<{ [slugs.tab]: TaskTab }>();
