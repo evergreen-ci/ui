@@ -2,7 +2,6 @@ import { taskStatusToCopy } from "@evg-ui/lib/constants/task";
 import { TaskStatus, TaskStatusUmbrella } from "@evg-ui/lib/types/task";
 import {
   mapTaskStatusToUmbrellaStatus,
-  mapTaskToBarchartColor,
   sortedUmbrellaStatus,
 } from "constants/task";
 import { deduplicatedAppend, toArray } from "utils/array";
@@ -10,7 +9,6 @@ import { deduplicatedAppend, toArray } from "utils/array";
 type ColorCount = {
   count: number;
   statuses: string[];
-  color: string;
   umbrellaStatus: TaskStatusUmbrella;
   statusCounts: { [key: string]: number };
 };
@@ -35,8 +33,6 @@ export const groupStatusesByUmbrellaStatus = (
       counts[umbrellaStatus] = {
         count: stat.count,
         statuses: toArray(taskStatusToCopy[stat.status as TaskStatus]),
-        // @ts-expect-error: FIXME. This comment was added by an automated script.
-        color: mapTaskToBarchartColor[umbrellaStatus],
         umbrellaStatus: umbrellaStatus as TaskStatusUmbrella,
         statusCounts: {},
       };

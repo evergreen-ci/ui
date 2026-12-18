@@ -1,6 +1,4 @@
 import { forwardRef } from "react";
-import { TaskStatus } from "@evg-ui/lib/types/task";
-import { statusColorMap } from "components/TaskBox";
 import { useDateFormat } from "hooks";
 import {
   stickyHeaderScrollOffset,
@@ -41,7 +39,6 @@ const CommitDetailsCard = forwardRef<HTMLDivElement, CommitDetailsCardProps>(
     });
 
     const cardCssVariables = {
-      "--status-color": statusColorMap[displayStatus as TaskStatus],
       "--scroll-margin-top": `${stickyHeaderScrollOffset}px`,
     } as React.CSSProperties;
 
@@ -52,6 +49,7 @@ const CommitDetailsCard = forwardRef<HTMLDivElement, CommitDetailsCardProps>(
         className={styles.card}
         data-matching={isMatching}
         data-selected={isSelectedTask}
+        data-status={displayStatus}
         data-testid="commit-details-card"
         id={`commit-card-${taskId}`}
         onMouseEnter={() => setHoveredTask(taskId)}
