@@ -1,4 +1,4 @@
-import { Body } from "@leafygreen-ui/typography";
+import { Body } from "@via-ds/components/typography";
 import { Unpacked } from "@evg-ui/lib/types/utils";
 import {
   BasedOnVersion,
