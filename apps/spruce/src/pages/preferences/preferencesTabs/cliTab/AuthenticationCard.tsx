@@ -3,8 +3,7 @@ import styled from "@emotion/styled";
 import { Button as LeafyGreenButton, Variant } from "@leafygreen-ui/button";
 import { CardSkeleton } from "@leafygreen-ui/skeleton-loader";
 import { Subtitle } from "@leafygreen-ui/typography";
-import { Button, CodeBlock, CodeSnippet, CopyButton } from "@via-ds/components";
-import Copy from "@via-ds/icons/Copy";
+import { CodeBlock, CodeSnippet, CopyButton } from "@via-ds/components";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { usePreferencesAnalytics } from "analytics";
 import { SettingsCard } from "components/SettingsCard";
@@ -54,11 +53,7 @@ oauth:
       <CodeContainer>
         <CodeBlock language="yaml">
           <CodeSnippet>{authCode}</CodeSnippet>
-          <CopyButton copyText={authCode}>
-            <Button aria-label="Copy">
-              <Copy role="presentation" />
-            </Button>
-          </CopyButton>
+          <CopyButton aria-label="Copy" copyText={authCode} isIconOnly />
         </CodeBlock>
       </CodeContainer>
       <LeafyGreenButton onClick={downloadFile} variant={Variant.Primary}>
