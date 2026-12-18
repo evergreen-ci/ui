@@ -212,6 +212,7 @@ const GithubTriggerAliasDescription = ({
             ? getRepoSettingsRoute(identifier, tab)
             : getProjectSettingsRoute(identifier, tab)
         }
+        isStandalone={false}
       >
         {getTabTitle(tab).title}
       </Link>{" "}
@@ -226,6 +227,7 @@ const MergeQueueAliasesDescription = (
     each variant and task regex pair. These aliases{" "}
     <Link
       href={mergeQueueAliasesDocumentationUrl}
+      isStandalone={false}
       linkStyle="internal"
       rel="noopener noreferrer"
       target="_blank"
@@ -243,6 +245,7 @@ const TrunkEnabledDescription: React.FC<{ isRepo: boolean }> = ({ isRepo }) => (
     tasks.{isRepo && " This does not apply to untracked branches."} Read the{" "}
     <Link
       href={trunkMergeQueueDocumentationUrl}
+      isStandalone={false}
       linkStyle="internal"
       rel="noopener noreferrer"
       target="_blank"

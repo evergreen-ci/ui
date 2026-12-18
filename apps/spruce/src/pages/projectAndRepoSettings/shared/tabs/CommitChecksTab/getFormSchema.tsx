@@ -130,6 +130,7 @@ const GitHubChecksAliasesDescription = (projectType: ProjectType) => (
     aliases{" "}
     <Link
       href={githubChecksAliasesDocumentationUrl}
+      isStandalone={false}
       linkStyle="internal"
       rel="noopener noreferrer"
       target="_blank"

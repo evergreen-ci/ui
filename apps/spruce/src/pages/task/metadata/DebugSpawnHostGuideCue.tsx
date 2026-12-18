@@ -72,6 +72,7 @@ export const DebugSpawnHostGuideCue: React.FC<DebugSpawnHostGuideCueProps> = ({
         Read more in{" "}
         <Link
           href={debugSpawnHostsDocumentationUrl}
+          isStandalone={false}
           linkStyle="internal"
           rel="noopener noreferrer"
           target="_blank"
@@ -84,6 +85,7 @@ export const DebugSpawnHostGuideCue: React.FC<DebugSpawnHostGuideCueProps> = ({
         If not yet enabled, reach out to your{" "}
         <Link
           href={debugSpawnHostsAdminDocumentationUrl}
+          isStandalone={false}
           linkStyle="internal"
           rel="noopener noreferrer"
           target="_blank"

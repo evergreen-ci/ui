@@ -60,7 +60,12 @@ const S3BucketInfoBanner: Field = () => (
     variant={Variant.Info}
   >
     If you need an S3 bucket, you can set it up in{" "}
-    <Link href={backstageS3BucketUrl} linkStyle="internal" target="_blank">
+    <Link
+      href={backstageS3BucketUrl}
+      isStandalone={false}
+      linkStyle="internal"
+      target="_blank"
+    >
       Backstage
     </Link>
     .

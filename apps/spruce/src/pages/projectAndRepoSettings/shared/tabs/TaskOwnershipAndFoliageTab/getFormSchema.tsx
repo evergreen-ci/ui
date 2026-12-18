@@ -68,7 +68,7 @@ export const getFormSchema = (
       "ui:description": (
         <span>
           Team names can be found in the{" "}
-          <Link href="https://github.com/10gen/team-data">
+          <Link href="https://github.com/10gen/team-data" isStandalone={false}>
             10gen/team-data
           </Link>{" "}
           repo.

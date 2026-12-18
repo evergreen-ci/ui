@@ -90,6 +90,7 @@ const columns: ViaColumnDef<Distro>[] = [
             Amazon instance type definitions can be found{" "}
             <Link
               href={amazonEC2InstanceTypeDocumentationUrl}
+              isStandalone={false}
               linkStyle="external"
               target="_blank"
             >

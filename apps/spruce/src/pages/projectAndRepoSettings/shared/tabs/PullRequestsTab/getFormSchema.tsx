@@ -211,6 +211,7 @@ const PRAliasesDescription = (
     expressions must be valid Golang regular expressions. These aliases{" "}
     <Link
       href={pullRequestAliasesDocumentationUrl}
+      isStandalone={false}
       linkStyle="internal"
       rel="noopener noreferrer"
       target="_blank"
@@ -227,6 +228,7 @@ const GithubTriggerAliasDescription = (
     Aliases can be configured to run for pull requests on the{" "}
     <Link
       href={pullRequestAliasesDocumentationUrl}
+      isStandalone={false}
       linkStyle="internal"
       rel="noopener noreferrer"
       target="_blank"

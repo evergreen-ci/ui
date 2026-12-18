@@ -311,6 +311,7 @@ const RequiredLabelsDescription = (
     Only start the child patch for pull requests with{" "}
     <Link
       href={githubTriggerAliasesDocumentationUrl}
+      isStandalone={false}
       linkStyle="internal"
       rel="noopener noreferrer"
       target="_blank"
@@ -329,6 +330,7 @@ const PatchAliasesDescription = (
     CLI patch command. These aliases{" "}
     <Link
       href={patchAliasesDocumentationUrl}
+      isStandalone={false}
       linkStyle="internal"
       rel="noopener noreferrer"
       target="_blank"

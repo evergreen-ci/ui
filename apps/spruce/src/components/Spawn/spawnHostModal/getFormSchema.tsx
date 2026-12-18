@@ -486,6 +486,7 @@ export const getFormSchema = ({
               Consider opting into{" "}
               <Link
                 href={getPreferencesRoute(PreferencesTabRoutes.Notifications)}
+                isStandalone={false}
               >
                 “Spawn host outcome” notifications
               </Link>{" "}

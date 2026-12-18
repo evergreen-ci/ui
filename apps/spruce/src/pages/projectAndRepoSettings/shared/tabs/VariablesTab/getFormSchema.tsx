@@ -144,6 +144,7 @@ const getDescription = (projectType: ProjectType) => {
         Variables will be redacted in logs if they meet{" "}
         <Link
           href={redactedVarsDocumentationUrl}
+          isStandalone={false}
           linkStyle="internal"
           rel="noopener noreferrer"
           target="_blank"
@@ -163,6 +164,7 @@ const getDescription = (projectType: ProjectType) => {
         Variables will be redacted in logs if they meet{" "}
         <Link
           href={redactedVarsDocumentationUrl}
+          isStandalone={false}
           linkStyle="internal"
           rel="noopener noreferrer"
           target="_blank"

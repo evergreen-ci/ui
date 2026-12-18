@@ -188,6 +188,7 @@ const useTabConfig = (
                 requester,
                 isDisplayTask,
               })}
+              isStandalone={false}
               linkStyle="internal"
               rel="noopener noreferrer"
               target="_blank"

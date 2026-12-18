@@ -147,7 +147,11 @@ const getHostUptimeSchema = ({
       "ui:description": (
         <>
           Pausing hosts overnight reduces idle time outside of user-set hours.{" "}
-          <Link href={hostUptimeDocumentationUrl} linkStyle="external">
+          <Link
+            href={hostUptimeDocumentationUrl}
+            isStandalone={false}
+            linkStyle="external"
+          >
             Learn more about host sleep schedules
           </Link>
           .

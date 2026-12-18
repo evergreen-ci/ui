@@ -165,6 +165,7 @@ export const getFormSchema = ({
           restrictions either at the{" "}
           <Link
             href={githubTokenPermissionRestrictionsUrl}
+            isStandalone={false}
             linkStyle="internal"
             rel="noopener noreferrer"
             target="_blank"
@@ -177,6 +178,7 @@ export const getFormSchema = ({
               identifier,
               ProjectSettingsTabRoutes.GithubPermissionGroups,
             )}
+            isStandalone={false}
           >
             GitHub Permission Groups tab
           </Link>{" "}

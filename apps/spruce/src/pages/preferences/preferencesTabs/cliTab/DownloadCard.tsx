@@ -48,6 +48,7 @@ export const DownloadCard = () => {
           View the{" "}
           <Link
             href={cliDocumentationUrl}
+            isStandalone={false}
             linkStyle="internal"
             rel="noopener noreferrer"
             target="_blank"

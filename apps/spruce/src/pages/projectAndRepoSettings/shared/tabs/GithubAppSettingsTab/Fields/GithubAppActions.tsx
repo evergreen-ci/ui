@@ -222,6 +222,7 @@ const GithubAppActions: Field = ({ disabled, uiSchema }) => {
       For more information, see the{" "}
       <Link
         href={githubAppCredentialsDocumentationUrl}
+        isStandalone={false}
         linkStyle="internal"
         rel="noopener noreferrer"
         target="_blank"
