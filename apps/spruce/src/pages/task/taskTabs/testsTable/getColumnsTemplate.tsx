@@ -1,7 +1,7 @@
 import { Badge, BadgeVariant } from "@via-ds/components/badge";
 import TestStatusBadge from "@evg-ui/lib/components/Badge/TestStatusBadge";
 import { WordBreak } from "@evg-ui/lib/components/styles";
-import { LGColumnDef } from "@evg-ui/lib/components/Table";
+import { ViaColumnDef } from "@evg-ui/lib/components/Table";
 import { testStatusesFilterTreeData } from "constants/test";
 import { TaskQuery, TestResult, TestSortCategory } from "gql/generated/types";
 import { string } from "utils";
@@ -17,7 +17,7 @@ interface GetColumnsTemplateParams {
 
 export const getColumnsTemplate = ({
   task,
-}: GetColumnsTemplateParams): LGColumnDef<TestResult>[] => [
+}: GetColumnsTemplateParams): ViaColumnDef<TestResult>[] => [
   {
     header: "Name",
     accessorKey: "testFile",

@@ -274,7 +274,8 @@ test.describe("Tests Table", () => {
         await visitAndWait(page, TESTS_ROUTE);
         await selectPageSize(page, pageSize);
         const rowCount = await page
-          .locator("[data-testid=tests-table] tr td:first-child")
+          .getByTestId("tests-table")
+          .getByTestId("via-table-row")
           .count();
         expect(rowCount).toBeLessThanOrEqual(pageSize);
         await expect(page).toHaveURL(new RegExp(`limit=${pageSize}`));

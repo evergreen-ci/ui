@@ -2,14 +2,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { skipToken, useQuery } from "@apollo/client/react";
 import { useLocation } from "react-router-dom";
 import {
-  BaseTable,
   ColumnFiltersState,
-  LeafyGreenTable,
   SortingState,
   TableControl,
   TableWrapper,
+  ViaBaseTable,
   onChangeHandler,
-  useLeafyGreenTable,
+  useTable,
 } from "@evg-ui/lib/components/Table";
 import { ALL_VALUE } from "@evg-ui/lib/components/TreeSelect";
 import { PaginationQueryParams } from "@evg-ui/lib/constants/pagination";
@@ -140,14 +139,13 @@ const TestsTable: React.FC<TestsTableProps> = ({ task }) => {
     [task],
   );
 
-  const table: LeafyGreenTable<TestResult> = useLeafyGreenTable<TestResult>({
+  const table = useTable<TestResult>({
     columns,
     data: testResults ?? [],
     defaultColumn: {
       enableColumnFilter: false,
       enableMultiSort: true,
       enableSorting: false,
-      size: "auto" as unknown as number,
       // Handle bug in sorting order
       // https://github.com/TanStack/table/issues/4289
       sortDescFirst: false,
@@ -196,7 +194,7 @@ const TestsTable: React.FC<TestsTableProps> = ({ task }) => {
       }
       shouldShowBottomTableControl={filteredTestCount > 10}
     >
-      <BaseTable
+      <ViaBaseTable
         data-loading={isLoading}
         data-testid="tests-table"
         loading={isLoading}
