@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Banner } from "@leafygreen-ui/banner";
 import { Checkbox } from "@leafygreen-ui/checkbox";
-import { Combobox, ComboboxOption } from "@leafygreen-ui/combobox";
 import { Copyable } from "@leafygreen-ui/copyable";
 import { RadioBox, RadioBoxGroup } from "@leafygreen-ui/radio-box-group";
 import { Radio, RadioGroup } from "@leafygreen-ui/radio-group";
@@ -92,6 +91,7 @@ export const LeafyGreenTextInput: React.FC<
 export const LeafyGreenCheckBox: React.FC<SpruceWidgetProps> = ({
   disabled,
   hideLabel,
+  id,
   label,
   onChange,
   options,
@@ -144,6 +144,7 @@ export const LeafyGreenCheckBox: React.FC<SpruceWidgetProps> = ({
         data-testid={dataTestId}
         description={description}
         disabled={disabled || readonly}
+        id={id}
         label={checkboxLabel}
         onChange={(e) => onChange(e.target.checked)}
       />
@@ -528,50 +529,6 @@ export const LeafyGreenTextArea: React.FC<SpruceWidgetProps> = ({
         placeholder={placeholder || undefined}
         value={value ?? ""}
       />
-    </ElementWrapper>
-  );
-};
-
-export const LeafyGreenCombobox: React.FC<EnumSpruceWidgetProps> = ({
-  disabled,
-  hideLabel,
-  label,
-  onChange,
-  options,
-  readonly,
-  value,
-}) => {
-  const {
-    "data-testid": dataTestId = "combobox",
-    description,
-    elementWrapperCSS,
-    elementWrapperClassName,
-    enumOptions = [],
-  } = options;
-
-  const isDisabled = disabled || readonly;
-  const widgetLabel = labelValue(label, hideLabel);
-
-  return (
-    <ElementWrapper
-      className={elementWrapperClassName}
-      css={elementWrapperCSS}
-      limitMaxWidth
-    >
-      <Combobox
-        clearable={false}
-        data-testid={dataTestId}
-        description={description}
-        disabled={isDisabled}
-        label={widgetLabel}
-        // @ts-expect-error: onChange types are not compatible.
-        onChange={(v: string) => onChange(v)}
-        value={value}
-      >
-        {enumOptions.map((o) => (
-          <ComboboxOption key={o.value} displayName={o.label} value={o.value} />
-        ))}
-      </Combobox>
     </ElementWrapper>
   );
 };

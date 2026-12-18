@@ -18,6 +18,7 @@ export interface SpruceWidgetProps extends WidgetProps {
     emptyValue: string | null;
     errors: string[];
     focusOnMount: boolean;
+    hideError: boolean;
     inline: boolean;
     inputType: string;
     rows: number;
