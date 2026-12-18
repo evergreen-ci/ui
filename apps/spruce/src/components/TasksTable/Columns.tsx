@@ -113,6 +113,11 @@ export const getColumnsTemplate = ({
 
       return (
         <div className={styles.flexWrapper}>
+          {hasErrors && (
+            <IconWithTooltip fill="var(--via-color-icon-error)" glyph="Warning">
+              {errors.join(", ")}
+            </IconWithTooltip>
+          )}
           <FailureDetailsTooltip
             execution={execution}
             status={status}
@@ -125,11 +130,6 @@ export const getColumnsTemplate = ({
               status={status as TaskStatus}
             />
           </FailureDetailsTooltip>
-          {hasErrors && (
-            <IconWithTooltip fill="var(--via-color-icon-error)" glyph="Warning">
-              {errors.join(", ")}
-            </IconWithTooltip>
-          )}
         </div>
       );
     },

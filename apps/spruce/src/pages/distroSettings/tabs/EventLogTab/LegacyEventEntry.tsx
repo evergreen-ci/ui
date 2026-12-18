@@ -1,5 +1,4 @@
-import { Button, CodeBlock, CodeSnippet, CopyButton } from "@via-ds/components";
-import Copy from "@via-ds/icons/Copy";
+import { CodeBlock, CodeSnippet, CopyButton } from "@via-ds/components";
 import { JSONValue } from "utils/object/types";
 import styles from "./LegacyEventEntry.module.css";
 
@@ -12,11 +11,7 @@ export const LegacyEventEntry: React.FC<{ data: JSONValue }> = ({ data }) => {
       language="json"
     >
       <CodeSnippet>{code}</CodeSnippet>
-      <CopyButton copyText={code}>
-        <Button aria-label="Copy">
-          <Copy role="presentation" />
-        </Button>
-      </CopyButton>
+      <CopyButton aria-label="Copy" copyText={code} isIconOnly />
     </CodeBlock>
   );
 };

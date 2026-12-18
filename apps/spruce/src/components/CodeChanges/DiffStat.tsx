@@ -1,17 +1,17 @@
-import { Badge as LGBadge } from "@leafygreen-ui/badge";
+import { Badge, BadgeVariant } from "@via-ds/components/badge";
 import { cx } from "@evg-ui/lib/utils/css";
-import styles from "./Badge.module.css";
+import styles from "./DiffStat.module.css";
 
 interface Props {
   additions: number;
   deletions: number;
 }
 
-export const Badge: React.FC<Props> = ({ additions, deletions }) => (
-  <LGBadge>
+export const DiffStat: React.FC<Props> = ({ additions, deletions }) => (
+  <Badge variant={BadgeVariant.Status}>
     <FileDiffText type="+" value={additions} />
     <FileDiffText type="-" value={deletions} />
-  </LGBadge>
+  </Badge>
 );
 
 interface FileDiffTextProps {

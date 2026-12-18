@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "@apollo/client/react";
-import { Checkbox } from "@leafygreen-ui/checkbox";
-import { ConfirmationModal } from "@leafygreen-ui/confirmation-modal";
+import { Button } from "@via-ds/components/button";
+import { Checkbox } from "@via-ds/components/checkbox";
+import { AlertDialog, DialogRoot } from "@via-ds/components/dialog";
+import { Content } from "@via-ds/components/structure";
+import { Text } from "@via-ds/components/typography";
 import Cookies from "js-cookie";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { SpruceForm } from "components/SpruceForm";
@@ -39,7 +42,7 @@ import {
 
 export interface NotificationModalProps {
   "data-testid": string;
-  onCancel: (e?: React.MouseEvent<HTMLElement, MouseEvent>) => void;
+  onCancel: () => void;
   resourceId: string;
   sendEvent: (event: CreatedNotificationAction) => void;
   source: NotificationModalSource;
@@ -188,38 +191,43 @@ const NotificationModalForm: React.FC<NotificationModalFormProps> = ({
   );
 
   return (
-    <ConfirmationModal
-      cancelButtonProps={{
-        onClick: onCancel,
+    <DialogRoot
+      isOpen
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          onCancel();
+        }
       }}
-      confirmButtonProps={{
-        children: "Save",
-        disabled: hasError,
-        onClick: onClickSave,
-      }}
-      data-testid={dataTestId}
-      open
-      title="Add Subscription"
     >
-      <SpruceForm
-        formData={formState}
-        onChange={({ errors, formData }) => {
-          setFormState(formData);
-          setHasError(errors.length !== 0);
-        }}
-        schema={schema}
-        uiSchema={uiSchema}
-      />
-      {canSaveSlackUsername && (
-        <Checkbox
-          checked={shouldSaveSlackUsername}
-          className={styles.saveSlackUsernameCheckbox}
-          data-testid="save-slack-username-checkbox"
-          label="Save Slack username to my settings"
-          onChange={(e) => setShouldSaveSlackUsername(e.target.checked)}
-        />
-      )}
-    </ConfirmationModal>
+      <AlertDialog data-testid={dataTestId}>
+        <Text slot="title">Add Subscription</Text>
+        <Content>
+          <SpruceForm
+            formData={formState}
+            onChange={({ errors, formData }) => {
+              setFormState(formData);
+              setHasError(errors.length !== 0);
+            }}
+            schema={schema}
+            uiSchema={uiSchema}
+          />
+          {canSaveSlackUsername && (
+            <Checkbox
+              className={styles.saveSlackUsernameCheckbox}
+              data-testid="save-slack-username-checkbox"
+              isSelected={shouldSaveSlackUsername}
+              onChange={setShouldSaveSlackUsername}
+            >
+              Save Slack username to my settings
+            </Checkbox>
+          )}
+        </Content>
+        <Button slot="cancel">Cancel</Button>
+        <Button isDisabled={hasError} onPress={onClickSave} slot="action">
+          Save
+        </Button>
+      </AlertDialog>
+    </DialogRoot>
   );
 };
 

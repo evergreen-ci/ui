@@ -1,7 +1,6 @@
 import { skipToken, useQuery } from "@apollo/client/react";
 import {
   Body,
-  Button,
   CodeBlock,
   CodeSnippet,
   CopyButton,
@@ -9,7 +8,6 @@ import {
   PopoverRoot,
   Skeleton,
 } from "@via-ds/components";
-import Copy from "@via-ds/icons/Copy";
 import TaskStatusBadge from "@evg-ui/lib/components/Badge/TaskStatusBadge";
 import { StyledRouterLink } from "@evg-ui/lib/components/styles";
 import { TaskStatus } from "@evg-ui/lib/types/task";
@@ -142,11 +140,11 @@ export const TaskOverviewPopup: React.FC<Props> = ({
                   <b>{isFailingTask ? "Failing Command: " : "Command: "}</b>
                   <CodeBlock className={styles.codeBlock} language="none">
                     <CodeSnippet>{command}</CodeSnippet>
-                    <CopyButton copyText={command}>
-                      <Button aria-label="Copy">
-                        <Copy role="presentation" />
-                      </Button>
-                    </CopyButton>
+                    <CopyButton
+                      aria-label="Copy"
+                      copyText={command}
+                      isIconOnly
+                    />
                   </CodeBlock>
                 </div>
               )}

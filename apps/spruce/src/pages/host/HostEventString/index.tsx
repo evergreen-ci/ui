@@ -1,5 +1,4 @@
-import { Button, CodeBlock, CodeSnippet, CopyButton } from "@via-ds/components";
-import Copy from "@via-ds/icons/Copy";
+import { CodeBlock, CodeSnippet, CopyButton } from "@via-ds/components";
 import Accordion, {
   AccordionCaretIcon,
 } from "@evg-ui/lib/components/Accordion";
@@ -322,11 +321,7 @@ export const HostEventLog: React.FC<{
       {isCode ? (
         <CodeBlock language="shell">
           <CodeSnippet>{logs}</CodeSnippet>
-          <CopyButton copyText={logs}>
-            <Button aria-label="Copy">
-              <Copy role="presentation" />
-            </Button>
-          </CopyButton>
+          <CopyButton aria-label="Copy" copyText={logs} isIconOnly />
         </CodeBlock>
       ) : (
         logs
