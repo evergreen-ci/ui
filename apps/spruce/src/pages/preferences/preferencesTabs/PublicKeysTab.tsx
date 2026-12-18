@@ -1,7 +1,5 @@
 import { useState } from "react";
 import { useQuery } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { useErrorToast } from "@evg-ui/lib/hooks";
 import { PlusButton } from "components/Buttons";
 import {
@@ -9,6 +7,7 @@ import {
   MyPublicKeysQueryVariables,
 } from "gql/generated/types";
 import { MY_PUBLIC_KEYS } from "gql/queries";
+import styles from "./PublicKeysTab.module.css";
 import { EditModal } from "./publicKeysTab/EditModal";
 import { PublicKeysTable } from "./publicKeysTab/PublicKeysTable";
 
@@ -40,16 +39,12 @@ export const PublicKeysTab: React.FC = () => {
         onCancel={() => setVisible(false)}
         visible={visible}
       />
-      <TableContainer>
+      <div className={styles.tableContainer}>
         <PublicKeysTable
           loading={loadingMyPublicKeys}
           myPublicKeys={myPublicKeys}
         />
-      </TableContainer>
+      </div>
     </div>
   );
 };
-
-const TableContainer = styled.div`
-  margin-top: ${size.m};
-`;
