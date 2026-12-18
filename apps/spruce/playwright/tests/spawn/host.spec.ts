@@ -354,9 +354,7 @@ test.describe("Spawn Host page", () => {
       );
       const modal = page.getByTestId("spawn-host-modal");
       await clickRadio(modal.getByRole("radio", { name: "Attach new volume" }));
-      const volumeSize = modal.getByRole("spinbutton", {
-        name: "Volume size (GB)",
-      });
+      const volumeSize = modal.getByLabel("Volume size (GB)");
 
       await volumeSize.fill("1");
       await volumeSize.press("ArrowDown");

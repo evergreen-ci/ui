@@ -30,10 +30,7 @@ test.describe("Patch Aliases page", () => {
         .getByTestId("expandable-card-title")
         .filter({ hasText: "New Patch Alias" }),
     ).toBeVisible();
-    await page
-      .getByTestId("alias-input")
-      .getByRole("textbox")
-      .fill("my alias name");
+    await page.getByLabel("Alias Name").fill("my alias name");
     await expectSaveButtonEnabled(page, false);
     await page
       .getByTestId("variant-tags-input")

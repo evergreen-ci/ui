@@ -12,13 +12,8 @@ test.describe("Project Triggers page", () => {
   test("Saves a project trigger", async ({ page }) => {
     await page.getByRole("button", { name: "Add project trigger" }).click();
     await expect(page.getByTestId("project-input")).toBeVisible();
-    await expect(
-      page.getByTestId("project-input").getByRole("textbox"),
-    ).toBeEnabled();
-    await page.getByTestId("project-input").getByRole("textbox").fill("spruce");
-    await page
-      .getByTestId("config-file-input")
-      .getByRole("textbox")
-      .fill(".evergreen.yml");
+    await expect(page.getByLabel("Project", { exact: true })).toBeEnabled();
+    await page.getByLabel("Project", { exact: true }).fill("spruce");
+    await page.getByLabel("Config File").fill(".evergreen.yml");
   });
 });

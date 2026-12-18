@@ -31,20 +31,17 @@ test.describe("Project Settings when defaulting to repo", () => {
     test("Preserves edits to the form when navigating between settings tabs and does not show a warning modal", async ({
       page,
     }) => {
-      await expect(
-        page.getByTestId("spawn-host-input").getByRole("textbox"),
-      ).toHaveValue("/path");
-      await page
-        .getByTestId("spawn-host-input")
-        .getByRole("textbox")
-        .fill("/path/test");
+      await expect(page.getByLabel("Spawn Host Script Path")).toHaveValue(
+        "/path",
+      );
+      await page.getByLabel("Spawn Host Script Path").fill("/path/test");
       await expectSaveButtonEnabled(page, true);
       await page.getByTestId("navitem-access").click();
       await expect(page.getByTestId("navigation-warning-modal")).toHaveCount(0);
       await page.getByTestId("navitem-general").click();
-      await expect(
-        page.getByTestId("spawn-host-input").getByRole("textbox"),
-      ).toHaveValue("/path/test");
+      await expect(page.getByLabel("Spawn Host Script Path")).toHaveValue(
+        "/path/test",
+      );
       await expectSaveButtonEnabled(page, true);
     });
 
@@ -66,18 +63,15 @@ test.describe("Project Settings when defaulting to repo", () => {
     test("Does not default to repo value for display name", async ({
       page,
     }) => {
-      await expect(
-        page.getByTestId("display-name-input").getByRole("textbox"),
-      ).not.toHaveAttribute("placeholder");
+      await expect(page.getByLabel("Display Name")).not.toHaveAttribute(
+        "placeholder",
+      );
     });
 
     test("Shows a navigation warning modal that lists the general page when navigating away from project settings", async ({
       page,
     }) => {
-      await page
-        .getByTestId("spawn-host-input")
-        .getByRole("textbox")
-        .fill("/path/test");
+      await page.getByLabel("Spawn Host Script Path").fill("/path/test");
       await expectSaveButtonEnabled(page, true);
       await page.getByText("My Patches").click();
       await expect(page.getByTestId("navigation-warning-modal")).toBeVisible();
@@ -88,32 +82,24 @@ test.describe("Project Settings when defaulting to repo", () => {
     });
 
     test("Shows the repo value for Batch Time", async ({ page }) => {
-      await expect(
-        page.getByTestId("batch-time-input").getByRole("textbox"),
-      ).toHaveAttribute("placeholder", /.+/);
+      await expect(page.getByLabel("Batch Time")).toHaveAttribute(
+        "placeholder",
+        /.+/,
+      );
     });
 
     test("Clicking on save button should show a success toast", async ({
       page,
     }) => {
-      await page
-        .getByTestId("spawn-host-input")
-        .getByRole("textbox")
-        .fill("/path/test");
+      await page.getByLabel("Spawn Host Script Path").fill("/path/test");
       await save(page);
       await validateToast(page, "success", "Successfully updated project");
     });
 
     test("Saves when batch time is updated", async ({ page }) => {
-      await page.getByTestId("batch-time-input").getByRole("textbox").clear();
-      await page
-        .getByTestId("batch-time-input")
-        .getByRole("textbox")
-        .fill("12");
+      await page.getByLabel("Batch Time").fill("12");
       await save(page);
-      await expect(
-        page.getByTestId("batch-time-input").getByRole("textbox"),
-      ).toHaveValue("12");
+      await expect(page.getByLabel("Batch Time")).toHaveValue("12");
       await validateToast(
         page,
         "success",
@@ -121,11 +107,12 @@ test.describe("Project Settings when defaulting to repo", () => {
         true,
       );
 
-      await page.getByTestId("batch-time-input").getByRole("textbox").clear();
+      await page.getByLabel("Batch Time").clear();
       await save(page);
-      await expect(
-        page.getByTestId("batch-time-input").getByRole("textbox"),
-      ).toHaveAttribute("placeholder", "60 (Default from repo)");
+      await expect(page.getByLabel("Batch Time")).toHaveAttribute(
+        "placeholder",
+        "60 (Default from repo)",
+      );
       await validateToast(
         page,
         "success",
@@ -134,29 +121,22 @@ test.describe("Project Settings when defaulting to repo", () => {
       );
 
       await page.getByTestId("attached-repo-link").click();
-      await expect(
-        page.getByTestId("batch-time-input").getByRole("textbox"),
-      ).toHaveValue("60");
-      await page.getByTestId("batch-time-input").getByRole("textbox").clear();
+      await expect(page.getByLabel("Batch Time")).toHaveValue("60");
+      await page.getByLabel("Batch Time").clear();
       await save(page);
-      await expect(
-        page.getByTestId("batch-time-input").getByRole("textbox"),
-      ).toHaveValue("0");
+      await expect(page.getByLabel("Batch Time")).toHaveValue("0");
       await validateToast(page, "success", "Successfully updated repo", true);
       await page.goto(origin);
-      await expect(
-        page.getByTestId("batch-time-input").getByRole("textbox"),
-      ).toHaveAttribute("placeholder", "0 (Default from repo)");
+      await expect(page.getByLabel("Batch Time")).toHaveAttribute(
+        "placeholder",
+        "0 (Default from repo)",
+      );
 
       await page.goto(getProjectSettingsRoute(project));
-      await expect(
-        page.getByTestId("batch-time-input").getByRole("textbox"),
-      ).toHaveValue("60");
-      await page.getByTestId("batch-time-input").getByRole("textbox").clear();
+      await expect(page.getByLabel("Batch Time")).toHaveValue("60");
+      await page.getByLabel("Batch Time").clear();
       await save(page);
-      await expect(
-        page.getByTestId("batch-time-input").getByRole("textbox"),
-      ).toHaveValue("0");
+      await expect(page.getByLabel("Batch Time")).toHaveValue("0");
       await validateToast(page, "success", "Successfully updated project");
     });
   });
@@ -451,10 +431,7 @@ test.describe("Project Settings when defaulting to repo", () => {
 
       await page.getByRole("button", { name: "Add patch alias" }).click();
       await expectSaveButtonEnabled(page, false);
-      await page
-        .getByTestId("alias-input")
-        .getByRole("textbox")
-        .fill("my overriden alias name");
+      await page.getByLabel("Alias Name").fill("my overriden alias name");
       await page
         .getByTestId("variant-tags-input")
         .first()
