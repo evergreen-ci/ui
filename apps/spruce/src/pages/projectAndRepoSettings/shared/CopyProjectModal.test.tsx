@@ -8,6 +8,7 @@ import {
   stubGetClientRects,
   userEvent,
   waitFor,
+  within,
 } from "@evg-ui/lib/test_utils";
 import { ApolloMock } from "@evg-ui/lib/test_utils/types";
 import {
@@ -85,7 +86,7 @@ describe("copyProjectField", () => {
     render(<Component />);
 
     await user.type(
-      screen.getByTestId("project-name-input"),
+      within(screen.getByTestId("project-name-input")).getByRole("textbox"),
       newProjectIdentifier,
     );
 
@@ -132,7 +133,7 @@ describe("copyProjectField", () => {
     render(<Component />);
 
     await user.type(
-      screen.getByTestId("project-name-input"),
+      within(screen.getByTestId("project-name-input")).getByRole("textbox"),
       newProjectIdentifier,
     );
 
@@ -190,7 +191,7 @@ describe("copyProjectField", () => {
     render(<Component />);
 
     await user.type(
-      screen.getByTestId("project-name-input"),
+      within(screen.getByTestId("project-name-input")).getByRole("textbox"),
       newProjectIdentifier,
     );
 
@@ -239,7 +240,7 @@ describe("copyProjectField", () => {
     render(<Component />);
 
     await user.type(
-      screen.getByTestId("project-name-input"),
+      within(screen.getByTestId("project-name-input")).getByRole("textbox"),
       newProjectIdentifier,
     );
 

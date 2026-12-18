@@ -25,11 +25,12 @@ test.describe("Plugins", () => {
 
     await closeDropdown(page);
     await mostRecentMetadataLink
-      .getByTestId("display-name-input")
+      .getByLabel("Display name")
 
       .fill(metadataLink.displayName);
     await mostRecentMetadataLink
       .getByTestId("url-template-input")
+      .getByRole("textbox")
       .fill(metadataLink.url);
   };
 

@@ -39,7 +39,7 @@ test.describe("General settings page", () => {
   test("Inputting a display name then clicking save shows a success toast", async ({
     page,
   }) => {
-    await page.getByTestId("display-name-input").fill("evg");
+    await page.getByLabel("Display Name").fill("evg");
     await save(page);
     await validateToast(page, "success", "Successfully updated repo");
   });

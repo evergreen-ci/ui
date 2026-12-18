@@ -585,7 +585,7 @@ export const getFormSchema = ({
               .map((v) => v.id),
           },
           volumeSize: {
-            "ui:inputType": "number",
+            "ui:widget": widgets.NumberWidget,
           },
         },
       }),

@@ -31,6 +31,9 @@ import {
 } from "types/subscription";
 import { NotificationModal, NotificationModalProps } from ".";
 
+const getSlackInput = () =>
+  within(screen.getByTestId("slack-input")).getByRole("textbox");
+
 const openModal = async ({
   mocks = [getUserSettingsWithSlackMock("user"), getUserMock],
   sendEvent = vi.fn(),
@@ -76,7 +79,7 @@ describe("notificationModal", () => {
         "Slack message",
       ),
     ).toBeInTheDocument();
-    expect(screen.getByTestId("slack-input")).toHaveValue("@user");
+    expect(getSlackInput()).toHaveValue("@user");
     expect(
       screen.queryByTestId("save-slack-username-checkbox"),
     ).not.toBeInTheDocument();
@@ -103,12 +106,34 @@ describe("notificationModal", () => {
     expect(Cookies.get(SUBSCRIPTION_METHOD)).toBeUndefined();
   });
 
+  it("keeps Slack target instructions accessible while the target is invalid", async () => {
+    const user = await openModal();
+    const slackInput = getSlackInput();
+    const instructions =
+      "Notifications can be sent to a Slack channel, @user, or member ID represented as an alphanumeric string.";
+    const error =
+      "Value should be a valid Slack member ID, Slack username or channel.";
+
+    await user.clear(slackInput);
+    await user.type(slackInput, "invalid target");
+
+    expect(slackInput).toBeInvalid();
+    expect(screen.getByText(instructions)).toBeVisible();
+    expect(screen.getByText(error)).toBeVisible();
+    expect(slackInput).toHaveAccessibleDescription(
+      expect.stringContaining(instructions),
+    );
+    expect(slackInput).toHaveAccessibleDescription(
+      expect.stringContaining(error),
+    );
+  });
+
   describe("saving a typed Slack username", () => {
     it("does not offer to save a Slack channel", async () => {
       const user = await openModal({
         mocks: [userSettingsWithoutSlackMock, getUserMock],
       });
-      await user.type(screen.getByTestId("slack-input"), "#evergreen");
+      await user.type(getSlackInput(), "#evergreen");
       expect(
         screen.queryByTestId("save-slack-username-checkbox"),
       ).not.toBeInTheDocument();
@@ -125,7 +150,7 @@ describe("notificationModal", () => {
         ],
         sendEvent,
       });
-      await user.type(screen.getByTestId("slack-input"), "@new.user");
+      await user.type(getSlackInput(), "@new.user");
       await user.click(screen.getByText("Save Slack username to my settings"));
       await user.click(screen.getByRole("button", { name: "Save" }));
 
@@ -148,7 +173,7 @@ describe("notificationModal", () => {
         mocks: [userSettingsWithoutSlackMock, getUserMock],
         sendEvent,
       });
-      await user.type(screen.getByTestId("slack-input"), "@new.user");
+      await user.type(getSlackInput(), "@new.user");
       expect(
         screen.getByTestId("save-slack-username-checkbox"),
       ).toBeInTheDocument();

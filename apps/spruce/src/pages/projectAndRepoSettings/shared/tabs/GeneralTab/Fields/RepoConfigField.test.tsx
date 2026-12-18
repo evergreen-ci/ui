@@ -7,6 +7,7 @@ import {
   stubGetClientRects,
   userEvent,
   waitFor,
+  within,
 } from "@evg-ui/lib/test_utils";
 import { ApolloMock } from "@evg-ui/lib/test_utils/types";
 import {
@@ -243,7 +244,10 @@ describe("repoConfigField", () => {
         "evergreen-ci",
       );
       await selectLGOption("new-owner-select", "10gen");
-      await user.type(screen.getByTestId("new-repo-input"), "new-repo-name");
+      await user.type(
+        within(screen.getByTestId("new-repo-input")).getByRole("textbox"),
+        "new-repo-name",
+      );
       expect(
         screen.getByRole("button", {
           name: "Move project",

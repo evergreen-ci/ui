@@ -19,9 +19,11 @@ test.describe("Task Ownership and Foliage section", () => {
     await expect(page.getByTestId("project-settings-tab-title")).toContainText(
       "Task Ownership",
     );
-    const defaultMothraTeam = page.getByTestId("default-mothra-team");
-    const defaultMothraTeamForBreakingCommit = page.getByTestId(
-      "default-mothra-team-for-breaking-commit",
+    const defaultMothraTeam = page.getByLabel(
+      /^Default Mothra Team(?:\s*\(Optional\))?$/i,
+    );
+    const defaultMothraTeamForBreakingCommit = page.getByLabel(
+      "Default Mothra Team for Breaking Commit",
     );
 
     await defaultMothraTeam.fill("my-team");
@@ -39,8 +41,8 @@ test.describe("Task Ownership and Foliage section", () => {
   test("can set tag validation settings on the project", async ({ page }) => {
     await page.goto(projectOrigin);
 
-    const validationPrefix = page.getByTestId(
-      "generated-task-validation-prefix",
+    const validationPrefix = page.getByLabel(
+      "Generated Task Validation Prefix",
     );
     const trackRadioBox = page.getByTestId(
       "track-generated-task-tag-validation",

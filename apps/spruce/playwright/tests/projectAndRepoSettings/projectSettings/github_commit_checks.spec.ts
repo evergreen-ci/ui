@@ -83,8 +83,16 @@ test.describe("A project that has GitHub webhooks enabled", () => {
     await clickRadio(githubChecksEnabledRadio);
 
     await page.getByRole("button", { name: "Add Definition" }).click();
-    await page.getByTestId("variant-tags-input").first().fill("vtag");
-    await page.getByTestId("task-tags-input").first().fill("ttag");
+    await page
+      .getByTestId("variant-tags-input")
+      .first()
+      .getByRole("textbox")
+      .fill("vtag");
+    await page
+      .getByTestId("task-tags-input")
+      .first()
+      .getByRole("textbox")
+      .fill("ttag");
 
     await expect(page.getByTestId("error-banner")).toBeHidden();
     await save(page);

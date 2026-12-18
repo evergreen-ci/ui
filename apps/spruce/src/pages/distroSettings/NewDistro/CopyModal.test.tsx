@@ -8,6 +8,7 @@ import {
   stubGetClientRects,
   userEvent,
   waitFor,
+  within,
 } from "@evg-ui/lib/test_utils";
 import { ApolloMock } from "@evg-ui/lib/test_utils/types";
 import {
@@ -19,6 +20,9 @@ import { CopyModal } from "./CopyModal";
 
 const distroIdToCopy = "rhel71-power8-large";
 const newDistroId = "copied-distro";
+
+const getDistroIdInput = () =>
+  within(screen.getByTestId("distro-id-input")).getByRole("textbox");
 
 const Modal = ({
   copyMock = copyDistroMock,
@@ -71,7 +75,7 @@ describe("copy distro modal", () => {
       route: `/distro/${distroIdToCopy}/settings/general`,
     });
 
-    await user.type(screen.getByTestId("distro-id-input"), newDistroId);
+    await user.type(getDistroIdInput(), newDistroId);
     await user.click(screen.getByRole("button", { name: "Duplicate" }));
     await waitFor(() => expect(dispatchToast.success).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(dispatchToast.warning).toHaveBeenCalledTimes(0));
@@ -89,10 +93,7 @@ describe("copy distro modal", () => {
       route: `/distro/${distroIdToCopy}/settings/general`,
     });
 
-    await user.type(
-      screen.getByTestId("distro-id-input"),
-      "string with spaces",
-    );
+    await user.type(getDistroIdInput(), "string with spaces");
     expect(
       screen.getByRole("button", {
         name: "Duplicate",
@@ -127,7 +128,7 @@ describe("copy distro modal", () => {
       route: `/distro/${distroIdToCopy}/settings/general`,
     });
 
-    await user.type(screen.getByTestId("distro-id-input"), newDistroId);
+    await user.type(getDistroIdInput(), newDistroId);
 
     const confirmButton = screen.getByRole("button", {
       name: "Duplicate",

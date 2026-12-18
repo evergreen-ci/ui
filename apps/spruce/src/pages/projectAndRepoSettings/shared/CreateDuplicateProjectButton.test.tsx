@@ -6,6 +6,7 @@ import {
   screen,
   userEvent,
   waitFor,
+  within,
 } from "@evg-ui/lib/test_utils";
 import { ApolloMock } from "@evg-ui/lib/test_utils/types";
 import {
@@ -179,7 +180,7 @@ describe("createDuplicateProjectField", () => {
       });
 
       await user.type(
-        screen.getByTestId("project-name-input"),
+        within(screen.getByTestId("project-name-input")).getByRole("textbox"),
         "new_identifier",
       );
 

@@ -52,9 +52,7 @@ test.describe("Slack notification banner", () => {
 
     await page.goto("/preferences/notifications");
     await expect(banner).toBeHidden();
-    await expect(page.getByTestId("slack-username-field")).toHaveValue(
-      slackUsername,
-    );
+    await expect(page.getByLabel("Slack Username")).toHaveValue(slackUsername);
     await expect(
       page.locator('input[name="Patch finish"][data-label="Slack"]'),
     ).toBeChecked();

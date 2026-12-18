@@ -24,9 +24,11 @@ test.describe("Task Ownership and Foliage section", () => {
   }) => {
     await page.goto(repoOrigin);
 
-    const defaultMothraTeam = page.getByTestId("default-mothra-team");
-    const defaultMothraTeamForBreakingCommit = page.getByTestId(
-      "default-mothra-team-for-breaking-commit",
+    const defaultMothraTeam = page.getByLabel(
+      /^Default Mothra Team(?:\s*\(Optional\))?$/i,
+    );
+    const defaultMothraTeamForBreakingCommit = page.getByLabel(
+      "Default Mothra Team for Breaking Commit",
     );
 
     await defaultMothraTeam.fill("my-team");
@@ -51,8 +53,8 @@ test.describe("Task Ownership and Foliage section", () => {
   }) => {
     await page.goto(repoOrigin);
 
-    const validationPrefix = page.getByTestId(
-      "generated-task-validation-prefix",
+    const validationPrefix = page.getByLabel(
+      "Generated Task Validation Prefix",
     );
     const trackRadioBox = page.getByTestId(
       "track-generated-task-tag-validation",

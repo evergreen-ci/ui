@@ -1,3 +1,4 @@
+import { ViaProvider } from "@via-ds/components/provider";
 import {
   render,
   screen,
@@ -5,10 +6,14 @@ import {
   waitFor,
   within,
 } from "@evg-ui/lib/test_utils";
+import { DisplayModal } from "components/DisplayModal";
 import widgets from "./Widgets";
 import { SpruceForm, SpruceFormContainer } from ".";
 
 const getTextarea = (testId = "text-area") =>
+  within(screen.getByTestId(testId)).getByRole("textbox");
+
+const getTextbox = (testId: string) =>
   within(screen.getByTestId(testId)).getByRole("textbox");
 
 describe("spruce form", () => {
@@ -29,6 +34,157 @@ describe("spruce form", () => {
 
     expect(screen.getByRole("textbox")).toBeInTheDocument();
     expect(screen.queryByText("Hidden field label")).not.toBeInTheDocument();
+  });
+
+  it("exposes required text fields to assistive technology", () => {
+    render(
+      <SpruceForm
+        schema={{
+          type: "object",
+          properties: {
+            name: { type: "string", title: "Name" },
+            description: { type: "string", title: "Description" },
+          },
+          required: ["name"],
+        }}
+      />,
+    );
+
+    expect(screen.getByRole("textbox", { name: "Name" })).toBeRequired();
+    expect(
+      screen.getByRole("textbox", { name: "Description" }),
+    ).not.toBeRequired();
+  });
+
+  it("keeps a field description separate from its dialog description", () => {
+    render(
+      <ViaProvider>
+        <DisplayModal isOpen subtitle="Dialog help" title="Edit project">
+          <SpruceForm
+            schema={{
+              type: "object",
+              properties: { name: { type: "string", title: "Project name" } },
+            }}
+            uiSchema={{ name: { "ui:description": "Field help" } }}
+          />
+        </DisplayModal>
+      </ViaProvider>,
+    );
+
+    const dialog = screen.getByRole("dialog", { name: "Edit project" });
+    expect(within(dialog).getByText("Dialog help")).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole("textbox", { name: "Project name" }),
+    ).toHaveAccessibleDescription("Field help");
+  });
+
+  it("keeps saved password values masked and editable", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <SpruceForm
+        formData={{ token: "saved-token" }}
+        onChange={onChange}
+        schema={{
+          type: "object",
+          properties: {
+            token: { type: "string", title: "Token" },
+          },
+          required: ["token"],
+        }}
+        uiSchema={{ token: { "ui:widget": "password" } }}
+      />,
+    );
+
+    const token = screen.getByLabelText("Token");
+    expect(token).toHaveAttribute("type", "password");
+    expect(token).toHaveValue("saved-token");
+    expect(token).toBeRequired();
+    expect(
+      screen.queryByRole("button", { name: /password visibility/i }),
+    ).toBeNull();
+
+    await user.clear(token);
+    await user.type(token, "replacement");
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ formData: { token: "replacement" } }),
+      expect.anything(),
+    );
+  });
+
+  it("keeps read-only text fields in the tab order", async () => {
+    const user = userEvent.setup();
+    const webhookUrl = "https://example.com/webhook";
+    render(
+      <SpruceForm
+        formData={{ url: webhookUrl }}
+        schema={{
+          type: "object",
+          properties: { url: { type: "string", title: "Webhook URL" } },
+        }}
+        uiSchema={{ url: { "ui:readonly": true } }}
+      />,
+    );
+
+    const field = screen.getByRole("textbox", { name: "Webhook URL" });
+    await user.tab();
+    expect(field).toHaveFocus();
+    expect(field).toHaveAttribute("readonly");
+    await user.keyboard("x");
+    expect(field).toHaveValue(webhookUrl);
+  });
+
+  it("uses the schema bounds when stepping a number field", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <SpruceForm
+        formData={{ size: 1 }}
+        onChange={onChange}
+        schema={{
+          type: "object",
+          properties: {
+            size: {
+              type: "number",
+              title: "Volume size",
+              minimum: 1,
+              maximum: 2,
+            },
+          },
+        }}
+        uiSchema={{ size: { "ui:widget": widgets.NumberWidget } }}
+      />,
+    );
+
+    const field = screen.getByLabelText("Volume size");
+    await user.click(field);
+    await user.keyboard("{ArrowDown}");
+    expect(field).toHaveValue("1");
+    await user.keyboard("{ArrowUp}{ArrowUp}");
+    expect(field).toHaveValue("2");
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ formData: { size: 2 } }),
+      expect.anything(),
+    );
+    await user.clear(field);
+    await user.type(field, "3");
+    await user.tab();
+    expect(field).toHaveValue("3");
+    expect(field).toBeInvalid();
+  });
+
+  it("forwards the configured number of textarea rows", () => {
+    render(
+      <SpruceForm
+        {...textArea()}
+        uiSchema={{ textArea: { "ui:widget": "textarea", "ui:rows": 6 } }}
+      />,
+    );
+
+    expect(screen.getByRole("textbox", { name: "Text Area" })).toHaveAttribute(
+      "rows",
+      "6",
+    );
   });
 
   it("shows an optional marker on array titles with ui:optional", () => {
@@ -99,7 +255,10 @@ describe("spruce form", () => {
     await user.type(getTextarea("valid-projects-input"), "new value");
     await user.click(screen.getByTestId("add-button"));
     expect(screen.queryAllByTestId("new-user-input")).toHaveLength(2);
-    await user.type(screen.getAllByTestId("new-user-input")[0], "new-user");
+    await user.type(
+      within(screen.getAllByTestId("new-user-input")[0]).getByRole("textbox"),
+      "new-user",
+    );
     expect(onChange).toHaveBeenCalled();
     expect(getTextarea("valid-projects-input")).toHaveValue("new value");
     expect(data).toStrictEqual({
@@ -194,9 +353,9 @@ describe("spruce form", () => {
               />
             </SpruceFormContainer>,
           );
-          await user.type(screen.getByTestId("text-input"), "new value");
-          await user.clear(screen.getByTestId("text-input"));
-          expect(screen.getByTestId("text-input")).toHaveValue("");
+          await user.type(getTextbox("text-input"), "new value");
+          await user.clear(getTextbox("text-input"));
+          expect(getTextbox("text-input")).toHaveValue("");
 
           // Invisible errors should be in the form error state but not visible on the page.
           expect(formErrors).toEqual([
@@ -229,9 +388,9 @@ describe("spruce form", () => {
               />
             </SpruceFormContainer>,
           );
-          await user.type(screen.getByTestId("text-input"), "new value");
-          await user.clear(screen.getByTestId("text-input"));
-          expect(screen.getByTestId("text-input")).toHaveValue("");
+          await user.type(getTextbox("text-input"), "new value");
+          await user.clear(getTextbox("text-input"));
+          expect(getTextbox("text-input")).toHaveValue("");
           expect(data).toStrictEqual({
             textInput: "",
           });
@@ -256,9 +415,9 @@ describe("spruce form", () => {
               />
             </SpruceFormContainer>,
           );
-          await user.type(screen.getByTestId("text-input"), "new value");
-          await user.clear(screen.getByTestId("text-input"));
-          expect(screen.getByTestId("text-input")).toHaveValue("myEmptyValue");
+          await user.type(getTextbox("text-input"), "new value");
+          await user.clear(getTextbox("text-input"));
+          expect(getTextbox("text-input")).toHaveValue("myEmptyValue");
           expect(data).toStrictEqual({
             textInput: "myEmptyValue",
           });

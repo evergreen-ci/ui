@@ -27,7 +27,7 @@ test.describe("A repo that has GitHub webhooks enabled", () => {
     await expect(enabledRadio).toBeChecked();
   });
 
-  test("Saving a patch definition should hide the error banner, show a success toast and display disabled patch definitions for the repo on the project page", async ({
+  test("Saving a patch definition shows a success toast and a read-only copy on the project page", async ({
     page,
   }) => {
     const errorBanner = page.getByTestId("error-banner").filter({
@@ -40,8 +40,16 @@ test.describe("A repo that has GitHub webhooks enabled", () => {
     await expect(errorBanner).toBeHidden();
     await expectSaveButtonEnabled(page, false);
 
-    await page.getByTestId("variant-tags-input").first().fill("vtag");
-    await page.getByTestId("task-tags-input").first().fill("ttag");
+    await page
+      .getByTestId("variant-tags-input")
+      .first()
+      .getByRole("textbox")
+      .fill("vtag");
+    await page
+      .getByTestId("task-tags-input")
+      .first()
+      .getByRole("textbox")
+      .fill("ttag");
     await expectSaveButtonEnabled(page, true);
 
     await save(page);
@@ -57,13 +65,19 @@ test.describe("A repo that has GitHub webhooks enabled", () => {
     const patchDefAccordion = page.getByText("Repo Patch Definition 1");
     await patchDefAccordion.click();
 
-    const variantTagsInput = page.getByTestId("variant-tags-input");
+    const variantTagsInput = page
+      .getByTestId("variant-tags-input")
+      .getByRole("textbox");
     await expect(variantTagsInput).toHaveValue("vtag");
-    await expect(variantTagsInput).toBeDisabled();
+    await expect(variantTagsInput).toHaveJSProperty("readOnly", true);
+    await variantTagsInput.focus();
+    await expect(variantTagsInput).toBeFocused();
 
-    const taskTagsInput = page.getByTestId("task-tags-input");
+    const taskTagsInput = page
+      .getByTestId("task-tags-input")
+      .getByRole("textbox");
     await expect(taskTagsInput).toHaveValue("ttag");
-    await expect(taskTagsInput).toBeDisabled();
+    await expect(taskTagsInput).toHaveJSProperty("readOnly", true);
 
     await expect(errorBanner).toBeHidden();
   });
