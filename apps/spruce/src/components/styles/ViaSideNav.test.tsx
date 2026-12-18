@@ -9,7 +9,7 @@ import { render, screen, userEvent } from "@evg-ui/lib/test_utils";
 import { ViaSideNav } from "./ViaSideNav";
 
 const setupNav = () => {
-  const onClick = vi.fn();
+  const sendEvent = vi.fn();
   render(
     <ViaProvider locale="en-US" navigate={vi.fn()}>
       <ViaSideNav aria-label="Test nav">
@@ -17,28 +17,31 @@ const setupNav = () => {
           <SideNavSectionHeader>
             <Text>Section</Text>
           </SideNavSectionHeader>
-          <SideNavItem href="/alpha" onClick={onClick}>
+          <SideNavItem
+            href="/alpha"
+            onClick={() => sendEvent({ name: "Changed tab", tab: "alpha" })}
+          >
             Alpha
           </SideNavItem>
         </SideNavSection>
       </ViaSideNav>
     </ViaProvider>,
   );
-  return onClick;
+  return sendEvent;
 };
 
 describe("ViaSideNav", () => {
-  it("calls an item's onClick once when it is clicked", async () => {
-    const onClick = setupNav();
+  it("sends one analytics event when it is clicked", async () => {
+    const sendEvent = setupNav();
     await userEvent.click(screen.getByRole("link", { name: "Alpha" }));
-    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(sendEvent).toHaveBeenCalledTimes(1);
   });
 
-  it("calls an item's onClick once when Enter is pressed on its row", async () => {
-    const onClick = setupNav();
+  it("sends one analytics event when Enter is pressed on its row", async () => {
+    const sendEvent = setupNav();
     screen.getByRole("row", { name: "Alpha" }).focus();
     await userEvent.keyboard("{Enter}");
-    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(sendEvent).toHaveBeenCalledTimes(1);
   });
 
   it("collapses and expands from the toggle", async () => {
