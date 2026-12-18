@@ -233,8 +233,8 @@ const ConfigurePatchCore: React.FC<ConfigurePatchCoreProps> = ({
           totalTasks={estimatedActivatedTasksCount}
         />
       </div>
-      <PageLayout hasSider>
-        <PageSider>
+      <PageLayout className={styles.layout} hasSider>
+        <PageSider className={styles.sider}>
           <MetadataCard title="Patch Metadata">
             <MetadataItem label="Submitted by">{user.userId}</MetadataItem>
             {createTime && (
@@ -264,7 +264,7 @@ const ConfigurePatchCore: React.FC<ConfigurePatchCoreProps> = ({
             variants={getVariantEntries(variants, selectedBuildVariantTasks)}
           />
         </PageSider>
-        <PageContent>
+        <PageContent className={styles.content}>
           <StyledTabs
             aria-label="Configure Patch Tabs"
             onValueChange={(i: number) => setSelectedTab(indexToTabMap[i])}
