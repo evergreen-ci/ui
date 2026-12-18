@@ -2,8 +2,8 @@ import { useCallback, useRef, useState } from "react";
 import styled from "@emotion/styled";
 import { GuideCue } from "@leafygreen-ui/guide-cue";
 import { palette } from "@leafygreen-ui/palette";
+import { Link } from "@via-ds/components";
 import Cookies from "js-cookie";
-import { StyledLink, StyledRouterLink } from "@evg-ui/lib/components/styles";
 import { useTaskAnalytics } from "analytics";
 import { MetadataItem } from "components/MetadataCard";
 import { SEEN_DEBUG_SPAWN_HOST_GUIDE_CUE } from "constants/cookies";
@@ -70,34 +70,48 @@ export const DebugSpawnHostGuideCue: React.FC<DebugSpawnHostGuideCueProps> = ({
         This task can be debugged using <GreenText>debug spawn hosts</GreenText>
         , which allows you to interactively re-run and inspect failed commands.
         Read more in{" "}
-        <StyledLink href={debugSpawnHostsDocumentationUrl}>the docs</StyledLink>
+        <Link
+          href={debugSpawnHostsDocumentationUrl}
+          isStandalone={false}
+          linkStyle="internal"
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          the docs
+        </Link>
         .
         <br />
         <br />
         If not yet enabled, reach out to your{" "}
-        <StyledLink href={debugSpawnHostsAdminDocumentationUrl}>
+        <Link
+          href={debugSpawnHostsAdminDocumentationUrl}
+          isStandalone={false}
+          linkStyle="internal"
+          rel="noopener noreferrer"
+          target="_blank"
+        >
           project admin
-        </StyledLink>
+        </Link>
         .
       </GuideCue>
       <span ref={refEl}>
-        <StyledRouterLink
+        <Link
           data-testid="task-spawn-host-link"
-          onClick={() => {
+          href={getSpawnHostRoute({
+            distroId,
+            spawnHost: true,
+            taskId,
+          })}
+          onPress={() => {
             closeGuideCue();
             sendEvent({
               name: "Clicked metadata link",
               "link.type": "spawn host link",
             });
           }}
-          to={getSpawnHostRoute({
-            distroId,
-            spawnHost: true,
-            taskId,
-          })}
         >
           Spawn host
-        </StyledRouterLink>
+        </Link>
       </span>
     </MetadataItem>
   );

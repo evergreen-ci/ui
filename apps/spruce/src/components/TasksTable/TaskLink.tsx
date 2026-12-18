@@ -1,5 +1,6 @@
+import { Link } from "@via-ds/components";
 import { Body } from "@via-ds/components/typography";
-import { StyledRouterLink, WordBreak } from "@evg-ui/lib/components/styles";
+import { WordBreak } from "@evg-ui/lib/components/styles";
 import { getTaskRoute } from "constants/routes";
 import { formatZeroIndexForDisplay } from "utils/numbers";
 
@@ -18,11 +19,11 @@ export const TaskLink: React.FC<TaskLinkProps> = ({
   taskId,
   taskName,
 }) => (
-  <StyledRouterLink onClick={onClick} to={getTaskRoute(taskId, { execution })}>
+  <Link href={getTaskRoute(taskId, { execution })} onPress={onClick}>
     <WordBreak all>{taskName}</WordBreak>
     {showTaskExecutionLabel && (
       // @ts-expect-error: FIXME. This comment was added by an automated script.
       <Body>Execution {formatZeroIndexForDisplay(execution)}</Body>
     )}
-  </StyledRouterLink>
+  </Link>
 );

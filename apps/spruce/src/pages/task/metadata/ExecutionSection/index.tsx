@@ -1,6 +1,6 @@
 import styled from "@emotion/styled";
 import { palette } from "@leafygreen-ui/palette";
-import { StyledRouterLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components";
 import { useTaskAnalytics } from "analytics";
 import { CostSummary } from "components/CostSummary";
 import { MetadataItem, MetadataSection } from "components/MetadataCard";
@@ -69,12 +69,12 @@ export const ExecutionSection: React.FC<ExecutionSectionProps> = ({ task }) => {
       ) : null}
       {!isPushCompleted && taskQueuePosition && taskQueuePosition > 0 ? (
         <MetadataItem label="Position in queue">
-          <StyledRouterLink
+          <Link
             data-testid="task-queue-position"
-            to={getTaskQueueRoute(distroId, task.id)}
+            href={getTaskQueueRoute(distroId, task.id)}
           >
             {taskQueuePosition}
-          </StyledRouterLink>
+          </Link>
         </MetadataItem>
       ) : null}
       {abortInfo && <AbortMessage {...abortInfo} />}

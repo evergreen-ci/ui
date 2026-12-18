@@ -1,4 +1,4 @@
-import { StyledRouterLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components";
 import { useQueryParam } from "@evg-ui/lib/hooks";
 import { TaskStatusUmbrella } from "@evg-ui/lib/types/task";
 import { arraySymmetricDifference } from "@evg-ui/lib/utils/array";
@@ -53,21 +53,21 @@ const VariantTaskGroup: React.FC<VariantTaskGroupProps> = ({
 
   return (
     <div data-testid="patch-build-variant">
-      <StyledRouterLink
+      <Link
         className={styles.buildVariantLink}
         data-testid="build-variant-display-name"
-        onClick={() =>
+        href={getVersionRoute(versionId, {
+          ...versionRouteParams,
+          variant: isVariantSelected ? undefined : applyStrictRegex(variant),
+        })}
+        onPress={() =>
           sendEvent({
             name: "Filtered by build variant group",
           })
         }
-        to={getVersionRoute(versionId, {
-          ...versionRouteParams,
-          variant: isVariantSelected ? undefined : applyStrictRegex(variant),
-        })}
       >
         {displayName}
-      </StyledRouterLink>
+      </Link>
 
       <div className={styles.taskBadgeContainer}>
         {stats.map(

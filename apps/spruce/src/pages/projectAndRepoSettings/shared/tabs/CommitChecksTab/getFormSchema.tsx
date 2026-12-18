@@ -1,4 +1,4 @@
-import { StyledLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components";
 import { GetFormSchema } from "components/SpruceForm";
 import { CardFieldTemplate } from "components/SpruceForm/FieldTemplates";
 import widgets from "components/SpruceForm/Widgets";
@@ -128,9 +128,15 @@ const GitHubChecksAliasesDescription = (projectType: ProjectType) => (
     Commits will send their status as a GitHub Check (the check will pass/fail
     based only on the tasks matching the tags/regexes definitions). These
     aliases{" "}
-    <StyledLink href={githubChecksAliasesDocumentationUrl}>
+    <Link
+      href={githubChecksAliasesDocumentationUrl}
+      isStandalone={false}
+      linkStyle="internal"
+      rel="noopener noreferrer"
+      target="_blank"
+    >
       may be defined
-    </StyledLink>{" "}
+    </Link>{" "}
     in this project&rsquo;s config YAML instead if Version Control is enabled
     and no aliases are defined on the project or repo page.
     {projectType === ProjectType.Repo &&

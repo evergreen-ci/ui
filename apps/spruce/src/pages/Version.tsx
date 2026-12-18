@@ -107,7 +107,6 @@ export const VersionPage: React.FC = () => {
 
   const linkifiedMessage = jiraLinkify(
     githubPRLinkify(message),
-    // @ts-expect-error: FIXME. This comment was added by an automated script.
     spruceConfig?.jira?.host,
   );
 

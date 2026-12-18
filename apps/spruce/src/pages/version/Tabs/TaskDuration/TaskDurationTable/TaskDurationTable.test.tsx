@@ -174,7 +174,7 @@ describe("TaskDurationTable", () => {
     const link = screen.getByRole("link", {
       name: "View base task for compile",
     });
-    expect(link).toHaveAttribute("title", "Failed, execution 2; 3601.5s");
+    expect(link).toHaveAccessibleDescription("Failed, execution 2; 3601.5s");
     expect(link).toHaveTextContent("View task");
     expect(screen.getByText("1h 0m")).toBeVisible();
   });

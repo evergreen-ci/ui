@@ -114,7 +114,11 @@ describe("buildBaronContent", () => {
       expect(screen.queryAllByTestId("jira-ticket-row")).toHaveLength(3);
     });
 
-    expect(screen.getByTestId("EVG-12345")).toBeInTheDocument();
+    const ticketLink = screen.getByRole("link", {
+      name: `EVG-12345: ${longTicketSummary}`,
+    });
+    expect(ticketLink).toHaveTextContent("…");
+    expect(ticketLink).not.toHaveTextContent(longTicketSummary);
     expect(screen.getByTestId("EVG-12346")).toBeInTheDocument();
     expect(screen.getByTestId("EVG-12347")).toBeInTheDocument();
 
@@ -161,6 +165,9 @@ describe("buildBaronContent", () => {
   });
 });
 
+const longTicketSummary =
+  "A task fails to find its generated configuration when the previous execution stopped before saving the configuration file";
+
 const buildBaronQuery: BuildBaronQuery = {
   task: {
     __typename: "Task",
@@ -194,7 +201,7 @@ const buildBaronQuery: BuildBaronQuery = {
           key: "EVG-12345",
           fields: {
             __typename: "TicketFields",
-            summary: "This is a random Jira ticket title 1",
+            summary: longTicketSummary,
             assigneeDisplayName: null,
             resolutionName: "Declined",
             created: "2020-09-23T15:31:33.000+0000",

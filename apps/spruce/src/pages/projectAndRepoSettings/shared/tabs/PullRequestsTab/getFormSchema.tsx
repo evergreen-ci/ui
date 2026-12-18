@@ -1,4 +1,4 @@
-import { StyledLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components";
 import { GetFormSchema } from "components/SpruceForm";
 import { CardFieldTemplate } from "components/SpruceForm/FieldTemplates";
 import widgets from "components/SpruceForm/Widgets";
@@ -209,9 +209,15 @@ const PRAliasesDescription = (
     For patches created from GitHub pull requests, Evergreen will schedule only
     the tasks and variants matching the tags/regex definitions. All regular
     expressions must be valid Golang regular expressions. These aliases{" "}
-    <StyledLink href={pullRequestAliasesDocumentationUrl}>
+    <Link
+      href={pullRequestAliasesDocumentationUrl}
+      isStandalone={false}
+      linkStyle="internal"
+      rel="noopener noreferrer"
+      target="_blank"
+    >
       may be defined
-    </StyledLink>{" "}
+    </Link>{" "}
     in this project&rsquo;s config YAML instead if Version Control is enabled
     and no aliases are defined on the project or repo page.
   </>
@@ -220,13 +226,15 @@ const PRAliasesDescription = (
 const GithubTriggerAliasDescription = (
   <>
     Aliases can be configured to run for pull requests on the{" "}
-    <StyledLink
+    <Link
       href={pullRequestAliasesDocumentationUrl}
+      isStandalone={false}
+      linkStyle="internal"
       rel="noopener noreferrer"
       target="_blank"
     >
       Patch Aliases
-    </StyledLink>{" "}
+    </Link>{" "}
     page.
   </>
 );

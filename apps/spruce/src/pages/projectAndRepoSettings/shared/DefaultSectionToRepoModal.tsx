@@ -1,7 +1,7 @@
 import { useMutation } from "@apollo/client/react";
 import { ConfirmationModal } from "@leafygreen-ui/confirmation-modal";
 import { Body } from "@leafygreen-ui/typography";
-import { StyledLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useProjectSettingsAnalytics } from "analytics";
 import { projectSettingsRepoSettingsDocumentationUrl } from "constants/externalResources";
@@ -69,9 +69,14 @@ export const DefaultSectionToRepoModal = ({
         <Body weight="medium">
           This operation is not reversible and will overwrite any existing
           project settings! Read more{" "}
-          <StyledLink href={projectSettingsRepoSettingsDocumentationUrl}>
+          <Link
+            href={projectSettingsRepoSettingsDocumentationUrl}
+            linkStyle="internal"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
             here.
-          </StyledLink>
+          </Link>
         </Body>
         Settings will continue to be modifiable at the project level.
       </>

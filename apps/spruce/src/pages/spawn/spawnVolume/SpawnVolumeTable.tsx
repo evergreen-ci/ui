@@ -1,11 +1,12 @@
 import { useMemo } from "react";
 import styled from "@emotion/styled";
 import { InfoSprinkle } from "@leafygreen-ui/info-sprinkle";
+import { Link } from "@via-ds/components";
 import { TableSlot } from "@via-ds/components/table";
 import { ToggleButton } from "@via-ds/components/toggle-button";
 import InfoWithCircle from "@via-ds/icons/InfoWithCircle";
 import { formatDistanceToNow } from "date-fns";
-import { StyledRouterLink, WordBreak } from "@evg-ui/lib/components/styles";
+import { WordBreak } from "@evg-ui/lib/components/styles";
 import {
   ViaBaseTable,
   ViaColumnDef,
@@ -91,12 +92,12 @@ const getColumns = (maxSpawnableLimit: number): ViaColumnDef<TableVolume>[] => [
       const hostId = row.original.host?.id;
       return (
         hostId && (
-          <StyledRouterLink
+          <Link
             data-testid="host-link"
-            to={getSpawnHostRoute({ host: hostId })}
+            href={getSpawnHostRoute({ host: hostId })}
           >
             <WordBreak>{getValue() as string}</WordBreak>
-          </StyledRouterLink>
+          </Link>
         )
       );
     },

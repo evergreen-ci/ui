@@ -1,8 +1,12 @@
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
+import { getSpruceConfigMock } from "gql/mocks/getSpruceConfig";
 import JiraTicketRow from ".";
 
 export default {
   component: JiraTicketRow,
+  parameters: {
+    apolloClient: { mocks: [getSpruceConfigMock] },
+  },
 } satisfies CustomMeta<typeof JiraTicketRow>;
 
 export const Default: CustomStoryObj<typeof JiraTicketRow> = {

@@ -1,6 +1,6 @@
 import { css } from "@emotion/react";
 import { Description } from "@leafygreen-ui/typography";
-import { StyledLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { GetFormSchema } from "components/SpruceForm";
 import { CardFieldTemplate } from "components/SpruceForm/FieldTemplates";
@@ -142,9 +142,15 @@ const getDescription = (projectType: ProjectType) => {
         Variables defined here will be used by all branches attached to this
         project, unless a variable is specifically overridden in the branch.
         Variables will be redacted in logs if they meet{" "}
-        <StyledLink href={redactedVarsDocumentationUrl}>
+        <Link
+          href={redactedVarsDocumentationUrl}
+          isStandalone={false}
+          linkStyle="internal"
+          rel="noopener noreferrer"
+          target="_blank"
+        >
           certain conditions
-        </StyledLink>
+        </Link>
         .
       </Description>
     );
@@ -156,9 +162,15 @@ const getDescription = (projectType: ProjectType) => {
         settings. If a variable name is defined at both the repo-level and
         branch-level, then the branch variable will override the repo variable.
         Variables will be redacted in logs if they meet{" "}
-        <StyledLink href={redactedVarsDocumentationUrl}>
+        <Link
+          href={redactedVarsDocumentationUrl}
+          isStandalone={false}
+          linkStyle="internal"
+          rel="noopener noreferrer"
+          target="_blank"
+        >
           certain conditions
-        </StyledLink>
+        </Link>
         .
       </Description>
     );

@@ -9,8 +9,8 @@ import {
   InlineCode,
   Subtitle,
 } from "@leafygreen-ui/typography";
+import { Link } from "@via-ds/components";
 import Accordion from "@evg-ui/lib/components/Accordion";
-import { StyledLink } from "@evg-ui/lib/components/styles";
 import { fontSize, size } from "@evg-ui/lib/constants/tokens";
 import { usePreferencesAnalytics } from "analytics";
 import { SettingsCard } from "components/SettingsCard";
@@ -46,8 +46,16 @@ export const DownloadCard = () => {
       <CardDescription>
         <Body>
           View the{" "}
-          <StyledLink href={cliDocumentationUrl}>documentation</StyledLink> or
-          run <InlineCode>evergreen --help</InlineCode> or{" "}
+          <Link
+            href={cliDocumentationUrl}
+            isStandalone={false}
+            linkStyle="internal"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            documentation
+          </Link>{" "}
+          or run <InlineCode>evergreen --help</InlineCode> or{" "}
           <InlineCode>evergreen [command] --help</InlineCode> for additional
           assistance.
         </Body>
@@ -117,18 +125,21 @@ const ExpandableLinkContents: React.FC<ExpandableLinkContentsProps> = ({
   return (
     <LinkContainer>
       {clientBinaries.map((binary) => (
-        <StyledLink
+        <Link
           key={`link_${binary.url}`}
           href={binary.url ?? ""}
-          onClick={() => {
+          linkStyle="internal"
+          onPress={() => {
             sendEvent({
               name: "Clicked CLI download link",
               "download.name": binary.displayName || "",
             });
           }}
+          rel="noopener noreferrer"
+          target="_blank"
         >
           {binary.displayName}
-        </StyledLink>
+        </Link>
       ))}
     </LinkContainer>
   );

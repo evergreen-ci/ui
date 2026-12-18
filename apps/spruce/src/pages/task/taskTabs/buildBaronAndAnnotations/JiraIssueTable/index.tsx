@@ -1,4 +1,4 @@
-import { StyledLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components";
 import { getJiraSearchUrl } from "constants/externalResources";
 import { BuildBaronQuery } from "gql/generated/types";
 import { useSpruceConfig } from "hooks";
@@ -21,10 +21,16 @@ const JiraIssueTable: React.FC<JiraIssueTableProps> = ({ suggestions }) => {
     <>
       <TicketsTitle>
         Related tickets from JIRA
-        <StyledLink data-testid="jira-search-link" href={jiraSearchLink}>
+        <Link
+          data-testid="jira-search-link"
+          href={jiraSearchLink}
+          linkStyle="internal"
+          rel="noopener noreferrer"
+          target="_blank"
+        >
           {" "}
           (JIRA Search)
-        </StyledLink>
+        </Link>
       </TicketsTitle>
       {/* build baron related jira tickets */}
       <JiraTicketList jiraIssues={suggestions.issues} />
