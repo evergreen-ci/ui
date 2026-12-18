@@ -1,8 +1,10 @@
 import { useMutation } from "@apollo/client/react";
-import { Badge, Variant as BadgeVariant } from "@leafygreen-ui/badge";
-import { Button, Size as ButtonSize } from "@leafygreen-ui/button";
-import { Chip, Variant as ChipVariant } from "@leafygreen-ui/chip";
-import { InfoSprinkle, Side } from "@via-ds/components";
+import { Size as ButtonSize } from "@leafygreen-ui/button";
+import { Badge, BadgeVariant } from "@via-ds/components/badge";
+import { Button } from "@via-ds/components/button";
+import { Chip, ChipGroup, ChipVariant } from "@via-ds/components/chip";
+import { InfoSprinkle } from "@via-ds/components/info-sprinkle";
+import { Side } from "@via-ds/components/types";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useQueryParam } from "@evg-ui/lib/hooks";
 import { TaskStatus } from "@evg-ui/lib/types/task";
@@ -50,6 +52,7 @@ export const Header: React.FC<HeaderProps> = ({
     id: taskId,
     priority,
   } = task;
+  const hasPriority = !!priority && priority > 0;
 
   const [scheduleTask] = useMutation<
     ScheduleTasksByIdsMutation,
@@ -130,52 +133,60 @@ export const Header: React.FC<HeaderProps> = ({
         )}
       </div>
       {isCurrentTask && (
-        <Badge data-testid="this-task-badge" variant={BadgeVariant.Blue}>
+        <Badge data-testid="this-task-badge" variant={BadgeVariant.Info}>
           {isPatch ? "Base" : "This"} Task
         </Badge>
       )}
-      {execution > 0 ? (
-        <Chip
-          data-testid="execution-chip"
-          label={`Executions: ${execution + 1}`}
-          variant={ChipVariant.Gray}
-        />
-      ) : null}
-      {priority && priority > 0 ? (
-        <Chip
-          data-testid="priority-chip"
-          label={`Priority: ${priority}`}
-          variant={ChipVariant.Gray}
-        />
-      ) : null}
+      {(execution > 0 || hasPriority) && (
+        <ChipGroup aria-label="Task attributes">
+          {execution > 0 && (
+            <Chip
+              data-testid="execution-chip"
+              id="execution"
+              variant={ChipVariant.Gray}
+            >
+              Executions: {execution + 1}
+            </Chip>
+          )}
+          {hasPriority && (
+            <Chip
+              data-testid="priority-chip"
+              id="priority"
+              variant={ChipVariant.Gray}
+            >
+              Priority: {priority}
+            </Chip>
+          )}
+        </ChipGroup>
+      )}
       <div className={styles.buttonContainer}>
         {activated ? (
           <Button
             data-testid="restart-button"
-            disabled={!canRestart}
-            onClick={() => {
+            isDisabled={!canRestart}
+            onPress={() => {
               sendEvent({
                 name: "Clicked restart task button",
                 "task.id": taskId,
               });
               restartTask({ variables: { taskId, failedOnly: false } });
             }}
-            size={ButtonSize.XSmall}
+            size="small"
           >
             Restart Task
           </Button>
         ) : (
           <Button
             data-testid="schedule-button"
-            disabled={!canSchedule}
-            onClick={() => {
+            isDisabled={!canSchedule}
+            onPress={() => {
               sendEvent({
                 name: "Clicked schedule task button",
                 "task.id": taskId,
               });
               scheduleTask({ variables: { taskIds: [taskId] } });
             }}
-            size={ButtonSize.XSmall}
+            size="small"
           >
             Schedule Task
           </Button>

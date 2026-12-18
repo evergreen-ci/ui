@@ -1,10 +1,5 @@
 import { useEffect, useState } from "react";
-import styled from "@emotion/styled";
-import {
-  SearchInput,
-  Size as SearchInputSize,
-} from "@leafygreen-ui/search-input";
-import { size } from "@evg-ui/lib/constants/tokens";
+import { SearchField } from "@via-ds/components/search-field";
 import { useQueryParam } from "@evg-ui/lib/hooks";
 import { useDebouncedCallback } from "@evg-ui/lib/hooks/useDebouncedCallback";
 import { useTaskHistoryAnalytics } from "analytics";
@@ -52,47 +47,18 @@ export const TestFailureSearchInput: React.FC<TestFailureSearchInputProps> = ({
 
   return (
     <>
-      <InputContainer>
-        <StyledLabel htmlFor={searchInputId}>Search Test Failures</StyledLabel>
-        <SearchInput
-          aria-label="Search Test Failure Input"
-          id={searchInputId}
-          onChange={(e) => handleOnChange(e.target.value)}
+      <div {...walkthroughFailureSearchProps}>
+        <SearchField
+          label="Search Test Failures"
+          onChange={handleOnChange}
           placeholder="Search failed test"
-          size={SearchInputSize.Small}
+          size="small"
           value={searchTerm}
-          {...walkthroughFailureSearchProps}
         />
-      </InputContainer>
+      </div>
       {numMatchingResults === 0 && failingTest && (
-        <NoMatches>No results on this page</NoMatches>
+        <div>No results on this page</div>
       )}
     </>
   );
 };
-
-const searchInputId = "search-test-failures-input";
-
-const InputContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${size.xxs};
-
-  * {
-    box-sizing: content-box;
-  }
-
-  /* Account for chrome blue focus outline */
-  margin: 0 ${size.xxs};
-`;
-
-const StyledLabel = styled.label`
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 20px;
-  margin-bottom: ${size.xxs};
-`;
-
-const NoMatches = styled.div`
-  margin-left: ${size.xxs};
-`;

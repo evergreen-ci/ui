@@ -1,0 +1,26 @@
+.stickyHeader {
+  position: sticky;
+  top: calc(-1 * var(--via-space-600));
+  z-index: 1;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--via-space-200);
+  background: var(--via-color-background-primary);
+
+  margin: 0 calc(-1 * var(--via-space-200));
+  padding: var(--via-space-200);
+
+  transition: box-shadow var(--via-duration-default) ease-in-out;
+}
+
+.shadow {
+  box-shadow: 0 3px 4px -4px rgba(0, 0, 0, 0.6);
+}
+
+.listContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--via-space-200);
+  margin-top: var(--via-space-100);
+}

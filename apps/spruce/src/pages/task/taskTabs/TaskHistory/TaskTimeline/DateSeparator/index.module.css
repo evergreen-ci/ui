@@ -1,0 +1,71 @@
+.container {
+  width: 12px;
+  height: var(--via-space-400);
+  position: relative;
+  cursor: pointer;
+}
+
+.badge {
+  position: absolute;
+  top: calc(-1 * var(--via-space-600));
+  left: 50%;
+  transform: translateX(-50%);
+  transition: opacity 0.2s ease;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.dot {
+  width: var(--via-space-100);
+  height: var(--via-space-100);
+  background-color: var(--via-color-neutral-300);
+  border-radius: 50%;
+  position: absolute;
+  top: calc(-1 * var(--via-space-400));
+  left: 50%;
+  transform: translateX(-50%);
+  transition: opacity 0.2s ease;
+  opacity: 0;
+}
+
+.line {
+  width: 1px;
+  height: 100%;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 2px dashed var(--via-color-neutral-500);
+}
+
+.container:has(+ .square + .container) + .square + .container {
+  .badge {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .dot {
+    opacity: 1;
+  }
+
+  &:hover {
+    .badge {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .dot {
+      opacity: 0;
+    }
+  }
+}
+
+.container:has(+ .square + .container:hover) {
+  .badge {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .dot {
+    opacity: 1;
+  }
+}

@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { Subtitle } from "@leafygreen-ui/typography";
+import { H4 } from "@via-ds/components/typography";
 import Cookies from "js-cookie";
-import { size } from "@evg-ui/lib/constants/tokens";
 import {
   useErrorToast,
   useQueryParam,
   useQueryParams,
 } from "@evg-ui/lib/hooks";
+import { cx } from "@evg-ui/lib/utils/css";
 import { toEscapedRegex } from "@evg-ui/lib/utils/string";
 import { SQUARE_WITH_BORDER } from "components/TaskBox";
 import { WalkthroughGuideCueRef } from "components/WalkthroughGuideCue";
@@ -31,6 +30,7 @@ import CommitDetailsList from "./CommitDetailsList";
 import { ACTIVATED_TASKS_LIMIT } from "./constants";
 import { TaskHistoryContextProvider } from "./context";
 import { Controls } from "./Controls";
+import styles from "./index.module.css";
 import OnboardingTutorial from "./OnboardingTutorial";
 import TaskTimeline from "./TaskTimeline";
 import { DATE_SEPARATOR_WIDTH } from "./TaskTimeline/DateSeparator";
@@ -171,9 +171,9 @@ const TaskHistory: React.FC<TaskHistoryProps> = ({ baseTaskId, task }) => {
       isPatch={isPatch}
       task={task}
     >
-      <Container data-testid="task-history">
+      <div data-testid="task-history">
         <div ref={headerScrollRef} data-header-observer />
-        <StickyHeader showShadow={showShadow}>
+        <div className={cx(styles.stickyHeader, showShadow && styles.shadow)}>
           <Controls
             date={date}
             setViewOption={setViewOption}
@@ -191,45 +191,15 @@ const TaskHistory: React.FC<TaskHistoryProps> = ({ baseTaskId, task }) => {
             tasks={visibleTasks}
           />
           <TestFailureSearchInput numMatchingResults={numMatchingResults} />
-        </StickyHeader>
-        <ListContent>
-          <Subtitle>Commit Details</Subtitle>
+        </div>
+        <div className={styles.listContent}>
+          <H4>Commit Details</H4>
           <CommitDetailsList loading={isLoading} tasks={visibleTasks} />
-        </ListContent>
-      </Container>
+        </div>
+      </div>
       <OnboardingTutorial guideCueRef={guideCueRef} />
     </TaskHistoryContextProvider>
   );
 };
 
 export default TaskHistory;
-
-const Container = styled.div``;
-
-const StickyHeader = styled.div<{ showShadow: boolean }>`
-  position: sticky;
-  top: calc(-1 * ${size.m});
-  z-index: 1;
-
-  display: flex;
-  flex-direction: column;
-  gap: ${size.xs};
-  background: white;
-  padding: ${size.xs} 0;
-
-  margin: 0 calc(-1 * ${size.xs});
-  padding: ${size.xs} ${size.xs};
-
-  ${({ showShadow }) =>
-    showShadow
-      ? "box-shadow: 0 3px 4px -4px rgba(0, 0, 0, 0.6);"
-      : "box-shadow: unset;"}
-  transition: box-shadow var(--via-duration-default) ease-in-out;
-`;
-
-const ListContent = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${size.xs};
-  margin-top: ${size.xxs};
-`;

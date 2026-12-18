@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Button } from "@leafygreen-ui/button";
-import { Size } from "@leafygreen-ui/tokens";
+import { Button } from "@via-ds/components/button";
 import ChevronDown from "@via-ds/icons/ChevronDown";
 import ChevronRight from "@via-ds/icons/ChevronRight";
 import pluralize from "pluralize";
@@ -28,8 +27,7 @@ const InactiveCommitsButton: React.FC<Props> = ({
       <span>
         <Button
           data-testid="collapsed-card"
-          leftGlyph={isExpanded ? <ChevronDown /> : <ChevronRight />}
-          onClick={() => {
+          onPress={() => {
             const newMap = new Map(expandedTasksMap);
             inactiveTasks.forEach((i) => {
               if (isExpanded) {
@@ -41,8 +39,9 @@ const InactiveCommitsButton: React.FC<Props> = ({
             setExpandedTasksMap(newMap);
             setIsExpanded(!isExpanded);
           }}
-          size={Size.XSmall}
+          size="small"
         >
+          {isExpanded ? <ChevronDown /> : <ChevronRight />}
           {inactiveTasks.length}{" "}
           {isExpanded
             ? "Expanded"

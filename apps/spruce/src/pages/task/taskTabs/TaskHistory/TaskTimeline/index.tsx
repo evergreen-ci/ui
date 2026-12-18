@@ -1,24 +1,24 @@
 import { forwardRef } from "react";
-import styled from "@emotion/styled";
-import { IconButton } from "@leafygreen-ui/icon-button";
-import { palette } from "@leafygreen-ui/palette";
-import { Skeleton, Size as SkeletonSize } from "@leafygreen-ui/skeleton-loader";
+import { Button, ButtonVariant } from "@via-ds/components/button";
+import { Skeleton } from "@via-ds/components/skeleton";
+import { Body } from "@via-ds/components/typography";
 import ChevronLeft from "@via-ds/icons/ChevronLeft";
 import ChevronRight from "@via-ds/icons/ChevronRight";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { useQueryParams } from "@evg-ui/lib/hooks";
 import { TaskStatus } from "@evg-ui/lib/types/task";
+import { cx } from "@evg-ui/lib/utils/css";
 import { useTaskHistoryAnalytics } from "analytics";
-import { TaskBox as BaseTaskBox, CollapsedBox } from "components/TaskBox";
+import { CollapsedBox, TaskBox } from "components/TaskBox";
 import { TaskHistoryDirection } from "gql/generated/types";
 import { useUserTimeZone } from "hooks";
 import { walkthroughTimelineProps } from "../constants";
 import { useTaskHistoryContext } from "../context";
 import { GroupedTask, TaskHistoryOptions, TaskHistoryTask } from "../types";
-import CurrentTaskBadge, { currentBadgeHoverStyles } from "./CurrentTaskBadge";
-import DateSeparator, { dateSeparatorHoverGroupStyles } from "./DateSeparator";
-
-const { blue, gray, white } = palette;
+import CurrentTaskBadge, {
+  currentBadgeHoverClassName,
+} from "./CurrentTaskBadge";
+import DateSeparator, { timelineSquareClassName } from "./DateSeparator";
+import styles from "./index.module.css";
 
 type TaskHistoryPagination = {
   mostRecentTaskOrder: number | undefined;
@@ -56,16 +56,16 @@ const TaskTimeline = forwardRef<HTMLDivElement, TimelineProps>(
     } = pagination;
 
     return (
-      <Container>
-        <IconButton
+      <div className={styles.container}>
+        <Button
           aria-label="Previous page"
-          disabled={
+          isDisabled={
             loading ||
             !prevPageCursor ||
             !mostRecentTaskOrder ||
             mostRecentTaskOrder <= prevPageCursor.order
           }
-          onClick={() => {
+          onPress={() => {
             if (prevPageCursor) {
               sendEvent({ name: "Clicked previous page button" });
               setQueryParams({
@@ -77,16 +77,20 @@ const TaskTimeline = forwardRef<HTMLDivElement, TimelineProps>(
               });
             }
           }}
+          variant={ButtonVariant.Tertiary}
         >
-          <ChevronLeft size="medium" />
-        </IconButton>
-        <Timeline
+          <ChevronLeft />
+        </Button>
+        <div
           ref={ref}
+          className={styles.timeline}
           data-testid="task-timeline"
           {...walkthroughTimelineProps}
         >
           {loading ? (
-            <Skeleton size={SkeletonSize.Small} />
+            <Skeleton isLoading>
+              <Body>Loading task timeline</Body>
+            </Skeleton>
           ) : (
             <>
               {tasks.map((t) => {
@@ -103,9 +107,17 @@ const TaskTimeline = forwardRef<HTMLDivElement, TimelineProps>(
                   const isHoveredTask = hoveredTask === task.id;
                   const isSelectedTask = selectedTask === task.id;
                   return (
-                    <TaskBoxWrapper key={task.id} className="square">
+                    <div
+                      key={task.id}
+                      className={cx(
+                        styles.taskBoxWrapper,
+                        timelineSquareClassName,
+                        currentBadgeHoverClassName,
+                      )}
+                    >
                       <TaskBox
-                        active={isHoveredTask || isSelectedTask}
+                        className={styles.taskBox}
+                        data-active={isHoveredTask || isSelectedTask}
                         data-testid="timeline-box"
                         id={`task-box-${task.id}`}
                         onClick={() => {
@@ -121,7 +133,6 @@ const TaskTimeline = forwardRef<HTMLDivElement, TimelineProps>(
                           }
                         }}
                         status={task.displayStatus as TaskStatus}
-                        taskId={task.id}
                       />
                       <CurrentTaskBadge
                         isCurrentTask={
@@ -131,13 +142,13 @@ const TaskTimeline = forwardRef<HTMLDivElement, TimelineProps>(
                         }
                         isPatch={isPatch}
                       />
-                    </TaskBoxWrapper>
+                    </div>
                   );
                 } else if (inactiveTasks) {
                   return (
                     <CollapsedBox
                       key={inactiveTasks[0].id}
-                      className="square"
+                      className={timelineSquareClassName}
                       data-testid="collapsed-box"
                     >
                       {inactiveTasks.length}
@@ -148,16 +159,16 @@ const TaskTimeline = forwardRef<HTMLDivElement, TimelineProps>(
               })}
             </>
           )}
-        </Timeline>
-        <IconButton
+        </div>
+        <Button
           aria-label="Next page"
-          disabled={
+          isDisabled={
             loading ||
             !nextPageCursor ||
             !oldestTaskOrder ||
             oldestTaskOrder >= nextPageCursor.order
           }
-          onClick={() => {
+          onPress={() => {
             if (nextPageCursor) {
               sendEvent({ name: "Clicked next page button" });
               setQueryParams({
@@ -169,10 +180,11 @@ const TaskTimeline = forwardRef<HTMLDivElement, TimelineProps>(
               });
             }
           }}
+          variant={ButtonVariant.Tertiary}
         >
-          <ChevronRight size="medium" />
-        </IconButton>
-      </Container>
+          <ChevronRight />
+        </Button>
+      </div>
     );
   },
 );
@@ -180,46 +192,3 @@ const TaskTimeline = forwardRef<HTMLDivElement, TimelineProps>(
 TaskTimeline.displayName = "TaskTimeline";
 
 export default TaskTimeline;
-
-const TaskBoxWrapper = styled.div`
-  position: relative;
-  ${currentBadgeHoverStyles};
-`;
-
-const Container = styled.div`
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: ${size.xxs};
-  border-radius: ${size.xs};
-  border: 1px solid ${gray.light2};
-  padding-top: ${size.l};
-  padding-bottom: ${size.xs};
-
-  ${dateSeparatorHoverGroupStyles}
-`;
-
-const Timeline = styled.div`
-  display: flex;
-  flex: 1;
-`;
-
-const TaskBox = styled(BaseTaskBox)<{
-  active: boolean;
-  taskId: string;
-}>`
-  opacity: 0.5;
-
-  ${({ active }) =>
-    active &&
-    `
-      opacity: 1;
-      border: 1px solid ${blue.base};
-      box-shadow: 0 0 0 1px ${white} inset;
-    `};
-
-  :hover {
-    cursor: pointer;
-    opacity: 1;
-  }
-`;

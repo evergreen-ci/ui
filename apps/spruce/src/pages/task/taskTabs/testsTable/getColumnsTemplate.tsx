@@ -1,13 +1,12 @@
-import styled from "@emotion/styled";
-import { Badge, Variant } from "@leafygreen-ui/badge";
-import { LGColumnDef } from "@leafygreen-ui/table";
+import { Badge, BadgeVariant } from "@via-ds/components/badge";
 import TestStatusBadge from "@evg-ui/lib/components/Badge/TestStatusBadge";
 import { WordBreak } from "@evg-ui/lib/components/styles";
-import { size } from "@evg-ui/lib/constants/tokens";
+import { LGColumnDef } from "@evg-ui/lib/components/Table";
 import { testStatusesFilterTreeData } from "constants/test";
 import { TaskQuery, TestResult, TestSortCategory } from "gql/generated/types";
 import { string } from "utils";
 import { ActionMenu } from "./ActionMenu";
+import styles from "./getColumnsTemplate.module.css";
 import { LogsColumn } from "./LogsColumn";
 
 const { msToDuration } = string;
@@ -24,14 +23,14 @@ export const getColumnsTemplate = ({
     accessorKey: "testFile",
     id: TestSortCategory.TestName,
     cell: ({ getValue, row }) => (
-      <NameCell>
+      <div className={styles.nameCell}>
         <WordBreak>{getValue() as string}</WordBreak>
         {row.original.isManuallyQuarantined && (
-          <Badge data-testid="quarantined-badge" variant={Variant.Yellow}>
+          <Badge data-testid="quarantined-badge" variant={BadgeVariant.Warning}>
             Quarantined
           </Badge>
         )}
-      </NameCell>
+      </div>
     ),
     enableColumnFilter: true,
     enableSorting: true,
@@ -103,9 +102,3 @@ export const getColumnsTemplate = ({
     },
   },
 ];
-
-const NameCell = styled.div`
-  display: flex;
-  align-items: center;
-  gap: ${size.xs};
-`;

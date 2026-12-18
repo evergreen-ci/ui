@@ -1,5 +1,4 @@
-import { Button } from "@leafygreen-ui/button";
-import { Link } from "react-router-dom";
+import { LinkButton } from "@via-ds/components/button";
 
 interface Props {
   onClick: () => void;
@@ -7,14 +6,12 @@ interface Props {
 }
 
 export const TaskHistoryTestsButton: React.FC<Props> = ({ onClick, to }) => (
-  <Button
-    key="task-history"
-    as={Link}
+  <LinkButton
     data-testid="task-history-tests-btn"
-    onClick={onClick}
-    size="xsmall"
-    to={to}
+    href={to}
+    onPress={onClick}
+    size="small"
   >
     History
-  </Button>
+  </LinkButton>
 );

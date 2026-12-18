@@ -5,6 +5,7 @@ import {
   screen,
   userEvent,
   waitFor,
+  within,
 } from "@evg-ui/lib/src/test_utils";
 import { ApolloMock } from "@evg-ui/lib/test_utils/types";
 import {
@@ -67,7 +68,7 @@ describe("CommitDetailsCard component", () => {
     renderWithRouterMatch(<Component />, { wrapper });
     const restartButton = screen.getByRole("button", { name: "Restart Task" });
     expect(restartButton).toBeVisible();
-    expect(restartButton).toHaveAttribute("aria-disabled", "false");
+    expect(restartButton).toBeEnabled();
   });
 
   it("shows 'Schedule Task' button if task is inactive", () => {
@@ -84,7 +85,7 @@ describe("CommitDetailsCard component", () => {
       name: "Schedule Task",
     });
     expect(scheduleButton).toBeVisible();
-    expect(scheduleButton).toHaveAttribute("aria-disabled", "false");
+    expect(scheduleButton).toBeEnabled();
   });
 
   it("can expand and collapse long description", async () => {
@@ -136,7 +137,11 @@ describe("CommitDetailsCard component", () => {
     expect(accordionContainer).toHaveAttribute("aria-expanded", "true");
 
     expect(screen.getByTestId("failing-tests-changes-table")).toBeVisible();
-    expect(screen.getAllByTestId("failing-tests-table-row")).toHaveLength(1);
+    expect(
+      within(screen.getByTestId("failing-tests-changes-table")).getAllByTestId(
+        "via-table-row",
+      ),
+    ).toHaveLength(1);
   });
 
   it("shows the execution chip with the correct count when the task has prior executions", () => {
@@ -206,7 +211,7 @@ describe("CommitDetailsCard component", () => {
       const scheduleButton = screen.getByRole("button", {
         name: "Schedule Task",
       });
-      expect(scheduleButton).toHaveAttribute("aria-disabled", "false");
+      expect(scheduleButton).toBeEnabled();
       await user.click(scheduleButton);
       await waitFor(() => {
         expect(dispatchToast.success).toHaveBeenCalledWith(
@@ -229,7 +234,7 @@ describe("CommitDetailsCard component", () => {
       const restartButton = screen.getByRole("button", {
         name: "Restart Task",
       });
-      expect(restartButton).toHaveAttribute("aria-disabled", "false");
+      expect(restartButton).toBeEnabled();
       expect(screen.queryByTestId("execution-chip")).not.toBeInTheDocument();
       await user.click(restartButton);
       await waitFor(() => {

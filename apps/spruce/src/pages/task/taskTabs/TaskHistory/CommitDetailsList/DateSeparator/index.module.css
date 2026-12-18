@@ -1,0 +1,19 @@
+.container {
+  display: flex;
+  align-items: center;
+}
+
+.dashedLine {
+  flex: 1;
+  margin-left: var(--via-space-200);
+  height: 1px;
+  background:
+    linear-gradient(to right, transparent 50%, var(--via-color-neutral-000) 50%),
+    linear-gradient(
+      to right,
+      var(--via-color-neutral-300),
+      var(--via-color-neutral-300)
+    );
+  background-size: 12px 4px;
+  width: 100%;
+}
