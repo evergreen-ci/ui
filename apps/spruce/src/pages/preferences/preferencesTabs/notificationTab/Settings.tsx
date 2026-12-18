@@ -1,11 +1,8 @@
 import { useMemo, useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import { css } from "@emotion/react";
-import { Button, Variant } from "@leafygreen-ui/button";
-import { palette } from "@leafygreen-ui/palette";
 import { RJSFValidationError } from "@rjsf/utils";
+import { Button, ButtonVariant } from "@via-ds/components/button";
 import { deepEqual } from "fast-equals";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { usePreferencesAnalytics } from "analytics";
 import { SpruceForm } from "components/SpruceForm";
@@ -16,6 +13,7 @@ import {
   UpdateUserSettingsMutationVariables,
 } from "gql/generated/types";
 import { UPDATE_USER_SETTINGS } from "gql/mutations";
+import styles from "./Settings.module.css";
 
 interface SettingsProps {
   notifications: Notifications;
@@ -84,9 +82,9 @@ export const Settings: React.FC<SettingsProps> = ({
       />
       <Button
         data-testid="save-profile-changes-button"
-        disabled={formErrors.length > 0 || !hasChanges || updateLoading}
-        onClick={handleSave}
-        variant={Variant.Primary}
+        isDisabled={formErrors.length > 0 || !hasChanges || updateLoading}
+        onPress={handleSave}
+        variant={ButtonVariant.Primary}
       >
         Save changes
       </Button>
@@ -162,29 +160,10 @@ const schema = {
   },
 };
 
-const zebraCSS = css`
-  width: 450px;
-  > fieldset > div {
-    :nth-child(even) {
-      background-color: ${palette.gray.light3};
-    }
-    :not(:last-child) {
-      border-bottom: 1px solid ${palette.gray.light2};
-    }
-  }
-  margin-bottom: ${size.s};
-`;
-
 const radioUISchema = {
   "ui:widget": "radio",
   "ui:inline": true,
-  "ui:elementWrapperCSS": css`
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: ${size.xs};
-    margin-bottom: 0;
-  `,
+  "ui:elementWrapperClassName": styles.radioRow,
 };
 
 const uiSchema = {
@@ -199,7 +178,7 @@ const uiSchema = {
     "ui:data-testid": "slack-member-id-field",
   },
   notifications: {
-    "ui:fieldCss": zebraCSS,
+    "ui:fieldClassName": styles.zebra,
     buildBreak: radioUISchema,
     patchFinish: radioUISchema,
     patchFirstFailure: radioUISchema,

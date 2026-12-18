@@ -1,9 +1,6 @@
 import { useMemo, useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { Button } from "@leafygreen-ui/button";
-import { Pagination } from "@leafygreen-ui/pagination";
-import { palette } from "@leafygreen-ui/palette";
+import { Button } from "@via-ds/components/button";
 import { TableSlot, useTableDetails } from "@via-ds/components/table";
 import { ToggleButton } from "@via-ds/components/toggle-button";
 import InfoWithCircle from "@via-ds/icons/InfoWithCircle";
@@ -18,7 +15,6 @@ import {
   getFilteredRowModel,
   useTable,
 } from "@evg-ui/lib/components/Table";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { SettingsCard, SettingsCardTitle } from "components/SettingsCard";
 import { ShortenedRouterLink } from "components/styles";
@@ -46,14 +42,13 @@ import { ResourceType } from "types/triggers";
 import { jiraLinkify } from "utils/string";
 import { ClearSubscriptions } from "./ClearSubscriptions";
 import { renderSubscriptionDetails } from "./SubscriptionDetails";
+import styles from "./UserSubscriptions.module.css";
 import { useSubscriptionData } from "./useSubscriptionData";
 import {
   getResourceRoute,
   getResourceSelector,
   getSubscriptionLabel,
 } from "./utils";
-
-const { gray } = palette;
 
 export const UserSubscriptions: React.FC = () => {
   const subscriptions = useSubscriptionData();
@@ -139,43 +134,29 @@ const SubscriptionsTable: React.FC<{
 
   return (
     <>
-      <InteractiveWrapper>
-        <Button
-          data-testid="delete-some-button"
-          disabled={Object.entries(rowSelection).length === 0}
-          leftGlyph={<Trash />}
-          onClick={onDeleteSubscriptions}
-          size="small"
-        >
-          Delete
-          {Object.entries(rowSelection).length
-            ? ` (${Object.entries(rowSelection).length})`
-            : ""}
-        </Button>
-        <PaginationWrapper>
-          <Pagination
-            currentPage={table.getState().pagination.pageIndex + 1}
-            itemsPerPage={table.getState().pagination.pageSize}
-            numTotalItems={subscriptions.length}
-            onBackArrowClick={() => table.previousPage()}
-            onCurrentPageOptionChange={(value: string) => {
-              table.setPageIndex(Number(value) - 1);
-            }}
-            onForwardArrowClick={() => table.nextPage()}
-            onItemsPerPageOptionChange={(value: string) => {
-              table.setPageSize(Number(value));
-            }}
-          />
-        </PaginationWrapper>
-      </InteractiveWrapper>
+      <Button
+        className={styles.deleteButton}
+        data-testid="delete-some-button"
+        isDisabled={Object.entries(rowSelection).length === 0}
+        onPress={onDeleteSubscriptions}
+        size="small"
+      >
+        <Trash />
+        Delete
+        {Object.entries(rowSelection).length
+          ? ` (${Object.entries(rowSelection).length})`
+          : ""}
+      </Button>
       <ViaBaseTable
         data-testid="subscriptions-table"
+        numTotalItems={subscriptions.length}
         shouldAlternateRowColor
         table={table}
+        usePagination
       />
-      <TableFooter>
+      <div className={styles.tableFooter}>
         <ClearSubscriptions />
-      </TableFooter>
+      </div>
     </>
   );
 };
@@ -276,21 +257,3 @@ const getColumns = (jiraHost: string): ViaColumnDef<GeneralSubscription>[] => [
       ),
   },
 ];
-
-const InteractiveWrapper = styled.div`
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: ${size.s};
-`;
-
-const PaginationWrapper = styled.div`
-  width: 50%;
-`;
-
-const TableFooter = styled.div`
-  box-shadow: 0 -4px ${gray.light2};
-  display: flex;
-  justify-content: flex-end;
-  margin-top: ${size.s};
-  padding-top: ${size.s};
-`;

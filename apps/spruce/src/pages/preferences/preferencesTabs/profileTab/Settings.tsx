@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { Button, Variant as ButtonVariant } from "@leafygreen-ui/button";
+import { Button, ButtonVariant } from "@via-ds/components/button";
 import { diff } from "deep-object-diff";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { usePreferencesAnalytics } from "analytics";
@@ -14,6 +13,7 @@ import {
 } from "gql/generated/types";
 import { UPDATE_USER_SETTINGS } from "gql/mutations";
 import { getDateCopy } from "utils/string";
+import styles from "./Settings.module.css";
 
 type FormState = {
   timezone: string;
@@ -77,7 +77,7 @@ export const Settings: React.FC<SettingsProps> = ({
   };
 
   return (
-    <ContentWrapper>
+    <div className={styles.content}>
       <SpruceForm
         formData={formState}
         onChange={({ formData }) => {
@@ -171,13 +171,13 @@ export const Settings: React.FC<SettingsProps> = ({
       />
       <Button
         data-testid="save-profile-changes-button"
-        disabled={!hasChanges}
-        onClick={handleSubmit}
+        isDisabled={!hasChanges}
+        onPress={handleSubmit}
         variant={ButtonVariant.Primary}
       >
         Save changes
       </Button>
-    </ContentWrapper>
+    </div>
   );
 };
 
@@ -188,7 +188,3 @@ const dateFormats = listOfDateFormatStrings.map((format) => ({
     dateOnly: true,
   })}`,
 }));
-
-const ContentWrapper = styled.div`
-  max-width: 60%;
-`;
