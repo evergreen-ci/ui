@@ -215,6 +215,42 @@ describe("HeaderButtons", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("does not warn when re-enabling debug spawn hosts", async ({
+    onTestFinished,
+  }) => {
+    const originalGeneralTab = { ...generalTab };
+    onTestFinished(() => {
+      Object.assign(generalTab, originalGeneralTab);
+    });
+    Object.assign(generalTab, {
+      formData: { debugSpawnHostsDisabled: false },
+      initialData: {
+        projectId: "project_id",
+        projectRef: { id: "project_id", debugSpawnHostsDisabled: true },
+      },
+    });
+    const user = userEvent.setup();
+    const { Component } = RenderFakeToastContext(
+      <MemoryRouter>
+        <HeaderButtons
+          id="project_id"
+          projectType={ProjectType.Project}
+          tab={ProjectSettingsTabRoutes.General}
+        />
+      </MemoryRouter>,
+    );
+    render(<Component />);
+
+    await user.click(
+      screen.getByRole("button", { name: "Save changes on page" }),
+    );
+
+    expect(screen.getByRole("button", { name: "Save preview" })).toBeVisible();
+    expect(
+      screen.queryByText(/This change will disable debug spawn hosts/),
+    ).not.toBeInTheDocument();
+  });
+
   it("warns in the review modal and saves directly when disabling debug spawn hosts", async () => {
     const user = userEvent.setup();
     const { Component } = RenderFakeToastContext(

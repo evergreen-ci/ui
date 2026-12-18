@@ -107,9 +107,28 @@ describe("SaveChangesModal", () => {
     expect(onConfirm).not.toHaveBeenCalled();
   });
 
+  it("fires onCancel when the close button is clicked", async () => {
+    const user = userEvent.setup();
+    const onCancel = vi.fn();
+    const onConfirm = vi.fn();
+    renderModal({ onCancel, onConfirm });
+
+    await user.click(screen.getByRole("button", { name: "Close dialog" }));
+
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(onConfirm).not.toHaveBeenCalled();
+  });
+
   it("shows the warning banner when a warning is passed", () => {
     renderModal({ warning: "Proceed with caution." });
-    expect(screen.getByText("Proceed with caution.")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Proceed with caution.",
+    );
+  });
+
+  it("does not show a warning banner when no warning is passed", () => {
+    renderModal();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("applies customKeyValueRenderConfig to matching keys", () => {
