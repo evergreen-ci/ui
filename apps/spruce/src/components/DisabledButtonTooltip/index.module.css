@@ -2,6 +2,10 @@
   display: inline-flex;
 }
 
+.trigger button {
+  min-width: fit-content;
+}
+
 .trigger:has(> :disabled) {
   cursor: not-allowed;
 }

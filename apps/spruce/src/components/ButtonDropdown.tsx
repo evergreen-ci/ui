@@ -22,6 +22,7 @@ type Props = {
   loading?: boolean;
   open?: boolean;
   setOpen?: (open: boolean) => void;
+  size?: React.ComponentProps<typeof Button>["size"];
   triggerRef?: React.Ref<HTMLButtonElement>;
 };
 
@@ -34,25 +35,20 @@ export const ButtonDropdown: React.FC<Props> = ({
   loading = false,
   open,
   setOpen,
+  size,
   triggerRef,
 }) => (
   <MenuRoot isOpen={open} onOpenChange={setOpen}>
     <Button
       ref={triggerRef}
       aria-label={label ? undefined : "More actions"}
-      className={styles.trigger}
+      className={size === undefined ? styles.trigger : undefined}
       data-testid={dataTestId}
       isDisabled={disabled}
       isPending={loading}
+      size={size}
     >
-      {label ? (
-        <>
-          {label}
-          <CaretDown />
-        </>
-      ) : (
-        <Ellipsis />
-      )}
+      {label ? [label, <CaretDown key="caret" />] : <Ellipsis />}
     </Button>
     <MenuPopover>
       <Menu className={styles.menu} data-testid="card-dropdown">

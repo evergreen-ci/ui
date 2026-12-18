@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { useQuery } from "@apollo/client/react";
-import { FormSkeleton } from "@leafygreen-ui/skeleton-loader";
+import { FormSkeleton } from "components/FormSkeleton";
 import { AdminSettingsGeneralSection } from "constants/routes";
 import {
   AdminSettingsQuery,
@@ -34,7 +34,7 @@ export const GeneralTab: React.FC = () => {
   useScrollToAnchor(Boolean(tabData));
 
   if (loading && !adminSettings) {
-    return <FormSkeleton data-testid="admin-settings-skeleton" />;
+    return <FormSkeleton />;
   }
 
   if (!tabData) {
