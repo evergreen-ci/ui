@@ -24,6 +24,7 @@ vi.mock("@evg-ui/lib/context/AuthProvider", () => ({
   })),
 }));
 vi.mock("utils/environmentVariables", () => ({
+  evergreenURL: "https://evergreen.example.com",
   graphqlURL: "https://graphql-url.com/graphql/query",
   isProductionBuild: vi.fn() as MockedFunction<typeof isProductionBuild>,
 }));
@@ -41,7 +42,13 @@ describe("useCreateGQLClient", () => {
   });
 
   it("should create gqlClient when data is returned", async () => {
-    const mockData = { data: { spruceConfig: { secretFields: ["field1"] } } };
+    const mockData = {
+      data: {
+        spruceConfig: {
+          secretFields: ["field1"],
+        },
+      },
+    };
     (fetchWithRetry as Mock).mockResolvedValue(mockData);
 
     const { result } = renderHook(() => useCreateGQLClient());
