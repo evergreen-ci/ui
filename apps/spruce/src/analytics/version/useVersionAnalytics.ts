@@ -3,10 +3,10 @@ import { useAnalyticsRoot } from "@evg-ui/lib/analytics/hooks";
 import { AnalyticsIdentifier } from "analytics/types";
 import {
   TaskSortCategory,
-  VersionQuery,
-  VersionQueryVariables,
+  VersionAnalyticsQuery,
+  VersionAnalyticsQueryVariables,
 } from "gql/generated/types";
-import { VERSION } from "gql/queries";
+import { VERSION_ANALYTICS } from "gql/queries";
 import {
   CreatedNotificationAction,
   ViewedNotificationModalAction,
@@ -93,12 +93,15 @@ type Action =
     };
 
 export const useVersionAnalytics = (id: string) => {
-  const { data: eventData } = useQuery<VersionQuery, VersionQueryVariables>(
-    VERSION,
+  const { data: eventData } = useQuery<
+    VersionAnalyticsQuery,
+    VersionAnalyticsQueryVariables
+  >(
+    VERSION_ANALYTICS,
     id
       ? {
           variables: { id },
-          fetchPolicy: "cache-first",
+          fetchPolicy: "cache-only",
         }
       : skipToken,
   );

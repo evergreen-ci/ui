@@ -1,13 +1,22 @@
 .container {
+  --filter-error-space: calc(var(--via-space-400) + var(--via-space-100));
+
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
   gap: var(--via-space-200);
+  /* Reserve room for inline errors so the grid stays put. The negative margin
+     lets an invalid filter use that space without moving its input. */
+  padding-block-end: var(--filter-error-space);
 }
 
 .buildVariantTaskFilterItem {
   flex: 1 1 180px;
   min-width: 180px;
+}
+
+.buildVariantTaskFilterItem:has(input[aria-invalid="true"]) {
+  margin-block-end: calc(-1 * var(--filter-error-space));
 }
 
 .statusFilterItem {

@@ -1,3 +1,4 @@
+import { ViaProvider } from "@via-ds/components/provider";
 import {
   render,
   screen,
@@ -5,6 +6,7 @@ import {
   waitFor,
   within,
 } from "@evg-ui/lib/test_utils";
+import { DisplayModal } from "components/DisplayModal";
 import widgets from "./Widgets";
 import { SpruceForm, SpruceFormContainer } from ".";
 
@@ -54,6 +56,28 @@ describe("spruce form", () => {
     ).not.toBeRequired();
   });
 
+  it("keeps a field description separate from its dialog description", () => {
+    render(
+      <ViaProvider>
+        <DisplayModal isOpen subtitle="Dialog help" title="Edit project">
+          <SpruceForm
+            schema={{
+              type: "object",
+              properties: { name: { type: "string", title: "Project name" } },
+            }}
+            uiSchema={{ name: { "ui:description": "Field help" } }}
+          />
+        </DisplayModal>
+      </ViaProvider>,
+    );
+
+    const dialog = screen.getByRole("dialog", { name: "Edit project" });
+    expect(within(dialog).getByText("Dialog help")).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole("textbox", { name: "Project name" }),
+    ).toHaveAccessibleDescription("Field help");
+  });
+
   it("keeps saved password values masked and editable", async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
@@ -68,7 +92,7 @@ describe("spruce form", () => {
           },
           required: ["token"],
         }}
-        uiSchema={{ token: { "ui:inputType": "password" } }}
+        uiSchema={{ token: { "ui:widget": "password" } }}
       />,
     );
 
@@ -85,6 +109,81 @@ describe("spruce form", () => {
     expect(onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({ formData: { token: "replacement" } }),
       expect.anything(),
+    );
+  });
+
+  it("keeps read-only text fields in the tab order", async () => {
+    const user = userEvent.setup();
+    const webhookUrl = "https://example.com/webhook";
+    render(
+      <SpruceForm
+        formData={{ url: webhookUrl }}
+        schema={{
+          type: "object",
+          properties: { url: { type: "string", title: "Webhook URL" } },
+        }}
+        uiSchema={{ url: { "ui:readonly": true } }}
+      />,
+    );
+
+    const field = screen.getByRole("textbox", { name: "Webhook URL" });
+    await user.tab();
+    expect(field).toHaveFocus();
+    expect(field).toHaveAttribute("readonly");
+    await user.keyboard("x");
+    expect(field).toHaveValue(webhookUrl);
+  });
+
+  it("uses the schema bounds when stepping a number field", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <SpruceForm
+        formData={{ size: 1 }}
+        onChange={onChange}
+        schema={{
+          type: "object",
+          properties: {
+            size: {
+              type: "number",
+              title: "Volume size",
+              minimum: 1,
+              maximum: 2,
+            },
+          },
+        }}
+        uiSchema={{ size: { "ui:widget": widgets.NumberWidget } }}
+      />,
+    );
+
+    const field = screen.getByLabelText("Volume size");
+    await user.click(field);
+    await user.keyboard("{ArrowDown}");
+    expect(field).toHaveValue("1");
+    await user.keyboard("{ArrowUp}{ArrowUp}");
+    expect(field).toHaveValue("2");
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ formData: { size: 2 } }),
+      expect.anything(),
+    );
+    await user.clear(field);
+    await user.type(field, "3");
+    await user.tab();
+    expect(field).toHaveValue("3");
+    expect(field).toBeInvalid();
+  });
+
+  it("forwards the configured number of textarea rows", () => {
+    render(
+      <SpruceForm
+        {...textArea()}
+        uiSchema={{ textArea: { "ui:widget": "textarea", "ui:rows": 6 } }}
+      />,
+    );
+
+    expect(screen.getByRole("textbox", { name: "Text Area" })).toHaveAttribute(
+      "rows",
+      "6",
     );
   });
 
@@ -621,7 +720,10 @@ describe("spruce form", () => {
             uiSchema={uiSchema}
           />,
         );
-        expect(screen.getByLabelText("Connecticut")).toBeDisabled();
+        expect(screen.getByLabelText("Connecticut")).toHaveAttribute(
+          "aria-disabled",
+          "true",
+        );
       });
 
       it("shows option descriptions", () => {
@@ -649,8 +751,8 @@ describe("spruce form", () => {
             uiSchema={uiSchema}
           />,
         );
-        expect(screen.getByRole("tab", { name: "Small" })).toHaveAttribute(
-          "aria-selected",
+        expect(screen.getByRole("radio", { name: "Small" })).toHaveAttribute(
+          "aria-checked",
           "true",
         );
       });
@@ -673,7 +775,7 @@ describe("spruce form", () => {
               uiSchema={uiSchema}
             />,
           );
-          await user.click(screen.getByRole("tab", { name: "Medium" }));
+          await user.click(screen.getByRole("radio", { name: "Medium" }));
           expect(onChange).toHaveBeenCalled();
           expect(data).toStrictEqual({ size: "medium" });
         },

@@ -1,11 +1,12 @@
 import { useState } from "react";
+import { Switch } from "@via-ds/components/switch";
 import {
   getLocalStorageBoolean,
   setLocalStorageBoolean,
 } from "@evg-ui/lib/utils/localStorage";
 import { usePreferencesAnalytics } from "analytics";
-import { ToggleWithLabel } from "components/ToggleWithLabel";
 import { DISABLE_QUERY_POLLING, DISABLE_TASK_REVIEW } from "constants/cookies";
+import styles from "./PreferenceToggles.module.css";
 
 export const PreferenceToggles: React.FC = () => {
   const { sendEvent } = usePreferencesAnalytics();
@@ -35,21 +36,23 @@ export const PreferenceToggles: React.FC = () => {
   };
 
   return (
-    <>
-      <ToggleWithLabel
-        checked={queryPollingEnabled}
+    <div className={styles.toggles}>
+      <Switch
         description="Allow background polling for active tabs in the current browser. This allows Spruce to update tasks' statuses more frequently."
-        id="polling"
-        label="Background polling"
+        isSelected={queryPollingEnabled}
         onChange={handleOnChangePolling}
-      />
-      <ToggleWithLabel
-        checked={taskReviewEnabled}
+        size="small"
+      >
+        Background polling
+      </Switch>
+      <Switch
         description="Enable individual task review tracking for unsuccessful tasks. This feature can be accessed from the tasks table on a version page, or on the task page itself."
-        id="toggle-task-review"
-        label="Task review"
+        isSelected={taskReviewEnabled}
         onChange={handleToggleTaskReview}
-      />
-    </>
+        size="small"
+      >
+        Task review
+      </Switch>
+    </div>
   );
 };

@@ -10,7 +10,6 @@ test.describe("other", () => {
   test("can save misc settings changes", async ({ page }) => {
     await expect(page.getByTestId("save-settings-button")).toBeDisabled();
 
-    await page.getByLabel("Config Directory").clear();
     await page.getByLabel("Config Directory").fill("/new/config/dir");
 
     await page.getByLabel("GitHub PR Creator Organization").clear();
@@ -18,7 +17,6 @@ test.describe("other", () => {
       .getByLabel("GitHub PR Creator Organization")
       .fill("new.example.com");
 
-    await page.getByLabel("Shutdown Wait Time (secs)").clear();
     await page.getByLabel("Shutdown Wait Time (secs)").fill("45");
 
     await page.getByLabel("GitHub Organizations").fill("neworg");
@@ -48,17 +46,11 @@ test.describe("other", () => {
   test("can save cost settings changes", async ({ page }) => {
     await expect(page.getByTestId("save-settings-button")).toBeDisabled();
 
-    await page.getByLabel("Finance Formula").clear();
     await page.getByLabel("Finance Formula").fill("0.5");
-    await page.getByLabel("Savings Plan Discount").clear();
     await page.getByLabel("Savings Plan Discount").fill("0.15");
-    await page.getByLabel("On-Demand Discount").clear();
     await page.getByLabel("On-Demand Discount").fill("0.08");
-    await page.getByLabel("EBS Cost Discount").clear();
     await page.getByLabel("EBS Cost Discount").fill("0.1");
-    await page.getByLabel("Upload Cost Discount").clear();
     await page.getByLabel("Upload Cost Discount").fill("0.12");
-    await page.getByLabel("Standard Storage Cost Discount").clear();
     await page.getByLabel("Standard Storage Cost Discount").fill("0.18");
     await page.getByLabel("Infrequent Access Storage Cost Discount").clear();
     await page
@@ -85,9 +77,7 @@ test.describe("other", () => {
   test("can clear S3 cost discount values", async ({ page }) => {
     await expect(page.getByTestId("save-settings-button")).toBeDisabled();
 
-    await page.getByLabel("Upload Cost Discount").clear();
     await page.getByLabel("Upload Cost Discount").fill("0.12");
-    await page.getByLabel("Standard Storage Cost Discount").clear();
     await page.getByLabel("Standard Storage Cost Discount").fill("0.18");
     await page.getByLabel("Infrequent Access Storage Cost Discount").clear();
     await page
@@ -126,12 +116,11 @@ test.describe("other", () => {
   test("can save single task host changes", async ({ page }) => {
     await expect(page.getByTestId("save-settings-button")).toBeDisabled();
 
-    await page.getByRole("button", { name: "Add project tasks pair" }).click();
-    await page
+    const projects = page
       .getByTestId("project-id-input")
-      .first()
-      .getByRole("textbox")
-      .fill("mongodb-mongo-v.*");
+      .getByLabel("Project", { exact: true });
+    await page.getByRole("button", { name: "Add project tasks pair" }).click();
+    await projects.first().fill("mongodb-mongo-v.*");
     await clickCheckbox(
       page
         .getByRole("checkbox", { name: "Treat as regular expression" })
@@ -147,10 +136,8 @@ test.describe("other", () => {
     await validateToast(page, "success", "Settings saved successfully");
     await page.reload();
 
-    await expect(page.getByTestId("project-id-input")).toHaveCount(3);
-    await expect(
-      page.getByTestId("project-id-input").first().getByRole("textbox"),
-    ).toHaveValue("mongodb-mongo-v.*");
+    await expect(projects).toHaveCount(3);
+    await expect(projects.first()).toHaveValue("mongodb-mongo-v.*");
     await expect(
       page
         .getByRole("checkbox", { name: "Treat as regular expression" })
@@ -162,7 +149,6 @@ test.describe("other", () => {
     await expect(page.getByTestId("save-settings-button")).toBeDisabled();
 
     const bucketConfig = page.getByTestId("bucket-config");
-    await bucketConfig.getByLabel("Default Log Bucket").clear();
     await bucketConfig.getByLabel("Default Log Bucket").fill("new-log-bucket");
 
     await save(page);
@@ -179,9 +165,7 @@ test.describe("other", () => {
 
     const sshPairs = page.getByTestId("ssh-pairs");
     const taskHostKey = sshPairs.getByTestId("task-host-key");
-    await taskHostKey.getByLabel("Name").clear();
     await taskHostKey.getByLabel("Name").fill("new-task-host-key");
-    await taskHostKey.getByLabel("Secret ARN").clear();
     await taskHostKey.getByLabel("Secret ARN").fill("new-task-host-secret-arn");
 
     await save(page);
@@ -218,7 +202,6 @@ test.describe("other", () => {
     await expect(page.getByTestId("save-settings-button")).toBeDisabled();
 
     const hostJasper = page.getByTestId("host-jasper");
-    await hostJasper.getByLabel("Binary Name").clear();
     await hostJasper.getByLabel("Binary Name").fill("new-jasper");
 
     await save(page);
@@ -257,7 +240,6 @@ test.describe("other", () => {
   test("can save spawn host changes", async ({ page }) => {
     await expect(page.getByTestId("save-settings-button")).toBeDisabled();
 
-    await page.getByLabel("Unexpirable Hosts Per User").clear();
     await page.getByLabel("Unexpirable Hosts Per User").fill("5");
 
     await save(page);
@@ -346,7 +328,6 @@ test.describe("other", () => {
   test("can save GitHub check run changes", async ({ page }) => {
     await expect(page.getByTestId("save-settings-button")).toBeDisabled();
 
-    await page.getByLabel("Check Run Limit").clear();
     await page.getByLabel("Check Run Limit").fill("25");
 
     await save(page);

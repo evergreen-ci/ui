@@ -7,11 +7,11 @@
 }
 
 /* Force the nested div wrapping the cell content to take up full width. */
-.cell.cell > div > div > div {
+.cell > div > div > div {
   width: 100%;
 }
 
-.selectedRow.selectedRow {
+.selectedRow {
   background-color: var(--via-color-blue-100) !important;
   font-weight: bold;
 }
@@ -21,11 +21,11 @@
   margin-left: var(--via-space-800);
 }
 
-.expandedContent.expandedContent > td {
+.expandedContent > td {
   padding: var(--via-space-200) 0;
   background-color: var(--via-color-neutral-100);
 }
 
-.pagination.pagination {
+.pagination {
   margin-top: var(--via-space-200);
 }

@@ -1,4 +1,5 @@
 import { addDays, addMonths, format, subDays } from "date-fns";
+import { debugSpawnHostsDocumentationUrl } from "constants/externalResources";
 import { expect, test } from "../../fixtures";
 import {
   clearViaDatePickerInput,
@@ -289,6 +290,30 @@ test.describe("Spawn Host page", () => {
       await expect(startHostsCheckbox).toHaveCount(1);
     });
 
+    test("Debug Mode docs open without changing the checkbox", async ({
+      page,
+    }) => {
+      await page.goto(
+        `/spawn/host?spawnHost=True&distroId=rhel71-power8-large&taskId=${hostTaskId}`,
+      );
+      const modal = page.getByTestId("spawn-host-modal");
+      const checkbox = modal.getByRole("checkbox", {
+        name: /Spawn host in Debug Mode/,
+      });
+      const link = modal.getByRole("link", { name: /Debug Mode/ });
+      await page
+        .context()
+        .route(debugSpawnHostsDocumentationUrl, (route) =>
+          route.fulfill({ status: 200 }),
+        );
+
+      await expect(checkbox).not.toBeChecked();
+      const popup = page.waitForEvent("popup");
+      await link.click();
+      await expect(await popup).toHaveURL(debugSpawnHostsDocumentationUrl);
+      await expect(checkbox).not.toBeChecked();
+    });
+
     test("Unchecking 'Load data for dist' hides nested checkbox selections and checking shows them", async ({
       page,
     }) => {
@@ -346,6 +371,24 @@ test.describe("Spawn Host page", () => {
       await expect(
         page.getByTestId("volume-select").getByRole("button"),
       ).toBeDisabled();
+    });
+
+    test("ArrowDown respects the minimum virtual workstation volume size", async ({
+      page,
+    }) => {
+      await page.goto(
+        "/spawn/host?spawnHost=True&distroId=ubuntu1804-workstation",
+      );
+      const modal = page.getByTestId("spawn-host-modal");
+      await clickRadio(modal.getByRole("radio", { name: "Attach new volume" }));
+      const volumeSize = modal.getByLabel("Volume size (GB)");
+
+      await volumeSize.fill("1");
+      await volumeSize.press("ArrowDown");
+      await expect(volumeSize).toHaveValue("1");
+      await expect(volumeSize).not.toHaveAttribute("aria-invalid", "true");
+      await volumeSize.press("ArrowUp");
+      await expect(volumeSize).toHaveValue("2");
     });
 
     test("Clicking 'Add new key' hides the key name dropdown and shows the key value text area", async ({

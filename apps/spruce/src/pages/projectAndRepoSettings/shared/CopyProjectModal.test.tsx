@@ -142,7 +142,7 @@ describe("copyProjectField", () => {
       screen.getByTestId("enable-performance-tooling"),
     ).getByRole("checkbox");
     expect(enablePerformanceTooling).not.toBeChecked();
-    await user.click(enablePerformanceTooling);
+    await user.click(screen.getByText("Enable performance tooling"));
     expect(enablePerformanceTooling).toBeChecked();
 
     const confirmButton = screen.getByRole("button", {

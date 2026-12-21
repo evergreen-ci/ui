@@ -4,15 +4,12 @@ import React, {
   useEffect,
   useRef,
 } from "react";
+import type { IconProps } from "@via-ds/icons";
 
 interface AnimatedIconProps {
-  icon: ForwardRefExoticComponent<
-    RefAttributes<SVGSVGElement> & {
-      onMouseEnter?: () => void;
-      onMouseLeave?: () => void;
-    }
-  >;
+  icon: ForwardRefExoticComponent<IconProps & RefAttributes<SVGSVGElement>>;
   alwaysAnimate?: boolean;
+  size?: IconProps["size"];
 }
 
 /**

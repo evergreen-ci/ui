@@ -8,6 +8,17 @@ interface SelectColumnOptions {
   someSelected: boolean;
 }
 
+const SelectRowCheckbox: ViaColumnDef<TaskTableInfo>["cell"] = ({ row }) =>
+  row.getCanSelect() ? (
+    <Checkbox
+      aria-label={`Select task ${row.original.displayName}`}
+      data-testid="select-row"
+      isIndeterminate={row.getIsSomeSelected()}
+      isSelected={row.getIsSelected()}
+      onChange={(isSelected) => row.toggleSelected(isSelected)}
+    />
+  ) : null;
+
 export const getSelectColumn = ({
   allSelected,
   onToggleAll,
@@ -17,23 +28,16 @@ export const getSelectColumn = ({
   size: 48,
   enableSorting: false,
   enableColumnFilter: false,
-  header: () => (
-    <Checkbox
-      aria-label="Select all tasks"
-      data-testid="select-all-rows"
-      isIndeterminate={someSelected && !allSelected}
-      isSelected={allSelected}
-      onChange={onToggleAll}
-    />
-  ),
-  cell: ({ row }) =>
-    row.getCanSelect() ? (
+  cell: SelectRowCheckbox,
+  meta: {
+    headerActions: (
       <Checkbox
-        aria-label={`Select task ${row.original.displayName}`}
-        data-testid="select-row"
-        isIndeterminate={row.getIsSomeSelected()}
-        isSelected={row.getIsSelected()}
-        onChange={(isSelected) => row.toggleSelected(isSelected)}
+        aria-label="Select all tasks"
+        data-testid="select-all-rows"
+        isIndeterminate={someSelected && !allSelected}
+        isSelected={allSelected}
+        onChange={onToggleAll}
       />
-    ) : null,
+    ),
+  },
 });

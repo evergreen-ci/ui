@@ -1,4 +1,5 @@
 import { expect, test } from "../../fixtures";
+import { selectOption } from "../../helpers";
 
 const baseRoute = "/preferences";
 
@@ -23,6 +24,37 @@ test.describe("user preferences pages", () => {
     );
   });
 
+  test("can save explicit profile preferences and restore their defaults", async ({
+    page,
+  }) => {
+    await page.goto(baseRoute);
+    const timezone = page.getByRole("button", { name: /Timezone/ });
+    const region = page.getByRole("button", { name: /AWS Region/ });
+    const dateFormat = page.getByRole("button", { name: /Date Format/ });
+    const save = page.getByRole("button", { name: "Save changes" });
+
+    await selectOption(page, "Timezone", "Eastern Time", { exact: true });
+    await selectOption(page, "AWS Region", "us-east-1", { exact: true });
+    await selectOption(page, "Date Format", /^yyyy-MM-dd -/);
+    await save.click();
+    await expect(page.getByText("Your changes have been saved.")).toBeVisible();
+    await page.reload();
+    await expect(timezone).toContainText("Eastern Time");
+    await expect(region).toContainText("us-east-1");
+    await expect(dateFormat).toContainText("yyyy-MM-dd");
+
+    await selectOption(page, "Timezone", "Browser time zone");
+    await selectOption(page, "AWS Region", "First available region");
+    await selectOption(page, "Date Format", "Default date format");
+    await save.click();
+    await expect(page.getByText("Your changes have been saved.")).toBeVisible();
+    await page.reload();
+    await expect(timezone).toContainText("Browser time zone");
+    await expect(region).toContainText("First available region");
+    await expect(dateFormat).toContainText("Default date format");
+    await expect(save).toBeDisabled();
+  });
+
   test("disabling task review should hide review button on a task page", async ({
     page,
   }) => {
@@ -42,7 +74,7 @@ test.describe("user preferences pages", () => {
 
     const toggle = page.getByLabel("Task review");
     await expect(toggle).toBeChecked();
-    await toggle.click();
+    await page.getByText("Task review", { exact: true }).click();
     await expect(toggle).not.toBeChecked();
 
     await page.goBack();

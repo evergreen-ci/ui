@@ -18,10 +18,7 @@ test.describe("projectSettings/admin_actions", () => {
         page.getByTestId("performance-tooling-banner"),
       ).toBeVisible();
 
-      await page
-        .getByTestId("project-name-input")
-        .getByRole("textbox")
-        .fill("copied-project");
+      await page.getByLabel("Project Name").fill("copied-project");
 
       await page.getByRole("button", { name: "Duplicate" }).click();
       await validateToast(
@@ -42,26 +39,19 @@ test.describe("projectSettings/admin_actions", () => {
       await page.getByTestId("new-project-button").click();
       await expect(page.getByTestId("new-project-menu")).toBeVisible();
       await page.getByTestId("create-project-button").click();
-      await expect(page.getByTestId("create-project-modal")).toBeVisible();
+      const modal = page.getByTestId("create-project-modal");
+      await expect(modal).toBeVisible();
       await expect(
         page.getByTestId("performance-tooling-banner"),
       ).toBeVisible();
 
-      await page
-        .getByTestId("project-name-input")
-        .getByRole("textbox")
-        .fill("my-new-project");
+      await modal.getByLabel("Project Name").fill("my-new-project");
       await expect(
-        page.getByTestId("new-owner-select").getByRole("button"),
+        modal.getByTestId("new-owner-select").getByRole("button"),
       ).toContainText("evergreen-ci");
-      await expect(
-        page.getByTestId("new-repo-input").getByRole("textbox"),
-      ).toHaveValue("spruce");
-      await page.getByTestId("new-repo-input").getByRole("textbox").clear();
-      await page
-        .getByTestId("new-repo-input")
-        .getByRole("textbox")
-        .fill("new-repo");
+      const repoInput = modal.getByLabel("Repo");
+      await expect(repoInput).toHaveValue("spruce");
+      await repoInput.fill("new-repo");
 
       await page.getByRole("button", { name: "Create project" }).click();
       await validateToast(

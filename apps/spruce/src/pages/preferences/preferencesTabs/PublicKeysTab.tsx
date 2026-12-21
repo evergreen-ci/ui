@@ -27,7 +27,7 @@ export const PublicKeysTab: React.FC = () => {
     <div>
       <PlusButton
         data-testid="add-key-button"
-        onClick={() => {
+        onPress={() => {
           setVisible(true);
         }}
         size="small"

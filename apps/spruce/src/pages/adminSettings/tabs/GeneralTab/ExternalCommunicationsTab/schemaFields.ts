@@ -28,10 +28,7 @@ export const jira = {
     "ui:data-testid": "jira",
     "ui:objectFieldCss": objectGridCss,
     personalAccessToken: {
-      "ui:widget": widgets.TextWidget,
-      "ui:options": {
-        inputType: "password",
-      },
+      "ui:widget": "password",
     },
   },
 };
@@ -110,10 +107,7 @@ export const slack = {
     "ui:objectFieldCss": objectGridCss,
     "ui:data-testid": "slack",
     token: {
-      "ui:widget": widgets.TextWidget,
-      "ui:options": {
-        inputType: "password",
-      },
+      "ui:widget": "password",
     },
     level: {},
     fieldsSet: {
@@ -157,10 +151,7 @@ const splunkConnectionInfo = {
   uiSchema: {
     "ui:fieldCss": nestedObjectGridCss,
     token: {
-      "ui:widget": widgets.TextWidget,
-      "ui:options": {
-        inputType: "password",
-      },
+      "ui:widget": "password",
     },
   },
 };
@@ -195,10 +186,7 @@ export const runtimeEnvironments = {
     "ui:objectFieldCss": objectGridCss,
     "ui:data-testid": "runtime-environments",
     apiKey: {
-      "ui:widget": widgets.TextWidget,
-      "ui:options": {
-        inputType: "password",
-      },
+      "ui:widget": "password",
     },
   },
 };
@@ -251,10 +239,7 @@ export const graphite = {
     "ui:objectFieldCss": objectGridCss,
     "ui:data-testid": "graphite",
     ciOptimizationToken: {
-      "ui:widget": widgets.TextWidget,
-      "ui:options": {
-        inputType: "password",
-      },
+      "ui:widget": "password",
     },
   },
 };

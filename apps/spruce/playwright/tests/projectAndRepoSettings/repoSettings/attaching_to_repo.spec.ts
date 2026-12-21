@@ -14,7 +14,6 @@ test.describe("Attaching Spruce to a repo", () => {
     page,
   }) => {
     const repoInput = page.getByTestId("repo-input").getByRole("textbox");
-    await repoInput.clear();
     await repoInput.fill("evergreen");
     await expect(page.getByTestId("attach-repo-button")).toBeDisabled();
     await save(page);
