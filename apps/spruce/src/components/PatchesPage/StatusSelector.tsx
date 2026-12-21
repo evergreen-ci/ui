@@ -1,4 +1,4 @@
-import { Select, SelectItem } from "@via-ds/components";
+import { Select, SelectItem } from "@via-ds/components/select";
 import { useStatusesFilter } from "hooks";
 import {
   ALL_PATCH_STATUS,

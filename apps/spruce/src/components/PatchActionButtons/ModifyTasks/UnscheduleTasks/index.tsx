@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import { Body, Checkbox } from "@via-ds/components";
+import { Checkbox } from "@via-ds/components/checkbox";
+import { Body } from "@via-ds/components/typography";
 import Popconfirm from "@evg-ui/lib/components/Popconfirm";
 import {
   TaskError,

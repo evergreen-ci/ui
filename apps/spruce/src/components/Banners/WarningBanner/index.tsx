@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Banner, Text } from "@via-ds/components";
+import { Banner } from "@via-ds/components/banner";
 import {
   Drawer,
   DrawerCloseButton,
   DrawerRoot,
 } from "@via-ds/components/drawer";
 import { Content, Header } from "@via-ds/components/structure";
+import { Text } from "@via-ds/components/typography";
 import ImportantWithCircle from "@via-ds/icons/ImportantWithCircle";
 import {
   BannerContainer,

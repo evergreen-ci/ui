@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { skipToken, useQuery } from "@apollo/client/react";
-import { Button, CodeBlock, CodeSnippet, CopyButton } from "@via-ds/components";
+import { Button } from "@via-ds/components/button";
+import { CodeBlock, CodeSnippet } from "@via-ds/components/code-block";
+import { CopyButton } from "@via-ds/components/copyable";
 import { useParams } from "react-router-dom";
 import { ALL_VALUE } from "@evg-ui/lib/components/TreeSelect";
 import { useErrorToast, useQueryParam } from "@evg-ui/lib/hooks";

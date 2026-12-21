@@ -1,14 +1,8 @@
 import { useState } from "react";
 import { skipToken, useQuery } from "@apollo/client/react";
-import {
-  Button,
-  ButtonVariant,
-  Menu,
-  MenuItem,
-  MenuPopover,
-  MenuRoot,
-  Size,
-} from "@via-ds/components";
+import { Button, ButtonVariant } from "@via-ds/components/button";
+import { Menu, MenuItem, MenuPopover, MenuRoot } from "@via-ds/components/menu";
+import { Size } from "@via-ds/components/types";
 import Plus from "@via-ds/icons/Plus";
 import { useParams } from "react-router-dom";
 import { slugs } from "constants/routes";
