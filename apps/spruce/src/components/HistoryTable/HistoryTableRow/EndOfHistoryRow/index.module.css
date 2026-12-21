@@ -6,7 +6,7 @@
   gap: var(--via-space-800);
 }
 
-.styledBody.styledBody {
+.styledBody {
   white-space: nowrap;
   color: var(--via-color-neutral-600);
   text-transform: uppercase;

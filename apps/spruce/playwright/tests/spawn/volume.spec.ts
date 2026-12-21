@@ -272,12 +272,8 @@ test.describe("Edit volume modal", () => {
   }) => {
     await page.getByTestId(`edit-btn-${volumeToEditID}`).click();
     await expect(page.getByTestId("update-volume-modal")).toBeVisible();
-    await expect(
-      page.getByTestId("volume-name-input").getByRole("textbox"),
-    ).toHaveValue(volumeToEditID);
-    await expect(
-      page.getByTestId("volume-size-input").getByRole("textbox"),
-    ).toHaveValue("50");
+    await expect(page.getByLabel("Volume Name")).toHaveValue(volumeToEditID);
+    await expect(page.getByLabel("Volume Size (GiB)")).toHaveValue("50");
     await validateViaDatePickerDate(page, "date-picker", {
       year: "2020",
       month: "6",
@@ -300,10 +296,7 @@ test.describe("Edit volume modal", () => {
   }) => {
     await page.getByTestId(`edit-btn-${volumeToEditID}`).click();
     await expect(page.getByTestId("update-volume-modal")).toBeVisible();
-    await page
-      .getByTestId("volume-name-input")
-      .getByRole("textbox")
-      .fill("Hello, World");
+    await page.getByLabel("Volume Name").fill("Hello, World");
 
     await page
       .getByTestId("update-volume-modal")
@@ -311,24 +304,20 @@ test.describe("Edit volume modal", () => {
       .click();
 
     await page.getByTestId(`edit-btn-${volumeToEditID}`).click();
-    await expect(
-      page.getByTestId("volume-name-input").getByRole("textbox"),
-    ).toHaveValue(volumeToEditID);
+    await expect(page.getByLabel("Volume Name")).toHaveValue(volumeToEditID);
   });
 
   test("size field is validated correctly", async ({ page }) => {
     await page.getByTestId(`edit-btn-${volumeToEditID}`).click();
     await expect(page.getByTestId("update-volume-modal")).toBeVisible();
 
-    await page.getByTestId("volume-size-input").getByRole("textbox").clear();
-    await page
-      .getByTestId("volume-size-input")
-      .getByRole("textbox")
-      .fill("10000");
+    await page.getByLabel("Volume Size (GiB)").fill("10000");
     await expect(page.getByRole("button", { name: "Save" })).toBeDisabled();
+    await expect(
+      page.getByText(/Volume size can only be updated once every 6 hours/),
+    ).toBeVisible();
 
-    await page.getByTestId("volume-size-input").getByRole("textbox").clear();
-    await page.getByTestId("volume-size-input").getByRole("textbox").fill("2");
+    await page.getByLabel("Volume Size (GiB)").fill("2");
     await expect(page.getByRole("button", { name: "Save" })).toBeDisabled();
   });
 
@@ -339,14 +328,11 @@ test.describe("Edit volume modal", () => {
     await expect(page.getByTestId("update-volume-modal")).toBeVisible();
 
     const saveButton = page.getByRole("button", { name: "Save" });
-    const volumeInput = page
-      .getByTestId("volume-name-input")
-      .getByRole("textbox");
+    const volumeInput = page.getByLabel("Volume Name");
 
     await expect(saveButton).toBeDisabled();
     await volumeInput.fill("Hello, World");
     await expect(saveButton).toBeEnabled();
-    await volumeInput.clear();
     await volumeInput.fill(volumeToEditID);
     await expect(saveButton).toBeDisabled();
 
@@ -371,10 +357,7 @@ test.describe("Edit volume modal", () => {
     });
     await page.getByTestId(`edit-btn-${volumeToEditID}`).click();
     await expect(page.getByTestId("update-volume-modal")).toBeVisible();
-    await page
-      .getByTestId("volume-name-input")
-      .getByRole("textbox")
-      .fill("Hello, World");
+    await page.getByLabel("Volume Name").fill("Hello, World");
     const saveButton = page.getByRole("button", { name: "Save" });
     await expect(saveButton).toBeEnabled();
     await saveButton.click();
@@ -436,9 +419,11 @@ test.describe("Migrate Modal", () => {
     await page.getByTestId(`migrate-btn-${volumeToMigrateID}`).click();
     await page.getByTestId("distro-input").click();
     await page.getByTestId("distro-option-ubuntu1804-workstation").click();
-    await expect(
-      page.getByTestId("region-select").getByRole("button"),
-    ).toBeDisabled();
+    const modal = page.getByTestId("migrate-modal");
+    const region = modal
+      .getByRole("textbox", { name: "Region", exact: true })
+      .or(modal.getByTestId("region-select").getByRole("button"));
+    await expect(region).toBeDisabled();
     await page
       .getByTestId("migrate-modal")
       .getByRole("button", { name: "Next" })

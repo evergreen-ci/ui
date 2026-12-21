@@ -2,7 +2,6 @@ import { forwardRef, useState } from "react";
 import { Button } from "@via-ds/components/button";
 import { TextField, TextFieldProps } from "@via-ds/components/text-field";
 import Plus from "@via-ds/icons/Plus";
-import IconWithTooltip from "@evg-ui/lib/components/IconWithTooltip";
 
 type TextInputWithValidationProps = {
   /**
@@ -29,7 +28,13 @@ type TextInputWithValidationProps = {
   "data-testid"?: string;
 } & Omit<
   TextFieldProps,
-  "children" | "defaultValue" | "onChange" | "onKeyDown" | "value"
+  | "children"
+  | "defaultValue"
+  | "errorMessage"
+  | "isInvalid"
+  | "onChange"
+  | "onKeyDown"
+  | "value"
 >;
 
 const TextInputWithValidation = forwardRef<
@@ -75,13 +80,15 @@ const TextInputWithValidation = forwardRef<
   return (
     <TextField
       ref={ref}
+      errorMessage={isValid ? undefined : validatorErrorMessage}
       isDisabled={isDisabled}
+      isInvalid={!isValid}
       onChange={handleOnChange}
       onKeyDown={(e) => e.key === "Enter" && handleOnSubmit()}
       value={input}
       {...rest}
     >
-      {isValid ? (
+      {isValid && (
         <Button
           aria-label="Select plus button"
           onPress={handleOnSubmit}
@@ -90,14 +97,6 @@ const TextInputWithValidation = forwardRef<
         >
           <Plus />
         </Button>
-      ) : (
-        <IconWithTooltip
-          aria-label="validation error"
-          fill="var(--via-color-icon-warning)"
-          glyph="Warning"
-        >
-          {validatorErrorMessage}
-        </IconWithTooltip>
       )}
     </TextField>
   );

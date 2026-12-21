@@ -1,10 +1,10 @@
-/* Doubled selectors outrank LeafyGreen's runtime-injected Emotion styles.
-   Remove when these components migrate to Via. */
-.sideNav.sideNav {
+.sideNav {
   flex-shrink: 0;
   flex-grow: 0;
 }
 
+/* Doubled selectors outrank LeafyGreen's runtime-injected Emotion styles.
+   Remove when these components migrate to Via. */
 .sideNavItemLink.sideNavItemLink {
   color: var(--via-color-blue-400);
 }

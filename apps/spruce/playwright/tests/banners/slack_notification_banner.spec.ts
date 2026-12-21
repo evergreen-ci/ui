@@ -52,21 +52,14 @@ test.describe("Slack notification banner", () => {
 
     await page.goto("/preferences/notifications");
     await expect(banner).toBeHidden();
+    await expect(page.getByLabel("Slack Username")).toHaveValue(slackUsername);
     await expect(
-      page.getByTestId("slack-username-field").getByRole("textbox"),
-    ).toHaveValue(slackUsername);
-    await expect(
-      page
-        .getByRole("radiogroup", { name: "Patch finish", exact: true })
-        .getByRole("radio", { name: "Slack", exact: true }),
+      page.locator('input[name="Patch finish"][data-label="Slack"]'),
     ).toBeChecked();
     await expect(
-      page
-        .getByRole("radiogroup", {
-          name: "Patch first task failure",
-          exact: true,
-        })
-        .getByRole("radio", { name: "Slack", exact: true }),
+      page.locator(
+        'input[name="Patch first task failure"][data-label="Slack"]',
+      ),
     ).toBeChecked();
   });
 });

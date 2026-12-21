@@ -7,6 +7,7 @@ import {
   waitFor,
 } from "@evg-ui/lib/test_utils";
 import { TaskStatus } from "@evg-ui/lib/types/task";
+import * as PatchActionPopovers from "components/PatchActionPopovers";
 import { finishedTaskStatuses } from "constants/task";
 import { UNSCHEDULE_VERSION_TASKS } from "gql/mutations";
 import { BUILD_VARIANTS_WITH_CHILDREN } from "gql/queries";
@@ -58,17 +59,20 @@ const buildVariantsMock = {
   },
 };
 
-const renderMenu = () => {
+const renderMenu = (otherMenu?: React.ReactNode) => {
   const { Component } = RenderFakeToastContext(
     <MockedProvider
       mocks={[unscheduleMock, buildVariantsMock, buildVariantsMock]}
     >
-      <DropdownMenu
-        hasVersion
-        isMergeQueuePatch={false}
-        isPatchHidden={false}
-        patchId="patch_id"
-      />
+      <>
+        {otherMenu}
+        <DropdownMenu
+          hasVersion
+          isMergeQueuePatch={false}
+          isPatchHidden={false}
+          patchId="patch_id"
+        />
+      </>
     </MockedProvider>,
   );
   return renderWithRouterMatch(<Component />);
@@ -85,6 +89,27 @@ const openUnschedulePopconfirm = async (
 };
 
 describe("patch card dropdown menu", () => {
+  it("anchors the popconfirm to the selected item when another menu uses the same item ID", async () => {
+    const user = userEvent.setup();
+    using popover = vi.spyOn(PatchActionPopovers, "UnscheduleTasksPopover");
+    renderMenu(
+      <div hidden role="menu">
+        <div data-key="unschedule" role="menuitem">
+          Unschedule another patch
+        </div>
+      </div>,
+    );
+    await user.click(screen.getByTestId("patch-card-dropdown"));
+    const selectedItem = await screen.findByTestId("unschedule-patch");
+
+    await user.click(selectedItem);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("unschedule-patch-popconfirm")).toBeVisible();
+      expect(popover.mock.calls.at(-1)?.[0].refEl?.current).toBe(selectedItem);
+    });
+  });
+
   it("keeps the menu open when a popconfirm item is selected", async () => {
     const user = userEvent.setup();
     renderMenu();
@@ -147,7 +172,7 @@ describe("patch card dropdown menu", () => {
     });
   });
 
-  it("clears the restart selection when the modal is cancelled and reopened", async () => {
+  it("clears the restart selection when the drawer is cancelled and reopened", async () => {
     const user = userEvent.setup();
     renderMenu();
 
@@ -164,16 +189,16 @@ describe("patch card dropdown menu", () => {
     await user.click(screen.getByText("Ubuntu"));
     const restartButton = () => screen.getByRole("button", { name: "Restart" });
     await waitFor(() => {
-      expect(restartButton()).toHaveAttribute("aria-disabled", "false");
+      expect(restartButton()).toBeEnabled();
     });
 
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     await waitFor(() => {
-      expect(screen.getByTestId("version-restart-modal")).not.toBeVisible();
+      expect(screen.getByTestId("version-restart-drawer")).not.toBeVisible();
     });
 
     await openRestartModal();
-    expect(restartButton()).toHaveAttribute("aria-disabled", "true");
+    expect(restartButton()).toBeDisabled();
     expect(screen.getByTestId("task-status-badge")).toHaveTextContent(
       "0 of 1 Selected",
     );

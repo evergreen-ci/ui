@@ -1,9 +1,9 @@
 import { useState } from "react";
 import styled from "@emotion/styled";
-import { Tooltip } from "@leafygreen-ui/tooltip";
 import { Description } from "@leafygreen-ui/typography";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { PlusButton } from "components/Buttons";
+import { DisabledButtonTooltip } from "components/DisabledButtonTooltip";
 import { Divider } from "components/styles";
 import { IssueLink } from "gql/generated/types";
 import { AddIssueModal } from "../AddIssueModal";
@@ -47,22 +47,22 @@ const AnnotationTickets: React.FC<AnnotationTicketsProps> = ({
     <>
       <TicketsTitle>{title}</TicketsTitle>
       <Description>{description}</Description>
-      <Tooltip
-        enabled={!userCanModify}
-        trigger={
-          <StyledButton
+      <ButtonContainer>
+        <DisabledButtonTooltip
+          isDisabled={!userCanModify}
+          reason="You are not authorized to edit failure details."
+        >
+          <PlusButton
             data-testid={
               isIssue ? "add-issue-button" : "add-suspected-issue-button"
             }
-            disabled={!userCanModify}
-            onClick={handleAdd}
+            isDisabled={!userCanModify}
+            onPress={handleAdd}
           >
             {buttonText}
-          </StyledButton>
-        }
-      >
-        You are not authorized to edit failure details
-      </Tooltip>
+          </PlusButton>
+        </DisabledButtonTooltip>
+      </ButtonContainer>
       {tickets.length > 0 && (
         <AnnotationTicketsList
           execution={execution}
@@ -89,7 +89,7 @@ const AnnotationTickets: React.FC<AnnotationTicketsProps> = ({
   );
 };
 
-const StyledButton = styled(PlusButton)`
+const ButtonContainer = styled.div`
   margin: ${size.xs} 0;
 `;
 

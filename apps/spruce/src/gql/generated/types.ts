@@ -2051,6 +2051,7 @@ export type Mutation = {
   saveRepoSettingsForSection: RepoSettings;
   saveSubscription: Scalars["Boolean"]["output"];
   schedulePatch: Patch;
+  /** @deprecated Use scheduleTasksByIds instead */
   scheduleTasks: Array<Task>;
   scheduleTasksByFilter: BulkTaskOperationResult;
   scheduleTasksByIds: BulkTaskOperationResult;
@@ -2068,6 +2069,7 @@ export type Mutation = {
   unquarantineTask: Task;
   unquarantineTest: TestResult;
   unquarantineVariant: VariantQuarantineStatus;
+  /** @deprecated Use unscheduleTasksByIds instead */
   unscheduleTask: Task;
   unscheduleTasksByFilter: BulkTaskOperationResult;
   unscheduleTasksByIds: BulkTaskOperationResult;
@@ -9743,6 +9745,15 @@ export type MyVolumesQuery = {
   }>;
 };
 
+export type PatchAnalyticsQueryVariables = Exact<{
+  id: Scalars["String"]["input"];
+}>;
+
+export type PatchAnalyticsQuery = {
+  __typename?: "Query";
+  patch: { __typename?: "Patch"; id: string; status: string };
+};
+
 export type PatchConfigureGeneratedTaskCountsQueryVariables = Exact<{
   patchId: Scalars["String"]["input"];
 }>;
@@ -11738,6 +11749,30 @@ export type TaskAllExecutionsQuery = {
   }>;
 };
 
+export type TaskAnalyticsQueryVariables = Exact<{
+  taskId: Scalars["String"]["input"];
+  execution?: InputMaybe<Scalars["Int"]["input"]>;
+}>;
+
+export type TaskAnalyticsQuery = {
+  __typename?: "Query";
+  task?: {
+    __typename?: "Task";
+    id: string;
+    buildVariant: string;
+    displayName: string;
+    displayStatus: string;
+    execution: number;
+    failedTestCount: number;
+    latestExecution: number;
+    requester: string;
+    startTime?: Date | null;
+    status: string;
+    project?: { __typename?: "Project"; id: string; identifier: string } | null;
+    versionMetadata: { __typename?: "Version"; id: string; isPatch: boolean };
+  } | null;
+};
+
 export type TaskCompletedByQueryVariables = Exact<{
   taskId: Scalars["String"]["input"];
 }>;
@@ -11829,6 +11864,33 @@ export type TaskEventLogsQuery = {
         };
       }>;
     };
+  } | null;
+};
+
+export type TaskFailureDetailsQueryVariables = Exact<{
+  taskId: Scalars["String"]["input"];
+  execution?: InputMaybe<Scalars["Int"]["input"]>;
+}>;
+
+export type TaskFailureDetailsQuery = {
+  __typename?: "Query";
+  task?: {
+    __typename?: "Task";
+    id: string;
+    displayOnly?: boolean | null;
+    execution: number;
+    details?: {
+      __typename?: "TaskEndDetail";
+      description?: string | null;
+      failingCommand?: string | null;
+      systemFailureReason?: string | null;
+    } | null;
+    executionTasksFull?: Array<{
+      __typename?: "Task";
+      id: string;
+      displayStatus: string;
+      execution: number;
+    }> | null;
   } | null;
 };
 
@@ -12811,6 +12873,21 @@ export type UserQuery = {
       __typename?: "Permissions";
       canEditAdminSettings: boolean;
     } | null;
+  };
+};
+
+export type VersionAnalyticsQueryVariables = Exact<{
+  id: Scalars["String"]["input"];
+}>;
+
+export type VersionAnalyticsQuery = {
+  __typename?: "Query";
+  version: {
+    __typename?: "Version";
+    id: string;
+    isPatch: boolean;
+    requester: string;
+    status: string;
   };
 };
 

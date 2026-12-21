@@ -27,7 +27,7 @@ test.describe("A repo that has GitHub webhooks enabled", () => {
     await expect(enabledRadio).toBeChecked();
   });
 
-  test("Saving a patch definition should hide the error banner, show a success toast and display disabled patch definitions for the repo on the project page", async ({
+  test("Saving a patch definition shows a success toast and a read-only copy on the project page", async ({
     page,
   }) => {
     const errorBanner = page.getByTestId("error-banner").filter({
@@ -69,13 +69,15 @@ test.describe("A repo that has GitHub webhooks enabled", () => {
       .getByTestId("variant-tags-input")
       .getByRole("textbox");
     await expect(variantTagsInput).toHaveValue("vtag");
-    await expect(variantTagsInput).toBeDisabled();
+    await expect(variantTagsInput).toHaveJSProperty("readOnly", true);
+    await variantTagsInput.focus();
+    await expect(variantTagsInput).toBeFocused();
 
     const taskTagsInput = page
       .getByTestId("task-tags-input")
       .getByRole("textbox");
     await expect(taskTagsInput).toHaveValue("ttag");
-    await expect(taskTagsInput).toBeDisabled();
+    await expect(taskTagsInput).toHaveJSProperty("readOnly", true);
 
     await expect(errorBanner).toBeHidden();
   });

@@ -2,7 +2,7 @@ import { useEffect, useMemo } from "react";
 import { skipToken, useLazyQuery, useQuery } from "@apollo/client/react";
 import pluralize from "pluralize";
 import { StyledRouterLink, WordBreak } from "@evg-ui/lib/components/styles";
-import { LGColumnDef } from "@evg-ui/lib/components/Table";
+import { ViaColumnDef } from "@evg-ui/lib/components/Table";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { downloadObjectAsJson } from "@evg-ui/lib/utils/request";
 import { useVersionAnalytics } from "analytics";
@@ -210,7 +210,7 @@ const getRowSearchText = ({
   testName,
 }: VersionSkippedTestRow) => `${testName} ${taskDisplayName}`;
 
-const columns: LGColumnDef<VersionSkippedTestRow>[] = [
+const columns: ViaColumnDef<VersionSkippedTestRow>[] = [
   {
     id: "testName",
     header: "Test Name",

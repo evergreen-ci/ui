@@ -20,9 +20,59 @@
   padding: 0;
 }
 
+.labelContainer {
+  margin-bottom: var(--via-space-200);
+}
+
+.inlineLabelContainer {
+  margin-bottom: 0;
+}
+
 .passwordInput.passwordInput p {
   /* Fixes positioning of the LeafyGreen "Optional" label. */
   margin: 0;
+}
+
+.describedTextField {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(4, auto);
+}
+
+/* Place persistent help between Via's label and input while Via owns the error. */
+.describedTextField > .textField {
+  display: grid;
+  gap: 0;
+  grid-column: 1;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+
+  > label {
+    grid-row: 1;
+    margin-block-end: var(--via-space-100);
+  }
+
+  > :has(input) {
+    grid-row: 3;
+  }
+
+  > :has(input) + div {
+    grid-row: 4;
+    margin-block-start: var(--via-space-100);
+  }
+}
+
+.describedTextField > .textFieldDescription {
+  color: var(--via-color-text-secondary);
+  font: var(--via-typography-description);
+  grid-column: 1;
+  grid-row: 2;
+  margin-block: 0 var(--via-space-100);
+  z-index: 1;
+}
+
+.describedTextField:has(input:disabled) > .textFieldDescription {
+  color: var(--via-color-text-disabled);
 }
 
 .textArea > div > div:has(> textarea):focus-within {
@@ -55,13 +105,21 @@
   margin-bottom: var(--via-space-400);
 }
 
-.radioBoxGroup.radioBoxGroup div:has(> label) {
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  grid-template-columns: none;
+.radioGroupInline.radioGroupInline {
+  display: flex;
+  flex-direction: row;
+  gap: var(--via-space-800);
 }
 
-.segmentedControl.segmentedControl {
-  box-sizing: border-box;
-  margin-bottom: var(--via-space-400);
+.radioBox.radioBox {
+  line-height: 1.25;
+}
+
+.radioBoxGroup.radioBoxGroup {
+  flex-wrap: wrap;
+}
+
+.selectField.selectField {
+  inline-size: fit-content;
+  max-inline-size: 100%;
 }

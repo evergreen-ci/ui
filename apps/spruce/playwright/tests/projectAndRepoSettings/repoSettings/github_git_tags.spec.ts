@@ -29,11 +29,8 @@ test.describe("Git Tags repo settings when GitHub webhooks are enabled", () => {
     await expect(errorBanner).toBeVisible();
 
     await page.getByRole("button", { name: "Add git tag" }).click();
-    await page.getByTestId("git-tag-input").getByRole("textbox").fill("v*");
-    await page
-      .getByTestId("remote-path-input")
-      .getByRole("textbox")
-      .fill("./evergreen.yml");
+    await page.getByLabel("Git Tag Regex").fill("v*");
+    await page.getByLabel("Config File").fill("./evergreen.yml");
 
     await expect(page.getByTestId("error-banner")).toBeHidden();
     await save(page);
