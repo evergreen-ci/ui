@@ -62,10 +62,10 @@ export const DetailsDescription = ({
           <>
             {truncatedText}{" "}
             <ExpandedText
-              align="right"
+              align="end"
               data-testid="task-metadata-command-tooltip"
-              justify="end"
               message={fullText}
+              side="right"
             />
           </>
         ) : (

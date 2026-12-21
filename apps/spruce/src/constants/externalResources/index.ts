@@ -145,7 +145,3 @@ export const sageBotDocumentationUrl =
 const backstageUrl = "https://app.backstage.prod.corp.mongodb.com";
 
 export const backstageS3BucketUrl = `${backstageUrl}/autoflow`;
-
-export const backstageCatalogUrl = `${backstageUrl}/catalog`;
-
-export const backstageCatalogGroupsUrl = `${backstageCatalogUrl}?filters%5Bkind%5D=group`;

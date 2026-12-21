@@ -126,18 +126,18 @@ const TaskSelectionProvider: React.FC<TaskSelectionProviderProps> = ({
       if (filteredCount === 0) {
         return;
       }
-      if (selectedCount === filteredCount) {
-        setSelectionState(EMPTY_SELECTION);
-      } else {
-        setSelectionState({
-          mode: SelectedMode.All,
-          excludedIds: new Set(),
-          filter: taskFilterOptions,
-          totalCount: filteredCount,
-        });
-      }
+      setSelectionState((prev) =>
+        getSelectedCount(prev) === filteredCount
+          ? EMPTY_SELECTION
+          : {
+              mode: SelectedMode.All,
+              excludedIds: new Set(),
+              filter: taskFilterOptions,
+              totalCount: filteredCount,
+            },
+      );
     },
-    [taskFilterOptions, selectedCount],
+    [taskFilterOptions],
   );
 
   const taskSelection = selectedCount === 0 ? null : selectionState;

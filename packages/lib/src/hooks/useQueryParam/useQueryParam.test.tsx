@@ -80,6 +80,17 @@ describe("useQueryParams", () => {
       newParam: "added",
     });
   });
+
+  it("consecutive functional updates in one event should build on each other", () => {
+    const { result } = renderHook(() => useQueryParams(), {
+      wrapper: createWrapper(["/?limit=10&page=2"]),
+    });
+    act(() => {
+      result.current[1]((current) => ({ ...current, limit: 20, page: 0 }));
+      result.current[1]((current) => ({ ...current, page: 1 }));
+    });
+    expect(result.current[0]).toMatchObject({ limit: 20, page: 1 });
+  });
 });
 
 const useQueryJointHook = (param: string, def: unknown) => {

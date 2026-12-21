@@ -284,10 +284,7 @@ describe("version SkippedTestsMetadata", () => {
     );
 
     expect(screen.getByTestId("skipped-tests-modal")).toBeVisible();
-    expect(screen.getByTestId("skipped-tests-download")).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    );
+    expect(screen.getByTestId("skipped-tests-download")).toBeDisabled();
     expect(screen.queryByText("No matching tests.")).toBeNull();
   });
 

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { action } from "storybook/actions";
+import { expect, userEvent, within } from "storybook/test";
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
 import widgets from "components/SpruceForm/Widgets";
 import { SpruceFormProps } from "./types";
@@ -87,6 +88,41 @@ export const TextareaWidgets: CustomStoryObj<typeof SpruceForm> = {
 };
 
 export const TextWidgets: CustomStoryObj<typeof SpruceForm> = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const field = canvas.getByRole("textbox", {
+      name: "Text with an error",
+    });
+    const label = canvas.getByText("Text with an error");
+    const helpText = "Use the three-letter team code.";
+    const description = canvas.getByText(helpText);
+
+    await expect(field).toHaveAccessibleDescription(helpText);
+    await expect(
+      description.getBoundingClientRect().top,
+    ).toBeGreaterThanOrEqual(label.getBoundingClientRect().bottom);
+    await expect(
+      description.getBoundingClientRect().bottom,
+    ).toBeLessThanOrEqual(field.getBoundingClientRect().top);
+
+    await userEvent.type(field, "ABCD");
+    await userEvent.tab();
+    await expect(field).toBeInvalid();
+    const errorText = "Value cannot exceed 3 characters.";
+    const error = canvas.getByText(errorText);
+    await expect(field).toHaveAccessibleDescription(
+      expect.stringContaining(helpText),
+    );
+    await expect(field).toHaveAccessibleDescription(
+      expect.stringContaining(errorText),
+    );
+    await expect(
+      description.getBoundingClientRect().bottom,
+    ).toBeLessThanOrEqual(field.getBoundingClientRect().top);
+    await expect(error.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      field.getBoundingClientRect().bottom,
+    );
+  },
   render: () => (
     <BaseForm
       data={textDef.formData}
@@ -357,6 +393,11 @@ const textDef: {
     properties: {
       text: { type: "string", title: "Text" },
       textLong: { type: "string", title: "Text with a long unbroken value" },
+      textInvalid: {
+        type: "string",
+        title: "Text with an error",
+        maxLength: 3,
+      },
       textWarning: { type: "string", title: "Text with warnings" },
       textReadonly: {
         type: "string",
@@ -367,6 +408,7 @@ const textDef: {
   },
   uiSchema: {
     text: { "ui:description": "Helper text", "ui:placeholder": "Placeholder" },
+    textInvalid: { "ui:description": "Use the three-letter team code." },
     textWarning: { "ui:warnings": ["This value looks unusual"] },
     textReadonly: { "ui:readonly": true },
   },
@@ -398,6 +440,12 @@ const booleanDef: {
     checkbox: { "ui:description": "Extra detail about this option" },
     checkboxChecked: {
       "ui:bold": true,
+      "ui:customLabel": (
+        <>
+          Use the <strong>project-specific setup script</strong> defined at{" "}
+          <code>/path/setup.sh</code> before starting the host
+        </>
+      ),
       "ui:tooltipDescription": "Tooltip text for the checkbox",
     },
     checkboxWarning: { "ui:warnings": ["Heads up about this option"] },

@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { useQuery } from "@apollo/client/react";
 import styled from "@emotion/styled";
-import { Tooltip } from "@leafygreen-ui/tooltip";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { useQueryParam } from "@evg-ui/lib/hooks";
 import { useSpawnAnalytics } from "analytics";
 import { PlusButton } from "components/Buttons";
+import { DisabledButtonTooltip } from "components/DisabledButtonTooltip";
 import { MyHostsQuery, MyHostsQueryVariables } from "gql/generated/types";
 import { MY_HOSTS } from "gql/queries";
 import { useSpruceConfig } from "hooks";
@@ -36,28 +36,23 @@ export const SpawnHostButton: React.FC = () => {
 
   return (
     <PaddedContainer>
-      <Tooltip
-        align="top"
-        enabled={reachedMaxNumHosts}
-        justify="middle"
-        trigger={
-          <PlusButton
-            data-testid="spawn-host-button"
-            disabled={reachedMaxNumHosts}
-            onClick={() => {
-              setOpenModal(true);
-              spawnAnalytics.sendEvent({
-                name: "Viewed spawn host modal",
-              });
-            }}
-          >
-            Spawn a host
-          </PlusButton>
-        }
-        triggerEvent="hover"
+      <DisabledButtonTooltip
+        isDisabled={reachedMaxNumHosts}
+        reason={`You have reached the maximum number of hosts (${maxHosts}). Delete some hosts to spawn more.`}
       >
-        {`You have reached the maximum number of hosts (${maxHosts}). Delete some hosts to spawn more.`}
-      </Tooltip>
+        <PlusButton
+          data-testid="spawn-host-button"
+          isDisabled={reachedMaxNumHosts}
+          onPress={() => {
+            setOpenModal(true);
+            spawnAnalytics.sendEvent({
+              name: "Viewed spawn host modal",
+            });
+          }}
+        >
+          Spawn a host
+        </PlusButton>
+      </DisabledButtonTooltip>
       {openModal && (
         <SpawnHostModal
           open={openModal}

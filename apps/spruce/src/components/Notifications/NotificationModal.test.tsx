@@ -83,10 +83,7 @@ describe("notificationModal", () => {
     expect(
       screen.queryByTestId("save-slack-username-checkbox"),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Save" })).toHaveAttribute(
-      "aria-disabled",
-      "false",
-    );
+    expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
   });
 
   it("remembers the selections when the user saves", async () => {
@@ -107,6 +104,28 @@ describe("notificationModal", () => {
 
     expect(Cookies.get(getNotificationTriggerCookie("task"))).toBeUndefined();
     expect(Cookies.get(SUBSCRIPTION_METHOD)).toBeUndefined();
+  });
+
+  it("keeps Slack target instructions accessible while the target is invalid", async () => {
+    const user = await openModal();
+    const slackInput = getSlackInput();
+    const instructions =
+      "Notifications can be sent to a Slack channel, @user, or member ID represented as an alphanumeric string.";
+    const error =
+      "Value should be a valid Slack member ID, Slack username or channel.";
+
+    await user.clear(slackInput);
+    await user.type(slackInput, "invalid target");
+
+    expect(slackInput).toBeInvalid();
+    expect(screen.getByText(instructions)).toBeVisible();
+    expect(screen.getByText(error)).toBeVisible();
+    expect(slackInput).toHaveAccessibleDescription(
+      expect.stringContaining(instructions),
+    );
+    expect(slackInput).toHaveAccessibleDescription(
+      expect.stringContaining(error),
+    );
   });
 
   describe("saving a typed Slack username", () => {

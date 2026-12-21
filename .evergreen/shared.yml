@@ -42,6 +42,35 @@ functions:
             # Set GitHub app dynamic token to ensure it can clone non-public repos for Go modules.
             git config --global url."https://x-access-token:${github_token}@github.com/evergreen-ci/".insteadOf https://github.com/evergreen-ci/
 
+  refresh-volume-fixture-expirations:
+    command: subprocess.exec
+    type: setup
+    params:
+      working_dir: ui
+      binary: bash
+      args:
+        - "-c"
+        - |
+          ${PREPARE_SHELL}
+          # Evergreen can delete expired unmounted volumes shortly after startup.
+          node --input-type=module <<'NODE'
+          import { readFileSync, writeFileSync } from "node:fs";
+
+          const path = "evergreen/testdata/local/volumes.json";
+          const now = Date.now();
+          const tomorrow = new Date(now + 24 * 60 * 60 * 1000).toISOString();
+          const volumes = readFileSync(path, "utf8").split("\n").map((line) => {
+            if (!line.trim()) return line;
+            const volume = JSON.parse(line);
+            if (!Object.hasOwn(volume, "host") && Date.parse(volume.expiration?.$date) <= now) {
+              volume.expiration.$date = tomorrow;
+              return JSON.stringify(volume);
+            }
+            return line;
+          });
+          writeFileSync(path, volumes.join("\n"));
+          NODE
+
   run-make-background:
     command: subprocess.exec
     retry_on_failure: true
@@ -168,6 +197,21 @@ functions:
           ${PREPARE_SHELL}
           pnpm build:local
 
+  playwright-install:
+    command: subprocess.exec
+    params:
+      working_dir: ui/${app_dir}
+      binary: bash
+      env:
+        # Installs browsers to node_modules.
+        PLAYWRIGHT_BROWSERS_PATH: "0"
+      args:
+        - "-c"
+        - |
+          ${PREPARE_SHELL}
+          # Tests run headless, so the full Chrome build isn't needed.
+          pnpm exec playwright install chromium --only-shell
+
   pnpm-playwright:
     command: subprocess.exec
     params:
@@ -182,17 +226,14 @@ functions:
         - |
           ${PREPARE_SHELL}
 
-          # Install Chromium browser to use with Playwright tests.
-          pnpm exec playwright install chromium
-
           task_name_value="${task_name}"
           playwright_shard=""
-          if [[ "$task_name_value" == *e2e_spruce_[1-4]* ]]; then
-            playwright_shard="$(sed -E 's/.*e2e_spruce_([1-4]).*/\1/' <<< "$task_name_value")/4"
+          if [[ "$task_name_value" == *e2e_spruce_[1-6]* ]]; then
+            playwright_shard="$(sed -E 's/.*e2e_spruce_([1-6]).*/\1/' <<< "$task_name_value")/6"
           fi
 
           # Allow spec filtering for an intentional patch, supplying the shard flag when present.
-          # Four tasks will still be created, but that's okay.
+          # Six tasks will still be created, but that's okay.
           if [[ "${playwright_spec}" != "" && "$playwright_shard" != "" ]]; then
             pnpm playwright:test ${playwright_spec} --shard="$playwright_shard"
           elif [[ "${playwright_spec}" != "" ]]; then
@@ -305,6 +346,7 @@ tasks:
     commands:
       - func: setup-mongodb
       - func: generate-token
+      - func: refresh-volume-fixture-expirations
       - func: run-make-background
         vars:
           target: local-evergreen
@@ -312,6 +354,8 @@ tasks:
       - func: seed-bucket-data
       - func: pnpm-build
       - func: pnpm-preview
+      # Runs while the Evergreen backend is still starting up.
+      - func: playwright-install
       - func: wait-for-evergreen
       - func: pnpm-verify-backend
       - func: pnpm-playwright
@@ -330,6 +374,14 @@ tasks:
 
   - <<: *run-e2e-task
     name: e2e_spruce_4
+    tags: ["spruce-e2e-shard"]
+
+  - <<: *run-e2e-task
+    name: e2e_spruce_5
+    tags: ["spruce-e2e-shard"]
+
+  - <<: *run-e2e-task
+    name: e2e_spruce_6
     tags: ["spruce-e2e-shard"]
 
   - name: lint

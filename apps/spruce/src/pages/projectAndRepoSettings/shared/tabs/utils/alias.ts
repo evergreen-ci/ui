@@ -307,7 +307,7 @@ export const baseProps = {
       },
     },
     uiSchema: {
-      "ui:addButtonSize": "xsmall",
+      "ui:addButtonSize": "small",
       "ui:addButtonText": "Add task tag",
       "ui:orderable": false,
       "ui:sectionId": "task-tags-field",
@@ -349,7 +349,7 @@ export const baseProps = {
       },
     },
     uiSchema: {
-      "ui:addButtonSize": "xsmall",
+      "ui:addButtonSize": "small",
       "ui:addButtonText": "Add variant tag",
       "ui:orderable": false,
       "ui:sectionId": "variant-tags-field",
@@ -424,6 +424,7 @@ const variants = {
   uiSchema: {
     specifier: {
       "ui:widget": widgets.SegmentedControlWidget,
+      "ui:ariaLabel": "Variant input",
       "ui:data-testid": "variant-input-control",
       "ui:sectionId": "variant-task-field",
       "ui:aria-controls": ["variant-regex-field", "variant-tags-field"],
@@ -482,6 +483,7 @@ const tasks = {
   uiSchema: {
     specifier: {
       "ui:widget": widgets.SegmentedControlWidget,
+      "ui:ariaLabel": "Task input",
       "ui:data-testid": "task-input-control",
       "ui:aria-controls": ["task-regex-field", "task-tags-field"],
     },

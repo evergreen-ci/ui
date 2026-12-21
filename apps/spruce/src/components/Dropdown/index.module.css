@@ -5,10 +5,10 @@
 
 .button {
   width: 100%;
-  justify-content: space-between;
 }
 
 .labelWrapper {
+  flex: 1;
   overflow: hidden;
   text-align: start;
 }

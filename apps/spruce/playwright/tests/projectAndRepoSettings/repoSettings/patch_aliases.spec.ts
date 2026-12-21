@@ -30,10 +30,7 @@ test.describe("Patch Aliases page", () => {
         .getByTestId("expandable-card-title")
         .filter({ hasText: "New Patch Alias" }),
     ).toBeVisible();
-    await page
-      .getByTestId("alias-input")
-      .getByRole("textbox")
-      .fill("my alias name");
+    await page.getByLabel("Alias Name").fill("my alias name");
     await expectSaveButtonEnabled(page, false);
     await page
       .getByTestId("variant-tags-input")
@@ -95,7 +92,7 @@ test.describe("Patch Aliases page", () => {
     await cardTitle.click();
     await expect(
       page.getByTestId("expandable-card").locator("input").first(),
-    ).toBeDisabled();
+    ).toHaveJSProperty("readOnly", true);
   });
 
   test("Saving a Patch Trigger Alias shows a success toast and updates the Github pages", async ({

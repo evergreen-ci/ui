@@ -1,3 +1,4 @@
+import type { SyntheticEvent } from "react";
 import { Banner, Variant } from "@leafygreen-ui/banner";
 import { Button } from "@leafygreen-ui/button";
 import { InlineCode } from "@leafygreen-ui/typography";
@@ -30,6 +31,9 @@ import {
   stripBlockContext,
   stripFunctionContext,
 } from "./Widgets/ExecutionStepsDropdown";
+
+// React Aria handles presses on the checkbox label, including presses on links.
+const stopCheckboxPress = (event: SyntheticEvent) => event.stopPropagation();
 
 interface Props {
   availableRegions: string[];
@@ -428,6 +432,9 @@ export const getFormSchema = ({
                 className={styles.debugModeLink}
                 hideExternalIcon={false}
                 href={debugSpawnHostsDocumentationUrl}
+                onClick={stopCheckboxPress}
+                onKeyDown={stopCheckboxPress}
+                onPointerDown={stopCheckboxPress}
                 target="_blank"
               >
                 Debug Mode
@@ -585,7 +592,7 @@ export const getFormSchema = ({
               .map((v) => v.id),
           },
           volumeSize: {
-            "ui:inputType": "number",
+            "ui:widget": widgets.NumberWidget,
           },
         },
       }),

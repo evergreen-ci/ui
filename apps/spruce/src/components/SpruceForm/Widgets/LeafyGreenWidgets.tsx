@@ -1,16 +1,16 @@
-import { useEffect, useId, useRef } from "react";
+import { type ReactNode, useEffect, useId, useRef } from "react";
+import { Banner as LeafyGreenBanner } from "@leafygreen-ui/banner";
 import { Combobox, ComboboxOption } from "@leafygreen-ui/combobox";
-import {
-  SegmentedControl,
-  SegmentedControlOption,
-  SegmentedControlProps,
-} from "@leafygreen-ui/segmented-control";
+import { RadioBox, RadioBoxGroup } from "@leafygreen-ui/radio-box-group";
+import { Radio, RadioGroup } from "@leafygreen-ui/radio-group";
 import { Option, Select, Size as SelectSize } from "@leafygreen-ui/select";
 import { TextInput, State as TextInputState } from "@leafygreen-ui/text-input";
-import { labelValue } from "@rjsf/utils";
+import { Description, Label } from "@leafygreen-ui/typography";
+import { getDecimalSeparator, labelValue } from "@rjsf/utils";
 import { Banner } from "@via-ds/components/banner";
 import { Checkbox } from "@via-ds/components/checkbox";
 import { Copyable } from "@via-ds/components/copyable";
+import { NumberField } from "@via-ds/components/number-field";
 import { Switch } from "@via-ds/components/switch";
 import { TextArea } from "@via-ds/components/text-area";
 import { TextField } from "@via-ds/components/text-field";
@@ -22,14 +22,36 @@ import {
 import { Description as ViaDescription } from "@via-ds/components/typography";
 import InfoWithCircle from "@via-ds/icons/InfoWithCircle";
 import { OneOf } from "@evg-ui/lib/types/utils";
+import { cx } from "@evg-ui/lib/utils/css";
 import ElementWrapper from "../ElementWrapper";
 import styles from "./LeafyGreenWidgets.module.css";
 import { EnumSpruceWidgetProps, SpruceWidgetProps } from "./types";
 import { processErrors } from "./utils";
 
-export const LeafyGreenTextInput: React.FC<
-  { options: { optional?: boolean } } & SpruceWidgetProps
-> = ({
+const TextWidgetWrapper: React.FC<{
+  children: ReactNode;
+  options: SpruceWidgetProps["options"];
+}> = ({ children, options }) => {
+  const { elementWrapperCSS, elementWrapperClassName, warnings } = options;
+  return (
+    <ElementWrapper
+      className={elementWrapperClassName}
+      css={elementWrapperCSS}
+      limitMaxWidth
+    >
+      {children}
+      {!!warnings?.length && (
+        <p className={styles.warningText} data-testid="input-warning">
+          {warnings.join(", ")}
+        </p>
+      )}
+    </ElementWrapper>
+  );
+};
+
+type TextWidgetProps = SpruceWidgetProps & { options: { optional?: boolean } };
+
+const SpruceTextInput: React.FC<TextWidgetProps> = ({
   disabled,
   hideLabel,
   label,
@@ -46,67 +68,152 @@ export const LeafyGreenTextInput: React.FC<
     ariaLabelledBy,
     "data-testid": dataTestId,
     description,
-    elementWrapperCSS,
-    elementWrapperClassName,
+    emptyValue,
     inputType,
     optional,
-    warnings,
   } = options;
-
   const { errors, hasError } = processErrors(rawErrors ?? []);
-  const emptyValue = options.emptyValue ?? "";
-  const widgetLabel = labelValue(label, hideLabel, "") ?? "";
-  const handleChange = (nextValue: string) =>
-    onChange(nextValue === "" ? emptyValue : nextValue);
-  const inputProps = {
-    "aria-label": ariaLabel,
-    "aria-labelledby": ariaLabelledBy,
-    autoComplete: "off",
-    "data-testid": dataTestId,
-    description,
-    errorMessage: hasError ? errors.join(", ") : undefined,
-    placeholder: placeholder || undefined,
-    value: value === null || value === undefined ? "" : `${value}`,
-  };
+  const descriptionId = useId();
+  const widgetLabel = labelValue(label, hideLabel);
 
   return (
-    <ElementWrapper
-      className={elementWrapperClassName}
-      css={elementWrapperCSS}
-      limitMaxWidth
-    >
-      {inputType === "password" ? (
-        // Keep saved credentials masked. Via TextField always adds a reveal button.
-        <TextInput
-          {...inputProps}
-          className={styles.passwordInput}
-          disabled={disabled || readonly}
-          label={widgetLabel}
-          onChange={({ target }) => handleChange(target.value)}
-          optional={optional}
-          required={required}
-          state={hasError ? TextInputState.Error : TextInputState.None}
-          type="password"
-        />
-      ) : (
+    <TextWidgetWrapper options={options}>
+      <div className={description ? styles.describedTextField : undefined}>
+        {description && (
+          <p className={styles.textFieldDescription} id={descriptionId}>
+            {description}
+          </p>
+        )}
         <TextField
-          {...inputProps}
-          isDisabled={disabled || readonly}
+          aria-describedby={description ? descriptionId : undefined}
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledBy}
+          autoComplete="off"
+          className={styles.textField}
+          data-testid={dataTestId}
+          errorMessage={hasError ? errors.join(", ") : undefined}
+          isDisabled={disabled}
           isInvalid={hasError}
           isOptional={optional}
+          isReadOnly={readonly}
           isRequired={required}
           label={widgetLabel || undefined}
-          onChange={handleChange}
-          type={inputType as "email" | "number" | "tel" | "text"}
+          onChange={(nextValue) =>
+            onChange(nextValue === "" ? (emptyValue ?? "") : nextValue)
+          }
+          placeholder={placeholder || undefined}
+          type={inputType as "email" | "tel" | "text"}
+          value={value == null ? "" : `${value}`}
         />
-      )}
-      {!!warnings?.length && (
-        <p className={styles.warningText} data-testid="input-warning">
-          {warnings.join(", ")}
-        </p>
-      )}
-    </ElementWrapper>
+      </div>
+    </TextWidgetWrapper>
   );
+};
+
+export const PasswordWidget: React.FC<TextWidgetProps> = ({
+  disabled,
+  hideLabel,
+  label,
+  onChange,
+  options,
+  placeholder,
+  rawErrors,
+  readonly,
+  required,
+  value,
+}) => {
+  const { errors, hasError } = processErrors(rawErrors ?? []);
+
+  return (
+    <TextWidgetWrapper options={options}>
+      <TextInput
+        aria-label={options.ariaLabel}
+        aria-labelledby={options.ariaLabelledBy}
+        autoComplete="off"
+        className={styles.passwordInput}
+        data-testid={options["data-testid"]}
+        description={options.description}
+        disabled={disabled}
+        errorMessage={hasError ? errors.join(", ") : undefined}
+        label={labelValue(label, hideLabel, "") ?? ""}
+        onChange={({ target }) =>
+          onChange(
+            target.value === "" ? (options.emptyValue ?? "") : target.value,
+          )
+        }
+        optional={options.optional}
+        placeholder={placeholder || undefined}
+        readOnly={readonly}
+        required={required}
+        state={hasError ? TextInputState.Error : TextInputState.None}
+        type="password"
+        value={value == null ? "" : `${value}`}
+      />
+    </TextWidgetWrapper>
+  );
+};
+
+export const NumberWidget: React.FC<TextWidgetProps> = ({
+  disabled,
+  hideLabel,
+  label,
+  onChange,
+  options,
+  placeholder,
+  rawErrors,
+  readonly,
+  required,
+  schema,
+  value,
+}) => {
+  const { errors, hasError } = processErrors(rawErrors ?? []);
+
+  return (
+    <TextWidgetWrapper options={options}>
+      <NumberField
+        aria-label={options.ariaLabel}
+        aria-labelledby={options.ariaLabelledBy}
+        commitBehavior="validate"
+        data-testid={options["data-testid"]}
+        description={options.description}
+        errorMessage={hasError ? errors.join(", ") : undefined}
+        formatOptions={{ maximumFractionDigits: 20, useGrouping: false }}
+        isDisabled={disabled}
+        isInvalid={hasError}
+        isOptional={options.optional}
+        isReadOnly={readonly}
+        isRequired={required}
+        label={labelValue(label, hideLabel) || undefined}
+        maxValue={schema.maximum}
+        minValue={schema.minimum}
+        onChange={(nextValue) => {
+          if (Number.isNaN(nextValue)) {
+            onChange(options.emptyValue ?? "");
+          } else {
+            onChange(schema.type === "string" ? String(nextValue) : nextValue);
+          }
+        }}
+        placeholder={placeholder || undefined}
+        showSteppers={false}
+        value={
+          value == null || value === ""
+            ? NaN
+            : Number(String(value).replace(getDecimalSeparator(), "."))
+        }
+      />
+    </TextWidgetWrapper>
+  );
+};
+
+export const LeafyGreenTextInput: React.FC<TextWidgetProps> = (props) => {
+  switch (props.options.inputType) {
+    case "number":
+      return <NumberWidget {...props} />;
+    case "password":
+      return <PasswordWidget {...props} />;
+    default:
+      return <SpruceTextInput {...props} />;
+  }
 };
 
 export const LeafyGreenCheckBox: React.FC<SpruceWidgetProps> = ({
@@ -149,7 +256,7 @@ export const LeafyGreenCheckBox: React.FC<SpruceWidgetProps> = ({
           isSelected={!!value}
           onChange={onChange}
         >
-          {checkboxLabel}
+          {checkboxLabel && <span>{checkboxLabel}</span>}
         </Checkbox>
         {checkboxLabel && tooltipDescription && (
           <TooltipRoot align="center" side="top">
@@ -345,6 +452,166 @@ export const LeafyGreenSelect: React.FC<
   );
 };
 
+export const LeafyGreenRadio: React.FC<EnumSpruceWidgetProps> = ({
+  disabled,
+  hideLabel,
+  id,
+  label,
+  onChange,
+  options,
+  value,
+}) => {
+  const {
+    bold,
+    "data-testid": dataTestId,
+    elementWrapperCSS,
+    elementWrapperClassName,
+    enumDisabled,
+    enumOptions,
+    inline,
+  } = options;
+  const widgetLabel = labelValue(label, hideLabel);
+  // RadioGroup components do not accept boolean props for value, so use the indices instead.
+  const valueMap = enumOptions.map(({ value: val }) => val);
+
+  return (
+    <ElementWrapper className={elementWrapperClassName} css={elementWrapperCSS}>
+      {widgetLabel && (
+        <div
+          className={cx(
+            styles.labelContainer,
+            inline && styles.inlineLabelContainer,
+          )}
+        >
+          <Label
+            disabled={disabled}
+            htmlFor={id}
+            style={{ fontWeight: bold ? "bold" : "normal" }}
+          >
+            {widgetLabel}
+          </Label>
+        </div>
+      )}
+      <RadioGroup
+        bold={false}
+        className={inline ? styles.radioGroupInline : undefined}
+        data-testid={dataTestId}
+        id={id}
+        name={label}
+        onChange={(e) => onChange(valueMap[Number(e.target.value)])}
+        value={valueMap.indexOf(value)}
+      >
+        {enumOptions.map((o) => {
+          const optionDisabled = enumDisabled?.includes(o.value) ?? false;
+          const { description } = o.schema ?? {};
+          return (
+            <Radio
+              key={valueMap.indexOf(o.value)}
+              data-label={o.label}
+              description={description}
+              disabled={disabled || optionDisabled}
+              value={valueMap.indexOf(o.value)}
+            >
+              {o.label}
+            </Radio>
+          );
+        })}
+      </RadioGroup>
+    </ElementWrapper>
+  );
+};
+
+export const LeafyGreenRadioBox: React.FC<
+  {
+    options: { description: string | React.JSX.Element };
+  } & EnumSpruceWidgetProps
+> = ({
+  disabled,
+  hideLabel,
+  id,
+  label,
+  onChange,
+  options,
+  uiSchema,
+  value,
+}) => {
+  const {
+    "data-testid": dataTestId,
+    description,
+    elementWrapperCSS,
+    elementWrapperClassName,
+    enumDisabled,
+    enumOptions,
+    errors,
+    showLabel,
+    warnings,
+  } = options;
+  const shouldShowLabel = showLabel ?? !hideLabel;
+  const widgetLabel = labelValue(label, !shouldShowLabel);
+
+  // Workaround because {ui:widget: hidden} does not play nicely with this widget
+  const hide = uiSchema?.["ui:hide"] ?? false;
+  if (hide) {
+    return null;
+  }
+
+  // RadioBox components do not accept boolean props for value, so use the indices instead.
+  const valueMap = enumOptions.map(({ value: val }) => val);
+
+  return (
+    <ElementWrapper className={elementWrapperClassName} css={elementWrapperCSS}>
+      {shouldShowLabel && (
+        <div className={styles.labelContainer}>
+          <Label disabled={disabled} htmlFor={id}>
+            {widgetLabel}
+          </Label>
+          {description && <Description>{description}</Description>}
+        </div>
+      )}
+      {!!errors && (
+        <LeafyGreenBanner
+          className={styles.banner}
+          data-testid="error-banner"
+          variant="danger"
+        >
+          {errors.join(", ")}
+        </LeafyGreenBanner>
+      )}
+      {!!warnings && (
+        <Banner
+          className={styles.banner}
+          data-testid="warning-banner"
+          variant="warning"
+        >
+          {warnings.join(", ")}
+        </Banner>
+      )}
+      <RadioBoxGroup
+        className={styles.radioBoxGroup}
+        data-testid={dataTestId}
+        id={id}
+        name={label}
+        onChange={(e) => onChange(valueMap[Number(e.target.value)])}
+        value={valueMap.indexOf(value)}
+      >
+        {enumOptions.map((o) => {
+          const optionDisabled = enumDisabled?.includes(o.value) ?? false;
+          return (
+            <RadioBox
+              key={valueMap.indexOf(o.value)}
+              className={styles.radioBox}
+              disabled={disabled || optionDisabled}
+              value={valueMap.indexOf(o.value)}
+            >
+              {o.label}
+            </RadioBox>
+          );
+        })}
+      </RadioBoxGroup>
+    </ElementWrapper>
+  );
+};
+
 export const LeafyGreenTextArea: React.FC<SpruceWidgetProps> = ({
   disabled,
   hideLabel,
@@ -381,14 +648,6 @@ export const LeafyGreenTextArea: React.FC<SpruceWidgetProps> = ({
     }
   }, [focusOnMount]);
 
-  // TODO: Pass `rows` directly once https://github.com/10gen/via/pull/1009 is published.
-  // Via's TextArea doesn't accept `rows`, so set it on the underlying element.
-  useEffect(() => {
-    if (rows && el.current) {
-      el.current.rows = rows;
-    }
-  }, [rows]);
-
   return (
     <ElementWrapper className={elementWrapperClassName} css={elementWrapperCSS}>
       <TextArea
@@ -402,58 +661,9 @@ export const LeafyGreenTextArea: React.FC<SpruceWidgetProps> = ({
         label={widgetLabel || undefined}
         onChange={(v) => (v === "" ? onChange(emptyValue) : onChange(v))}
         placeholder={placeholder || undefined}
+        rows={rows}
         value={value ?? ""}
       />
-    </ElementWrapper>
-  );
-};
-
-export const LeafyGreenSegmentedControl: React.FC<EnumSpruceWidgetProps> = ({
-  disabled,
-  hideLabel,
-  label,
-  onChange,
-  options,
-  readonly,
-  value,
-}) => {
-  const {
-    "aria-controls": ariaControls,
-    "data-testid": dataTestId,
-    elementWrapperCSS,
-    elementWrapperClassName,
-    enumDisabled,
-    enumOptions,
-    sizeVariant,
-  } = options;
-
-  const isDisabled = disabled || readonly;
-  const widgetLabel = labelValue(label, hideLabel);
-
-  return (
-    <ElementWrapper className={elementWrapperClassName} css={elementWrapperCSS}>
-      <SegmentedControl
-        aria-controls={ariaControls?.join(" ")}
-        className={styles.segmentedControl}
-        data-testid={dataTestId}
-        label={widgetLabel}
-        onChange={onChange}
-        size={sizeVariant as SegmentedControlProps["size"]}
-        value={value}
-      >
-        {enumOptions.map((o) => {
-          const optionDisabled = enumDisabled?.includes(o.value) ?? false;
-          return (
-            <SegmentedControlOption
-              key={o.value}
-              disabled={isDisabled || optionDisabled}
-              value={o.value}
-            >
-              {o.label}
-            </SegmentedControlOption>
-          );
-        })}
-      </SegmentedControl>
     </ElementWrapper>
   );
 };

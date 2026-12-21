@@ -107,8 +107,7 @@ test.describe("Notifications", () => {
   }) => {
     const bannerText = "This is a project banner!";
 
-    await page.getByTestId("banner-text").getByRole("textbox").clear();
-    await page.getByTestId("banner-text").getByRole("textbox").fill(bannerText);
+    await page.getByLabel("Banner Text").fill(bannerText);
     await save(page);
     await validateToast(page, "success", "Successfully updated project");
 
@@ -132,7 +131,7 @@ test.describe("Notifications", () => {
     await expect(page.getByText(bannerText)).toBeVisible();
 
     await page.goto(origin);
-    await page.getByTestId("banner-text").getByRole("textbox").clear();
+    await page.getByLabel("Banner Text").clear();
     await save(page);
 
     await expect(page.getByText(bannerText)).toHaveCount(0);

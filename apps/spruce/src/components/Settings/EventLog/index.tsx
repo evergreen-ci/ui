@@ -1,6 +1,6 @@
-import { Card } from "@leafygreen-ui/card";
-import { Subtitle } from "@leafygreen-ui/typography";
-import { LoadingButton } from "components/Buttons";
+import { Button } from "@via-ds/components/button";
+import { Card } from "@via-ds/components/card";
+import { H4 } from "@via-ds/components/typography";
 import EventDiffTable from "./EventDiffTable";
 import { CustomKeyValueRenderConfig } from "./EventDiffTable/utils/keyRenderer";
 import { Header } from "./Header";
@@ -55,16 +55,16 @@ const EventLog: React.FC<EventLogProps> = ({
         );
       })}
       {!allEventsFetched && !!events.length && (
-        <LoadingButton
+        <Button
           data-testid="load-more-button"
-          loading={loading}
-          onClick={handleFetchMore}
+          isPending={loading}
+          onPress={handleFetchMore}
           variant="primary"
         >
           Load more events
-        </LoadingButton>
+        </Button>
       )}
-      {allEventsFetched && <Subtitle>{allEventsFetchedCopy}</Subtitle>}
+      {allEventsFetched && <H4 elementType="p">{allEventsFetchedCopy}</H4>}
     </div>
   );
 };
