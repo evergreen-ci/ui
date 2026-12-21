@@ -1,4 +1,4 @@
-import { Link } from "@via-ds/components";
+import { Link } from "@via-ds/components/typography";
 import { GetFormSchema } from "components/SpruceForm";
 import { CardFieldTemplate } from "components/SpruceForm/FieldTemplates";
 import widgets from "components/SpruceForm/Widgets";

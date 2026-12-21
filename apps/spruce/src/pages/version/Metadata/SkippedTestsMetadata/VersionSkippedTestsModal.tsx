@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { skipToken, useLazyQuery, useQuery } from "@apollo/client/react";
-import { Link } from "@via-ds/components";
+import { Link } from "@via-ds/components/typography";
 import pluralize from "pluralize";
 import { WordBreak } from "@evg-ui/lib/components/styles";
 import { ViaColumnDef } from "@evg-ui/lib/components/Table";

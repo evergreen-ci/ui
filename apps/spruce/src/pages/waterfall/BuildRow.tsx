@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "@via-ds/components";
 import { Button } from "@via-ds/components/button";
+import { Link } from "@via-ds/components/typography";
 import Pin from "@via-ds/icons/Pin";
 import { cx } from "@evg-ui/lib/utils/css";
 import { useWaterfallAnalytics } from "analytics";

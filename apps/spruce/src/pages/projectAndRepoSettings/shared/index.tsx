@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import styled from "@emotion/styled";
 import { FormSkeleton } from "@leafygreen-ui/skeleton-loader";
-import { Link as ViaLink } from "@via-ds/components";
+import { Link as ViaLink } from "@via-ds/components/typography";
 import List from "@via-ds/icons/List";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { Icon } from "@evg-ui/lib/components/Icon";

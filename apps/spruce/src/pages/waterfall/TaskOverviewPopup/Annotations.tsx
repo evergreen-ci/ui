@@ -1,4 +1,4 @@
-import { Link } from "@via-ds/components";
+import { Link } from "@via-ds/components/typography";
 import { Unpacked } from "@evg-ui/lib/types/utils";
 import { TaskOverviewPopupQuery } from "gql/generated/types";
 import styles from "./Annotations.module.css";

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@apollo/client/react";
-import { Link } from "@via-ds/components";
+import { Link } from "@via-ds/components/typography";
 import {
   BaseTable,
   LGColumnDef,

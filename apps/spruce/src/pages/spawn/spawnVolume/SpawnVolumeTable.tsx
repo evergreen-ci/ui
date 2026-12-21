@@ -1,9 +1,9 @@
 import { useMemo } from "react";
 import styled from "@emotion/styled";
 import { InfoSprinkle } from "@leafygreen-ui/info-sprinkle";
-import { Link } from "@via-ds/components";
 import { TableSlot } from "@via-ds/components/table";
 import { ToggleButton } from "@via-ds/components/toggle-button";
+import { Link } from "@via-ds/components/typography";
 import InfoWithCircle from "@via-ds/icons/InfoWithCircle";
 import { formatDistanceToNow } from "date-fns";
 import { WordBreak } from "@evg-ui/lib/components/styles";

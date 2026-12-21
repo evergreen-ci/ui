@@ -1,5 +1,5 @@
 import { useQuery } from "@apollo/client/react";
-import { Link } from "@via-ds/components";
+import { Link } from "@via-ds/components/typography";
 import { MetadataItem } from "components/MetadataCard";
 import { getTaskRoute } from "constants/routes";
 import {

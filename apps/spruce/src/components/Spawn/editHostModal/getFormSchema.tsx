@@ -1,5 +1,5 @@
 import { Label } from "@leafygreen-ui/typography";
-import { Link } from "@via-ds/components";
+import { Link } from "@via-ds/components/typography";
 import { GetFormSchema } from "components/SpruceForm/types";
 import { windowsPasswordRulesURL } from "constants/externalResources";
 import { MyPublicKeysQuery, MyVolumesQuery } from "gql/generated/types";

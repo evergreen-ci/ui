@@ -2,7 +2,7 @@ import styled from "@emotion/styled";
 import { Badge, Variant } from "@leafygreen-ui/badge";
 import { palette } from "@leafygreen-ui/palette";
 import { Disclaimer } from "@leafygreen-ui/typography";
-import { Link } from "@via-ds/components";
+import { Link } from "@via-ds/components/typography";
 import Calendar from "@via-ds/icons/Calendar";
 import Checkmark from "@via-ds/icons/Checkmark";
 import Refresh from "@via-ds/icons/Refresh";

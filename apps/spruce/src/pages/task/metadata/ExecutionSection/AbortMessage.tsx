@@ -1,4 +1,4 @@
-import { Link } from "@via-ds/components";
+import { Link } from "@via-ds/components/typography";
 import { MetadataItem } from "components/MetadataCard";
 import { getTaskRoute, getVersionRoute } from "constants/routes";
 import { AbortInfo } from "gql/generated/types";

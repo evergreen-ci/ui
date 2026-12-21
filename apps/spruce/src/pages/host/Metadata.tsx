@@ -1,4 +1,4 @@
-import { Link } from "@via-ds/components";
+import { Link } from "@via-ds/components/typography";
 import { formatDistanceToNow } from "date-fns";
 import { WordBreak } from "@evg-ui/lib/components/styles";
 import MetadataCard, { MetadataItem } from "components/MetadataCard";

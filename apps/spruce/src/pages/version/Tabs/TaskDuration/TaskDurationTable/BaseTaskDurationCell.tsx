@@ -1,10 +1,10 @@
 import { useId } from "react";
-import { Link } from "@via-ds/components";
 import {
   Tooltip,
   TooltipRoot,
   TooltipTrigger,
 } from "@via-ds/components/tooltip";
+import { Link } from "@via-ds/components/typography";
 import { taskStatusToCopy } from "@evg-ui/lib/constants/task";
 import { TaskStatus } from "@evg-ui/lib/types/task";
 import { getTaskRoute } from "constants/routes";

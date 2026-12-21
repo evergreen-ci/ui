@@ -1,5 +1,5 @@
 import { forwardRef } from "react";
-import { Link, type LinkProps } from "@via-ds/components";
+import { Link, type LinkProps } from "@via-ds/components/typography";
 import styles from "./Link.module.css";
 
 interface ShortenedRouterLinkProps extends LinkProps {

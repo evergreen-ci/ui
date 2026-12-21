@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import styled from "@emotion/styled";
 import { GuideCue } from "@leafygreen-ui/guide-cue";
 import { palette } from "@leafygreen-ui/palette";
-import { Link } from "@via-ds/components";
+import { Link } from "@via-ds/components/typography";
 import Cookies from "js-cookie";
 import { useTaskAnalytics } from "analytics";
 import { MetadataItem } from "components/MetadataCard";

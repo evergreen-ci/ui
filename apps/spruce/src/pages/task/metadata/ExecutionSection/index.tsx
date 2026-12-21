@@ -1,6 +1,6 @@
 import styled from "@emotion/styled";
 import { palette } from "@leafygreen-ui/palette";
-import { Link } from "@via-ds/components";
+import { Link } from "@via-ds/components/typography";
 import { useTaskAnalytics } from "analytics";
 import { CostSummary } from "components/CostSummary";
 import { MetadataItem, MetadataSection } from "components/MetadataCard";

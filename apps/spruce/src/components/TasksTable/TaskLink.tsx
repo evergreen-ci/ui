@@ -1,5 +1,4 @@
-import { Link } from "@via-ds/components";
-import { Body } from "@via-ds/components/typography";
+import { Body, Link } from "@via-ds/components/typography";
 import { WordBreak } from "@evg-ui/lib/components/styles";
 import { getTaskRoute } from "constants/routes";
 import { formatZeroIndexForDisplay } from "utils/numbers";

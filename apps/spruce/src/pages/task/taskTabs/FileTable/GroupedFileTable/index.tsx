@@ -3,7 +3,7 @@ import styled from "@emotion/styled";
 import { Button, Size as ButtonSize } from "@leafygreen-ui/button";
 import { Align, Justify, Tooltip } from "@leafygreen-ui/tooltip";
 import { Subtitle } from "@leafygreen-ui/typography";
-import { Link } from "@via-ds/components";
+import { Link } from "@via-ds/components/typography";
 import {
   ViaBaseTable,
   ViaColumnDef,

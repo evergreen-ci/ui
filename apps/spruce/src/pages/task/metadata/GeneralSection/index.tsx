@@ -1,4 +1,4 @@
-import { Link } from "@via-ds/components";
+import { Link } from "@via-ds/components/typography";
 import { useTaskAnalytics } from "analytics";
 import { CopyableID } from "components/CopyableID";
 import {

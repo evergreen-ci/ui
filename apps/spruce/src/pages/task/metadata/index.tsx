@@ -1,5 +1,5 @@
 import { Badge, Variant } from "@leafygreen-ui/badge";
-import { Link } from "@via-ds/components";
+import { Link } from "@via-ds/components/typography";
 import { useTaskAnalytics } from "analytics";
 import MetadataCard, {
   MetadataItem,

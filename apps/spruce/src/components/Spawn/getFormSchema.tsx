@@ -1,5 +1,5 @@
 import { Body } from "@leafygreen-ui/typography";
-import { Link } from "@via-ds/components";
+import { Link } from "@via-ds/components/typography";
 import { add } from "date-fns";
 import widgets from "components/SpruceForm/Widgets";
 import { hostUptimeDocumentationUrl } from "constants/externalResources";

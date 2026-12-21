@@ -1,10 +1,10 @@
-import { Link } from "@via-ds/components";
 import { Badge, BadgeVariant } from "@via-ds/components/badge";
 import {
   Tooltip,
   TooltipRoot,
   TooltipTrigger,
 } from "@via-ds/components/tooltip";
+import { Link } from "@via-ds/components/typography";
 import { MetadataItem } from "components/MetadataCard";
 import { getWaterfallRoute } from "constants/routes";
 import { Project } from "gql/generated/types";

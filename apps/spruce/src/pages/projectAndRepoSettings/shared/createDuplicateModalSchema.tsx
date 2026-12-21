@@ -1,6 +1,6 @@
 import { Banner, Variant } from "@leafygreen-ui/banner";
 import { Field } from "@rjsf/utils";
-import { Link } from "@via-ds/components";
+import { Link } from "@via-ds/components/typography";
 import { backstageS3BucketUrl } from "constants/externalResources";
 
 export const projectName = {

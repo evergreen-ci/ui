@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import styled from "@emotion/styled";
-import { Link } from "@via-ds/components";
+import { Link } from "@via-ds/components/typography";
 import { useTaskAnalytics } from "analytics";
 import MetadataCard, {
   MetadataCardTitle,

@@ -6,7 +6,7 @@ import {
   TooltipAlign,
 } from "@leafygreen-ui/guide-cue";
 import { palette } from "@leafygreen-ui/palette";
-import { Link } from "@via-ds/components";
+import { Link } from "@via-ds/components/typography";
 import Cookies from "js-cookie";
 import { SEEN_TEST_SELECTION_GUIDE_CUE } from "constants/cookies";
 import { projectDistroSettingsDocumentationUrl } from "constants/externalResources";

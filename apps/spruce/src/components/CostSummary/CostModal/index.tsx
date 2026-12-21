@@ -1,7 +1,6 @@
-import { Link } from "@via-ds/components";
 import { InfoSprinkle } from "@via-ds/components/info-sprinkle";
 import { Content } from "@via-ds/components/structure";
-import { Disclaimer } from "@via-ds/components/typography";
+import { Disclaimer, Link } from "@via-ds/components/typography";
 import {
   ViaBaseTable,
   ViaColumnDef,

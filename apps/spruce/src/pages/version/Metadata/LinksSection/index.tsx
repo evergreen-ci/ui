@@ -1,4 +1,4 @@
-import { Link } from "@via-ds/components";
+import { Link } from "@via-ds/components/typography";
 import { MetadataItem, MetadataSection } from "components/MetadataCard";
 import { Version } from "pages/version/Metadata/types";
 

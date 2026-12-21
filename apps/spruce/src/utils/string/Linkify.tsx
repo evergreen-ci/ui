@@ -1,4 +1,4 @@
-import { Link } from "@via-ds/components";
+import { Link } from "@via-ds/components/typography";
 import reactStringReplace from "react-string-replace";
 import { getJiraTicketUrl } from "constants/externalResources";
 

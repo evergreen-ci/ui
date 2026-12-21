@@ -2,13 +2,13 @@ import { useMemo } from "react";
 import { useMutation } from "@apollo/client/react";
 import styled from "@emotion/styled";
 import { TextInput } from "@leafygreen-ui/text-input";
-import { Link } from "@via-ds/components";
 import { Button } from "@via-ds/components/button";
 import {
   Tooltip,
   TooltipRoot,
   TooltipTrigger,
 } from "@via-ds/components/tooltip";
+import { Link } from "@via-ds/components/typography";
 import { useNavigate } from "react-router-dom";
 import { fontSize, size } from "@evg-ui/lib/constants/tokens";
 import { useToastContext } from "@evg-ui/lib/context/toast";

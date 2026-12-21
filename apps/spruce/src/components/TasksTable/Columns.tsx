@@ -1,11 +1,11 @@
 import { InfoSprinkle } from "@via-ds/components/info-sprinkle";
-import { Link } from "@via-ds/components/typography";
 import {
   Tooltip,
   TooltipRoot,
   TooltipTrigger,
 } from "@via-ds/components/tooltip";
 import { Align, Side } from "@via-ds/components/types";
+import { Link } from "@via-ds/components/typography";
 import pluralize from "pluralize";
 import TaskStatusBadge from "@evg-ui/lib/components/Badge/TaskStatusBadge";
 import IconWithTooltip from "@evg-ui/lib/components/IconWithTooltip";

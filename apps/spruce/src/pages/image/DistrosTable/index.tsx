@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useQuery } from "@apollo/client/react";
-import { Link } from "@via-ds/components";
 import { InfoSprinkle } from "@via-ds/components/info-sprinkle";
+import { Link } from "@via-ds/components/typography";
 import {
   ViaBaseTable,
   ViaColumnDef,

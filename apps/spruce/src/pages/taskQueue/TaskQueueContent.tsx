@@ -1,6 +1,5 @@
 import { useQuery } from "@apollo/client/react";
-import { Link } from "@via-ds/components";
-import { H3 } from "@via-ds/components/typography";
+import { H3, Link } from "@via-ds/components/typography";
 import { useErrorToast, useQueryParam } from "@evg-ui/lib/hooks";
 import { useNavbarAnalytics } from "analytics";
 import { MCI_USER } from "constants/hosts";

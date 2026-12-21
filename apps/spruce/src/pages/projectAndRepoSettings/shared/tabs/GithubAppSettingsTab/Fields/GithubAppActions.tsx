@@ -4,7 +4,7 @@ import { Banner, Variant as BannerVariant } from "@leafygreen-ui/banner";
 import { Button } from "@leafygreen-ui/button";
 import { ConfirmationModal } from "@leafygreen-ui/confirmation-modal";
 import { Field } from "@rjsf/utils";
-import { Link } from "@via-ds/components";
+import { Link } from "@via-ds/components/typography";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { SpruceForm } from "components/SpruceForm";
 import { SpruceFormProps } from "components/SpruceForm/types";

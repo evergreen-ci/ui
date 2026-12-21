@@ -9,7 +9,7 @@ import {
   InlineCode,
   Subtitle,
 } from "@leafygreen-ui/typography";
-import { Link } from "@via-ds/components";
+import { Link } from "@via-ds/components/typography";
 import Accordion from "@evg-ui/lib/components/Accordion";
 import { fontSize, size } from "@evg-ui/lib/constants/tokens";
 import { usePreferencesAnalytics } from "analytics";

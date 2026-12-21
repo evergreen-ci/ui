@@ -1,5 +1,5 @@
 import styled from "@emotion/styled";
-import { Link } from "@via-ds/components";
+import { Link } from "@via-ds/components/typography";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { ShortenedRouterLink } from "components/styles";
 import { getHostRoute, getTaskRoute } from "constants/routes";
