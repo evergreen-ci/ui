@@ -77,13 +77,7 @@ export const TaskConfigTab = ({
     <>
       The following YAML config options were applied to the task when it was
       scheduled. See documentation on{" "}
-      <Link
-        href={projectConfigFilesDocumentationUrl}
-        isStandalone={false}
-        linkStyle="internal"
-        rel="noopener noreferrer"
-        target="_blank"
-      >
+      <Link href={projectConfigFilesDocumentationUrl} isStandalone={false}>
         Project Configuration Files
       </Link>{" "}
       for details.

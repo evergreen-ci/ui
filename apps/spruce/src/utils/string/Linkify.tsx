@@ -12,8 +12,6 @@ const githubPRLinkify = (unlinkified: string | React.ReactNode[]) =>
         href={match}
         isStandalone={false}
         linkStyle="internal"
-        rel="noopener noreferrer"
-        target="_blank"
       >
         {match}
       </Link>
@@ -22,7 +20,7 @@ const githubPRLinkify = (unlinkified: string | React.ReactNode[]) =>
 
 const jiraLinkify = (
   unlinkified: string | React.ReactNode[],
-  jiraHost: string | null | undefined,
+  jiraHost?: string | null,
   onPress?: () => void,
 ) => {
   if (!jiraHost) {
@@ -39,8 +37,6 @@ const jiraLinkify = (
         isStandalone={false}
         linkStyle="internal"
         onPress={onPress}
-        rel="noopener noreferrer"
-        target="_blank"
       >
         {match}
       </Link>

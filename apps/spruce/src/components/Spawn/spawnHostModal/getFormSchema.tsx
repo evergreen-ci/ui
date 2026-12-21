@@ -427,7 +427,6 @@ export const getFormSchema = ({
               <Link
                 className={styles.debugModeLink}
                 href={debugSpawnHostsDocumentationUrl}
-                linkStyle="external"
                 target="_blank"
               >
                 Debug Mode

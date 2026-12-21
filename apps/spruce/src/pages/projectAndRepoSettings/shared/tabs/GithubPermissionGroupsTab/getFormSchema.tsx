@@ -128,7 +128,7 @@ export const getFormSchema = ({
             . When assigned to a requester type, the generated token will only
             have the permissions that are defined on this page.
           </StyledDescription>
-          <Link href={githubPermissionsDocumentationUrl} linkStyle="external">
+          <Link href={githubPermissionsDocumentationUrl}>
             Learn more about GitHub permissions
           </Link>
         </>

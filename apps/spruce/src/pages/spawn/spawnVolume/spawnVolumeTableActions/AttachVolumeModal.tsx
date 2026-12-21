@@ -83,11 +83,7 @@ export const AttachVolumeModal: React.FC<Props> = ({
         />
         This action will only attach the volume to the host. You will need to
         manually{" "}
-        <Link
-          href={hostMountVolumeDocumentationUrl}
-          linkStyle="external"
-          target="_blank"
-        >
+        <Link href={hostMountVolumeDocumentationUrl} target="_blank">
           mount the volume to the host
         </Link>
         <StyledDisclaimer>

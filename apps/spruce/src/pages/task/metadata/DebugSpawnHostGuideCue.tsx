@@ -70,26 +70,14 @@ export const DebugSpawnHostGuideCue: React.FC<DebugSpawnHostGuideCueProps> = ({
         This task can be debugged using <GreenText>debug spawn hosts</GreenText>
         , which allows you to interactively re-run and inspect failed commands.
         Read more in{" "}
-        <Link
-          href={debugSpawnHostsDocumentationUrl}
-          isStandalone={false}
-          linkStyle="internal"
-          rel="noopener noreferrer"
-          target="_blank"
-        >
+        <Link href={debugSpawnHostsDocumentationUrl} isStandalone={false}>
           the docs
         </Link>
         .
         <br />
         <br />
         If not yet enabled, reach out to your{" "}
-        <Link
-          href={debugSpawnHostsAdminDocumentationUrl}
-          isStandalone={false}
-          linkStyle="internal"
-          rel="noopener noreferrer"
-          target="_blank"
-        >
+        <Link href={debugSpawnHostsAdminDocumentationUrl} isStandalone={false}>
           project admin
         </Link>
         .

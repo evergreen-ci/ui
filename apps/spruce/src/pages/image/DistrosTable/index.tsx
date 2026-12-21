@@ -91,7 +91,6 @@ const columns: ViaColumnDef<Distro>[] = [
             <Link
               href={amazonEC2InstanceTypeDocumentationUrl}
               isStandalone={false}
-              linkStyle="external"
               target="_blank"
             >
               here

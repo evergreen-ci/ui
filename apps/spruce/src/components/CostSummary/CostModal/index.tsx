@@ -140,11 +140,7 @@ export const CostModal: React.FC<CostModalProps> = ({
       title="Cost Breakdown"
     >
       <Content>
-        <Link
-          className={styles.link}
-          href={costDocumentationUrl}
-          linkStyle="external"
-        >
+        <Link className={styles.link} href={costDocumentationUrl}>
           Evergreen cost documentation
         </Link>
         <ViaBaseTable data-testid="cost-breakdown-table" table={table} />
@@ -153,7 +149,6 @@ export const CostModal: React.FC<CostModalProps> = ({
             className={styles.link}
             data-testid="task-cost-link"
             href={getHoneycombTaskCostUrl(taskId, startTs, endTs)}
-            linkStyle="external"
           >
             Cost breakdown in Honeycomb
           </Link>
@@ -163,7 +158,6 @@ export const CostModal: React.FC<CostModalProps> = ({
             className={styles.link}
             data-testid="version-cost-link"
             href={getHoneycombVersionCostUrl(versionId, startTs, endTs)}
-            linkStyle="external"
             onPress={onClickHoneycombLink}
           >
             Cost breakdown in Honeycomb

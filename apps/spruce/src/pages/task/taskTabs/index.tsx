@@ -190,9 +190,6 @@ const useTabConfig = (
                 isDisplayTask,
               })}
               isStandalone={false}
-              linkStyle="internal"
-              rel="noopener noreferrer"
-              target="_blank"
             >
               history in Honeycomb
             </Link>{" "}

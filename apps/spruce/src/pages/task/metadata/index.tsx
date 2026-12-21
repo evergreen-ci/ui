@@ -113,7 +113,6 @@ export const Metadata: React.FC<Props> = ({ error, loading, task }) => {
               <Link
                 data-testid="task-host-link"
                 href={getHostRoute(hostId)}
-                linkStyle="internal"
                 onPress={() =>
                   taskAnalytics.sendEvent({
                     name: "Clicked metadata link",

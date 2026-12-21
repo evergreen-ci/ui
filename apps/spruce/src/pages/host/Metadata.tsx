@@ -59,7 +59,7 @@ export const Metadata: React.FC<{
       <MetadataItem label="Cloud provider">{provider}</MetadataItem>
       {ami && <MetadataItem label="AMI">{ami}</MetadataItem>}
       <MetadataItem label="Distro">
-        <Link data-testid="distro-link" href={distroLink} linkStyle="internal">
+        <Link data-testid="distro-link" href={distroLink}>
           {distroId}
         </Link>
       </MetadataItem>
@@ -71,11 +71,7 @@ export const Metadata: React.FC<{
       {startedBy === MCI_USER && (
         <MetadataItem data-testid="current-running-task" label="Current task">
           {runningTaskName ? (
-            <Link
-              data-testid="running-task-link"
-              href={taskLink}
-              linkStyle="internal"
-            >
+            <Link data-testid="running-task-link" href={taskLink}>
               <WordBreak all>{runningTaskName}</WordBreak>
             </Link>
           ) : (

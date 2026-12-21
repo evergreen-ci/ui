@@ -9,13 +9,7 @@ export const TTLInfo = ({ children }: React.PropsWithChildren) => (
       <Body>
         Versions and tasks expire after 365 days. More on Evergreen&rsquo;s data
         retention policy{" "}
-        <Link
-          href={dataRetentionDocumentationUrl}
-          isStandalone={false}
-          linkStyle="internal"
-          rel="noopener noreferrer"
-          target="_blank"
-        >
+        <Link href={dataRetentionDocumentationUrl} isStandalone={false}>
           here
         </Link>
         .

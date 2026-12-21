@@ -18,12 +18,7 @@ const IssueLinks: React.FC<{
 }> = ({ issues }) =>
   issues.map((i) =>
     i?.issueKey && i?.url ? (
-      <Link
-        key={i.issueKey}
-        className={styles.annotationLink}
-        href={i.url}
-        linkStyle="external"
-      >
+      <Link key={i.issueKey} className={styles.annotationLink} href={i.url}>
         {i.issueKey}
       </Link>
     ) : null,

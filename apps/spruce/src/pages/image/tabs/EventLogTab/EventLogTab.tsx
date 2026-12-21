@@ -23,7 +23,6 @@ export const EventLogTab: React.FC<EventLogTabProps> = ({ imageId }) => {
         <Link
           href={buildHostConfigurationRepoURL}
           isStandalone={false}
-          linkStyle="external"
           target="_blank"
         >
           buildhost-configuration
@@ -32,7 +31,6 @@ export const EventLogTab: React.FC<EventLogTabProps> = ({ imageId }) => {
         <Link
           href={buildHostPostConfigRepoURL}
           isStandalone={false}
-          linkStyle="external"
           target="_blank"
         >
           buildhost-post-config

@@ -149,7 +149,6 @@ const BuildRowInner: React.FC<Props> = ({
         <Link
           data-testid="build-variant-link"
           href={getVariantHistoryRoute(projectIdentifier, build.id)}
-          linkStyle="internal"
           onPress={handleVariantClick}
         >
           {displayName}

@@ -58,7 +58,6 @@ export const LinksSection: React.FC<LinksSectionProps> = ({ task }) => {
               <Link
                 data-testid="task-trace-link"
                 href={getHoneycombTraceUrl(taskTrace, startTime, finishTime)}
-                linkStyle="external"
                 onPress={() => {
                   taskAnalytics.sendEvent({
                     name: "Clicked metadata link",
@@ -78,7 +77,6 @@ export const LinksSection: React.FC<LinksSectionProps> = ({ task }) => {
                   startTime,
                   finishTime,
                 )}
-                linkStyle="external"
                 onPress={() => {
                   taskAnalytics.sendEvent({
                     name: "Clicked metadata link",

@@ -13,13 +13,7 @@ export const LinksSection: React.FC<LinksSectionProps> = ({ version }) => {
     <MetadataSection title="External Links">
       {externalLinksForMetadata?.map(({ displayName, url }) => (
         <MetadataItem key={displayName}>
-          <Link
-            data-testid="external-link"
-            href={url}
-            linkStyle="internal"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
+          <Link data-testid="external-link" href={url}>
             {displayName}
           </Link>
         </MetadataItem>

@@ -47,18 +47,11 @@ export const UpstreamProjectSection: React.FC<UpstreamProjectSectionProps> = ({
   return (
     <MetadataSection title="Triggered By">
       <MetadataItem label="Project">
-        <Link
-          href={getWaterfallRoute(project, { revision })}
-          linkStyle="internal"
-        >
-          {project}
-        </Link>
+        <Link href={getWaterfallRoute(project, { revision })}>{project}</Link>
       </MetadataItem>
       {isTaskTrigger && (
         <MetadataItem label="Task">
-          <Link href={triggerLink} linkStyle="internal">
-            {task.displayName}
-          </Link>
+          <Link href={triggerLink}>{task.displayName}</Link>
         </MetadataItem>
       )}
       {isBuildTrigger && (
