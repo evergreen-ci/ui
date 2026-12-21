@@ -1,0 +1,29 @@
+.container {
+  padding: var(--via-space-600);
+}
+
+.container :global(.selected-line) {
+  background-color: #ffc !important;
+}
+
+.container :global(.selected-line .line-link) {
+  opacity: 1 !important;
+}
+
+.container :global(.line) {
+  display: flex;
+  align-items: center;
+}
+
+.container :global(.line-link) {
+  cursor: pointer;
+  margin-right: var(--via-space-200);
+  padding: 0 var(--via-space-100);
+  opacity: 0.4;
+  transition: opacity 0.2s;
+  user-select: none;
+}
+
+.container :global(.line-link:hover) {
+  opacity: 1;
+}

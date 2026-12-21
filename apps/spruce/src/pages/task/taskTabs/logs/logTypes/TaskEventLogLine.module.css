@@ -1,0 +1,11 @@
+.row {
+  font-size: 16px;
+  padding-top: var(--via-space-200);
+  margin-bottom: var(--via-space-200);
+  border-top: 1px dotted #ccc;
+}
+
+.timestamp {
+  font-variant-numeric: tabular-nums;
+  margin-right: var(--via-space-400);
+}

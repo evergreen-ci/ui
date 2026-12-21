@@ -1,11 +1,10 @@
-import styled from "@emotion/styled";
-import { StyledLink, StyledRouterLink } from "@evg-ui/lib/components/styles";
-import { size } from "@evg-ui/lib/constants/tokens";
+import { Link } from "@via-ds/components/typography";
 import { ShortenedRouterLink } from "components/styles";
 import { getHostRoute, getTaskRoute } from "constants/routes";
 import { TaskEventLogEntry } from "gql/generated/types";
 import { useDateFormat } from "hooks";
 import { TaskEventType } from "types/task";
+import styles from "./TaskEventLogLine.module.css";
 
 export const TaskEventLogLine: React.FC<TaskEventLogEntry> = ({
   data,
@@ -49,7 +48,9 @@ export const TaskEventLogLine: React.FC<TaskEventLogEntry> = ({
       message = (
         <>
           Dispatched to host{" "}
-          <StyledRouterLink to={route}>{hostId}</StyledRouterLink>
+          <Link href={route} linkStyle="internal">
+            {hostId}
+          </Link>
         </>
       );
       break;
@@ -57,7 +58,9 @@ export const TaskEventLogLine: React.FC<TaskEventLogEntry> = ({
       message = (
         <>
           Undispatched from host{" "}
-          <StyledRouterLink to={route}>{hostId}</StyledRouterLink>
+          <Link href={route} linkStyle="internal">
+            {hostId}
+          </Link>
         </>
       );
       break;
@@ -74,9 +77,9 @@ export const TaskEventLogLine: React.FC<TaskEventLogEntry> = ({
       message = (
         <>
           Created Jira Alert{" "}
-          <StyledLink href={jiraLink ?? ""}>
+          <Link href={jiraLink ?? ""} linkStyle="internal">
             <strong>{jiraIssue}</strong>
-          </StyledLink>
+          </Link>
           {userId && ` by ${userId}`}
         </>
       );
@@ -117,22 +120,12 @@ export const TaskEventLogLine: React.FC<TaskEventLogEntry> = ({
   }
 
   return (
-    <Row>
-      {/* @ts-expect-error: FIXME. This comment was added by an automated script. */}
-      <Timestamp data-testid="event-ts">{getDateCopy(timestamp)}</Timestamp>
+    <div className={styles.row}>
+      <span className={styles.timestamp} data-testid="event-ts">
+        {/* @ts-expect-error: FIXME. This comment was added by an automated script. */}
+        {getDateCopy(timestamp)}
+      </span>
       {message}
-    </Row>
+    </div>
   );
 };
-
-const Row = styled.div`
-  font-size: 16px;
-  padding-top: ${size.xs};
-  margin-bottom: ${size.xs};
-  border-top: 1px dotted #ccc;
-`;
-
-const Timestamp = styled.span`
-  font-variant-numeric: tabular-nums;
-  margin-right: ${size.s};
-`;

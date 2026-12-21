@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import styled from "@emotion/styled";
 import { AnsiUp } from "ansi_up";
 import { format, toZonedTime } from "date-fns-tz";
 import parse from "html-react-parser";
@@ -36,16 +35,12 @@ export const LogMessageLine: React.FC<LogMessageFragment> = ({
   }, [message]);
 
   return (
-    <LogLineWrapper color={color}>
+    <div style={{ color }}>
       <span data-testid="log-message-time">{time}</span>
       {memoizedLogLine}
-    </LogLineWrapper>
+    </div>
   );
 };
-
-const LogLineWrapper = styled.div<{ color: string }>`
-  ${({ color }) => color && `color: ${color};`}
-`;
 
 export const getLogColor = (severity?: string): string => {
   switch (severity) {

@@ -1,0 +1,12 @@
+.skeleton {
+  display: grid;
+  gap: var(--via-space-300);
+}
+
+.skeleton > :nth-child(3n + 2) {
+  width: 75%;
+}
+
+.skeleton > :nth-child(3n + 3) {
+  width: 50%;
+}

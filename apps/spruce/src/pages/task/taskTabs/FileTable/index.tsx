@@ -1,14 +1,12 @@
 import { useState } from "react";
 import { useQuery } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { Skeleton, TableSkeleton } from "@leafygreen-ui/skeleton-loader";
-import { Body } from "@leafygreen-ui/typography";
-import { size } from "@evg-ui/lib/constants/tokens";
+import { Body } from "@via-ds/components/typography";
 import { useErrorToast } from "@evg-ui/lib/hooks";
 import TextInputWithValidation from "components/TextInputWithValidation";
 import { TaskFilesQuery, TaskFilesQueryVariables } from "gql/generated/types";
 import { TASK_FILES } from "gql/queries";
 import { validateRegexp } from "utils/validators";
+import styles from "./FileTable.module.css";
 import GroupedFileTable from "./GroupedFileTable";
 import { filterGroupedFiles } from "./utils";
 
@@ -40,19 +38,21 @@ const FileTable: React.FC<FileTableProps> = ({ execution, taskId }) => {
 
   const isLoading = !files && loading; // TODO: Re-evaluate in DEVPROD-33191.
 
-  return isLoading ? (
-    <FilesTableSkeleton />
-  ) : (
+  return (
     <>
-      <StyledSearchInput
+      <TextInputWithValidation
         aria-label="Search file names"
+        className={styles.searchInput}
         data-testid="file-search-input"
         onChange={(v) => setSearch(v)}
         placeholder="File name regex"
         validator={validateRegexp}
         validatorErrorMessage="Invalid regex"
       />
-      {filteredGroupedFiles.length === 0 && <Body>No files found</Body>}
+      {isLoading && <GroupedFileTable files={[]} loading />}
+      {!isLoading && filteredGroupedFiles.length === 0 && (
+        <Body>No files found</Body>
+      )}
       {filteredGroupedFiles.map(({ files: taskFiles, taskName }) => (
         <GroupedFileTable
           key={taskName}
@@ -64,15 +64,4 @@ const FileTable: React.FC<FileTableProps> = ({ execution, taskId }) => {
   );
 };
 
-const FilesTableSkeleton = () => (
-  <>
-    <Skeleton />
-    <TableSkeleton numCols={1} numRows={5} />
-  </>
-);
-const StyledSearchInput = styled(TextInputWithValidation)`
-  margin-left: ${size.xxs};
-  margin-bottom: ${size.m};
-  width: 400px;
-`;
 export default FileTable;
