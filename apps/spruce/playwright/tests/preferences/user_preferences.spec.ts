@@ -33,8 +33,8 @@ test.describe("user preferences pages", () => {
     const dateFormat = page.getByRole("button", { name: /Date Format/ });
     const save = page.getByRole("button", { name: "Save changes" });
 
-    await selectOption(page, "Timezone", "Eastern Time");
-    await selectOption(page, "AWS Region", "us-east-1");
+    await selectOption(page, "Timezone", "Eastern Time", { exact: true });
+    await selectOption(page, "AWS Region", "us-east-1", { exact: true });
     await selectOption(page, "Date Format", /^yyyy-MM-dd -/);
     await save.click();
     await expect(page.getByText("Your changes have been saved.")).toBeVisible();

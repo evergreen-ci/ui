@@ -430,6 +430,7 @@ export const LeafyGreenSelect: React.FC<
         className={styles.selectField}
         data-testid={dataTestId}
         description={description}
+        dropdownWidthBasis="option"
         errorMessage={hasError ? errors.join(", ") : undefined}
         id={id}
         isDisabled={isDisabled}
