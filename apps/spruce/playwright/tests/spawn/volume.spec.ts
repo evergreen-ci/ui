@@ -417,7 +417,11 @@ test.describe("Migrate Modal", () => {
     await page.getByTestId(`migrate-btn-${volumeToMigrateID}`).click();
     await page.getByTestId("distro-input").click();
     await page.getByTestId("distro-option-ubuntu1804-workstation").click();
-    await expect(page.getByTestId("region-select")).toBeDisabled();
+    const modal = page.getByTestId("migrate-modal");
+    const region = modal
+      .getByRole("textbox", { name: "Region", exact: true })
+      .or(modal.getByTestId("region-select").and(modal.getByRole("button")));
+    await expect(region).toBeDisabled();
     await page
       .getByTestId("migrate-modal")
       .getByRole("button", { name: "Next" })
