@@ -63,6 +63,11 @@
   justify-content: center;
 }
 
+.radioBox[data-selected][data-disabled] {
+  box-shadow: inset 0 0 0 var(--via-border-width-050)
+    var(--via-color-border-primary);
+}
+
 .segmentedControl {
   box-sizing: border-box;
   margin-bottom: var(--via-space-400);
