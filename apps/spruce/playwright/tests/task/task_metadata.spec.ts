@@ -1,4 +1,5 @@
 import { expect, test } from "../../fixtures";
+import { hasOperationName } from "../../helpers";
 
 const task =
   "evergreen_ubuntu1604_test_model_patch_5e823e1f28baeaa22ae00823d83e03082cd148ab_5e4ff3abe3c3317e352062e4_20_02_21_15_13_48";
@@ -16,6 +17,16 @@ test.describe("Task metadata", () => {
   test("debug spawn host guide cue can be dismissed and spawn host link navigates to the spawn host page", async ({
     page,
   }) => {
+    await page.route("**/graphql/query", async (route) => {
+      if (!hasOperationName(route.request().postDataJSON(), "Task")) {
+        await route.fallback();
+        return;
+      }
+      const response = await route.fetch();
+      const json = await response.json();
+      json.data.task.spawnHostLink = "http://localhost:9090/spawn";
+      await route.fulfill({ response, json });
+    });
     await page.goto(`/task/${failedTask}`);
     await page.getByTestId("task-spawn-host-link").scrollIntoViewIfNeeded();
     const guideCueTitle = page.getByText("New: Debug Spawn Hosts");

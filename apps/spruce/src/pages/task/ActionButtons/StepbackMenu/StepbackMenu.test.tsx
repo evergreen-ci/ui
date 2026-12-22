@@ -43,7 +43,9 @@ describe("stepbackMenu", () => {
       await waitFor(() => {
         expect(screen.getByRole("menu")).toBeVisible();
       });
-      expect(screen.getByText("Base commit")).toBeInTheDocument();
+      expect(
+        screen.getByRole("menuitem", { name: "Base commit abc123" }),
+      ).toHaveAttribute("href", `/task/${baseTaskId}?execution=0`);
     });
   });
 
@@ -61,12 +63,18 @@ describe("stepbackMenu", () => {
       await waitFor(() => {
         expect(screen.getByRole("menu")).toBeVisible();
       });
-      await waitFor(() => {
-        expect(screen.getByText("Previous commit")).toBeInTheDocument();
-      });
-      expect(screen.getByText("Last completed")).toBeInTheDocument();
-      expect(screen.getByText("Last passing")).toBeInTheDocument();
-      expect(screen.getByText("Breaking commit")).toBeInTheDocument();
+      expect(
+        await screen.findByRole("menuitem", { name: "Previous commit aaa111" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("menuitem", { name: "Last completed bbb222" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("menuitem", { name: "Last passing ccc333" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("menuitem", { name: "Breaking commit ddd444" }),
+      ).toBeInTheDocument();
     });
   });
 });

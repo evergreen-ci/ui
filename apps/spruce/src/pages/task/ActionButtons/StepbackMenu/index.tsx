@@ -161,11 +161,9 @@ const RelevantCommitItem: React.FC<RelevantCommitItemProps> = ({
   if (disabled || !task || isCurrentTask) {
     return (
       <MenuItem isDisabled textValue={label}>
-        <div className={styles.menuContainer}>
-          <span className={styles.iconContainer} />
-          <span className={styles.label}>{label}</span>
-          {isCurrentTask && <span>Current</span>}
-        </div>
+        <Text className={styles.label} slot="label">
+          <span>{label}</span> {isCurrentTask && <span>Current</span>}
+        </Text>
       </MenuItem>
     );
   }
@@ -173,15 +171,14 @@ const RelevantCommitItem: React.FC<RelevantCommitItemProps> = ({
   const to = getTaskRoute(task.id, { execution: task.execution });
   return (
     <MenuItem href={to} onAction={onClick} textValue={label}>
-      <div className={styles.menuContainer}>
-        <span className={styles.iconContainer}>
-          <ExecutionStatusIcon status={task.displayStatus} />
-        </span>
-        <span className={styles.label}>{label}</span>
+      <ExecutionStatusIcon status={task.displayStatus} />
+      <Text className={styles.label} slot="label">
+        <span>{label}</span>{" "}
         {task.revision && (
-          <InlineCode>{shortenGithash(task.revision)}</InlineCode>
+          // @ts-expect-error: TODO(UXE-1875) Via Text does not accept slot={null}.
+          <InlineCode slot={null}>{shortenGithash(task.revision)}</InlineCode>
         )}
-      </div>
+      </Text>
       {description && <Text slot="description">{description}</Text>}
     </MenuItem>
   );
