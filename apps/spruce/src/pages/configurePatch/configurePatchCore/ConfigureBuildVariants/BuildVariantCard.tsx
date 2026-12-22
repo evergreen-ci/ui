@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
-import { Badge, Variant } from "@leafygreen-ui/badge";
 import {
-  SearchInput,
-  Size as SearchInputSize,
-} from "@leafygreen-ui/search-input";
-import { Body, Description } from "@leafygreen-ui/typography";
+  Badge,
+  BadgeVariant,
+  SearchField,
+  Size,
+  Text,
+  TextStyle,
+} from "@via-ds/components";
 import { cx } from "@evg-ui/lib/utils/css";
 import { SiderCard } from "components/styles";
 import { Divider } from "components/styles/Divider";
@@ -13,9 +15,9 @@ import type { MenuItemProps } from "./types";
 
 interface BuildVariantCardProps {
   "data-testid": string;
-  // @ts-expect-error: FIXME. This comment was added by an automated script.
-  onClick: (variantName: string) => (e) => void;
+  onClick: (variantName: string) => React.MouseEventHandler<HTMLButtonElement>;
   menuItems: MenuItemProps[];
+  searchLabel: string;
   selectedMenuItems: string[];
   title: string;
 }
@@ -24,6 +26,7 @@ const BuildVariantCard: React.FC<BuildVariantCardProps> = ({
   "data-testid": dataTestId,
   menuItems,
   onClick,
+  searchLabel,
   selectedMenuItems,
   title,
 }) => {
@@ -38,17 +41,18 @@ const BuildVariantCard: React.FC<BuildVariantCardProps> = ({
     <SiderCard className={styles.siderCardNoSidePadding}>
       <div className={styles.cardSidePadding}>
         <div className={styles.titleContainer}>
-          <Body weight="medium">{title} </Body>
+          <Text className={styles.emphasized}>{title}</Text>
         </div>
-        <Description>
+        <Text textStyle={TextStyle.description}>
           Use Shift + Click to edit multiple variants simultaneously.
-        </Description>
-        <SearchInput
-          aria-labelledby={title}
+        </Text>
+        <SearchField
+          aria-label={searchLabel}
           className={styles.searchInput}
-          onChange={(e) => setSearchValue(e.target.value)}
-          placeholder="Search build variants regex"
-          size={SearchInputSize.Small}
+          onChange={setSearchValue}
+          placeholder="Search by regex"
+          size={Size.Small}
+          value={searchValue}
         />
         <Divider />
       </div>
@@ -56,9 +60,9 @@ const BuildVariantCard: React.FC<BuildVariantCardProps> = ({
         {filteredMenuItems.map(({ displayName, name, taskCount }) => {
           const isSelected = selectedMenuItems.includes(name);
           return (
-            // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- pre-existing violation, surfaced by the Emotion conversion
-            <div
+            <button
               key={name}
+              aria-pressed={isSelected}
               className={cx(
                 styles.buildVariant,
                 styles.cardSidePadding,
@@ -67,24 +71,27 @@ const BuildVariantCard: React.FC<BuildVariantCardProps> = ({
               data-selected={isSelected}
               data-testid={dataTestId}
               onClick={onClick(name)}
+              type="button"
             >
-              <div className={styles.variantName}>
-                <Body
-                  weight={isSelected || taskCount > 0 ? "medium" : "regular"}
-                >
-                  {displayName}
-                </Body>
-              </div>
+              <Text
+                className={cx(
+                  styles.variantName,
+                  (isSelected || taskCount > 0) && styles.emphasized,
+                )}
+                elementType="span"
+              >
+                {displayName}
+              </Text>
               {taskCount > 0 && (
                 <Badge
                   className={styles.badge}
                   data-testid="task-count-badge"
-                  variant={isSelected ? Variant.DarkGray : Variant.LightGray}
+                  variant={BadgeVariant.Status}
                 >
                   {taskCount}
                 </Badge>
               )}
-            </div>
+            </button>
           );
         })}
       </div>

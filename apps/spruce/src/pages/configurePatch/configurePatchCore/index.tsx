@@ -1,16 +1,8 @@
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { useMutation } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { TextInput } from "@leafygreen-ui/text-input";
-import { Button } from "@via-ds/components/button";
-import {
-  Tooltip,
-  TooltipRoot,
-  TooltipTrigger,
-} from "@via-ds/components/tooltip";
+import { Button, TextField } from "@via-ds/components";
 import { useNavigate } from "react-router-dom";
 import { StyledRouterLink } from "@evg-ui/lib/components/styles";
-import { fontSize, size } from "@evg-ui/lib/constants/tokens";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { usePatchAnalytics } from "analytics";
 import { TaskSchedulingWarningBanner } from "components/Banners/TaskSchedulingWarningBanner";
@@ -34,6 +26,7 @@ import { useDateFormat } from "hooks/useDateFormat";
 import { sumActivatedTasksInVariantsTasks } from "utils/tasks/estimatedActivatedTasks";
 import { ConfigureBuildVariants } from "./ConfigureBuildVariants";
 import ConfigureTasks from "./ConfigureTasks";
+import styles from "./index.module.css";
 import { ParametersContent } from "./ParametersContent";
 import useConfigurePatch from "./useConfigurePatch";
 import { indexToTabMap, tabToIndexMap } from "./useConfigurePatch/constants";
@@ -55,6 +48,7 @@ const ConfigurePatchCore: React.FC<ConfigurePatchCoreProps> = ({
   patch,
 }) => {
   const navigate = useNavigate();
+  const schedulingPatch = useRef(false);
   const dispatchToast = useToastContext();
   const getDateCopy = useDateFormat();
 
@@ -137,29 +131,42 @@ const ConfigurePatchCore: React.FC<ConfigurePatchCoreProps> = ({
         navigate(getVersionRoute(scheduledPatch.version.id));
       }
     },
-    onError(err) {
-      dispatchToast.error(
-        `There was an error scheduling this patch : ${err.message}`,
-      );
-    },
     refetchQueries: ["VersionTasks", "VersionTaskDurations"],
   });
 
-  const onClickSchedule = async (): Promise<void> => {
+  const cannotSchedule = totalSelectedTaskCount === 0 && aliasCount === 0;
+  const schedulePending = loadingScheduledPatch || loadingGeneratedTaskCounts;
+
+  const onPressSchedule = async (): Promise<void> => {
+    if (cannotSchedule || schedulePending || schedulingPatch.current) {
+      return;
+    }
+
     const configurePatchParam: PatchConfigure = {
       description,
       variantsTasks: toGQLVariantTasksType(selectedBuildVariantTasks),
       parameters: patchParams,
       patchTriggerAliases: toGQLAliasType(selectedAliases),
     };
-    schedulePatch({
-      variables: { patchId: id, configure: configurePatchParam },
-    });
-    sendEvent({
-      name: "Clicked schedule patch button",
-      "task.scheduled_count": totalSelectedTaskCount,
-      "aliases.scheduled_count": aliasCount,
-    });
+    schedulingPatch.current = true;
+    try {
+      const submission = schedulePatch({
+        variables: { patchId: id, configure: configurePatchParam },
+      });
+      sendEvent({
+        name: "Clicked schedule patch button",
+        "task.scheduled_count": totalSelectedTaskCount,
+        "aliases.scheduled_count": aliasCount,
+      });
+      await submission;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      dispatchToast.error(
+        `There was an error scheduling this patch: ${message}`,
+      );
+    } finally {
+      schedulingPatch.current = false;
+    }
   };
 
   if (variants.length === 0) {
@@ -184,19 +191,20 @@ const ConfigurePatchCore: React.FC<ConfigurePatchCoreProps> = ({
 
   return (
     <>
-      <FlexRow>
-        <StyledInput
+      <div className={styles.header}>
+        <TextField
+          className={styles.patchName}
           data-testid="patch-name-input"
           label="Patch Name"
-          onChange={(e) => setDescription(e.target.value)}
+          onChange={setDescription}
           value={description}
         />
-        <ButtonWrapper>
+        <div className={styles.buttons}>
           {activated && (
             <Button
               data-testid="cancel-button"
               onPress={() =>
-                window.history.state.idx > 0
+                window.history.state?.idx > 0
                   ? navigate(-1)
                   : navigate(getVersionRoute(id))
               }
@@ -204,29 +212,29 @@ const ConfigurePatchCore: React.FC<ConfigurePatchCoreProps> = ({
               Cancel
             </Button>
           )}
-          <TooltipRoot isDisabled={!loadingGeneratedTaskCounts}>
-            <TooltipTrigger>
-              <Button
-                data-testid="schedule-patch"
-                isDisabled={totalSelectedTaskCount === 0 && aliasCount === 0}
-                isPending={loadingScheduledPatch || loadingGeneratedTaskCounts}
-                onPress={onClickSchedule}
-                variant="primary"
-              >
-                {isUnauthorizedGHPatch ? "Authorize & Schedule" : "Schedule"}
-              </Button>
-            </TooltipTrigger>
-            <Tooltip>Still estimating total task count</Tooltip>
-          </TooltipRoot>
-        </ButtonWrapper>
-      </FlexRow>
-      <BannerContainer>
+          <Button
+            data-testid="schedule-patch"
+            isDisabled={cannotSchedule}
+            isPending={schedulePending}
+            onPress={onPressSchedule}
+            variant="primary"
+          >
+            {isUnauthorizedGHPatch ? "Authorize & Schedule" : "Schedule"}
+          </Button>
+        </div>
+      </div>
+      {loadingGeneratedTaskCounts && (
+        <div className={styles.estimateStatus} role="status">
+          Still estimating total task count
+        </div>
+      )}
+      <div className={styles.banner}>
         <TaskSchedulingWarningBanner
           totalTasks={estimatedActivatedTasksCount}
         />
-      </BannerContainer>
-      <PageLayout hasSider>
-        <PageSider>
+      </div>
+      <PageLayout className={styles.layout} hasSider>
+        <PageSider className={styles.sider}>
           <MetadataCard title="Patch Metadata">
             <MetadataItem label="Submitted by">{user.userId}</MetadataItem>
             {createTime && (
@@ -256,7 +264,7 @@ const ConfigurePatchCore: React.FC<ConfigurePatchCoreProps> = ({
             variants={getVariantEntries(variants, selectedBuildVariantTasks)}
           />
         </PageSider>
-        <PageContent>
+        <PageContent className={styles.content}>
           <StyledTabs
             aria-label="Configure Patch Tabs"
             onValueChange={(i: number) => setSelectedTab(indexToTabMap[i])}
@@ -375,29 +383,5 @@ const filterAliases = (
   const invokedAliases = new Set(childPatchAliases.map(({ alias }) => alias));
   return patchTriggerAliases.filter(({ alias }) => !invokedAliases.has(alias));
 };
-
-const StyledInput = styled(TextInput)`
-  font-weight: bold;
-  font-size: ${fontSize.m};
-  margin-bottom: ${size.s};
-  width: 100%;
-`;
-
-const ButtonWrapper = styled.div`
-  margin-top: ${size.m};
-  display: flex;
-  gap: ${size.s};
-  white-space: nowrap;
-`;
-
-const FlexRow = styled.div`
-  display: flex;
-  flex-direction: row;
-  gap: ${size.s};
-`;
-
-const BannerContainer = styled.div`
-  margin-bottom: ${size.s};
-`;
 
 export default ConfigurePatchCore;

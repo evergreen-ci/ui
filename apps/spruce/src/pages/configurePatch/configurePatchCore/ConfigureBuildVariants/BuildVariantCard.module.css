@@ -17,12 +17,21 @@
 .buildVariant {
   display: flex;
   align-items: center;
+  width: 100%;
   min-height: var(--via-space-800);
+  background-color: transparent;
+  border: 0;
+  font: inherit;
+  text-align: start;
   cursor: pointer;
   padding-top: var(--via-space-200);
   padding-bottom: var(--via-space-200);
-  border-left: 3px solid white;
-  border-left-color: white;
+  border-left: 3px solid transparent;
+}
+
+.buildVariant:focus-visible {
+  outline: 2px solid var(--via-color-border-focus);
+  outline-offset: -2px;
 }
 
 .selected {
@@ -35,8 +44,12 @@
   white-space: normal;
 }
 
+.emphasized {
+  font-weight: 500;
+}
+
 .badge {
-  margin-left: var(--via-space-200);
+  margin-inline-start: var(--via-space-200);
 }
 
 .searchInput {
