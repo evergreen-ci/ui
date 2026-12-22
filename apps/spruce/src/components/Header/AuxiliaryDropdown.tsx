@@ -1,4 +1,4 @@
-import { Badge } from "@via-ds/components";
+import { Badge } from "@via-ds/components/badge";
 import { stringifyQuery } from "@evg-ui/lib/src/utils/query-string";
 import { useNavbarAnalytics } from "analytics";
 import {

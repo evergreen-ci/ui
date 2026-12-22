@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, ButtonVariant } from "@via-ds/components";
+import { Button, ButtonVariant } from "@via-ds/components/button";
 import { DistroQuery } from "gql/generated/types";
 import { useDistroSettingsContext } from "./Context";
 import { SaveModal } from "./SaveModal";

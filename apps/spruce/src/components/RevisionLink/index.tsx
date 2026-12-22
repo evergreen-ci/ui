@@ -1,4 +1,5 @@
-import { Link, Skeleton, Text } from "@via-ds/components";
+import { Skeleton } from "@via-ds/components/skeleton";
+import { Link, Text } from "@via-ds/components/typography";
 import { shortenGithash } from "@evg-ui/lib/utils/string";
 import styles from "./RevisionLink.module.css";
 

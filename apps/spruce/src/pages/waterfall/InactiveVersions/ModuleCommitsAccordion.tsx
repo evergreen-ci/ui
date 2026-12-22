@@ -1,4 +1,4 @@
-import { Text } from "@via-ds/components";
+import { Text } from "@via-ds/components/typography";
 import Accordion, {
   AccordionCaretPosition,
 } from "@evg-ui/lib/components/Accordion";

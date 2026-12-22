@@ -1,11 +1,12 @@
 import { Fragment, useState } from "react";
-import { Header, Text } from "@via-ds/components";
 import {
   Combobox,
   ComboboxItem,
   ComboboxSection,
   ComboboxSeparator,
 } from "@via-ds/components/combobox";
+import { Header } from "@via-ds/components/structure";
+import { Text } from "@via-ds/components/typography";
 import { taskStatusToCopy } from "@evg-ui/lib/constants/task";
 import { useQueryParam } from "@evg-ui/lib/hooks";
 import { useDebouncedCallback } from "@evg-ui/lib/hooks/useDebouncedCallback";

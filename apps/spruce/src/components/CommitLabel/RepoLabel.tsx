@@ -1,4 +1,4 @@
-import { Body } from "@via-ds/components";
+import { Body } from "@via-ds/components/typography";
 import { VersionTriggerInfoFragment } from "gql/generated/types";
 import styles from "./RepoLabel.module.css";
 

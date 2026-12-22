@@ -168,6 +168,21 @@ functions:
           ${PREPARE_SHELL}
           pnpm build:local
 
+  playwright-install:
+    command: subprocess.exec
+    params:
+      working_dir: ui/${app_dir}
+      binary: bash
+      env:
+        # Installs browsers to node_modules.
+        PLAYWRIGHT_BROWSERS_PATH: "0"
+      args:
+        - "-c"
+        - |
+          ${PREPARE_SHELL}
+          # Tests run headless, so the full Chrome build isn't needed.
+          pnpm exec playwright install chromium --only-shell
+
   pnpm-playwright:
     command: subprocess.exec
     params:
@@ -182,17 +197,14 @@ functions:
         - |
           ${PREPARE_SHELL}
 
-          # Install Chromium browser to use with Playwright tests.
-          pnpm exec playwright install chromium
-
           task_name_value="${task_name}"
           playwright_shard=""
-          if [[ "$task_name_value" == *e2e_spruce_[1-4]* ]]; then
-            playwright_shard="$(sed -E 's/.*e2e_spruce_([1-4]).*/\1/' <<< "$task_name_value")/4"
+          if [[ "$task_name_value" == *e2e_spruce_[1-6]* ]]; then
+            playwright_shard="$(sed -E 's/.*e2e_spruce_([1-6]).*/\1/' <<< "$task_name_value")/6"
           fi
 
           # Allow spec filtering for an intentional patch, supplying the shard flag when present.
-          # Four tasks will still be created, but that's okay.
+          # Six tasks will still be created, but that's okay.
           if [[ "${playwright_spec}" != "" && "$playwright_shard" != "" ]]; then
             pnpm playwright:test ${playwright_spec} --shard="$playwright_shard"
           elif [[ "${playwright_spec}" != "" ]]; then
@@ -312,6 +324,8 @@ tasks:
       - func: seed-bucket-data
       - func: pnpm-build
       - func: pnpm-preview
+      # Runs while the Evergreen backend is still starting up.
+      - func: playwright-install
       - func: wait-for-evergreen
       - func: pnpm-verify-backend
       - func: pnpm-playwright
@@ -330,6 +344,14 @@ tasks:
 
   - <<: *run-e2e-task
     name: e2e_spruce_4
+    tags: ["spruce-e2e-shard"]
+
+  - <<: *run-e2e-task
+    name: e2e_spruce_5
+    tags: ["spruce-e2e-shard"]
+
+  - <<: *run-e2e-task
+    name: e2e_spruce_6
     tags: ["spruce-e2e-shard"]
 
   - name: lint
