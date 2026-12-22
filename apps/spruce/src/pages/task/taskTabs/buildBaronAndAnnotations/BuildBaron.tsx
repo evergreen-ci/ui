@@ -1,39 +1,45 @@
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useQuery } from "@apollo/client/react";
 import { Skeleton } from "@via-ds/components/skeleton";
 import { Body } from "@via-ds/components/typography";
 import { useErrorToast } from "@evg-ui/lib/hooks";
 import {
-  Annotation,
   BuildBaronQuery,
   BuildBaronQueryVariables,
-  IssueLink,
-  JiraTicket,
+  Note,
 } from "gql/generated/types";
 import { BUILD_BARON } from "gql/queries";
 import AnnotationNote from "./AnnotationNote";
-import {
-  AnnotationCreatedTickets,
-  BBCreatedTickets,
-} from "./CreatedTicketsTable";
-import { Issues, SuspectedIssues } from "./Issues";
+import { TicketsTitle } from "./BBComponents";
+import AnnotationCreatedTickets from "./CreatedTicketsTable/AnnotationCreatedTickets";
+import FileTicketButton from "./FileTicketButton";
+import AnnotationTickets from "./Issues/AnnotationTickets";
 import JiraIssueTable from "./JiraIssueTable";
+import JiraTicketList from "./JiraTicketList";
 
 interface Props {
-  annotation: Annotation;
-  bbTicketCreationDefined: boolean;
-  buildBaronConfigured: boolean;
   execution: number;
+  note?: Note | null;
   taskId: string;
+  ticketCreateProject: string;
+  ticketSearchProjects: string[];
   userCanModify: boolean;
 }
 
+const BuildBaronSkeleton: React.FC = () => (
+  <Skeleton isLoading>
+    <Body>Loading Build Baron information</Body>
+    <Body>Loading Build Baron information</Body>
+    <Body>Loading Build Baron information</Body>
+  </Skeleton>
+);
+
 const BuildBaron: React.FC<Props> = ({
-  annotation,
-  bbTicketCreationDefined,
-  buildBaronConfigured,
   execution,
+  note,
   taskId,
+  ticketCreateProject,
+  ticketSearchProjects,
   userCanModify,
 }) => {
   const { data, error, loading } = useQuery<
@@ -43,109 +49,70 @@ const BuildBaron: React.FC<Props> = ({
     errorPolicy: "all",
     variables: {
       execution,
-      includeAnnotationCreatedIssues: bbTicketCreationDefined,
-      includeCreatedTickets: !bbTicketCreationDefined,
+      includeAnnotationCreatedIssues: true,
+      includeCreatedTickets: true,
       taskId,
     },
   });
   useErrorToast(error, "There was an error loading Build Baron information");
 
-  const annotationCreatedIssues = data?.task?.annotation?.createdIssues;
-  const createdTickets = data?.task?.buildBaronCreatedTickets;
-  const suggestions = data?.task?.buildBaronSuggestions;
-  const isLoading = !data && loading; // TODO: Re-evaluate in DEVPROD-33191.
-  if (isLoading) {
-    return (
-      <Skeleton isLoading>
-        <Body>Loading Build Baron information</Body>
-        <Body>Loading Build Baron information</Body>
-        <Body>Loading Build Baron information</Body>
-      </Skeleton>
-    );
-  }
-  return (
-    <BuildBaronContent
-      annotation={annotation}
-      annotationCreatedIssues={annotationCreatedIssues ?? undefined}
-      bbTicketCreationDefined={bbTicketCreationDefined}
-      buildBaronConfigured={buildBaronConfigured}
-      createdTickets={createdTickets}
-      execution={execution}
-      suggestions={suggestions}
-      taskId={taskId}
-      userCanModify={userCanModify}
-    />
-  );
-};
-
-interface BuildBaronCoreProps {
-  annotation: Annotation;
-  annotationCreatedIssues?: IssueLink[];
-  bbTicketCreationDefined: boolean;
-  buildBaronConfigured: boolean;
-  createdTickets?: JiraTicket[];
-  execution: number;
-  suggestions: NonNullable<BuildBaronQuery["task"]>["buildBaronSuggestions"];
-  taskId: string;
-  userCanModify: boolean;
-}
-
-const BuildBaronContent: React.FC<BuildBaronCoreProps> = ({
-  annotation,
-  annotationCreatedIssues,
-  bbTicketCreationDefined,
-  buildBaronConfigured,
-  createdTickets,
-  execution,
-  suggestions,
-  taskId,
-  userCanModify,
-}) => {
   const [selectedRowKey, setSelectedRowKey] = useState("");
+  const annotation = data?.task?.annotation;
+  const annotationCreatedIssues = annotation?.createdIssues ?? [];
+  const createdTickets = data?.task?.buildBaronCreatedTickets ?? [];
+  const isLoading = !data && loading;
+  if (isLoading) {
+    return <BuildBaronSkeleton />;
+  }
 
   return (
     <div data-testid="build-baron-content">
-      {bbTicketCreationDefined ? (
-        <AnnotationCreatedTickets
+      {!!ticketCreateProject && (
+        <FileTicketButton
           execution={execution}
           taskId={taskId}
-          // @ts-expect-error: FIXME. This comment was added by an automated script.
-          tickets={annotationCreatedIssues}
+          ticketCreateProject={ticketCreateProject}
         />
-      ) : (
-        <BBCreatedTickets
-          buildBaronConfigured={buildBaronConfigured}
-          execution={execution}
-          taskId={taskId}
-          // @ts-expect-error: FIXME. This comment was added by an automated script.
-          tickets={createdTickets}
-        />
+      )}
+      {(createdTickets.length > 0 || annotationCreatedIssues.length > 0) && (
+        <>
+          <TicketsTitle>Tickets Created From This Task</TicketsTitle>
+          <JiraTicketList jiraIssues={createdTickets} />
+          <AnnotationCreatedTickets tickets={annotationCreatedIssues} />
+        </>
       )}
       <AnnotationNote
         execution={execution}
-        // @ts-expect-error: FIXME. This comment was added by an automated script.
-        note={annotation?.note}
+        note={note}
         taskId={taskId}
         userCanModify={userCanModify}
       />
-      <Issues
-        annotation={annotation}
+      {/* Issues */}
+      <AnnotationTickets
         execution={execution}
+        isIssue
+        loading={loading}
         selectedRowKey={selectedRowKey}
         setSelectedRowKey={setSelectedRowKey}
         taskId={taskId}
+        tickets={annotation?.issues ?? []}
         userCanModify={userCanModify}
       />
-      <SuspectedIssues
-        annotation={annotation}
+      {/* Suspected Issues */}
+      <AnnotationTickets
         execution={execution}
+        isIssue={false}
+        loading={loading}
         selectedRowKey={selectedRowKey}
         setSelectedRowKey={setSelectedRowKey}
         taskId={taskId}
+        tickets={annotation?.suspectedIssues ?? []}
         userCanModify={userCanModify}
       />
-      {!!suggestions?.issues.length && (
-        <JiraIssueTable suggestions={suggestions} />
+      {!!ticketSearchProjects.length && (
+        <Suspense fallback={<BuildBaronSkeleton />}>
+          <JiraIssueTable execution={execution} taskId={taskId} />
+        </Suspense>
       )}
     </div>
   );

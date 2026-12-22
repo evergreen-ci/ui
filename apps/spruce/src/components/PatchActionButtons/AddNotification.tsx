@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button } from "@via-ds/components";
+import { Button } from "@via-ds/components/button";
 import { useVersionAnalytics } from "analytics";
 import { NotificationModalSource } from "types/subscription";
 import { PatchNotificationModal } from "./addNotification/PatchNotificationModal";

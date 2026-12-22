@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Checkbox, SearchField, Text, TextStyle } from "@via-ds/components";
+import { Checkbox } from "@via-ds/components/checkbox";
+import { SearchField } from "@via-ds/components/search-field";
+import { Text, TextStyle } from "@via-ds/components/typography";
 import Cookies from "js-cookie";
 import { useQueryParam } from "@evg-ui/lib/hooks";
 import { usePageTitle } from "@evg-ui/lib/hooks/usePageTitle";

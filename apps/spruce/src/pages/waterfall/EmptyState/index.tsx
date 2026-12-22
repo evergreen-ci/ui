@@ -1,4 +1,6 @@
-import { BasicEmptyState, Button, Text } from "@via-ds/components";
+import { Button } from "@via-ds/components/button";
+import { BasicEmptyState } from "@via-ds/components/empty-state";
+import { Text } from "@via-ds/components/typography";
 import { useWaterfallAnalytics } from "analytics";
 import { VERSION_SEARCH_LIMIT } from "../constants";
 import { Pagination } from "../types";

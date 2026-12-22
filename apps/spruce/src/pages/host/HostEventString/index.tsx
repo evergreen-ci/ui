@@ -1,4 +1,5 @@
-import { CodeBlock, CodeSnippet, CopyButton } from "@via-ds/components";
+import { CodeBlock, CodeSnippet } from "@via-ds/components/code-block";
+import { CopyButton } from "@via-ds/components/copyable";
 import Accordion, {
   AccordionCaretIcon,
 } from "@evg-ui/lib/components/Accordion";

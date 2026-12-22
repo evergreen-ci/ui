@@ -76,7 +76,6 @@ const AnnotationTickets: React.FC<AnnotationTicketsProps> = ({
       )}
       <AddIssueModal
         closeModal={() => setIsAddAnnotationModalVisible(false)}
-        data-testid="addIssueModal"
         execution={execution}
         isIssue={isIssue}
         setSelectedRowKey={setSelectedRowKey}

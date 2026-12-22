@@ -1,5 +1,5 @@
 import { labelValue } from "@rjsf/utils";
-import { Description, Label } from "@via-ds/components";
+import { Description, Label } from "@via-ds/components/typography";
 import { DayPicker } from "components/DayPicker";
 import ElementWrapper from "../ElementWrapper";
 import { SpruceWidgetProps } from "./types";

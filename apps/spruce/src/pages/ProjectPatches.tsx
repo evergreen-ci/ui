@@ -1,5 +1,5 @@
 import { skipToken, useQuery } from "@apollo/client/react";
-import { Checkbox } from "@via-ds/components";
+import { Checkbox } from "@via-ds/components/checkbox";
 import Cookies from "js-cookie";
 import { useParams } from "react-router-dom";
 import { useErrorToast, useQueryParam } from "@evg-ui/lib/hooks";

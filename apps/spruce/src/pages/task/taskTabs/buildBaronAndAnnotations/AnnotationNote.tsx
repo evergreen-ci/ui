@@ -15,7 +15,7 @@ import { useDateFormat } from "hooks";
 import { ButtonWrapper } from "./BBComponents";
 
 interface Props {
-  note: Note;
+  note?: Note | null;
   taskId: string;
   execution: number;
   userCanModify: boolean;
@@ -77,7 +77,7 @@ const AnnotationNote: React.FC<Props> = ({
         isDisabled={!userCanModify}
         label="Note"
         onChange={setMessage}
-        rows={4}
+        rows={6}
         value={newMessage}
       />
       <ButtonWrapper>
