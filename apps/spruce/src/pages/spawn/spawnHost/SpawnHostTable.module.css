@@ -1,0 +1,9 @@
+.workstationName {
+  align-items: baseline;
+  display: flex;
+  gap: var(--via-space-200);
+}
+
+.noWrap {
+  white-space: nowrap;
+}

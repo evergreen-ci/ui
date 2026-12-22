@@ -1,0 +1,6 @@
+.container {
+  align-items: center;
+  display: flex;
+  gap: var(--via-space-200);
+  padding: var(--via-space-800) 0;
+}

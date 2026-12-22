@@ -1,0 +1,14 @@
+.header {
+  height: var(--via-space-800);
+  width: 400px;
+}
+
+.button {
+  height: var(--via-space-800);
+  margin-top: var(--via-space-800);
+  width: 200px;
+}
+
+.table {
+  margin-top: 20px;
+}

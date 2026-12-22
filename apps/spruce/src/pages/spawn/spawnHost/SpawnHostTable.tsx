@@ -1,5 +1,4 @@
-import styled from "@emotion/styled";
-import { Badge } from "@leafygreen-ui/badge";
+import { Badge, BadgeVariant } from "@via-ds/components/badge";
 import { TableSlot } from "@via-ds/components/table";
 import { ToggleButton } from "@via-ds/components/toggle-button";
 import InfoWithCircle from "@via-ds/icons/InfoWithCircle";
@@ -11,13 +10,13 @@ import {
   useTable,
   useTableDetailsPanel,
 } from "@evg-ui/lib/components/Table";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { useQueryParam } from "@evg-ui/lib/hooks";
 import HostStatusBadge from "components/HostStatusBadge";
 import { DoesNotExpire } from "components/Spawn";
 import { HostStatus } from "types/host";
 import { MyHost, QueryParams } from "types/spawn";
 import SpawnHostCard from "./SpawnHostCard";
+import styles from "./SpawnHostTable.module.css";
 import { SpawnHostTableActions } from "./SpawnHostTableActions";
 
 interface SpawnHostTableProps {
@@ -67,10 +66,10 @@ const columns: ViaColumnDef<MyHost>[] = [
     enableSorting: true,
     cell: ({ row }) =>
       row.original.distro?.isVirtualWorkStation ? (
-        <FlexContainer>
-          <NoWrap>{getHostName(row.original)}</NoWrap>
-          <Badge>Workstation</Badge>
-        </FlexContainer>
+        <div className={styles.workstationName}>
+          <span className={styles.noWrap}>{getHostName(row.original)}</span>
+          <Badge variant={BadgeVariant.Status}>Workstation</Badge>
+        </div>
       ) : (
         <WordBreak>{getHostName(row.original)}</WordBreak>
       ),
@@ -120,13 +119,3 @@ const columns: ViaColumnDef<MyHost>[] = [
     ),
   },
 ];
-
-const FlexContainer = styled.div`
-  align-items: baseline;
-  display: flex;
-  gap: ${size.xs};
-`;
-
-const NoWrap = styled.span`
-  white-space: nowrap;
-`;
