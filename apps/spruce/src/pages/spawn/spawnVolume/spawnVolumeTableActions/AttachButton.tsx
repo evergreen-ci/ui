@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Size } from "@leafygreen-ui/button";
+import { Button } from "@via-ds/components/button";
 import { TableVolume } from "types/spawn";
 import { AttachVolumeModal } from "./AttachVolumeModal";
 
@@ -13,14 +13,10 @@ export const AttachButton: React.FC<Props> = ({ volume }) => {
   return (
     <>
       <Button
-        as="button"
         data-testid={`attach-btn-${volume.displayName || volume.id}`}
-        disabled={volume.migrating}
-        onClick={(e) => {
-          e.stopPropagation();
-          setOpenModal(true);
-        }}
-        size={Size.XSmall}
+        isDisabled={volume.migrating}
+        onPress={() => setOpenModal(true)}
+        size="small"
       >
         Attach
       </Button>

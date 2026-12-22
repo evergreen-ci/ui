@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import { Button, Size } from "@leafygreen-ui/button";
+import { Button } from "@via-ds/components/button";
 import { Checkbox } from "@via-ds/components/checkbox";
 import Trash from "@via-ds/icons/Trash";
 import Popconfirm from "@evg-ui/lib/components/Popconfirm";
@@ -51,13 +51,10 @@ export const DeleteVolumeButton: React.FC<Props> = ({ volume }) => {
       }}
       trigger={
         <Button
-          as="button"
+          aria-label={`Delete volume ${volumeName}`}
           data-testid={`trash-${volume.displayName || volume.id}`}
-          disabled={loadingRemoveVolume || volume.migrating}
-          onClick={(e) => {
-            e.stopPropagation();
-          }}
-          size={Size.XSmall}
+          isDisabled={loadingRemoveVolume || volume.migrating}
+          size="small"
         >
           <Trash />
         </Button>

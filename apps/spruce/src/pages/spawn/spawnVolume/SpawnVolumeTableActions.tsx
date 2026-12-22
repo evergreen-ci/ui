@@ -1,6 +1,5 @@
-import styled from "@emotion/styled";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { TableVolume } from "types/spawn";
+import styles from "./SpawnVolumeTableActions.module.css";
 import { AttachButton } from "./spawnVolumeTableActions/AttachButton";
 import { DeleteVolumeButton } from "./spawnVolumeTableActions/DeleteVolumeButton";
 import { EditButton } from "./spawnVolumeTableActions/EditButton";
@@ -18,11 +17,7 @@ export const SpawnVolumeTableActions: React.FC<Props> = ({
 }) => {
   const { displayName, homeVolume, host, id } = volume;
   return (
-    <FlexRow
-      onClick={(e) => {
-        e.stopPropagation();
-      }}
-    >
+    <div className={styles.actions}>
       <DeleteVolumeButton
         data-testid={`trash-${displayName || id}`}
         volume={volume}
@@ -45,13 +40,6 @@ export const SpawnVolumeTableActions: React.FC<Props> = ({
         maxSpawnableLimit={maxSpawnableLimit}
         volume={volume}
       />
-    </FlexRow>
+    </div>
   );
 };
-
-const FlexRow = styled.div`
-  display: flex;
-  align-items: center;
-  line-height: 1;
-  gap: ${size.xs};
-`;
