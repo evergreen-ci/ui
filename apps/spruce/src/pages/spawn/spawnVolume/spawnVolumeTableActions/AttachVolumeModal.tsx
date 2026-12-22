@@ -1,13 +1,12 @@
 import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { ConfirmationModal } from "@leafygreen-ui/confirmation-modal";
-import { Disclaimer } from "@leafygreen-ui/typography";
-import { Link } from "@via-ds/components/typography";
-import { size } from "@evg-ui/lib/constants/tokens";
+import { Button } from "@via-ds/components/button";
+import { Dialog, DialogRoot } from "@via-ds/components/dialog";
+import { Content, Footer, Header } from "@via-ds/components/structure";
+import { Body, Disclaimer, Link, Text } from "@via-ds/components/typography";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useSpawnAnalytics } from "analytics/spawn/useSpawnAnalytics";
-import { AttachVolumeSelect, ModalContent } from "components/Spawn";
+import { AttachVolumeSelect } from "components/Spawn";
 import { hostMountVolumeDocumentationUrl } from "constants/externalResources";
 import {
   AttachVolumeToHostMutation,
@@ -57,43 +56,55 @@ export const AttachVolumeModal: React.FC<Props> = ({
         },
       },
     });
-    onCancel();
   };
 
   return (
-    <ConfirmationModal
-      cancelButtonProps={{
-        onClick: onCancel,
+    <DialogRoot
+      isOpen={visible}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          onCancel();
+        }
       }}
-      confirmButtonProps={{
-        children: "Attach",
-        disabled: !selectedHostId || loadingAttachVolume,
-        onClick: onConfirm,
-      }}
-      data-testid="attach-volume-modal"
-      open={visible}
-      title="Attach Volume to Host"
     >
-      <ModalContent>
-        <AttachVolumeSelect
-          autofill
-          onChange={setSelectedHostId}
-          selectedHostId={selectedHostId}
-          targetAvailabilityZone={targetAvailabilityZone}
-        />
-        This action will only attach the volume to the host. You will need to
-        manually{" "}
-        <Link href={hostMountVolumeDocumentationUrl} target="_blank">
-          mount the volume to the host
-        </Link>
-        <StyledDisclaimer>
-          {`Only shows running hosts in zone ${targetAvailabilityZone}.`}
-        </StyledDisclaimer>
-      </ModalContent>
-    </ConfirmationModal>
+      <Dialog data-testid="attach-volume-modal">
+        <Header>
+          <Text slot="title">Attach Volume to Host</Text>
+        </Header>
+        <Content>
+          <AttachVolumeSelect
+            autofill
+            onChange={setSelectedHostId}
+            selectedHostId={selectedHostId}
+            targetAvailabilityZone={targetAvailabilityZone}
+          />
+          <Body>
+            This action will only attach the volume to the host. You will need
+            to manually{" "}
+            <Link
+              href={hostMountVolumeDocumentationUrl}
+              isStandalone={false}
+              target="_blank"
+            >
+              mount the volume to the host
+            </Link>
+          </Body>
+          <Disclaimer elementType="p">
+            {`Only shows running hosts in zone ${targetAvailabilityZone}.`}
+          </Disclaimer>
+        </Content>
+        <Footer>
+          <Button slot="close">Cancel</Button>
+          <Button
+            isDisabled={!selectedHostId || loadingAttachVolume}
+            onPress={onConfirm}
+            slot="close"
+            variant="primary"
+          >
+            Attach
+          </Button>
+        </Footer>
+      </Dialog>
+    </DialogRoot>
   );
 };
-
-const StyledDisclaimer = styled(Disclaimer)`
-  padding-top: ${size.xs};
-`;
