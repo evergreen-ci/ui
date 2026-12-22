@@ -1,11 +1,9 @@
 import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { Button, Size as ButtonSize } from "@leafygreen-ui/button";
+import { Button } from "@via-ds/components/button";
 import Edit from "@via-ds/icons/Edit";
 import Trash from "@via-ds/icons/Trash";
 import Popconfirm from "@evg-ui/lib/components/Popconfirm";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { usePreferencesAnalytics } from "analytics";
 import {
@@ -14,6 +12,7 @@ import {
   RemovePublicKeyMutationVariables,
 } from "gql/generated/types";
 import { REMOVE_PUBLIC_KEY } from "gql/mutations";
+import styles from "./ActionButtons.module.css";
 import { EditModal } from "./EditModal";
 
 interface ActionButtonsProps {
@@ -42,13 +41,15 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
   });
 
   return (
-    <ButtonContainer>
+    <div className={styles.buttonContainer}>
       <Button
+        aria-label="Edit public key"
         data-testid="edit-btn"
-        leftGlyph={<Edit />}
-        onClick={() => setVisible(true)}
-        size={ButtonSize.Small}
-      />
+        onPress={() => setVisible(true)}
+        size="small"
+      >
+        <Edit />
+      </Button>
       <EditModal
         initialPublicKey={publicKey}
         myPublicKeys={myPublicKeys}
@@ -63,9 +64,10 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
         side="right"
         trigger={
           <Button
+            aria-label="Delete public key"
             data-testid="delete-btn"
-            disabled={loadingRemovePublicKey}
-            size={ButtonSize.Small}
+            isDisabled={loadingRemovePublicKey}
+            size="small"
           >
             <Trash />
           </Button>
@@ -73,11 +75,6 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
       >
         Delete this public key?
       </Popconfirm>
-    </ButtonContainer>
+    </div>
   );
 };
-
-const ButtonContainer = styled.div`
-  display: flex;
-  gap: ${size.xs};
-`;

@@ -1,10 +1,7 @@
 import { useMemo, useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import { css } from "@emotion/react";
-import styled from "@emotion/styled";
-import { Button, Variant as ButtonVariant } from "@leafygreen-ui/button";
+import { Button, ButtonVariant } from "@via-ds/components/button";
 import { diff } from "deep-object-diff";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import {
   BetaFeatures,
@@ -13,6 +10,7 @@ import {
 } from "@evg-ui/lib/gql/generated/types";
 import { UPDATE_USER_BETA_FEATURES } from "@evg-ui/lib/gql/mutations";
 import { SpruceForm } from "components/SpruceForm";
+import styles from "./BetaFeatures.module.css";
 
 type FormState = {
   betaFeatures: BetaFeatures;
@@ -72,7 +70,7 @@ export const BetaFeatureSettings: React.FC<BetaFeatureSettingsProps> = ({
     : false;
 
   return (
-    <ContentWrapper>
+    <div className={styles.contentWrapper}>
       <SpruceForm
         formData={formState}
         onChange={({ formData }) => {
@@ -100,7 +98,7 @@ export const BetaFeatureSettings: React.FC<BetaFeatureSettingsProps> = ({
             //   isAdminEnabled: adminBetaSettings?.newFeature ?? false,
             // }),
             "ui:description": (
-              <DescriptionWrapper>
+              <span className={styles.description}>
                 <span>
                   Enable beta features to get an early look at upcoming UI
                   changes.
@@ -110,7 +108,7 @@ export const BetaFeatureSettings: React.FC<BetaFeatureSettingsProps> = ({
                 ) : (
                   <span>No beta experiments are active right now.</span>
                 )}
-              </DescriptionWrapper>
+              </span>
             ),
           },
         }}
@@ -118,14 +116,14 @@ export const BetaFeatureSettings: React.FC<BetaFeatureSettingsProps> = ({
       {hasActiveBetaFeatures && (
         <Button
           data-testid="save-beta-features-button"
-          disabled={!hasChanges}
-          onClick={handleSubmit}
+          isDisabled={!hasChanges}
+          onPress={handleSubmit}
           variant={ButtonVariant.Primary}
         >
           Save changes
         </Button>
       )}
-    </ContentWrapper>
+    </div>
   );
 };
 
@@ -161,21 +159,5 @@ const radioUiSchema = ({
   "ui:options": {
     inline: true,
   },
-  "ui:elementWrapperCSS": css`
-    display: flex;
-    justify-content: space-between;
-    gap: ${size.m};
-    margin-bottom: ${size.s};
-  `,
+  "ui:elementWrapperClassName": styles.radioWrapper,
 });
-
-const ContentWrapper = styled.div`
-  width: 70%;
-`;
-
-const DescriptionWrapper = styled.span`
-  display: flex;
-  flex-direction: column;
-  gap: ${size.s};
-  margin-bottom: ${size.s};
-`;
