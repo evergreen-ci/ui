@@ -1,5 +1,12 @@
 import { useMutation } from "@apollo/client/react";
-import { ConfirmationModal } from "@leafygreen-ui/confirmation-modal";
+import { Button } from "@via-ds/components/button";
+import {
+  AlertDialog,
+  AlertDialogVariant,
+  DialogRoot,
+} from "@via-ds/components/dialog";
+import { Content } from "@via-ds/components/structure";
+import { Body, Text } from "@via-ds/components/typography";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useProjectSettingsAnalytics } from "analytics";
 import {
@@ -88,35 +95,46 @@ export const AttachDetachModal: React.FC<ModalProps> = ({
   };
 
   return (
-    <ConfirmationModal
-      cancelButtonProps={{
-        onClick: handleClose,
+    <DialogRoot
+      isOpen={open}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          handleClose();
+        }
       }}
-      confirmButtonProps={{
-        children: shouldAttach ? "Attach" : "Detach",
-        onClick: onConfirm,
-      }}
-      data-testid="attach-repo-modal"
-      open={open}
-      title={`Are you sure you want to ${
-        shouldAttach ? "attach to" : "detach from"
-      } ${repoOwner}/${repoName}?`}
-      variant="danger"
     >
-      {shouldAttach ? (
-        <>
-          Attaching to repo means that for each project setting, users will have
-          the option of using the value defined at the repo level instead of
-          setting it individually for this branch.
-        </>
-      ) : (
-        <>
-          Detaching means that this branch will no longer use defaults defined
-          at the repo level. For any settings that are currently using the
-          default, the current state will be saved to this branch, but
-          repo-level settings will not be considered in the future.
-        </>
-      )}
-    </ConfirmationModal>
+      <AlertDialog
+        data-testid="attach-repo-modal"
+        variant={AlertDialogVariant.Danger}
+      >
+        <Text slot="title">
+          Are you sure you want to {shouldAttach ? "attach to" : "detach from"}{" "}
+          {repoOwner}/{repoName}?
+        </Text>
+        <Content>
+          <Body>
+            {shouldAttach ? (
+              <>
+                Attaching to repo means that for each project setting, users
+                will have the option of using the value defined at the repo
+                level instead of setting it individually for this branch.
+              </>
+            ) : (
+              <>
+                Detaching means that this branch will no longer use defaults
+                defined at the repo level. For any settings that are currently
+                using the default, the current state will be saved to this
+                branch, but repo-level settings will not be considered in the
+                future.
+              </>
+            )}
+          </Body>
+        </Content>
+        <Button slot="cancel">Cancel</Button>
+        <Button onPress={onConfirm} slot="action">
+          {shouldAttach ? "Attach" : "Detach"}
+        </Button>
+      </AlertDialog>
+    </DialogRoot>
   );
 };

@@ -286,9 +286,7 @@ test.describe("Project Settings when defaulting to repo", () => {
       await page.getByTestId("default-to-repo-button").click();
       await expect(page.getByTestId("default-to-repo-modal")).toBeVisible();
 
-      const confirmInput = page.getByLabel(
-        'Type "confirm" to confirm your action',
-      );
+      const confirmInput = page.getByLabel('Type "confirm" to confirm');
       await confirmInput.fill("confirm");
       await page
         .getByTestId("default-to-repo-modal")
