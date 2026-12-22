@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import { Button } from "@leafygreen-ui/button";
-import { ConfirmationModal } from "@leafygreen-ui/confirmation-modal";
 import { Field } from "@rjsf/utils";
+import { Button } from "@via-ds/components/button";
+import { AlertDialog, DialogRoot } from "@via-ds/components/dialog";
+import { Content } from "@via-ds/components/structure";
+import { Body, Text } from "@via-ds/components/typography";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import ElementWrapper from "components/SpruceForm/ElementWrapper";
 import {
@@ -48,20 +50,25 @@ const Modal: React.FC<ModalProps> = ({ closeModal, open, projectId }) => {
   };
 
   return (
-    <ConfirmationModal
-      cancelButtonProps={{
-        onClick: closeModal,
+    <DialogRoot
+      isOpen={open}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          closeModal();
+        }
       }}
-      confirmButtonProps={{
-        children: "Confirm",
-        disabled: loading,
-        onClick: onConfirm,
-      }}
-      open={open}
-      title="Force Repotracker Run"
     >
-      Are you sure you would like to force a Repotracker run?
-    </ConfirmationModal>
+      <AlertDialog>
+        <Text slot="title">Force Repotracker Run</Text>
+        <Content>
+          <Body>Are you sure you would like to force a Repotracker run?</Body>
+        </Content>
+        <Button slot="cancel">Cancel</Button>
+        <Button isDisabled={loading} onPress={onConfirm} slot="action">
+          Confirm
+        </Button>
+      </AlertDialog>
+    </DialogRoot>
   );
 };
 
@@ -82,8 +89,8 @@ export const RepotrackerField: Field = ({ disabled, uiSchema }) => {
       <ElementWrapper>
         <Button
           data-testid="force-repotracker-run-button"
-          disabled={disabled}
-          onClick={() => setOpen(true)}
+          isDisabled={disabled}
+          onPress={() => setOpen(true)}
           size="small"
         >
           Force Repotracker Run
