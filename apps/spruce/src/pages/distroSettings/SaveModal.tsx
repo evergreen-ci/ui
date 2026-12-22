@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { ConfirmationModal } from "@leafygreen-ui/confirmation-modal";
-import { Radio, RadioGroup } from "@leafygreen-ui/radio-group";
-import { Body } from "@leafygreen-ui/typography";
+import { Banner, BannerVariant } from "@via-ds/components/banner";
+import { Button } from "@via-ds/components/button";
+import { AlertDialog, DialogRoot } from "@via-ds/components/dialog";
+import { Radio, RadioGroup } from "@via-ds/components/radio-group";
+import { Content } from "@via-ds/components/structure";
+import { Body, Text } from "@via-ds/components/typography";
 import pluralize from "pluralize";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useDistroSettingsAnalytics } from "analytics";
 import {
@@ -16,6 +17,7 @@ import {
 } from "gql/generated/types";
 import { SAVE_DISTRO } from "gql/mutations";
 import { useDistroSettingsContext } from "./Context";
+import styles from "./SaveModal.module.css";
 import { formToGqlMap } from "./tabs/transformers";
 import { FormToGqlFunction, WritableDistroSettingsType } from "./tabs/types";
 
@@ -27,6 +29,9 @@ type SaveModalProps = {
   open: boolean;
   tab: WritableDistroSettingsType;
 };
+
+const IAC_MANAGED_BANNER =
+  "This distro is managed by infrastructure as code. Changes made here may be overwritten.";
 
 const onSaveOptions: {
   value: DistroOnSaveOperation;
@@ -71,6 +76,7 @@ export const SaveModal: React.FC<SaveModalProps> = ({
   const dispatchToast = useToastContext();
   const { getTab, saveTab } = useDistroSettingsContext();
   const { formData } = getTab(tab);
+  const showIaCManagedBanner = !!distro?.isIaCManaged;
   const [onSaveOperation, setOnSaveOperation] = useState(
     DistroOnSaveOperation.None,
   );
@@ -116,42 +122,56 @@ export const SaveModal: React.FC<SaveModalProps> = ({
   };
 
   return (
-    <ConfirmationModal
-      cancelButtonProps={{
-        onClick: () => onCancel?.(),
-      }}
-      confirmButtonProps={{
-        children: "Save",
-        onClick: () => {
-          onConfirm?.();
-          handleSave();
-        },
-      }}
-      data-testid="save-modal"
-      open={open}
-      title="Save page"
-    >
-      {banner}
-      <StyledBody>
-        Evergreen can perform one of the following actions on save:
-      </StyledBody>
-
-      <RadioGroup
-        onChange={(e) =>
-          setOnSaveOperation(e.target.value as DistroOnSaveOperation)
+    <DialogRoot
+      isOpen={open}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          onCancel?.();
         }
-        value={onSaveOperation}
-      >
-        {onSaveOptions.map(({ description, label, value }) => (
-          <Radio key={value} description={description} value={value}>
-            {label}
-          </Radio>
-        ))}
-      </RadioGroup>
-    </ConfirmationModal>
+      }}
+    >
+      <AlertDialog>
+        <Text slot="title">Save page</Text>
+        <Content>
+          {showIaCManagedBanner && (
+            <Banner
+              className={styles.iacBanner}
+              data-testid="iac-managed-banner"
+              variant={BannerVariant.Warning}
+            >
+              {IAC_MANAGED_BANNER}
+            </Banner>
+          )}
+          {banner}
+          <Body className={styles.body}>
+            Evergreen can perform one of the following actions on save:
+          </Body>
+          <RadioGroup
+            aria-label="Action on save"
+            onChange={(value) =>
+              setOnSaveOperation(value as DistroOnSaveOperation)
+            }
+            value={onSaveOperation}
+          >
+            {onSaveOptions.map(({ description, label, value }) => (
+              <Radio key={value} value={value}>
+                <span className={styles.radioLabel}>{label}</span>
+                <Text slot="description">{description}</Text>
+              </Radio>
+            ))}
+          </RadioGroup>
+        </Content>
+        <Button slot="cancel">Cancel</Button>
+        <Button
+          onPress={() => {
+            onConfirm?.();
+            handleSave();
+          }}
+          slot="action"
+        >
+          Save
+        </Button>
+      </AlertDialog>
+    </DialogRoot>
   );
 };
-
-const StyledBody = styled(Body)`
-  margin-bottom: ${size.xs};
-`;

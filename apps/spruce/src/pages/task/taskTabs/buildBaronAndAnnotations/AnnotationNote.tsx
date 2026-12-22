@@ -15,7 +15,7 @@ import { useDateFormat } from "hooks";
 import { ButtonWrapper } from "./BBComponents";
 
 interface Props {
-  note: Note;
+  note?: Note | null;
   taskId: string;
   execution: number;
   userCanModify: boolean;
@@ -53,10 +53,12 @@ const AnnotationNote: React.FC<Props> = ({
   const saveAnnotationNote = () => {
     updateAnnotationNote({
       variables: {
-        taskId,
-        execution,
-        originalMessage,
-        newMessage,
+        opts: {
+          taskId,
+          execution,
+          originalMessage,
+          newMessage,
+        },
       },
     });
     annotationAnalytics.sendEvent({ name: "Saved annotation note" });
@@ -76,7 +78,7 @@ const AnnotationNote: React.FC<Props> = ({
         id="noteInput"
         label="Note"
         onChange={(e) => setMessage(e.target.value)}
-        rows={4}
+        rows={6}
         value={newMessage}
       />
       <Tooltip

@@ -1,14 +1,13 @@
-import { palette } from "@leafygreen-ui/palette";
-import { ListSkeleton } from "@leafygreen-ui/skeleton-loader";
-import Chart from "react-google-charts";
+import { Skeleton, SkeletonWrapper } from "@via-ds/components/skeleton";
+import { Chart } from "react-google-charts";
 import styles from "./index.module.css";
 import { GanttChartData } from "./types";
 
-const { black, green } = palette;
 const CHART_ROW_HEIGHT_IN_PIXELS = 42;
 const MINIMUM_CHART_HEIGHT_IN_PIXELS = 400;
 const DEFAULT_LABEL_MAX_WIDTH = 300;
 const CHARACTER_WIDTH = 8;
+const SKELETON_LINE_COUNT = 5;
 
 interface Props {
   data: GanttChartData;
@@ -18,7 +17,15 @@ interface Props {
 
 const GanttChart: React.FC<Props> = ({ data, loading = false, onRowClick }) => {
   if (loading) {
-    return <ListSkeleton />;
+    return (
+      <Skeleton isLoading>
+        {Array.from({ length: SKELETON_LINE_COUNT }, (_, index) => (
+          <SkeletonWrapper key={index}>
+            <div className={styles.skeletonLine} />
+          </SkeletonWrapper>
+        ))}
+      </Skeleton>
+    );
   }
 
   if (!data || data.length === 1) {
@@ -77,11 +84,12 @@ const GanttChart: React.FC<Props> = ({ data, loading = false, onRowClick }) => {
             fontName: "Euclid Circular A",
             fontSize: 14,
           },
+          // Google Charts only accepts hex palette colors: --via-color-green-500 and --via-color-neutral-900.
           palette: [
             {
-              dark: green.dark1,
-              light: green.dark1,
-              color: black,
+              dark: "#00A35C",
+              light: "#00A35C",
+              color: "#001E2B",
             },
           ],
         },

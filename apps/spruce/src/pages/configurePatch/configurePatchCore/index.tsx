@@ -1,16 +1,19 @@
 import { useMemo } from "react";
 import { useMutation } from "@apollo/client/react";
 import styled from "@emotion/styled";
-import { Button } from "@leafygreen-ui/button";
-import { Tab } from "@leafygreen-ui/tabs";
 import { TextInput } from "@leafygreen-ui/text-input";
+import { Button } from "@via-ds/components/button";
+import {
+  Tooltip,
+  TooltipRoot,
+  TooltipTrigger,
+} from "@via-ds/components/tooltip";
 import { useNavigate } from "react-router-dom";
 import { StyledRouterLink } from "@evg-ui/lib/components/styles";
 import { fontSize, size } from "@evg-ui/lib/constants/tokens";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { usePatchAnalytics } from "analytics";
 import { TaskSchedulingWarningBanner } from "components/Banners/TaskSchedulingWarningBanner";
-import { LoadingButton } from "components/Buttons";
 import { CodeChanges } from "components/CodeChanges";
 import MetadataCard, { MetadataItem } from "components/MetadataCard";
 import { PageContent, PageLayout, PageSider } from "components/styles";
@@ -192,7 +195,7 @@ const ConfigurePatchCore: React.FC<ConfigurePatchCoreProps> = ({
           {activated && (
             <Button
               data-testid="cancel-button"
-              onClick={() =>
+              onPress={() =>
                 window.history.state.idx > 0
                   ? navigate(-1)
                   : navigate(getVersionRoute(id))
@@ -201,20 +204,20 @@ const ConfigurePatchCore: React.FC<ConfigurePatchCoreProps> = ({
               Cancel
             </Button>
           )}
-          <LoadingButton
-            data-testid="schedule-patch"
-            disabled={totalSelectedTaskCount === 0 && aliasCount === 0}
-            loading={loadingScheduledPatch || loadingGeneratedTaskCounts}
-            onClick={onClickSchedule}
-            title={
-              loadingGeneratedTaskCounts
-                ? "Still estimating total task count"
-                : undefined
-            }
-            variant="primary"
-          >
-            {isUnauthorizedGHPatch ? "Authorize & Schedule" : "Schedule"}
-          </LoadingButton>
+          <TooltipRoot isDisabled={!loadingGeneratedTaskCounts}>
+            <TooltipTrigger>
+              <Button
+                data-testid="schedule-patch"
+                isDisabled={totalSelectedTaskCount === 0 && aliasCount === 0}
+                isPending={loadingScheduledPatch || loadingGeneratedTaskCounts}
+                onPress={onClickSchedule}
+                variant="primary"
+              >
+                {isUnauthorizedGHPatch ? "Authorize & Schedule" : "Schedule"}
+              </Button>
+            </TooltipTrigger>
+            <Tooltip>Still estimating total task count</Tooltip>
+          </TooltipRoot>
         </ButtonWrapper>
       </FlexRow>
       <BannerContainer>
@@ -257,34 +260,45 @@ const ConfigurePatchCore: React.FC<ConfigurePatchCoreProps> = ({
           <StyledTabs
             aria-label="Configure Patch Tabs"
             onValueChange={(i: number) => setSelectedTab(indexToTabMap[i])}
+            tabs={[
+              {
+                key: "configure-tab",
+                name: "Configure",
+                content: (
+                  <ConfigureTasks
+                    activated={activated}
+                    activatedVariants={variantsTasks}
+                    aliasCount={aliasCount}
+                    childPatches={childPatchesWithAliases}
+                    selectableAliases={selectableAliases}
+                    selectedAliases={selectedAliases}
+                    selectedBuildVariants={selectedBuildVariants}
+                    selectedBuildVariantTasks={selectedBuildVariantTasks}
+                    setSelectedAliases={setSelectedAliases}
+                    setSelectedBuildVariantTasks={setSelectedBuildVariantTasks}
+                    totalSelectedTaskCount={totalSelectedTaskCount}
+                  />
+                ),
+              },
+              {
+                key: "changes-tab",
+                name: "Changes",
+                content: <CodeChanges patchId={id} />,
+              },
+              {
+                key: "parameters-tab",
+                name: "Parameters",
+                content: (
+                  <ParametersContent
+                    patchActivated={activated}
+                    patchParameters={patchParams}
+                    setPatchParams={setPatchParams}
+                  />
+                ),
+              },
+            ]}
             value={tabToIndexMap[selectedTab]}
-          >
-            <Tab data-testid="tasks-tab" name="Configure">
-              <ConfigureTasks
-                activated={activated}
-                activatedVariants={variantsTasks}
-                aliasCount={aliasCount}
-                childPatches={childPatchesWithAliases}
-                selectableAliases={selectableAliases}
-                selectedAliases={selectedAliases}
-                selectedBuildVariants={selectedBuildVariants}
-                selectedBuildVariantTasks={selectedBuildVariantTasks}
-                setSelectedAliases={setSelectedAliases}
-                setSelectedBuildVariantTasks={setSelectedBuildVariantTasks}
-                totalSelectedTaskCount={totalSelectedTaskCount}
-              />
-            </Tab>
-            <Tab data-testid="changes-tab" name="Changes">
-              <CodeChanges patchId={id} />
-            </Tab>
-            <Tab data-testid="parameters-tab" name="Parameters">
-              <ParametersContent
-                patchActivated={activated}
-                patchParameters={patchParams}
-                setPatchParams={setPatchParams}
-              />
-            </Tab>
-          </StyledTabs>
+          />
         </PageContent>
       </PageLayout>
     </>

@@ -91,6 +91,10 @@ export const ADMIN_SETTINGS = gql`
           key
           secret
         }
+        githubFileCacheBucket {
+          name
+          roleARN
+        }
         logBucket {
           expirationDays
           lifecycleLastSyncedAt
@@ -124,6 +128,7 @@ export const ADMIN_SETTINGS = gql`
           name
           roleARN
         }
+        sourceCacheOptOutProjects
         testResultsBucket {
           name
           roleARN
@@ -184,6 +189,10 @@ export const ADMIN_SETTINGS = gql`
       }
       githubOrgs
       githubPRCreatorOrg
+      githubRecoveryApp {
+        appId
+        privateKey
+      }
       githubWebhookSecret
       graphite {
         ciOptimizationToken
@@ -255,7 +264,6 @@ export const ADMIN_SETTINGS = gql`
           repo
         }
         repoProjectLimit
-        totalProjectLimit
       }
 
       providers {
@@ -339,6 +347,7 @@ export const ADMIN_SETTINGS = gql`
         expectedRuntimeFactor
         futureHostFraction
         generateTaskFactor
+        gitTagFactor
         groupVersions
         hostAllocator
         hostAllocatorFeedbackRule

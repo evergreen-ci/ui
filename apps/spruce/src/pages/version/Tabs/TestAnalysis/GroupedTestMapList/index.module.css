@@ -1,0 +1,25 @@
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--via-space-200);
+}
+
+.groupHeader {
+  display: flex;
+  gap: var(--via-space-200);
+  align-items: center;
+  min-width: 0;
+}
+
+.testName {
+  max-width: 60vw;
+  overflow-wrap: anywhere;
+}
+
+.groupDetails {
+  margin-block: var(--via-space-200);
+}
+
+.taskLink {
+  overflow-wrap: anywhere;
+}

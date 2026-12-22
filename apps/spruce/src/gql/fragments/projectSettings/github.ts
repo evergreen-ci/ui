@@ -5,6 +5,7 @@ export const PROJECT_GITHUB_SETTINGS = gql`
     id
     commitQueue {
       enabled
+      trunkEnabled
     }
     githubChecksEnabled
     githubDynamicTokenPermissionGroups {
@@ -28,6 +29,7 @@ export const REPO_GITHUB_SETTINGS = gql`
     id
     commitQueue {
       enabled
+      trunkEnabled
     }
     githubChecksEnabled
     githubDynamicTokenPermissionGroups {

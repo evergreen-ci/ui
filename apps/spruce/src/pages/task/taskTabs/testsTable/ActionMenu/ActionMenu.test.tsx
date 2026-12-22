@@ -5,6 +5,7 @@ import {
   screen,
   userEvent,
   waitFor,
+  within,
 } from "@evg-ui/lib/test_utils";
 import { ApolloMock } from "@evg-ui/lib/test_utils/types";
 import { TestStatus } from "@evg-ui/lib/types/test";
@@ -19,19 +20,22 @@ import { taskQuery } from "gql/mocks/taskData";
 import { QUARANTINE_TEST, UNQUARANTINE_TEST } from "gql/mutations";
 import { ActionMenu } from ".";
 
-const taskWithTestSelection = {
+const taskRequiringJiraTickets = {
   ...taskQuery.task,
-  testSelectionEnabled: true,
+  project: {
+    ...taskQuery.task.project!,
+    testSelection: { allowed: true, quarantineJiraTicketsRequired: true },
+  },
 };
 
 describe("action menu for tests table", () => {
-  it("shows disabled message when test selection did not run for the task", async () => {
+  it("shows disabled message when test selection did not check the test", async () => {
     const user = userEvent.setup();
     const { Component } = RenderFakeToastContext(
       <MockedProvider mocks={[]}>
         <ActionMenu
-          task={{ ...taskWithTestSelection, testSelectionEnabled: false }}
-          test={failingTest}
+          task={taskQuery.task}
+          test={{ ...failingTest, canQuarantine: false }}
         />
       </MockedProvider>,
     );
@@ -42,7 +46,7 @@ describe("action menu for tests table", () => {
     });
     expect(
       screen.getByText(
-        "Test selection did not run for this task, so its tests cannot be quarantined.",
+        "Test selection did not check this test in this task run, so it cannot be quarantined.",
       ),
     ).toBeVisible();
   });
@@ -52,7 +56,7 @@ describe("action menu for tests table", () => {
     const { Component, dispatchToast } = RenderFakeToastContext(
       <MockedProvider mocks={[quarantineDisplayTaskTestMock]}>
         <ActionMenu
-          task={{ ...taskWithTestSelection, displayOnly: true }}
+          task={{ ...taskQuery.task, displayOnly: true }}
           test={failingTestOnDisplayTask}
         />
       </MockedProvider>,
@@ -63,6 +67,7 @@ describe("action menu for tests table", () => {
       expect(screen.getByTestId("quarantine-test")).toBeVisible();
     });
     await user.click(screen.getByTestId("quarantine-test"));
+    await user.click(await screen.findByTestId("confirm-quarantine-test"));
     await waitFor(() => {
       expect(dispatchToast.success).toHaveBeenCalledTimes(1);
     });
@@ -72,7 +77,7 @@ describe("action menu for tests table", () => {
     const user = userEvent.setup();
     const { Component, dispatchToast } = RenderFakeToastContext(
       <MockedProvider mocks={[quarantinePassingTestMock]}>
-        <ActionMenu task={taskWithTestSelection} test={passingTest} />
+        <ActionMenu task={taskQuery.task} test={passingTest} />
       </MockedProvider>,
     );
     render(<Component />);
@@ -85,6 +90,7 @@ describe("action menu for tests table", () => {
       "true",
     );
     await user.click(screen.getByTestId("quarantine-test"));
+    await user.click(await screen.findByTestId("confirm-quarantine-test"));
     await waitFor(() => {
       expect(dispatchToast.success).toHaveBeenCalledTimes(1);
     });
@@ -94,7 +100,7 @@ describe("action menu for tests table", () => {
     const user = userEvent.setup();
     const { Component, dispatchToast } = RenderFakeToastContext(
       <MockedProvider mocks={[quarantineTestMock]}>
-        <ActionMenu task={taskWithTestSelection} test={failingTest} />
+        <ActionMenu task={taskQuery.task} test={failingTest} />
       </MockedProvider>,
     );
     render(<Component />);
@@ -103,16 +109,102 @@ describe("action menu for tests table", () => {
       expect(screen.getByTestId("quarantine-test")).toBeVisible();
     });
     await user.click(screen.getByTestId("quarantine-test"));
+    await user.click(await screen.findByTestId("confirm-quarantine-test"));
     await waitFor(() => {
       expect(dispatchToast.success).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it("allows quarantining without Jira tickets when the project does not require them", async () => {
+    const user = userEvent.setup();
+    const { Component } = RenderFakeToastContext(
+      <MockedProvider mocks={[]}>
+        <ActionMenu task={taskQuery.task} test={failingTest} />
+      </MockedProvider>,
+    );
+    render(<Component />);
+    await user.click(screen.getByTestId("ellipsis-btn"));
+    await user.click(await screen.findByTestId("quarantine-test"));
+    expect(
+      await screen.findByTestId("quarantine-jira-tickets"),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("confirm-quarantine-test")).not.toHaveAttribute(
+      "disabled",
+    );
+  });
+
+  it("requires a Jira ticket when the project requires them", async () => {
+    const user = userEvent.setup();
+    const { Component } = RenderFakeToastContext(
+      <MockedProvider mocks={[]}>
+        <ActionMenu task={taskRequiringJiraTickets} test={failingTest} />
+      </MockedProvider>,
+    );
+    render(<Component />);
+    await user.click(screen.getByTestId("ellipsis-btn"));
+    await user.click(await screen.findByTestId("quarantine-test"));
+    expect(
+      await screen.findByTestId("confirm-quarantine-test"),
+    ).toHaveAttribute("disabled");
+  });
+
+  it("sends multiple Jira tickets and the justification", async () => {
+    const user = userEvent.setup();
+    const { Component, dispatchToast } = RenderFakeToastContext(
+      <MockedProvider mocks={[quarantineWithDetailsMock]}>
+        <ActionMenu task={taskRequiringJiraTickets} test={failingTest} />
+      </MockedProvider>,
+    );
+    render(<Component />);
+    await user.click(screen.getByTestId("ellipsis-btn"));
+    await user.click(await screen.findByTestId("quarantine-test"));
+    await user.type(
+      within(await screen.findByTestId("quarantine-jira-tickets")).getByRole(
+        "textbox",
+      ),
+      "BF-123, EVG-456 BF-123",
+    );
+    await user.type(
+      within(screen.getByTestId("quarantine-justification")).getByRole(
+        "textbox",
+      ),
+      "Fails intermittently.",
+    );
+    await user.click(screen.getByTestId("confirm-quarantine-test"));
+    await waitFor(() => {
+      expect(dispatchToast.success).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it("disables quarantining when a Jira ticket is malformed", async () => {
+    const user = userEvent.setup();
+    const { Component } = RenderFakeToastContext(
+      <MockedProvider mocks={[]}>
+        <ActionMenu task={taskQuery.task} test={failingTest} />
+      </MockedProvider>,
+    );
+    render(<Component />);
+    await user.click(screen.getByTestId("ellipsis-btn"));
+    await user.click(await screen.findByTestId("quarantine-test"));
+    await user.type(
+      within(await screen.findByTestId("quarantine-jira-tickets")).getByRole(
+        "textbox",
+      ),
+      "BF-123, bf123",
+    );
+    expect(screen.getByTestId("confirm-quarantine-test")).toHaveAttribute(
+      "disabled",
+    );
+    expect(
+      screen.getByText("Not a valid Jira ticket key: bf123"),
+    ).toBeInTheDocument();
   });
 
   it("unquarantines a quarantined test", async () => {
     const user = userEvent.setup();
     const { Component, dispatchToast } = RenderFakeToastContext(
       <MockedProvider mocks={[unquarantineTestMock]}>
-        <ActionMenu task={taskWithTestSelection} test={quarantinedTest} />
+        <ActionMenu task={taskQuery.task} test={quarantinedTest} />
       </MockedProvider>,
     );
     render(<Component />);
@@ -132,6 +224,7 @@ const failingTest: TestResult = {
   taskId: taskQuery.task.id,
   testFile: "test_1",
   status: TestStatus.Fail,
+  canQuarantine: true,
   isManuallyQuarantined: false,
   logs: {},
 };
@@ -141,6 +234,7 @@ const passingTest: TestResult = {
   taskId: taskQuery.task.id,
   testFile: "test_2",
   status: TestStatus.Pass,
+  canQuarantine: true,
   isManuallyQuarantined: false,
   logs: {},
 };
@@ -150,6 +244,7 @@ const quarantinedTest: TestResult = {
   taskId: taskQuery.task.id,
   testFile: "test_3",
   status: TestStatus.Pass,
+  canQuarantine: true,
   isManuallyQuarantined: true,
   logs: {},
 };
@@ -159,22 +254,27 @@ const failingTestOnDisplayTask: TestResult = {
   taskId: "execTaskId",
   testFile: "test_4",
   status: TestStatus.Fail,
+  canQuarantine: true,
   isManuallyQuarantined: false,
   logs: {},
 };
 
 const quarantineMock = ({
+  existingJiraTicketsToLink,
   id,
+  justification,
   taskId,
   testName,
 }: {
   id: string;
   taskId: string;
   testName: string;
+  existingJiraTicketsToLink?: string[];
+  justification?: string;
 }): ApolloMock<QuarantineTestMutation, QuarantineTestMutationVariables> => ({
   request: {
     query: QUARANTINE_TEST,
-    variables: { taskId, testName },
+    variables: { taskId, testName, existingJiraTicketsToLink, justification },
   },
   result: {
     data: {
@@ -197,6 +297,14 @@ const quarantinePassingTestMock = quarantineMock({
   id: "2",
   taskId: taskQuery.task.id,
   testName: "test_2",
+});
+
+const quarantineWithDetailsMock = quarantineMock({
+  id: "1",
+  taskId: taskQuery.task.id,
+  testName: "test_1",
+  existingJiraTicketsToLink: ["BF-123", "EVG-456"],
+  justification: "Fails intermittently.",
 });
 
 const quarantineDisplayTaskTestMock = quarantineMock({

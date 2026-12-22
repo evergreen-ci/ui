@@ -1,9 +1,9 @@
 import { useMemo } from "react";
-import { Badge, Variant } from "@leafygreen-ui/badge";
+import { Badge, BadgeVariant } from "@via-ds/components/badge";
 import {
-  BaseTable,
-  LGColumnDef,
-  useLeafyGreenTable,
+  ViaBaseTable,
+  ViaColumnDef,
+  useTable,
 } from "@evg-ui/lib/components/Table";
 import { JSONObject, JSONValue } from "utils/object/types";
 import { EventDiffLine } from "../types";
@@ -30,8 +30,13 @@ const EventDiffTable: React.FC<TableProps> = ({
     [after, before],
   );
 
-  const table = useLeafyGreenTable<EventDiffLine>({
-    columns: columns(customKeyValueRenderConfig),
+  const tableColumns = useMemo(
+    () => columns(customKeyValueRenderConfig),
+    [customKeyValueRenderConfig],
+  );
+
+  const table = useTable<EventDiffLine>({
+    columns: tableColumns,
     data: eventLogEntries,
     defaultColumn: {
       enableColumnFilter: false,
@@ -39,9 +44,8 @@ const EventDiffTable: React.FC<TableProps> = ({
   });
 
   return (
-    <BaseTable
+    <ViaBaseTable
       data-testid="event-diff-table"
-      data-testid-row="event-log-table-row"
       shouldAlternateRowColor
       table={table}
     />
@@ -155,7 +159,7 @@ const renderCellValue = (
 
 const columns = (
   customKeyValueRenderConfig: CustomKeyValueRenderConfig = {},
-): LGColumnDef<EventDiffLine>[] => [
+): ViaColumnDef<EventDiffLine>[] => [
   {
     header: "Property",
     accessorKey: "key",
@@ -184,7 +188,7 @@ const columns = (
     accessorKey: "after",
     cell: ({ getValue, row }) =>
       getValue() === null || getValue() === undefined ? (
-        <Badge variant={Variant.Red}>Deleted</Badge>
+        <Badge variant={BadgeVariant.Error}>Deleted</Badge>
       ) : (
         <span className={styles.cellText}>
           {renderCellValue(

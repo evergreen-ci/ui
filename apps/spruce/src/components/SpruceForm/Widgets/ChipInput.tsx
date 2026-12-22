@@ -2,7 +2,8 @@ import { useState } from "react";
 import { TextInput } from "@leafygreen-ui/text-input";
 import { labelValue } from "@rjsf/utils";
 import { CharKey } from "@evg-ui/lib/constants/keys";
-import { PlusButton, Variant } from "components/Buttons";
+import { cx } from "@evg-ui/lib/utils/css";
+import { PlusButton } from "components/Buttons";
 import FilterChips from "../../FilterChips/index";
 import ElementWrapper from "../ElementWrapper";
 import styles from "./ChipInput.module.css";
@@ -18,7 +19,12 @@ export const ChipInput: React.FC<SpruceWidgetProps> = ({
   value = [],
 }) => {
   const [text, setText] = useState("");
-  const { "data-testid": dataTestId, description, elementWrapperCSS } = options;
+  const {
+    "data-testid": dataTestId,
+    description,
+    elementWrapperCSS,
+    elementWrapperClassName,
+  } = options;
   const isDisabled = disabled || readonly;
   const widgetLabel = labelValue(label, hideLabel, "") ?? "";
   const chips = value.map((v: string) => ({
@@ -34,7 +40,10 @@ export const ChipInput: React.FC<SpruceWidgetProps> = ({
     onChange(newItems);
   };
   return (
-    <ElementWrapper className={styles.chipLayout} css={elementWrapperCSS}>
+    <ElementWrapper
+      className={cx(styles.chipLayout, elementWrapperClassName)}
+      css={elementWrapperCSS}
+    >
       <div className={styles.inputWrapper}>
         <TextInput
           className={styles.textInput}
@@ -47,18 +56,21 @@ export const ChipInput: React.FC<SpruceWidgetProps> = ({
           value={text}
         />
         <PlusButton
-          disabled={isDisabled || text.trim().length === 0}
-          onClick={handleAdd}
-          variant={Variant.Primary}
+          aria-label="Add"
+          isDisabled={isDisabled || text.trim().length === 0}
+          onPress={handleAdd}
+          variant="primary"
         />
       </div>
-      <FilterChips
-        chips={chips}
-        onClearAll={() => onChange([])}
-        onRemove={(chip) => removeChip(chip.value)}
-        showValueOnly
-        truncateChipLength={100}
-      />
+      {chips.length > 0 && (
+        <FilterChips
+          chips={chips}
+          onClearAll={() => onChange([])}
+          onRemove={(chip) => removeChip(chip.value)}
+          showValueOnly
+          truncateChipLength={100}
+        />
+      )}
     </ElementWrapper>
   );
 };

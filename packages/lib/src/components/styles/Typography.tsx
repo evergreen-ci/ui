@@ -4,7 +4,6 @@ import styles from "./Typography.module.css";
 export const wordBreakCss = `
   overflow-wrap: break-word;
   word-wrap: break-word;
-  hyphens: auto;
   word-break: normal;
   overflow-wrap: anywhere;
 `;

@@ -1,44 +1,33 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import TaskStatusBadge from "@evg-ui/lib/components/Badge/TaskStatusBadge";
 import {
-  BaseTable,
-  ColumnFiltering,
   ColumnFiltersState,
-  LGColumnDef,
-  LeafyGreenTable,
-  OnChangeFn,
-  RowSorting,
   SortingState,
   TablePlaceholder,
+  ViaBaseTable,
+  ViaColumnDef,
+  ViaTable,
   getFacetedMinMaxValues,
   onChangeHandler,
-  useLeafyGreenTable,
+  useTable,
 } from "@evg-ui/lib/components/Table";
 import { TreeDataEntry } from "@evg-ui/lib/components/TreeSelect";
 import { useQueryParams } from "@evg-ui/lib/hooks";
 import { TaskStatus } from "@evg-ui/lib/types/task";
-import { Unpacked } from "@evg-ui/lib/types/utils";
 import { useVersionAnalytics } from "analytics";
 import { TaskLink } from "components/TasksTable/TaskLink";
 import { TableQueryParams } from "constants/queryParams";
 import { slugs } from "constants/routes";
-import {
-  SortDirection,
-  TaskSortCategory,
-  VersionTaskDurationsQuery,
-} from "gql/generated/types";
+import { SortDirection, TaskSortCategory } from "gql/generated/types";
 import { useTableSort, useTaskStatuses } from "hooks";
 import { PatchTasksQueryParams } from "types/task";
 import { parseSortString } from "utils/queryString";
+import { BaseTaskDurationCell } from "./BaseTaskDurationCell";
 import { TaskDurationCell } from "./TaskDurationCell";
+import styles from "./TaskDurationTable.module.css";
+import { TaskDurationData } from "./types";
 
-const { getDefaultOptions: getDefaultFiltering } = ColumnFiltering;
-const { getDefaultOptions: getDefaultSorting } = RowSorting;
-
-type TaskDurationData = Unpacked<
-  VersionTaskDurationsQuery["version"]["tasks"]["data"]
->;
 interface TaskDurationQueryParams {
   [PatchTasksQueryParams.TaskName]?: string;
   [PatchTasksQueryParams.Statuses]?: string | string[];
@@ -47,12 +36,14 @@ interface TaskDurationQueryParams {
 }
 
 interface Props {
+  isPatch: boolean | undefined;
   tasks: TaskDurationData[];
   loading: boolean;
   numLoadingRows: number;
 }
 
 const TaskDurationTable: React.FC<Props> = ({
+  isPatch,
   loading,
   numLoadingRows,
   tasks,
@@ -69,9 +60,9 @@ const TaskDurationTable: React.FC<Props> = ({
     () => getInitialParams(queryParams),
     [], // eslint-disable-line react-hooks/exhaustive-deps
   );
-  const setFilters = (f: ColumnFiltersState) =>
-    // @ts-expect-error: FIXME. This comment was added by an automated script.
-    getDefaultFiltering(table).onColumnFiltersChange(f);
+  const [columnFilters, setColumnFilters] =
+    useState<ColumnFiltersState>(initialFilters);
+  const [sorting, setSorting] = useState<SortingState>(initialSort);
 
   const updateFilters = (filterState: ColumnFiltersState) => {
     const updatedParams = {
@@ -94,8 +85,6 @@ const TaskDurationTable: React.FC<Props> = ({
     });
   };
 
-  const setSorting: OnChangeFn<SortingState> = (s) =>
-    getDefaultSorting?.(table).onSortingChange?.(s);
   const tableSortHandler = useTableSort({
     sendAnalyticsEvents: (sorter) =>
       sendEvent({
@@ -104,53 +93,51 @@ const TaskDurationTable: React.FC<Props> = ({
       }),
   });
 
-  const columns: LGColumnDef<TaskDurationData>[] = useMemo(
-    () => getColumns(statusOptions),
-    [statusOptions],
+  const columns: ViaColumnDef<TaskDurationData>[] = useMemo(
+    () => getColumns(statusOptions, isPatch),
+    [statusOptions, isPatch],
   );
 
-  const table: LeafyGreenTable<TaskDurationData> =
-    useLeafyGreenTable<TaskDurationData>({
-      columns,
-      // @ts-expect-error: FIXME. This comment was added by an automated script.
-      data: tasks ?? [],
-      defaultColumn: {
-        enableMultiSort: true,
-        // Handle bug in sorting order
-        // https://github.com/TanStack/table/issues/4289
-        sortDescFirst: false,
+  const table = useTable<TaskDurationData>({
+    columns,
+    // @ts-expect-error: FIXME. This comment was added by an automated script.
+    data: tasks ?? [],
+    defaultColumn: {
+      enableMultiSort: true,
+      // Handle bug in sorting order
+      // https://github.com/TanStack/table/issues/4289
+      sortDescFirst: false,
+    },
+    isMultiSortEvent: () => true, // Override default requirement for shift-click to multisort.
+    getFacetedMinMaxValues: getFacetedMinMaxValues(),
+    state: {
+      columnFilters,
+      sorting,
+    },
+    manualFiltering: true,
+    manualPagination: true,
+    manualSorting: true,
+    onColumnFiltersChange: onChangeHandler<ColumnFiltersState>(
+      setColumnFilters,
+      (updatedState) => {
+        updateFilters(updatedState);
+        table.resetRowSelection();
       },
-      isMultiSortEvent: () => true, // Override default requirement for shift-click to multisort.
-      getFacetedMinMaxValues: getFacetedMinMaxValues(),
-      initialState: {
-        columnFilters: initialFilters,
-        sorting: initialSort,
-      },
-      manualFiltering: true,
-      manualPagination: true,
-      manualSorting: true,
-      onColumnFiltersChange: onChangeHandler<ColumnFiltersState>(
-        // @ts-expect-error: FIXME. This comment was added by an automated script.
-        setFilters,
-        (updatedState) => {
-          updateFilters(updatedState);
-          table.resetRowSelection();
-        },
-      ),
-      onSortingChange: onChangeHandler<SortingState>(setSorting, (sorts) => {
-        tableSortHandler(
-          sorts.map(({ desc, id }) => ({
-            id: columnIdToSortCategory[id],
-            desc,
-          })),
-        );
-      }),
-    });
+    ),
+    onSortingChange: onChangeHandler<SortingState>(setSorting, (sorts) => {
+      tableSortHandler(
+        sorts.map(({ desc, id }) => ({
+          id: columnIdToSortCategory[id],
+          desc,
+        })),
+      );
+    }),
+  });
 
   return (
-    <BaseTable
+    <ViaBaseTable
+      className={styles.table}
       data-testid="task-duration-table"
-      data-testid-row="task-duration-table-row"
       emptyComponent={<TablePlaceholder message="No tasks found." />}
       loading={loading}
       loadingRows={numLoadingRows}
@@ -162,7 +149,8 @@ const TaskDurationTable: React.FC<Props> = ({
 
 const getColumns = (
   statusOptions: TreeDataEntry[],
-): LGColumnDef<TaskDurationData>[] => [
+  isPatch: boolean | undefined,
+): ViaColumnDef<TaskDurationData>[] => [
   {
     id: PatchTasksQueryParams.TaskName,
     accessorKey: "displayName",
@@ -227,21 +215,48 @@ const getColumns = (
     enableColumnFilter: false,
     enableSorting: true,
     size: 250,
-    cell: ({
-      column,
-      getValue,
-      row: {
-        original: { displayStatus },
-      },
-    }) => (
+    cell: ({ row: { original }, table }) => (
       <TaskDurationCell
-        maxTimeTaken={column.getFacetedMinMaxValues()?.[1] ?? 0}
-        status={displayStatus}
-        timeTaken={getValue() as number}
+        comparisonLabel={getComparisonLabel(isPatch)}
+        maxTimeTaken={getMaxTimeTaken(table)}
+        task={original}
+      />
+    ),
+  },
+  {
+    id: "baseTaskDuration",
+    accessorFn: ({ baseTask }) =>
+      baseTask?.finishTime ? (baseTask.timeTaken ?? undefined) : undefined,
+    header: `${getComparisonLabel(isPatch)} Task Duration`,
+    enableColumnFilter: false,
+    enableSorting: false,
+    size: 250,
+    cell: ({ row: { original }, table }) => (
+      <BaseTaskDurationCell
+        comparisonLabel={getComparisonLabel(isPatch)}
+        maxTimeTaken={getMaxTimeTaken(table)}
+        task={original}
       />
     ),
   },
 ];
+
+const getComparisonLabel = (isPatch: boolean | undefined) => {
+  if (isPatch === undefined) {
+    return "Comparison";
+  }
+  return isPatch ? "Base" : "Previous";
+};
+
+const getMaxTimeTaken = (
+  table: Pick<ViaTable<TaskDurationData>, "getColumn">,
+) =>
+  Math.max(
+    table
+      .getColumn(PatchTasksQueryParams.Duration)
+      ?.getFacetedMinMaxValues()?.[1] ?? 0,
+    table.getColumn("baseTaskDuration")?.getFacetedMinMaxValues()?.[1] ?? 0,
+  );
 
 const columnIdToSortCategory: { [key: string]: TaskSortCategory } = {
   [PatchTasksQueryParams.Duration]: TaskSortCategory.Duration,

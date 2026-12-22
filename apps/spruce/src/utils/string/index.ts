@@ -181,3 +181,32 @@ export const getTicketFromJiraURL = (jiraURL: string) => {
   const ticketNumber = jiraURL.match(/[A-Z]+-[0-9]+/)?.[0];
   return ticketNumber;
 };
+
+/**
+ * Trigger versions use their upstream revision to identify them.
+ * All other versions use their own revision.
+ * @param args - arguments for the function
+ * @param args.revision - The revision of the commit.
+ * @param args.upstreamProject - The upstream project associated with the commit.
+ * @returns The revision to display (upstream revision if available, otherwise commit's own revision)
+ */
+export const getDisplayRevision = ({
+  revision,
+  upstreamProject,
+}: {
+  revision: string;
+  upstreamProject?: { revision: string } | null;
+}) => upstreamProject?.revision ?? revision;
+
+export const getTaskErrorsMessage = (
+  action: string,
+  taskErrors: { reason: string }[],
+  totalCount = 1,
+) => {
+  const subject =
+    totalCount > 1 ? `${taskErrors.length}/${totalCount} tasks` : "task";
+  const reasons = Array.from(
+    new Set(taskErrors.map(({ reason }) => reason)),
+  ).join(", ");
+  return `There was an error ${action} ${subject}: ${reasons}`;
+};

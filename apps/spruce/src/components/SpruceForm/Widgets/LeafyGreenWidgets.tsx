@@ -3,21 +3,15 @@ import { Banner } from "@leafygreen-ui/banner";
 import { Checkbox } from "@leafygreen-ui/checkbox";
 import { Combobox, ComboboxOption } from "@leafygreen-ui/combobox";
 import { Copyable } from "@leafygreen-ui/copyable";
-import { DatePicker } from "@leafygreen-ui/date-picker";
 import { RadioBox, RadioBoxGroup } from "@leafygreen-ui/radio-box-group";
 import { Radio, RadioGroup } from "@leafygreen-ui/radio-group";
-import {
-  SegmentedControl,
-  SegmentedControlOption,
-  SegmentedControlProps,
-} from "@leafygreen-ui/segmented-control";
 import { Option, Select, Size as SelectSize } from "@leafygreen-ui/select";
-import { TextArea } from "@leafygreen-ui/text-area";
 import { TextInput, State as TextInputState } from "@leafygreen-ui/text-input";
 import { Toggle } from "@leafygreen-ui/toggle";
 import { Tooltip } from "@leafygreen-ui/tooltip";
 import { Description, Label } from "@leafygreen-ui/typography";
 import { labelValue } from "@rjsf/utils";
+import { TextArea } from "@via-ds/components/text-area";
 import InfoWithCircle from "@via-ds/icons/InfoWithCircle";
 import { OneOf } from "@evg-ui/lib/types/utils";
 import { cx } from "@evg-ui/lib/utils/css";
@@ -46,6 +40,7 @@ export const LeafyGreenTextInput: React.FC<
     "data-testid": dataTestId,
     description,
     elementWrapperCSS,
+    elementWrapperClassName,
     inputType,
     optional,
     warnings,
@@ -62,7 +57,11 @@ export const LeafyGreenTextInput: React.FC<
     state: hasError ? TextInputState.Error : TextInputState.None,
   };
   return (
-    <ElementWrapper css={elementWrapperCSS} limitMaxWidth>
+    <ElementWrapper
+      className={elementWrapperClassName}
+      css={elementWrapperCSS}
+      limitMaxWidth
+    >
       <TextInput
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
@@ -107,6 +106,7 @@ export const LeafyGreenCheckBox: React.FC<SpruceWidgetProps> = ({
     "data-testid-banner": dataTestIdBanner,
     description,
     elementWrapperCSS,
+    elementWrapperClassName,
     tooltipDescription,
     warnings,
   } = options;
@@ -133,7 +133,11 @@ export const LeafyGreenCheckBox: React.FC<SpruceWidgetProps> = ({
       false,
     ) ?? false;
   return (
-    <ElementWrapper css={elementWrapperCSS} limitMaxWidth>
+    <ElementWrapper
+      className={elementWrapperClassName}
+      css={elementWrapperCSS}
+      limitMaxWidth
+    >
       <Checkbox
         bold={bold || false}
         checked={value}
@@ -198,10 +202,11 @@ export const LeafyGreenToggle: React.FC<SpruceWidgetProps> = ({
     description,
     descriptionNode,
     elementWrapperCSS,
+    elementWrapperClassName,
   } = options;
   const widgetLabel = labelValue(customLabel || label, hideLabel);
   return (
-    <ElementWrapper css={elementWrapperCSS}>
+    <ElementWrapper className={elementWrapperClassName} css={elementWrapperCSS}>
       <div className={styles.toggleWrapper}>
         <Toggle
           {...(widgetLabel
@@ -254,6 +259,7 @@ export const LeafyGreenSelect: React.FC<
     "data-testid": dataTestId,
     description,
     elementWrapperCSS,
+    elementWrapperClassName,
     enumDisabled,
     enumOptions,
     optionsLabelMap,
@@ -269,7 +275,11 @@ export const LeafyGreenSelect: React.FC<
       : { label: widgetLabel };
 
   return (
-    <ElementWrapper css={elementWrapperCSS} limitMaxWidth>
+    <ElementWrapper
+      className={elementWrapperClassName}
+      css={elementWrapperCSS}
+      limitMaxWidth
+    >
       <Select
         allowDeselect={allowDeselect !== false}
         description={description}
@@ -313,6 +323,7 @@ export const LeafyGreenRadio: React.FC<EnumSpruceWidgetProps> = ({
     bold,
     "data-testid": dataTestId,
     elementWrapperCSS,
+    elementWrapperClassName,
     enumDisabled,
     enumOptions,
     inline,
@@ -322,7 +333,7 @@ export const LeafyGreenRadio: React.FC<EnumSpruceWidgetProps> = ({
   const valueMap = enumOptions.map(({ value: val }) => val);
 
   return (
-    <ElementWrapper css={elementWrapperCSS}>
+    <ElementWrapper className={elementWrapperClassName} css={elementWrapperCSS}>
       {widgetLabel && (
         <div
           className={cx(
@@ -386,6 +397,7 @@ export const LeafyGreenRadioBox: React.FC<
     "data-testid": dataTestId,
     description,
     elementWrapperCSS,
+    elementWrapperClassName,
     enumDisabled,
     enumOptions,
     errors,
@@ -405,7 +417,7 @@ export const LeafyGreenRadioBox: React.FC<
   const valueMap = enumOptions.map(({ value: val }) => val);
 
   return (
-    <ElementWrapper css={elementWrapperCSS}>
+    <ElementWrapper className={elementWrapperClassName} css={elementWrapperCSS}>
       {shouldShowLabel && (
         <div className={styles.labelContainer}>
           <Label disabled={disabled} htmlFor={id}>
@@ -473,6 +485,7 @@ export const LeafyGreenTextArea: React.FC<SpruceWidgetProps> = ({
     "data-testid": dataTestId,
     description,
     elementWrapperCSS,
+    elementWrapperClassName,
     emptyValue = "",
     focusOnMount,
     rows,
@@ -480,7 +493,7 @@ export const LeafyGreenTextArea: React.FC<SpruceWidgetProps> = ({
 
   const { errors, hasError } = processErrors(rawErrors ?? []);
   const widgetLabel = labelValue(label, hideLabel);
-  const el = useRef<HTMLTextAreaElement>();
+  const el = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     if (focusOnMount) {
@@ -493,115 +506,27 @@ export const LeafyGreenTextArea: React.FC<SpruceWidgetProps> = ({
     }
   }, [focusOnMount]);
 
+  // Via's TextArea doesn't accept `rows`, so set it on the underlying element.
+  useEffect(() => {
+    if (rows && el.current) {
+      el.current.rows = rows;
+    }
+  }, [rows]);
+
   return (
-    <ElementWrapper css={elementWrapperCSS}>
+    <ElementWrapper className={elementWrapperClassName} css={elementWrapperCSS}>
       <TextArea
-        // @ts-expect-error: FIXME. This comment was added by an automated script.
         ref={el}
+        className={styles.textArea}
         data-testid={dataTestId}
         description={description}
-        disabled={disabled || readonly}
-        errorMessage={hasError ? errors.join(", ") : null}
-        label={widgetLabel}
-        onChange={({ target }) =>
-          target.value === "" ? onChange(emptyValue) : onChange(target.value)
-        }
+        errorMessage={hasError ? errors.join(", ") : undefined}
+        isDisabled={disabled || readonly}
+        isInvalid={hasError}
+        label={widgetLabel || undefined}
+        onChange={(v) => (v === "" ? onChange(emptyValue) : onChange(v))}
         placeholder={placeholder || undefined}
-        rows={rows}
-        state={hasError ? "error" : "none"}
-        value={value}
-      />
-    </ElementWrapper>
-  );
-};
-
-export const LeafyGreenSegmentedControl: React.FC<EnumSpruceWidgetProps> = ({
-  disabled,
-  hideLabel,
-  label,
-  onChange,
-  options,
-  readonly,
-  value,
-}) => {
-  const {
-    "aria-controls": ariaControls,
-    "data-testid": dataTestId,
-    elementWrapperCSS,
-    enumDisabled,
-    enumOptions,
-    sizeVariant,
-  } = options;
-
-  const isDisabled = disabled || readonly;
-  const widgetLabel = labelValue(label, hideLabel);
-
-  return (
-    <ElementWrapper css={elementWrapperCSS}>
-      <SegmentedControl
-        aria-controls={ariaControls?.join(" ")}
-        className={styles.segmentedControl}
-        data-testid={dataTestId}
-        label={widgetLabel}
-        onChange={onChange}
-        size={sizeVariant as SegmentedControlProps["size"]}
-        value={value}
-      >
-        {enumOptions.map((o) => {
-          const optionDisabled = enumDisabled?.includes(o.value) ?? false;
-          return (
-            <SegmentedControlOption
-              key={o.value}
-              disabled={isDisabled || optionDisabled}
-              value={o.value}
-            >
-              {o.label}
-            </SegmentedControlOption>
-          );
-        })}
-      </SegmentedControl>
-    </ElementWrapper>
-  );
-};
-
-export const LeafyGreenDatePicker: React.FC<
-  {
-    options: {
-      disableBefore?: Date;
-      disableAfter?: Date;
-    };
-  } & SpruceWidgetProps
-> = ({
-  disabled,
-  hideLabel,
-  label,
-  onChange,
-  options,
-  readonly,
-  value = "",
-}) => {
-  const {
-    "data-testid": dataTestId = "date-picker",
-    description,
-    disableAfter,
-    disableBefore,
-    elementWrapperCSS,
-  } = options;
-
-  const isDisabled = disabled || readonly;
-  const widgetLabel = labelValue(label, hideLabel);
-
-  return (
-    <ElementWrapper css={elementWrapperCSS} limitMaxWidth>
-      <DatePicker
-        data-testid={dataTestId}
-        description={description}
-        disabled={isDisabled}
-        label={widgetLabel}
-        max={disableAfter}
-        min={disableBefore}
-        onDateChange={(v) => onChange(v?.toUTCString())}
-        value={new Date(value)}
+        value={value ?? ""}
       />
     </ElementWrapper>
   );
@@ -620,6 +545,7 @@ export const LeafyGreenCombobox: React.FC<EnumSpruceWidgetProps> = ({
     "data-testid": dataTestId = "combobox",
     description,
     elementWrapperCSS,
+    elementWrapperClassName,
     enumOptions = [],
   } = options;
 
@@ -627,7 +553,11 @@ export const LeafyGreenCombobox: React.FC<EnumSpruceWidgetProps> = ({
   const widgetLabel = labelValue(label, hideLabel);
 
   return (
-    <ElementWrapper css={elementWrapperCSS} limitMaxWidth>
+    <ElementWrapper
+      className={elementWrapperClassName}
+      css={elementWrapperCSS}
+      limitMaxWidth
+    >
       <Combobox
         clearable={false}
         data-testid={dataTestId}

@@ -1,27 +1,34 @@
-import { InMemoryCache } from "@apollo/client";
+import { InMemoryCache, Reference } from "@apollo/client";
 import { readTaskReviewed } from "components/TaskReview/caching";
+import {
+  ProjectCommitHistoryQuery,
+  WaterfallOptions,
+} from "gql/generated/types";
 import { mergeTasks, readTasks } from "pages/task/taskTabs/TaskHistory/caching";
 import { mergeVersions, readVersions } from "pages/waterfall/caching";
+
+const WATERFALL_FILTER_FIELDS: (keyof WaterfallOptions)[] = [
+  "projectIdentifier",
+  "requesters",
+  "statuses",
+  "tasks",
+  "taskTags",
+  "variants",
+  "variantTags",
+  "omitInactiveBuilds",
+];
+
+type ProjectCommitsCache = Omit<
+  ProjectCommitHistoryQuery["project"]["commits"],
+  "versions"
+> & { versions: Reference[] };
 
 export const cache = new InMemoryCache({
   typePolicies: {
     Query: {
       fields: {
-        hasVersion: {
-          keyArgs: ["$patchId"],
-        },
         waterfall: {
-          // All server-side filter params should be used as cache keyArgs to maintain separate caches when they are applied.
-          keyArgs: [
-            "options",
-            [
-              "projectIdentifier",
-              "requesters",
-              "statuses",
-              "tasks",
-              "variants",
-            ],
-          ],
+          keyArgs: ["options", WATERFALL_FILTER_FIELDS],
           read(...args) {
             return readVersions(...args);
           },
@@ -53,6 +60,25 @@ export const cache = new InMemoryCache({
     },
     Project: {
       merge: true,
+      fields: {
+        commits: {
+          keyArgs: false,
+          merge(
+            existing: ProjectCommitsCache | undefined,
+            incoming: ProjectCommitsCache,
+            { args },
+          ) {
+            if (!existing || args?.options?.maxOrder == null) {
+              return incoming;
+            }
+
+            return {
+              ...incoming,
+              versions: [...existing.versions, ...incoming.versions],
+            };
+          },
+        },
+      },
     },
     ProjectAlias: {
       keyFields: false,
@@ -129,14 +155,15 @@ export const cache = new InMemoryCache({
     WaterfallTask: {
       keyFields: false,
     },
+    WaterfallBuild: {
+      keyFields: false,
+    },
     Version: {
       fields: {
         waterfallBuilds: {
-          merge(existing, incoming) {
-            // Applying a server-side filter causes non-matching versions to return with waterfallBuilds = null.
-            // We don't want to overwrite existing build data for versions that previously matched, so check to see if the new waterfallBuilds is defined before merging it with the cache.
-            return incoming ?? existing;
-          },
+          // The resolver filters this argument-less field using its parent query's options.
+          keyArgs: ["$options", WATERFALL_FILTER_FIELDS],
+          merge: false,
         },
       },
     },

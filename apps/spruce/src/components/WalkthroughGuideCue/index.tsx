@@ -6,14 +6,10 @@ import {
   useRef,
   useState,
 } from "react";
-import {
-  Align,
-  Button,
-  GuideCue,
-  GuideCueStep,
-  Side,
-  Text,
-} from "@via-ds/components";
+import { Button } from "@via-ds/components/button";
+import { GuideCue, GuideCueStep } from "@via-ds/components/guide-cue";
+import { Align, Side } from "@via-ds/components/types";
+import { Text } from "@via-ds/components/typography";
 import { reportError } from "@evg-ui/lib/utils/errorReporting";
 import styles from "./index.module.css";
 
@@ -40,6 +36,8 @@ export interface WalkthroughGuideCueRef {
   restart: () => void;
 }
 
+const EMPTY_TARGET_REF = { current: null };
+
 export const WalkthroughGuideCue = forwardRef<
   WalkthroughGuideCueRef,
   WalkthroughGuideCueProps
@@ -47,8 +45,8 @@ export const WalkthroughGuideCue = forwardRef<
   const { dataAttributeName, defaultOpen, onClose, walkthroughSteps } = props;
   const [active, setActive] = useState(false);
   const [currentStepIdx, setCurrentStepIdx] = useState(0);
-  const targetRefs = useRef(
-    walkthroughSteps.map(() => ({ current: null as HTMLElement | null })),
+  const [targetRefs, setTargetRefs] = useState(
+    () => new Map<string, React.RefObject<HTMLElement>>(),
   );
   const openedControlRef = useRef<HTMLElement | null>(null);
 
@@ -80,7 +78,9 @@ export const WalkthroughGuideCue = forwardRef<
       endWalkthrough();
       return;
     }
-    targetRefs.current[nextStepIdx].current = nextTargetElement;
+    setTargetRefs((refs) =>
+      new Map(refs).set(nextStep.targetId, { current: nextTargetElement }),
+    );
     closeOpenedControl();
     if (nextStep.shouldClick) {
       nextTargetElement.click();
@@ -114,15 +114,18 @@ export const WalkthroughGuideCue = forwardRef<
     }
 
     const openWhenTargetExists = () => {
+      const { targetId } = walkthroughSteps[0];
       const initialTarget = getTargetElement({
         dataAttributeName,
-        targetId: walkthroughSteps[0].targetId,
+        targetId,
       });
       if (!initialTarget) {
         return false;
       }
 
-      targetRefs.current[0].current = initialTarget;
+      setTargetRefs((refs) =>
+        new Map(refs).set(targetId, { current: initialTarget }),
+      );
       setActive(true);
       return true;
     };
@@ -157,7 +160,9 @@ export const WalkthroughGuideCue = forwardRef<
             <GuideCueStep
               key={step.targetId}
               beaconAlign={step.beaconAlign ?? Align.Center}
-              referenceElement={targetRefs.current[i]}
+              referenceElement={
+                targetRefs.get(step.targetId) ?? EMPTY_TARGET_REF
+              }
               tooltipAlign={step.tooltipAlign ?? Align.Center}
               tooltipSide={step.tooltipSide ?? Side.Bottom}
             >

@@ -35,6 +35,7 @@ export const GeneralTab: React.FC<TabProps> = ({
       initialIdentifier !== formData?.generalConfiguration?.other?.identifier,
     [initialIdentifier, formData?.generalConfiguration?.other?.identifier],
   );
+
   const formSchema = useMemo(
     () =>
       getFormSchema(

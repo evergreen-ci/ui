@@ -1,16 +1,13 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
-  BaseTable,
-  ColumnFiltering,
   ColumnFiltersState,
-  LeafyGreenTable,
-  RowSorting,
   SortingState,
   TableControl,
   TableWrapper,
+  ViaBaseTable,
   onChangeHandler,
-  useLeafyGreenTable,
+  useTable,
 } from "@evg-ui/lib/components/Table";
 import { TablePlaceholder } from "@evg-ui/lib/components/Table/TablePlaceholder";
 import { usePatchAnalytics, useVersionAnalytics } from "analytics";
@@ -21,8 +18,10 @@ import { SortDirection, TaskSortCategory } from "gql/generated/types";
 import { useTaskStatuses } from "hooks";
 import { Action } from "../state";
 
-const { getDefaultOptions: getDefaultFiltering } = ColumnFiltering;
-const { getDefaultOptions: getDefaultSorting } = RowSorting;
+const defaultSorting: SortingState = [
+  { id: TaskSortCategory.Status, desc: false },
+  { id: TaskSortCategory.BaseStatus, desc: true },
+];
 
 interface DownstreamTasksTableProps {
   childPatchId: string;
@@ -102,37 +101,32 @@ const DownstreamTasksTable: React.FC<DownstreamTasksTableProps> = ({
     [baseStatusOptions, statusOptions, isPatch],
   );
 
-  const table: LeafyGreenTable<TaskTableInfo> =
-    useLeafyGreenTable<TaskTableInfo>({
-      columns,
-      data: tasks ?? [],
-      defaultColumn: {
-        enableMultiSort: true,
-        sortDescFirst: false, // Handle bug in sorting order (https://github.com/TanStack/table/issues/4289)
-      },
-      initialState: {
-        sorting: [
-          { id: TaskSortCategory.Status, desc: false },
-          { id: TaskSortCategory.BaseStatus, desc: true },
-        ],
-      },
-      isMultiSortEvent: () => true, // Override default requirement for shift-click to multisort.
-      maxMultiSortColCount: 2,
-      manualFiltering: true,
-      manualPagination: true,
-      manualSorting: true,
-      onColumnFiltersChange: onChangeHandler<ColumnFiltersState>(
-        // @ts-expect-error: FIXME. This comment was added by an automated script.
-        (f) => getDefaultFiltering(table).onColumnFiltersChange(f),
-        onFilterChange,
-      ),
-      onSortingChange: onChangeHandler<SortingState>(
-        // @ts-expect-error: FIXME. This comment was added by an automated script.
-        (s) => getDefaultSorting(table).onSortingChange(s),
-        onSortingChange,
-      ),
-      getSubRows: (row) => row.executionTasksFull || [],
-    });
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+  const [sorting, setSorting] = useState<SortingState>(defaultSorting);
+
+  const table = useTable<TaskTableInfo>({
+    columns,
+    data: tasks ?? [],
+    defaultColumn: {
+      enableMultiSort: true,
+      sortDescFirst: false, // Handle bug in sorting order (https://github.com/TanStack/table/issues/4289)
+    },
+    isMultiSortEvent: () => true, // Override default requirement for shift-click to multisort.
+    maxMultiSortColCount: 2,
+    manualFiltering: true,
+    manualPagination: true,
+    manualSorting: true,
+    state: {
+      columnFilters,
+      sorting,
+    },
+    onColumnFiltersChange: onChangeHandler<ColumnFiltersState>(
+      setColumnFilters,
+      onFilterChange,
+    ),
+    onSortingChange: onChangeHandler<SortingState>(setSorting, onSortingChange),
+    getSubRows: (row) => row.executionTasksFull || [],
+  });
 
   return (
     <TableWrapper
@@ -143,7 +137,8 @@ const DownstreamTasksTable: React.FC<DownstreamTasksTableProps> = ({
           loading={loading}
           onClear={() => {
             dispatch({ type: "clearAllFilters" });
-            table.reset();
+            setColumnFilters([]);
+            setSorting(defaultSorting);
           }}
           onPageChange={(p: number) => dispatch({ type: "setPage", page: p })}
           onPageSizeChange={(l: number) =>
@@ -154,9 +149,8 @@ const DownstreamTasksTable: React.FC<DownstreamTasksTableProps> = ({
         />
       }
     >
-      <BaseTable
+      <ViaBaseTable
         data-testid="downstream-tasks-table"
-        data-testid-row="downstream-tasks-table-row"
         emptyComponent={<TablePlaceholder message="No tasks found." />}
         loading={loading}
         shouldAlternateRowColor

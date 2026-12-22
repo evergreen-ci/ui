@@ -39,6 +39,19 @@ export const clearDatePickerInput = async (
   await dayInput.press("Backspace");
 };
 
+export const clearViaDatePickerInput = async (
+  page: Page | Locator,
+  testId = "date-picker",
+) => {
+  for (const segment of ["month", "day", "year"] as const) {
+    const field = getViaDateSegment(page, testId, segment);
+    await field.click();
+    while ((await field.getAttribute("aria-valuenow")) !== null) {
+      await field.press("Backspace");
+    }
+  }
+};
+
 /**
  * Validates the values in a date picker component
  * @param page - The Playwright page object
@@ -118,8 +131,61 @@ export const typeDatePickerDate = async (
   await dayInput.fill(day);
 };
 
+const getViaDateSegment = (
+  page: Page | Locator,
+  testId: string,
+  segment: "year" | "month" | "day",
+) =>
+  page
+    .getByTestId(testId)
+    .getByRole("spinbutton", { name: new RegExp(`^${segment},`) });
+
 /**
- * Selects page size from LeafyGreen Pagination component.
+ * Validates the values in a Via date picker component
+ * @param page - The Playwright page object
+ * @param testId - The data-testid attribute value of the date picker
+ * @param opts - The expected date values; omit all three to expect an empty picker
+ * @param opts.year - The expected year value (e.g., "2025")
+ * @param opts.month - The expected month, without a leading zero (e.g., "2")
+ * @param opts.day - The expected day, without a leading zero (e.g., "8")
+ */
+export const validateViaDatePickerDate = async (
+  page: Page | Locator,
+  testId: string,
+  { year = "", month = "", day = "" } = {},
+): Promise<void> => {
+  const expected = { year, month, day };
+  for (const segment of ["year", "month", "day"] as const) {
+    const locator = getViaDateSegment(page, testId, segment);
+    if (expected[segment]) {
+      await expect(locator).toHaveAttribute("aria-valuenow", expected[segment]);
+    } else {
+      await expect(locator).not.toHaveAttribute("aria-valuenow");
+    }
+  }
+};
+
+/**
+ * Types a date into a Via date picker's day, year, and month segments.
+ * @param page - The Playwright page object
+ * @param opts - The date to enter
+ * @param opts.year - The year to enter (e.g., "2025")
+ * @param opts.month - The month to enter (e.g., "2")
+ * @param opts.day - The day to enter (e.g., "28")
+ * @param testId - The data-testid attribute value of the date picker (default: "date-picker")
+ */
+export const typeViaDatePickerDate = async (
+  page: Page | Locator,
+  { year = "", month = "", day = "" } = {},
+  testId = "date-picker",
+): Promise<void> => {
+  await getViaDateSegment(page, testId, "day").pressSequentially(day);
+  await getViaDateSegment(page, testId, "year").pressSequentially(year);
+  await getViaDateSegment(page, testId, "month").pressSequentially(month);
+};
+
+/**
+ * Selects page size from the Via Pagination component.
  * @param page - Playwright page object
  * @param pageSize - The page size to select
  */
@@ -158,6 +224,15 @@ export const hoverForTooltip = async (
   return tooltip;
 };
 
+/**
+ * Closes an open Spruce Dropdown. The open menu is modal, so its trigger is
+ * inert and can't be clicked; Escape closes it like a keyboard user would.
+ * @param page - The Playwright page object
+ */
+export const closeDropdown = async (page: Page) => {
+  await page.keyboard.press("Escape");
+};
+
 // Re-export shared helpers from the playwright-config package.
 export {
   validateToast,
@@ -167,4 +242,5 @@ export {
   clickRadio,
   mockGraphQLResponse,
   hasOperationName,
+  isGraphQLQuery,
 } from "@evg-ui/playwright-config/helpers";

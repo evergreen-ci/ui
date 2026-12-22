@@ -3,10 +3,10 @@ import { useAnalyticsRoot } from "@evg-ui/lib/analytics/hooks";
 import { AnalyticsIdentifier } from "analytics/types";
 import {
   TaskSortCategory,
-  VersionQuery,
-  VersionQueryVariables,
+  VersionAnalyticsQuery,
+  VersionAnalyticsQueryVariables,
 } from "gql/generated/types";
-import { VERSION } from "gql/queries";
+import { VERSION_ANALYTICS } from "gql/queries";
 import {
   CreatedNotificationAction,
   ViewedNotificationModalAction,
@@ -17,6 +17,7 @@ type Action =
   | { name: "Changed page size"; "page.size": number }
   | { name: "Changed tab"; tab: string }
   | { name: "Clicked metadata base commit link" }
+  | { name: "Clicked metadata waterfall link" }
   | { name: "Filtered by build variant group" }
   | { name: "Clicked metadata github commit link" }
   | {
@@ -92,12 +93,15 @@ type Action =
     };
 
 export const useVersionAnalytics = (id: string) => {
-  const { data: eventData } = useQuery<VersionQuery, VersionQueryVariables>(
-    VERSION,
+  const { data: eventData } = useQuery<
+    VersionAnalyticsQuery,
+    VersionAnalyticsQueryVariables
+  >(
+    VERSION_ANALYTICS,
     id
       ? {
-          variables: { id, includeNeverActivatedTasks: false },
-          fetchPolicy: "cache-first",
+          variables: { id },
+          fetchPolicy: "cache-only",
         }
       : skipToken,
   );

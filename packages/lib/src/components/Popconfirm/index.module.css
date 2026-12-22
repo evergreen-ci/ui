@@ -1,13 +1,23 @@
+
 .contentWrapper {
   display: flex;
   flex-direction: column;
   gap: var(--via-space-200);
+  padding-inline: var(--via-space-050);
 
   overflow-wrap: break-word;
   word-wrap: break-word;
   hyphens: auto;
   word-break: normal;
   overflow-wrap: anywhere;
+
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.frame {
+  inline-size: max-content;
+  max-inline-size: 350px;
 }
 
 .buttonWrapper {

@@ -1,4 +1,5 @@
-import { Code } from "@leafygreen-ui/code"; // TODO(UXE-616): swap to Via CodeEditor
+import { CodeBlock, CodeSnippet } from "@via-ds/components/code-block";
+import { CopyButton } from "@via-ds/components/copyable";
 import Accordion, {
   AccordionCaretIcon,
 } from "@evg-ui/lib/components/Accordion";
@@ -318,7 +319,14 @@ export const HostEventLog: React.FC<{
     title={title}
   >
     <span data-testid="host-event-log-content">
-      {isCode ? <Code language="shell">{logs}</Code> : logs}
+      {isCode ? (
+        <CodeBlock language="shell">
+          <CodeSnippet>{logs}</CodeSnippet>
+          <CopyButton aria-label="Copy" copyText={logs} isIconOnly />
+        </CodeBlock>
+      ) : (
+        logs
+      )}
     </span>
   </Accordion>
 );

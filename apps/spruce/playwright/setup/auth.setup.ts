@@ -3,7 +3,6 @@ import { users } from "@evg-ui/playwright-config/constants";
 import {
   SEEN_GITHUB_NAV_GUIDE_CUE,
   SEEN_TASK_HISTORY_ONBOARDING_TUTORIAL,
-  SEEN_TASK_REVIEW_TOOLTIP,
   SEEN_TEST_SELECTION_GUIDE_CUE,
   SEEN_WATERFALL_ONBOARDING_TUTORIAL,
   SLACK_NOTIFICATION_BANNER,
@@ -32,12 +31,6 @@ const dismissalCookies = [
     path: "/",
   },
   {
-    name: SEEN_TASK_REVIEW_TOOLTIP,
-    value: "true",
-    domain: "localhost",
-    path: "/",
-  },
-  {
     name: SEEN_TEST_SELECTION_GUIDE_CUE,
     value: "true",
     domain: "localhost",
@@ -53,8 +46,8 @@ const dismissalCookies = [
 
 setup("authenticate as admin", async ({ page }) => {
   await page.goto("/login");
-  await page.getByTestId("login-username").fill(users.admin.username);
-  await page.getByTestId("login-password").fill(users.admin.password);
+  await page.getByLabel("Username", { exact: true }).fill(users.admin.username);
+  await page.getByLabel("Password", { exact: true }).fill(users.admin.password);
   await page.getByTestId("login-submit").click();
   await page.waitForURL("/user/admin/patches");
   await page.context().addCookies(dismissalCookies);
@@ -63,8 +56,12 @@ setup("authenticate as admin", async ({ page }) => {
 
 setup("authenticate as privileged", async ({ page }) => {
   await page.goto("/login");
-  await page.getByTestId("login-username").fill(users.privileged.username);
-  await page.getByTestId("login-password").fill(users.privileged.password);
+  await page
+    .getByLabel("Username", { exact: true })
+    .fill(users.privileged.username);
+  await page
+    .getByLabel("Password", { exact: true })
+    .fill(users.privileged.password);
   await page.getByTestId("login-submit").click();
   await page.waitForURL("/user/privileged/patches");
   await page.context().addCookies(dismissalCookies);
@@ -75,8 +72,12 @@ setup("authenticate as privileged", async ({ page }) => {
 
 setup("authenticate as regular", async ({ page }) => {
   await page.goto("/login");
-  await page.getByTestId("login-username").fill(users.regular.username);
-  await page.getByTestId("login-password").fill(users.regular.password);
+  await page
+    .getByLabel("Username", { exact: true })
+    .fill(users.regular.username);
+  await page
+    .getByLabel("Password", { exact: true })
+    .fill(users.regular.password);
   await page.getByTestId("login-submit").click();
   await page.waitForURL("/user/regular/patches");
   await page.context().addCookies(dismissalCookies);

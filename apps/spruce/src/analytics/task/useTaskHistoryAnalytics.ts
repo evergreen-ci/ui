@@ -1,12 +1,15 @@
 import { skipToken, useQuery } from "@apollo/client/react";
-import { ColumnFiltersState } from "@leafygreen-ui/table";
 import { useParams } from "react-router-dom";
 import { useAnalyticsRoot } from "@evg-ui/lib/analytics/hooks";
+import { ColumnFiltersState } from "@evg-ui/lib/components/Table";
 import { useQueryParam } from "@evg-ui/lib/hooks";
 import { AnalyticsIdentifier } from "analytics/types";
 import { slugs } from "constants/routes";
-import { TaskQuery, TaskQueryVariables } from "gql/generated/types";
-import { TASK } from "gql/queries";
+import {
+  TaskAnalyticsQuery,
+  TaskAnalyticsQueryVariables,
+} from "gql/generated/types";
+import { TASK_ANALYTICS } from "gql/queries";
 import { RequiredQueryParams } from "types/task";
 
 type Action =
@@ -76,13 +79,16 @@ export const useTaskHistoryAnalytics = () => {
   const { [slugs.taskId]: taskId = "" } = useParams();
   const [execution] = useQueryParam(RequiredQueryParams.Execution, 0);
 
-  const { data: eventData } = useQuery<TaskQuery, TaskQueryVariables>(
-    TASK,
+  const { data: eventData } = useQuery<
+    TaskAnalyticsQuery,
+    TaskAnalyticsQueryVariables
+  >(
+    TASK_ANALYTICS,
     taskId
       ? {
           variables: { taskId, execution },
           errorPolicy: "all",
-          fetchPolicy: "cache-first",
+          fetchPolicy: "cache-only",
         }
       : skipToken,
   );

@@ -1,5 +1,15 @@
-import { expect, test } from "../../fixtures";
-import { selectDatePickerDate, validateDatePickerDate } from "../../helpers";
+import { Page, expect, test } from "../../fixtures";
+import {
+  isGraphQLQuery,
+  typeViaDatePickerDate,
+  validateViaDatePickerDate,
+} from "../../helpers";
+
+const openFilter = async (page: Page, testId: string) => {
+  const combobox = page.getByTestId(testId).getByRole("combobox");
+  await combobox.click();
+  await combobox.press("ArrowDown");
+};
 
 test.describe("status filtering", () => {
   test.beforeEach(async ({ page }) => {
@@ -12,8 +22,19 @@ test.describe("status filtering", () => {
     await expect(
       page.getByTestId("inactive-versions-button").first(),
     ).toContainText("1");
-    await page.getByTestId("status-filter").click();
+    const filteredRequest = page.waitForRequest((request) =>
+      isGraphQLQuery(request, "Waterfall"),
+    );
+    await openFilter(page, "status-filter");
     await page.getByTestId("failed-option").click();
+    expect((await filteredRequest).postDataJSON()).toMatchObject({
+      variables: {
+        options: {
+          includeAllBuildsAndTasks: false,
+          statuses: expect.arrayContaining(["failed"]),
+        },
+      },
+    });
     await expect(page.locator("a[data-tooltip]")).toHaveCount(4);
     await expect(page.getByTestId("version-label-active")).toHaveCount(4);
     await expect(page.getByTestId("inactive-versions-button")).toHaveCount(3);
@@ -31,7 +52,7 @@ test.describe("requester filtering", () => {
     await expect(
       page.getByTestId("inactive-versions-button").first(),
     ).toContainText("1");
-    await page.getByTestId("requester-filter").click();
+    await openFilter(page, "requester-filter");
     await page.getByTestId("ad_hoc-option").click();
     await expect(page.getByText("No Results Found")).toBeVisible();
     await expect(
@@ -43,7 +64,7 @@ test.describe("requester filtering", () => {
   test("filters on git tags and fetches more from the server", async ({
     page,
   }) => {
-    await page.getByTestId("requester-filter").click();
+    await openFilter(page, "requester-filter");
     await page.getByTestId("git_tag_request-option").click();
 
     const inactiveButtons = page.getByTestId("inactive-versions-button");
@@ -54,15 +75,37 @@ test.describe("requester filtering", () => {
     await expect(page.getByTestId("version-label-active")).toHaveCount(3);
   });
 
-  test("clears requester filters", async ({ page }) => {
-    await page.getByTestId("requester-filter").click();
+  test("removes the requester filter when the option is deselected", async ({
+    page,
+  }) => {
+    const versionRevisions = page
+      .getByTestId("version-label-active")
+      .locator("code");
+    const unfilteredRevisions = [
+      "b0c52a7",
+      "2c9056d",
+      "d54e2c6",
+      "d54e2c6",
+      "d950163",
+    ];
+    await expect(versionRevisions).toHaveText(unfilteredRevisions);
+
+    await openFilter(page, "requester-filter");
     await page.getByTestId("gitter_request-option").click();
-    await expect(page.getByTestId("version-label-active")).toHaveCount(4);
-    await page
-      .getByTestId("requester-filter")
-      .getByRole("button", { name: "Clear selection" })
-      .click();
-    await expect(page.getByTestId("version-label-active")).toHaveCount(5);
+    await expect(versionRevisions).toHaveText([
+      "2c9056d",
+      "d54e2c6",
+      "d950163",
+      "e391612",
+      "04a52b2",
+    ]);
+    await expect(page.getByTestId("inactive-versions-button")).toHaveCount(2);
+
+    await page.keyboard.press("Escape");
+    await openFilter(page, "requester-filter");
+    await page.getByTestId("gitter_request-option").click();
+    await expect(page).not.toHaveURL(/requesters=/);
+    await expect(versionRevisions).toHaveText(unfilteredRevisions);
   });
 });
 
@@ -75,8 +118,14 @@ test.describe("build variant filtering", () => {
     page,
   }) => {
     await expect(page.getByTestId("build-variant-label")).toHaveCount(2);
-    await page.getByTestId("build-variant-filter-input").fill("P");
-    await page.getByTestId("build-variant-filter-input").press("Enter");
+    await page
+      .getByTestId("build-variant-filter-input")
+      .getByRole("textbox")
+      .fill("P");
+    await page
+      .getByTestId("build-variant-filter-input")
+      .getByRole("textbox")
+      .press("Enter");
 
     const filterChip = page.getByTestId("filter-chip");
     await expect(filterChip).toHaveText("Variant: ^P$");
@@ -88,12 +137,19 @@ test.describe("build variant filtering", () => {
     await chipDismissButton.click();
     await expect(page.getByTestId("build-variant-label")).toHaveCount(2);
 
-    await page.getByTestId("build-variant-filter-select").click();
-    await expect(page.locator('[role="listbox"]')).toHaveCount(1);
-    await page.locator('[role="listbox"]').getByText("Regex").click();
+    await page
+      .getByRole("radiogroup", { name: "Build Variant Filter Filter Type" })
+      .getByRole("radio", { name: "Regex" })
+      .click();
 
-    await page.getByTestId("build-variant-filter-input").fill("Ubuntu");
-    await page.getByTestId("build-variant-filter-input").press("Enter");
+    await page
+      .getByTestId("build-variant-filter-input")
+      .getByRole("textbox")
+      .fill("Ubuntu");
+    await page
+      .getByTestId("build-variant-filter-input")
+      .getByRole("textbox")
+      .press("Enter");
     await expect(page).toHaveURL(/buildVariants=Ubuntu/);
     await expect(filterChip).toHaveText("Variant: Ubuntu");
 
@@ -101,9 +157,45 @@ test.describe("build variant filtering", () => {
     await expect(page.getByTestId("build-variant-label")).toHaveText(
       "Ubuntu 16.04",
     );
-    await page.getByTestId("build-variant-filter-input").fill("P");
-    await page.getByTestId("build-variant-filter-input").press("Enter");
+    await page
+      .getByTestId("build-variant-filter-input")
+      .getByRole("textbox")
+      .fill("P");
+    await page
+      .getByTestId("build-variant-filter-input")
+      .getByRole("textbox")
+      .press("Enter");
     await expect(page).toHaveURL(/buildVariants=Ubuntu,P/);
+  });
+
+  test("submitting a build variant tag filter uses variantTags", async ({
+    page,
+  }) => {
+    const filteredRequest = page.waitForRequest((request) => {
+      if (!isGraphQLQuery(request, "Waterfall")) {
+        return false;
+      }
+      const { options } = request.postDataJSON().variables;
+      return !!options.variantTags?.includes("ubuntu");
+    });
+    await page
+      .getByRole("radiogroup", { name: "Build Variant Filter Filter Type" })
+      .getByRole("radio", { name: "Tag" })
+      .click();
+    await page
+      .getByTestId("build-variant-filter-input")
+      .getByRole("textbox")
+      .fill("ubuntu");
+    await page
+      .getByTestId("build-variant-filter-input")
+      .getByRole("textbox")
+      .press("Enter");
+
+    expect((await filteredRequest).postDataJSON()).toMatchObject({
+      variables: { options: { variantTags: ["ubuntu"] } },
+    });
+    await expect(page).toHaveURL(/variantTags=ubuntu/);
+    await expect(page.getByTestId("filter-chip")).toHaveText("Variant: ubuntu");
   });
 });
 
@@ -116,8 +208,14 @@ test.describe("task filtering", () => {
     page,
   }) => {
     await expect(page.getByTestId("build-variant-label")).toHaveCount(2);
-    await page.getByTestId("task-filter-input").fill("js-test");
-    await page.getByTestId("task-filter-input").press("Enter");
+    await page
+      .getByTestId("task-filter-input")
+      .getByRole("textbox")
+      .fill("js-test");
+    await page
+      .getByTestId("task-filter-input")
+      .getByRole("textbox")
+      .press("Enter");
 
     await expect(page.getByTestId("build-variant-label")).toHaveCount(1);
     await expect(page).toHaveURL(/tasks=%5Ejs%5C-test%24/);
@@ -135,12 +233,19 @@ test.describe("task filtering", () => {
     page,
   }) => {
     await expect(page.getByTestId("build-variant-label")).toHaveCount(2);
-    await page.getByTestId("task-filter-select").click();
-    await expect(page.locator('[role="listbox"]')).toHaveCount(1);
-    await page.locator('[role="listbox"]').getByText("Regex").click();
+    await page
+      .getByRole("radiogroup", { name: "Task Filter Filter Type" })
+      .getByRole("radio", { name: "Regex" })
+      .click();
 
-    await page.getByTestId("task-filter-input").fill("agent");
-    await page.getByTestId("task-filter-input").press("Enter");
+    await page
+      .getByTestId("task-filter-input")
+      .getByRole("textbox")
+      .fill("agent");
+    await page
+      .getByTestId("task-filter-input")
+      .getByRole("textbox")
+      .press("Enter");
 
     await expect(page.getByTestId("build-variant-label")).toHaveCount(1);
     await expect(page).toHaveURL(/tasks=agent/);
@@ -153,8 +258,14 @@ test.describe("task filtering", () => {
       "test-agent - Succeeded",
     );
 
-    await page.getByTestId("task-filter-input").fill("lint");
-    await page.getByTestId("task-filter-input").press("Enter");
+    await page
+      .getByTestId("task-filter-input")
+      .getByRole("textbox")
+      .fill("lint");
+    await page
+      .getByTestId("task-filter-input")
+      .getByRole("textbox")
+      .press("Enter");
     await expect(page).toHaveURL(/tasks=agent,lint/);
     await expect(page.getByTestId("build-variant-label")).toHaveCount(2);
     await expect(filterChips.nth(1)).toHaveText("Task: lint");
@@ -162,23 +273,65 @@ test.describe("task filtering", () => {
   });
 
   test("correctly applies build variant and task filters", async ({ page }) => {
-    await page.getByTestId("build-variant-filter-select").click();
-    await expect(page.locator('[role="listbox"]')).toHaveCount(1);
-    await page.locator('[role="listbox"]').getByText("Regex").click();
+    await page
+      .getByRole("radiogroup", { name: "Build Variant Filter Filter Type" })
+      .getByRole("radio", { name: "Regex" })
+      .click();
 
-    await page.getByTestId("task-filter-select").click();
-    await expect(page.locator('[role="listbox"]')).toHaveCount(1);
-    await page.locator('[role="listbox"]').getByText("Regex").click();
+    await page
+      .getByRole("radiogroup", { name: "Task Filter Filter Type" })
+      .getByRole("radio", { name: "Regex" })
+      .click();
 
-    await page.getByTestId("build-variant-filter-input").fill("Ubuntu");
-    await page.getByTestId("build-variant-filter-input").press("Enter");
+    await page
+      .getByTestId("build-variant-filter-input")
+      .getByRole("textbox")
+      .fill("Ubuntu");
+    await page
+      .getByTestId("build-variant-filter-input")
+      .getByRole("textbox")
+      .press("Enter");
     await expect(page.getByTestId("build-variant-label")).toHaveCount(1);
     await expect(page.locator("a[data-tooltip]")).toHaveCount(45);
-    await page.getByTestId("task-filter-input").fill("agent");
-    await page.getByTestId("task-filter-input").press("Enter");
+    await page
+      .getByTestId("task-filter-input")
+      .getByRole("textbox")
+      .fill("agent");
+    await page
+      .getByTestId("task-filter-input")
+      .getByRole("textbox")
+      .press("Enter");
     await expect(page.getByTestId("build-variant-label")).toHaveCount(1);
     await expect(page.locator("a[data-tooltip]")).toHaveCount(1);
     await expect(page.getByTestId("filter-chip")).toHaveCount(2);
+  });
+
+  test("submitting a task tag filter uses taskTags", async ({ page }) => {
+    const filteredRequest = page.waitForRequest((request) => {
+      if (!isGraphQLQuery(request, "Waterfall")) {
+        return false;
+      }
+      const { options } = request.postDataJSON().variables;
+      return !!options.taskTags?.includes("lint");
+    });
+    await page
+      .getByRole("radiogroup", { name: "Task Filter Filter Type" })
+      .getByRole("radio", { name: "Tag" })
+      .click();
+    await page
+      .getByTestId("task-filter-input")
+      .getByRole("textbox")
+      .fill("lint");
+    await page
+      .getByTestId("task-filter-input")
+      .getByRole("textbox")
+      .press("Enter");
+
+    expect((await filteredRequest).postDataJSON()).toMatchObject({
+      variables: { options: { taskTags: ["lint"] } },
+    });
+    await expect(page).toHaveURL(/taskTags=lint/);
+    await expect(page.getByTestId("filter-chip")).toHaveText("Task: lint");
   });
 });
 
@@ -190,15 +343,15 @@ test.describe("date filter", () => {
     await expect(page.getByTestId("waterfall-skeleton")).toBeHidden();
     await expect(page).toHaveURL("/project/spruce/waterfall");
 
-    await selectDatePickerDate(page, {
+    await typeViaDatePickerDate(page, {
       year: "2022",
-      month: "Feb",
-      isoDate: "2022-02-28",
+      month: "2",
+      day: "28",
     });
     await expect(page).toHaveURL(/date=2022-02-28/);
-    await validateDatePickerDate(page, "date-picker", {
+    await validateViaDatePickerDate(page, "date-picker", {
       year: "2022",
-      month: "02",
+      month: "2",
       day: "28",
     });
 
@@ -209,15 +362,15 @@ test.describe("date filter", () => {
 
   test("date is cleared when paginating", async ({ page }) => {
     await page.goto("/project/spruce/waterfall?date=2022-02-28");
-    await validateDatePickerDate(page, "date-picker", {
+    await validateViaDatePickerDate(page, "date-picker", {
       year: "2022",
-      month: "02",
+      month: "2",
       day: "28",
     });
     await expect(page.getByTestId("waterfall-skeleton")).toBeHidden();
     await expect(page.getByTestId("prev-page-button")).toBeEnabled();
     await page.getByTestId("prev-page-button").click();
-    await validateDatePickerDate(page, "date-picker");
+    await validateViaDatePickerDate(page, "date-picker");
     await expect(page).not.toHaveURL(/date/);
   });
 
@@ -249,10 +402,14 @@ test.describe("revision filtering", () => {
   test("filters by git commit", async ({ page }) => {
     await page.getByTestId("waterfall-menu").click();
     await page.getByTestId("git-commit-search").click();
-    await expect(page.getByTestId("git-commit-search-modal")).toBeVisible();
-    await page.getByLabel("Git Commit Hash").fill("ab49443");
-    await page.getByLabel("Git Commit Hash").press("Enter");
-    await expect(page.getByTestId("git-commit-search-modal")).toBeHidden();
+    const modal = page.getByTestId("git-commit-search-modal");
+    await expect(modal).toBeVisible();
+    const commitHashInput = modal.getByRole("textbox", {
+      name: "Git Commit Hash",
+    });
+    await commitHashInput.fill("ab49443");
+    await commitHashInput.press("Enter");
+    await expect(modal).toBeHidden();
 
     const targetVersion = page.getByTestId("version-label-active").nth(1);
     await expect(targetVersion.getByText("ab49443")).toBeVisible();
@@ -274,13 +431,16 @@ test.describe("project selection", () => {
     page,
   }) => {
     await page.goto("/project/spruce/waterfall");
-    await page.getByTestId("status-filter").click();
+    await openFilter(page, "status-filter");
     await page.getByTestId("test-timed-out-option").click();
-    await page.locator("body").click();
+    await page.keyboard.press("Escape");
+    await expect(page).toHaveURL(
+      "/project/spruce/waterfall?statuses=test-timed-out",
+    );
     await page.getByTestId("project-select").click();
     await page
-      .getByTestId("project-select-options")
-      .getByText("evergreen smoke test")
+      .getByTestId("project-display-name")
+      .getByText("evergreen smoke test", { exact: true })
       .click();
     await expect(page).toHaveURL(
       "/project/evergreen/waterfall?statuses=test-timed-out",

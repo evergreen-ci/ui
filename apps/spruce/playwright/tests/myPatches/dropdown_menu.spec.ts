@@ -1,6 +1,6 @@
 import { INCLUDE_HIDDEN_PATCHES } from "constants/cookies";
 import { expect, test } from "../../fixtures";
-import { validateToast } from "../../helpers";
+import { clickCheckbox, validateToast } from "../../helpers";
 
 const patchWithoutVersion = "test meee";
 const patchWithVersion = "main: EVG-7823 add a commit queue message (#4048)";
@@ -23,7 +23,7 @@ test.describe("Dropdown Menu of Patch Actions", () => {
     await expect(page).toHaveURL(/\/configure/);
   });
 
-  test("'Schedule' link opens modal and clicking on 'Cancel' closes it.", async ({
+  test("'Schedule' link opens drawer and clicking on 'Cancel' closes it.", async ({
     page,
   }) => {
     const patchCard = page
@@ -31,9 +31,9 @@ test.describe("Dropdown Menu of Patch Actions", () => {
       .filter({ hasText: patchWithVersion });
     await patchCard.getByTestId("patch-card-dropdown").click();
     await page.getByTestId("schedule-patch").click();
-    await expect(page.getByTestId("schedule-tasks-modal")).toBeVisible();
+    await expect(page.getByTestId("schedule-tasks-drawer")).toBeVisible();
     await page.getByRole("button", { name: "Cancel" }).click();
-    await expect(page.getByTestId("schedule-tasks-modal")).toBeHidden();
+    await expect(page.getByTestId("schedule-tasks-drawer")).toBeHidden();
   });
 
   test("'Schedule' link is disabled for unfinalized patch", async ({
@@ -69,22 +69,32 @@ test.describe("Dropdown Menu of Patch Actions", () => {
     await expect(page.getByTestId("unschedule-patch")).toBeDisabled();
   });
 
-  test("'Restart' link shows restart patch modal", async ({ page }) => {
+  test("'Restart' link shows restart patch drawer", async ({ page }) => {
     const patchCard = page
       .getByTestId("patch-card")
       .filter({ hasText: patchWithVersion });
     await patchCard.getByTestId("patch-card-dropdown").click();
     await page.getByTestId("restart-version").click();
 
-    await page.getByTestId("variant-accordion").nth(0).click();
-    await page.getByText("asdf").click();
+    const drawer = page.getByTestId("version-restart-drawer");
+    await expect(drawer).toBeVisible();
+    await drawer
+      .getByTestId("variant-accordion")
+      .first()
+      .getByRole("button", { name: /^Toggle .* tasks$/ })
+      .click();
+    await clickCheckbox(drawer.getByRole("checkbox", { name: "asdf" }));
 
-    const restartButton = page
-      .getByTestId("version-restart-modal")
-      .getByRole("button", { name: "Restart" });
+    const restartButton = drawer.getByRole("button", { name: "Restart" });
     await expect(restartButton).toBeEnabled();
     await restartButton.click();
-    await validateToast(page, "success", "Successfully restarted tasks!");
+    await expect(drawer).toBeHidden();
+    await expect(
+      page
+        .getByRole("region", { name: "Notifications" })
+        .getByRole("listitem")
+        .filter({ hasText: "Successfully restarted tasks!" }),
+    ).toBeVisible();
   });
 
   test("'Restart' link is disabled for unfinalized patch", async ({ page }) => {

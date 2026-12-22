@@ -13,11 +13,12 @@ const localGlyphs = {
   Expand: icons.Expand,
   ArrowWithCircle: icons.ArrowWithCircle,
   ClosedEye: icons.ClosedEye,
+  ExactString: icons.ExactString,
   Ignored: icons.Ignored,
+  Regex: icons.Regex,
   PrideLogo: icons.PrideLogo,
   FallLogo: icons.FallLogo,
   WinterLogo: icons.WinterLogo,
-  SpringLogo: icons.SpringLogo,
 } as const;
 
 export type LocalGlyphName = keyof typeof localGlyphs;
@@ -57,7 +58,4 @@ export {
   PrideLogo,
   FallLogo,
   WinterLogo,
-  SpringLogo,
 } from "./icons";
-
-export default Icon;

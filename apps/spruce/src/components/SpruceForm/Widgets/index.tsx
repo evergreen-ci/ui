@@ -1,33 +1,33 @@
 import { ChipInput } from "./ChipInput";
 import { DateTimePicker, TimePicker } from "./DateTimePicker";
+import { DateWidget } from "./DateWidget";
 import { DayPickerWidget } from "./DayPicker";
 import {
   LeafyGreenCheckBox,
   LeafyGreenCombobox,
   LeafyGreenCopyable,
-  LeafyGreenDatePicker,
   LeafyGreenRadio,
   LeafyGreenRadioBox,
-  LeafyGreenSegmentedControl,
   LeafyGreenSelect,
   LeafyGreenTextArea,
   LeafyGreenTextInput,
   LeafyGreenToggle,
 } from "./LeafyGreenWidgets";
 import { MultiSelect } from "./MultiSelect";
+import { SegmentedControlWidget } from "./SegmentedControl";
 
 const widgets = {
   CheckboxWidget: LeafyGreenCheckBox,
   ChipInputWidget: ChipInput,
   ComboboxWidget: LeafyGreenCombobox,
   CopyableWidget: LeafyGreenCopyable,
-  DateWidget: LeafyGreenDatePicker,
+  DateWidget,
   DateTimeWidget: DateTimePicker,
   DayPickerWidget,
   MultiSelectWidget: MultiSelect,
   RadioWidget: LeafyGreenRadio,
   RadioBoxWidget: LeafyGreenRadioBox,
-  SegmentedControlWidget: LeafyGreenSegmentedControl,
+  SegmentedControlWidget,
   SelectWidget: LeafyGreenSelect,
   TimeWidget: TimePicker,
   TextWidget: LeafyGreenTextInput,

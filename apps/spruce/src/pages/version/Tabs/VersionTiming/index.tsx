@@ -1,11 +1,9 @@
 import { useEffect } from "react";
 import { useQuery } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { Body, H2 } from "@leafygreen-ui/typography";
+import { Body, H2 } from "@via-ds/components/typography";
 import { useNavigate } from "react-router-dom";
 import { TableControl } from "@evg-ui/lib/components/Table";
 import { PaginationQueryParams } from "@evg-ui/lib/constants/pagination";
-import { fontSize, size } from "@evg-ui/lib/constants/tokens";
 import { useErrorToast, useQueryParams } from "@evg-ui/lib/hooks";
 import { useVersionAnalytics } from "analytics";
 import GanttChart from "components/GanttChart";
@@ -24,6 +22,7 @@ import { VersionPageTabs } from "types/patch";
 import { PatchTasksQueryParams } from "types/task";
 import { applyStrictRegex } from "utils/string";
 import { useQueryVariables } from "../useQueryVariables";
+import styles from "./index.module.css";
 import {
   getDownstreamVersionId,
   transformTaskDurationDataToTaskGanttChartData,
@@ -32,12 +31,11 @@ import {
 
 interface Props {
   versionId: string;
-  taskCount: number;
 }
 
 const defaultSort = `${TaskSortCategory.Duration}:${SortDirection.Desc}`;
 
-const VersionTiming: React.FC<Props> = ({ taskCount, versionId }) => {
+const VersionTiming: React.FC<Props> = ({ versionId }) => {
   const navigate = useNavigate();
 
   const [queryParams, setQueryParams] = useQueryParams();
@@ -89,7 +87,8 @@ const VersionTiming: React.FC<Props> = ({ taskCount, versionId }) => {
     refetch,
   });
   const { version } = data || {};
-  const { childVersions: childVersionsData, tasks } = version || {};
+  const { childVersions: childVersionsData, taskCount, tasks } = version || {};
+  const totalCount = taskCount ?? 0;
   const childVersions = childVersionsData ?? [];
   const { count = 0, data: tasksData = [] } = tasks || {};
   const { limit, page } = queryVariables.taskFilterOptions;
@@ -125,7 +124,9 @@ const VersionTiming: React.FC<Props> = ({ taskCount, versionId }) => {
   return (
     <>
       <H2>{isVariantTimingView ? "Variant" : "Version"} Timing</H2>
-      <StyledBody>{description}</StyledBody>
+      <Body className={styles.description} elementType="p">
+        {description}
+      </Body>
       <TableControl
         disabled={!isVariantTimingView}
         filteredCount={isVariantTimingView ? count : chartData.length - 1}
@@ -139,7 +140,7 @@ const VersionTiming: React.FC<Props> = ({ taskCount, versionId }) => {
           });
         }}
         page={isVariantTimingView ? page || 0 : 0}
-        totalCount={isVariantTimingView ? taskCount : chartData.length - 1}
+        totalCount={isVariantTimingView ? totalCount : chartData.length - 1}
       />
       <GanttChart
         data={chartData}
@@ -163,9 +164,5 @@ const VersionTiming: React.FC<Props> = ({ taskCount, versionId }) => {
     </>
   );
 };
-const StyledBody = styled(Body)`
-  font-size: ${fontSize.m};
-  margin-bottom: ${size.s};
-`;
 
 export default VersionTiming;

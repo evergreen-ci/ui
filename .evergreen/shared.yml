@@ -44,6 +44,7 @@ functions:
 
   run-make-background:
     command: subprocess.exec
+    retry_on_failure: true
     params:
       working_dir: ui/evergreen
       binary: make
@@ -113,8 +114,9 @@ functions:
             ${decompress} mongodb-tools.tgz
             mv ./mongodb-*/bin/* .
 
-  setup-node:
+  setup-pnpm-and-node:
     - command: subprocess.exec
+      retry_on_failure: true
       params:
         binary: bash
         args:
@@ -131,13 +133,9 @@ functions:
           - |
             ${PREPARE_SHELL}
 
-            # Download Node.js directly from official releases (with retries).
-            curl --output nodejs.tar.xz --fail --retry 5 --retry-delay 10 "https://nodejs.org/dist/v${node_version}/node-v${node_version}-linux-x64.tar.xz"
-            tar xf nodejs.tar.xz
-            mv "node-v${node_version}-linux-x64" "$NODE_HOME"
-
-            # Enable pnpm via corepack (uses packageManager field in package.json).
-            corepack enable pnpm
+            { curl -fsSL https://get.pnpm.io/ -o /tmp/pnpm-install.sh \
+            || curl -fsSL https://github.com/pnpm/get.pnpm.io/releases/latest/download/install.sh -o /tmp/pnpm-install.sh; } \
+            && sh /tmp/pnpm-install.sh
 
   symlink:
     command: subprocess.exec
@@ -170,6 +168,21 @@ functions:
           ${PREPARE_SHELL}
           pnpm build:local
 
+  playwright-install:
+    command: subprocess.exec
+    params:
+      working_dir: ui/${app_dir}
+      binary: bash
+      env:
+        # Installs browsers to node_modules.
+        PLAYWRIGHT_BROWSERS_PATH: "0"
+      args:
+        - "-c"
+        - |
+          ${PREPARE_SHELL}
+          # Tests run headless, so the full Chrome build isn't needed.
+          pnpm exec playwright install chromium --only-shell
+
   pnpm-playwright:
     command: subprocess.exec
     params:
@@ -184,17 +197,25 @@ functions:
         - |
           ${PREPARE_SHELL}
 
-          # Install Chromium browser to use with Playwright tests.
-          pnpm exec playwright install chromium
+          task_name_value="${task_name}"
+          playwright_shard=""
+          if [[ "$task_name_value" == *e2e_spruce_[1-6]* ]]; then
+            playwright_shard="$(sed -E 's/.*e2e_spruce_([1-6]).*/\1/' <<< "$task_name_value")/6"
+          fi
 
-          # Allow spec filtering for an intentional patch.
-          if [[ "${playwright_spec}" != "" ]]; then
+          # Allow spec filtering for an intentional patch, supplying the shard flag when present.
+          # Six tasks will still be created, but that's okay.
+          if [[ "${playwright_spec}" != "" && "$playwright_shard" != "" ]]; then
+            pnpm playwright:test ${playwright_spec} --shard="$playwright_shard"
+          elif [[ "${playwright_spec}" != "" ]]; then
             pnpm playwright:test ${playwright_spec}
+          elif [[ "$playwright_shard" != "" ]]; then
+            pnpm playwright:test --shard="$playwright_shard"
           else
             pnpm playwright:test
           fi
 
-  pnpm-eslint:
+  pnpm-lint:
     command: subprocess.exec
     params:
       working_dir: ui/${app_dir}
@@ -203,7 +224,7 @@ functions:
         - "-c"
         - |
           ${PREPARE_SHELL}
-          pnpm eslint:strict
+          pnpm lint && pnpm -w format:check
 
   pnpm-install:
     command: subprocess.exec
@@ -291,7 +312,8 @@ tasks:
       - func: symlink
       - func: pnpm-build
 
-  - name: e2e
+  - &run-e2e-task
+    name: e2e
     commands:
       - func: setup-mongodb
       - func: generate-token
@@ -302,14 +324,40 @@ tasks:
       - func: seed-bucket-data
       - func: pnpm-build
       - func: pnpm-preview
+      # Runs while the Evergreen backend is still starting up.
+      - func: playwright-install
       - func: wait-for-evergreen
       - func: pnpm-verify-backend
       - func: pnpm-playwright
 
+  - <<: *run-e2e-task
+    name: e2e_spruce_1
+    tags: ["spruce-e2e-shard"]
+
+  - <<: *run-e2e-task
+    name: e2e_spruce_2
+    tags: ["spruce-e2e-shard"]
+
+  - <<: *run-e2e-task
+    name: e2e_spruce_3
+    tags: ["spruce-e2e-shard"]
+
+  - <<: *run-e2e-task
+    name: e2e_spruce_4
+    tags: ["spruce-e2e-shard"]
+
+  - <<: *run-e2e-task
+    name: e2e_spruce_5
+    tags: ["spruce-e2e-shard"]
+
+  - <<: *run-e2e-task
+    name: e2e_spruce_6
+    tags: ["spruce-e2e-shard"]
+
   - name: lint
     commands:
       - func: symlink
-      - func: pnpm-eslint
+      - func: pnpm-lint
 
   - name: storybook
     commands:

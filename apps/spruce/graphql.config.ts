@@ -25,9 +25,7 @@ export const getConfig = ({
     },
   },
   hooks: {
-    afterAllFileWrite: [
-      `${resolve(process.cwd(), "./node_modules/.bin/prettier")} --write`,
-    ],
+    afterAllFileWrite: ["oxfmt"],
   },
   overwrite: true,
   // Use absolute paths for schema pointers; relative variant was not being resolved in some pnpm workspace invocations.

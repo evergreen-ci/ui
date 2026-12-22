@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useMemo } from "react";
 import { useQuery } from "@apollo/client/react";
 import styled from "@emotion/styled";
-import { Variant } from "@leafygreen-ui/badge";
-import { Tab } from "@leafygreen-ui/tabs";
 import { Body } from "@leafygreen-ui/typography";
+import { BadgeVariant } from "@via-ds/components/badge";
 import { useNavigate, useParams } from "react-router-dom";
 import { StyledLink } from "@evg-ui/lib/components/styles";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { useQueryParams } from "@evg-ui/lib/hooks";
 import { useTaskAnalytics } from "analytics";
 import { TrendChartsPlugin } from "components/PerfPlugin";
-import { StyledTabs } from "components/styles/StyledTabs";
+import { StyledTab, StyledTabs } from "components/styles/StyledTabs";
 import { TabLabelWithBadge } from "components/TabLabelWithBadge";
 import { getHoneycombHistoryUrl } from "constants/externalResources/honeycomb";
 import { GetTaskRouteOptions, getTaskRoute, slugs } from "constants/routes";
@@ -26,6 +25,7 @@ import { useProjectBuildBaronSettings } from "hooks";
 import { useTabShortcut } from "hooks/useTabShortcut";
 import { TaskTab } from "types/task";
 import { statuses } from "utils";
+import { isPushCompletedVirtualTask } from "utils/tasks/virtualTasks";
 import BuildBaron from "./buildBaronAndAnnotations";
 import ExecutionTasksTable from "./ExecutionTasksTable";
 import ExecutionTasksTiming from "./ExecutionTasksTiming";
@@ -72,15 +72,16 @@ const useTabConfig = (
   const { fileCount } = files ?? {};
   const { id: projectId, identifier: projectIdentifier } = project || {};
   const isFailedTask = isFailedTaskStatus(displayStatus);
-  const { bbTicketCreationDefined, buildBaronConfigured } =
+  const { ticketCreateProject, ticketSearchProjects } =
     useProjectBuildBaronSettings({
-      projectId,
       projectIdentifier,
-      shouldFetch: isFailedTask,
     });
   const showBuildBaron =
     isFailedTask &&
-    (buildBaronConfigured || !!annotation || canModifyAnnotation);
+    (!!ticketCreateProject ||
+      !!ticketSearchProjects.length ||
+      !!annotation ||
+      canModifyAnnotation);
 
   const tabIsActive: Record<TaskTab, boolean> = {
     // Display tasks have no execution logs, but the Logs tab still surfaces
@@ -97,151 +98,124 @@ const useTabConfig = (
     [TaskTab.Config]: !isDisplayTask,
   };
 
-  const tabMap: Record<TaskTab, React.JSX.Element> = {
-    [TaskTab.Logs]: (
-      <Tab key="task-logs-tab" data-testid="task-logs-tab" name="Logs">
+  const tabMap: Record<TaskTab, StyledTab> = {
+    [TaskTab.Logs]: {
+      key: "task-logs-tab",
+      name: "Logs",
+      content: (
         <Logs
           execution={execution}
+          hideHostLogs={isPushCompletedVirtualTask(task)}
           isDisplayTask={isDisplayTask}
           logLinks={logLinks}
           taskId={id}
         />
-      </Tab>
-    ),
-    [TaskTab.Tests]: (
-      <Tab
-        key="task-tests-tab"
-        data-testid="task-tests-tab"
-        name={
-          failedTestCount ? (
-            <TabLabelWithBadge
-              badgeText={failedTestCount}
-              badgeVariant={Variant.Red}
-              dataTestIdBadge="tests-tab-badge"
-              tabLabel="Tests"
-            />
-          ) : (
-            "Tests"
-          )
-        }
-      >
-        <TestsTable task={task} />
-      </Tab>
-    ),
-    [TaskTab.ExecutionTasks]: (
-      <Tab
-        key="execution-tasks-tab"
-        data-testid="task-execution-tab"
-        name="Execution Tasks"
-      >
+      ),
+    },
+    [TaskTab.Tests]: {
+      key: "task-tests-tab",
+      name: failedTestCount ? (
+        <TabLabelWithBadge
+          badgeText={failedTestCount}
+          badgeVariant={BadgeVariant.Error}
+          dataTestIdBadge="tests-tab-badge"
+          tabLabel="Tests"
+        />
+      ) : (
+        "Tests"
+      ),
+      content: <TestsTable task={task} />,
+    },
+    [TaskTab.ExecutionTasks]: {
+      key: "execution-tasks-tab",
+      name: "Execution Tasks",
+      content: (
         <ExecutionTasksTable
           execution={execution}
           executionTasksFull={executionTasksFull}
           isPatch={versionMetadata?.isPatch}
         />
-      </Tab>
-    ),
-    [TaskTab.Files]: (
-      <Tab
-        key="task-files-tab"
-        data-testid="task-files-tab"
-        name={
-          fileCount !== undefined ? (
-            <TabLabelWithBadge
-              badgeText={fileCount}
-              badgeVariant={Variant.LightGray}
-              dataTestIdBadge="files-tab-badge"
-              tabLabel="Files"
-            />
-          ) : (
-            "Files"
-          )
-        }
-      >
-        <FileTable execution={execution} taskId={id} />
-      </Tab>
-    ),
-    [TaskTab.Annotations]: (
-      <Tab
-        key="task-build-baron-tab"
-        data-testid="task-build-baron-tab"
-        name="Failure Details"
-      >
+      ),
+    },
+    [TaskTab.Files]: {
+      key: "task-files-tab",
+      name:
+        fileCount !== undefined ? (
+          <TabLabelWithBadge
+            badgeText={fileCount}
+            badgeVariant={BadgeVariant.Status}
+            dataTestIdBadge="files-tab-badge"
+            tabLabel="Files"
+          />
+        ) : (
+          "Files"
+        ),
+      content: <FileTable execution={execution} taskId={id} />,
+    },
+    [TaskTab.Annotations]: {
+      key: "task-build-baron-tab",
+      name: "Failure Details",
+      content: (
         <BuildBaron
-          /* @ts-expect-error: FIXME. This comment was added by an automated script. */
-          annotation={annotation}
-          bbTicketCreationDefined={bbTicketCreationDefined}
-          buildBaronConfigured={buildBaronConfigured}
           execution={execution}
+          note={annotation?.note}
           taskId={id}
+          ticketCreateProject={ticketCreateProject}
+          ticketSearchProjects={ticketSearchProjects}
           userCanModify={canModifyAnnotation}
         />
-      </Tab>
-    ),
-    [TaskTab.TrendCharts]: (
-      <Tab
-        key="trend-charts-tab"
-        data-testid="trend-charts-tab"
-        name="Trend Charts"
-      >
-        <TrendChartsPlugin taskId={id} />
-      </Tab>
-    ),
-    [TaskTab.History]: (
-      <Tab
-        key="task-history-tab"
-        data-testid="task-history-tab"
-        name="History"
-        {...walkthroughHistoryTabProps}
-      >
-        {baseTaskId ? (
-          <TaskHistory baseTaskId={baseTaskId} task={task} />
-        ) : (
-          <TaskHistoryDisclaimer>
-            <Body>
-              Evergreen cannot show history for this task; try viewing the{" "}
-              <StyledLink
-                href={getHoneycombHistoryUrl({
-                  bvName: buildVariant,
-                  projectId: projectId ?? "",
-                  taskName: displayName,
-                  requester,
-                  isDisplayTask,
-                })}
-              >
-                history in Honeycomb
-              </StyledLink>{" "}
-              instead.
-            </Body>
-            <Body>
-              (Note that if this is a merge queue task, history may become
-              available upon task completion.)
-            </Body>
-          </TaskHistoryDisclaimer>
-        )}
-      </Tab>
-    ),
-    [TaskTab.ExecutionTasksTiming]: (
-      <Tab
-        key="execution-tasks-timing-tab"
-        data-testid="execution-tasks-timing-tab"
-        name="Execution Tasks Timing"
-      >
+      ),
+    },
+    [TaskTab.TrendCharts]: {
+      key: "trend-charts-tab",
+      name: "Trend Charts",
+      content: <TrendChartsPlugin taskId={id} />,
+    },
+    [TaskTab.History]: {
+      key: "task-history-tab",
+      name: "History",
+      tabProps: walkthroughHistoryTabProps,
+      content: baseTaskId ? (
+        <TaskHistory baseTaskId={baseTaskId} task={task} />
+      ) : (
+        <TaskHistoryDisclaimer>
+          <Body>
+            Evergreen cannot show history for this task; try viewing the{" "}
+            <StyledLink
+              href={getHoneycombHistoryUrl({
+                bvName: buildVariant,
+                projectId: projectId ?? "",
+                taskName: displayName,
+                requester,
+                isDisplayTask,
+              })}
+            >
+              history in Honeycomb
+            </StyledLink>{" "}
+            instead.
+          </Body>
+          <Body>
+            (Note that if this is a merge queue task, history may become
+            available upon task completion.)
+          </Body>
+        </TaskHistoryDisclaimer>
+      ),
+    },
+    [TaskTab.ExecutionTasksTiming]: {
+      key: "execution-tasks-timing-tab",
+      name: "Execution Tasks Timing",
+      content: (
         <ExecutionTasksTiming
           executionTasksFull={executionTasksFull}
           taskName={displayName}
         />
-      </Tab>
-    ),
-    [TaskTab.Config]: (
-      <Tab
-        key="task-config-tab"
-        data-testid="task-config-tab"
-        name="Task Config"
-      >
-        <TaskConfigTab execution={execution} taskId={id} />
-      </Tab>
-    ),
+      ),
+    },
+    [TaskTab.Config]: {
+      key: "task-config-tab",
+      name: "Task Config",
+      content: <TaskConfigTab execution={execution} taskId={id} />,
+    },
   };
 
   const activeTabs = Object.keys(tabIsActive).filter(
@@ -260,7 +234,7 @@ const TaskHistoryDisclaimer = styled.div`
 const TaskTabs: React.FC<TaskTabProps> = ({ isDisplayTask, task }) => {
   const { [slugs.tab]: urlTab } = useParams<{ [slugs.tab]: TaskTab }>();
   const taskAnalytics = useTaskAnalytics();
-  const { data: taskTestCountData } = useQuery<
+  const { data: taskTestCountData, loading: taskTestCountLoading } = useQuery<
     TaskTestCountQuery,
     TaskTestCountQueryVariables
   >(TASK_TEST_COUNT, {
@@ -300,10 +274,15 @@ const TaskTabs: React.FC<TaskTabProps> = ({ isDisplayTask, task }) => {
     [activeTabs, failedTestCount, isDisplayTask, urlTab],
   );
 
+  const isValidTab = !!urlTab && activeTabs.includes(urlTab);
+
   // Update the default tab in the url if it isn't populated or if the tab is not the same as the current tab
   useEffect(() => {
-    const isValidTab = urlTab && activeTabs.includes(urlTab);
-    if (urlTab === undefined || !isValidTab) {
+    // The default tab depends on failedTestCount.
+    if (taskTestCountLoading) {
+      return;
+    }
+    if (!isValidTab) {
       navigate(
         getTaskRoute(task.id, {
           ...params,
@@ -320,7 +299,15 @@ const TaskTabs: React.FC<TaskTabProps> = ({ isDisplayTask, task }) => {
       return;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [urlTab, activeTabs, params, task.id, task.execution, tabIndex]);
+  }, [
+    urlTab,
+    activeTabs,
+    params,
+    task.id,
+    task.execution,
+    tabIndex,
+    taskTestCountLoading,
+  ]);
 
   const setURLTab = useCallback(
     (newTabIndex: number) => {
@@ -351,15 +338,14 @@ const TaskTabs: React.FC<TaskTabProps> = ({ isDisplayTask, task }) => {
     setSelectedTab: handleTabChange,
   });
 
-  return (
+  return isValidTab ? (
     <StyledTabs
       aria-label="Task Page Tabs"
       onValueChange={handleTabChange}
+      tabs={activeTabs.map((tab) => tabMap[tab])}
       value={tabIndex}
-    >
-      {activeTabs.map((tab) => tabMap[tab])}
-    </StyledTabs>
-  );
+    />
+  ) : null;
 };
 
 export default TaskTabs;

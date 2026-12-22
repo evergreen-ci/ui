@@ -10,7 +10,6 @@ import {
   TestFilter,
 } from "gql/generated/types";
 import { DEFAULT_COLUMN_LIMIT } from "./constants";
-
 import {
   HistoryTableReducerState,
   reducer,

@@ -17,6 +17,7 @@ export const MultiSelect: React.FC<EnumSpruceWidgetProps> = ({
   const {
     "data-testid": dataTestId,
     elementWrapperCSS,
+    elementWrapperClassName,
     enumOptions = [],
   } = options;
   const widgetLabel = labelValue(label, hideLabel);
@@ -43,7 +44,11 @@ export const MultiSelect: React.FC<EnumSpruceWidgetProps> = ({
   const selectedOptions = [...value, ...(includeAll ? [ALL_VALUE] : [])];
 
   return (
-    <ElementWrapper css={elementWrapperCSS} limitMaxWidth>
+    <ElementWrapper
+      className={elementWrapperClassName}
+      css={elementWrapperCSS}
+      limitMaxWidth
+    >
       <div className={styles.container}>
         {widgetLabel && (
           <label htmlFor={`${label}-multiselect`}>{widgetLabel}</label>

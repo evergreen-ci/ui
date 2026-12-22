@@ -1,11 +1,8 @@
 import { useState } from "react";
-import { IconButton } from "@leafygreen-ui/icon-button";
-import { palette } from "@leafygreen-ui/palette";
+import { Button } from "@via-ds/components/button";
 import { cx } from "../../utils/css";
 import { Icon } from "../Icon";
 import styles from "./index.module.css";
-
-const { gray } = palette;
 
 export enum AccordionCaretAlign {
   Start = "start",
@@ -18,9 +15,15 @@ export enum AccordionCaretIcon {
   Chevron = "Chevron",
 }
 
+export enum AccordionCaretPosition {
+  Start = "start",
+  End = "end",
+}
+
 interface AccordionProps {
   caretAlign?: AccordionCaretAlign;
   caretIcon?: AccordionCaretIcon;
+  caretPosition?: AccordionCaretPosition;
   children: React.ReactNode;
   className?: string;
   "data-testid"?: string;
@@ -38,6 +41,7 @@ interface AccordionProps {
 const Accordion: React.FC<AccordionProps> = ({
   caretAlign = AccordionCaretAlign.Center,
   caretIcon = AccordionCaretIcon.Chevron,
+  caretPosition = AccordionCaretPosition.Start,
   children,
   className,
   "data-testid": dataTestId,
@@ -66,30 +70,47 @@ const Accordion: React.FC<AccordionProps> = ({
   const titleToShow = toggledTitle && accordionOpen ? toggledTitle : title;
   const titleComp = <TitleTag>{titleToShow}</TitleTag>;
 
+  const isCaretAtStart = caretPosition === AccordionCaretPosition.Start;
+
   const toggleAccordionHandler = () => {
     onToggle({ isVisible: !accordionOpen });
     setAccordionOpen(!accordionOpen);
   };
 
+  const caret = (
+    <Button
+      aria-expanded={accordionOpen}
+      aria-label="Accordion icon"
+      className={styles.caret}
+      onPress={toggleAccordionHandler}
+      size="small"
+      style={{ alignSelf: caretAlign }}
+      variant="tertiary"
+    >
+      <Icon
+        className={cx(styles.icon, accordionOpen && styles.iconOpen)}
+        glyph={`${caretIcon}Right`}
+      />
+    </Button>
+  );
+
   return (
     <div className={className} data-testid={dataTestId}>
-      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus */}
       <div
         className={styles.toggle}
         data-testid="accordion-toggle"
         onClick={toggleAccordionHandler}
-        role="button"
+        role="presentation"
       >
-        <IconButton
-          aria-label="Accordion icon"
-          className={cx(styles.icon, accordionOpen && styles.iconOpen)}
-          style={{ alignSelf: caretAlign }}
-        >
-          <Icon fill={gray.dark1} glyph={`${caretIcon}Right`} />
-        </IconButton>
+        {isCaretAtStart && caret}
         {titleComp}
+        {!isCaretAtStart && caret}
       </div>
-      {subtitle && <div className={styles.subtitle}>{subtitle}</div>}
+      {subtitle && (
+        <div className={cx(isCaretAtStart && styles.subtitleIndented)}>
+          {subtitle}
+        </div>
+      )}
       <div
         aria-expanded={accordionOpen}
         className={cx(

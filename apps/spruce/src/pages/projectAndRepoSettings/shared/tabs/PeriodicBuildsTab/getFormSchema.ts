@@ -73,6 +73,7 @@ export const getFormSchema = (
                         cron: {
                           type: "string" as const,
                           title: "Cron Expression",
+                          format: "validCron",
                         },
                       },
                     },
@@ -137,12 +138,13 @@ export const getFormSchema = (
       "ui:orderable": false,
       "ui:label": false,
       "ui:useExpandableCard": true,
-      items: {
-        "ui:title": "New Periodic Build",
+      items: (itemData?: { displayTitle?: string }) => ({
+        "ui:title": itemData?.displayTitle || "New Periodic Build",
         "ui:label": false,
         interval: {
           specifier: {
             "ui:widget": widgets.SegmentedControlWidget,
+            "ui:ariaLabel": "Interval Specifier",
           },
           intervalHours: {
             "ui:data-testid": "interval-input",
@@ -170,7 +172,7 @@ export const getFormSchema = (
           "ui:disableBefore": new Date(),
           "ui:widget": "date-time",
         },
-      },
+      }),
     },
     repoData: {
       "ui:orderable": false,
@@ -178,11 +180,13 @@ export const getFormSchema = (
       periodicBuilds: {
         "ui:label": false,
         "ui:useExpandableCard": true,
-        items: {
+        items: (itemData?: { displayTitle?: string }) => ({
+          "ui:title": itemData?.displayTitle || "",
+          "ui:label": false,
           nextRunTime: {
             "ui:widget": "date-time",
           },
-        },
+        }),
       },
     },
   },

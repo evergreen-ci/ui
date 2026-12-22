@@ -83,6 +83,7 @@ export const taskData: NonNullable<TaskQuery["task"]> = {
       },
     ],
     status: "failed",
+    systemFailureReason: null,
     timedOut: false,
     timeoutType: "",
     traceID: "6e52941f6e33a086fba12d3174815014",
@@ -106,6 +107,7 @@ export const taskData: NonNullable<TaskQuery["task"]> = {
   hostId: "i-0defcae9395f8e081",
   imageId: "ubuntu2204",
   ingestTime: new Date("2025-07-17T20:30:58.127Z"),
+  isVirtual: false,
   latestExecution: 0,
   logs: {
     agentLogLink:
@@ -223,6 +225,7 @@ export const displayTaskData: NonNullable<TaskQuery["task"]> &
       },
     ],
     status: "failed",
+    systemFailureReason: null,
     timedOut: false,
     timeoutType: "",
     traceID: "",
@@ -307,6 +310,7 @@ export const displayTaskData: NonNullable<TaskQuery["task"]> &
   hostId: "",
   imageId: "",
   ingestTime: new Date("2025-07-17T20:31:07.64Z"),
+  isVirtual: false,
   latestExecution: 0,
   logs: {
     agentLogLink:

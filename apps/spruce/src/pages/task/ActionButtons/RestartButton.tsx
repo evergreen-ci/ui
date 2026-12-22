@@ -1,11 +1,12 @@
 import { useMutation } from "@apollo/client/react";
 import { Menu, MenuItem } from "@leafygreen-ui/menu";
-import { Align, Justify, Tooltip } from "@leafygreen-ui/tooltip";
+import { Button } from "@via-ds/components/button";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useQueryParam } from "@evg-ui/lib/hooks";
 import { TaskStatus } from "@evg-ui/lib/types/task";
 import { useTaskAnalytics } from "analytics";
-import { Size as ButtonSize, LoadingButton } from "components/Buttons";
+import { DisabledButtonTooltip } from "components/DisabledButtonTooltip";
+import { useSuccessToastWithNotify } from "components/Notifications/RestartToastMessage/useSuccessToastWithNotify";
 import { Requester } from "constants/requesters";
 import {
   RestartTaskMutation,
@@ -31,6 +32,11 @@ export const RestartButton: React.FC<Props> = ({ isDisplayTask, task }) => {
 
   const taskAnalytics = useTaskAnalytics();
   const [, setExecution] = useQueryParam("execution", 0);
+  const dispatchSuccessToastWithNotify = useSuccessToastWithNotify({
+    resourceId: taskId,
+    sendEvent: taskAnalytics.sendEvent,
+    type: "task",
+  });
 
   const [restartTask, { loading: loadingRestartTask }] = useMutation<
     RestartTaskMutation,
@@ -44,7 +50,7 @@ export const RestartButton: React.FC<Props> = ({ isDisplayTask, task }) => {
           "Task scheduled to restart, but is disabled. Enable the task to run.",
         );
       } else {
-        dispatchToast.success("Task scheduled to restart");
+        dispatchSuccessToastWithNotify("Task scheduled to restart.");
       }
       setExecution(latestExecution);
     },
@@ -55,76 +61,70 @@ export const RestartButton: React.FC<Props> = ({ isDisplayTask, task }) => {
 
   const isMergeQueuePatch = requester === Requester.GitHubMergeQueue;
   const isMenuButton = isDisplayTask && !allExecutionTasksSucceeded;
-  const disabled = loadingRestartTask || !canRestart || isMergeQueuePatch;
+  const disabled = !canRestart || isMergeQueuePatch;
+
   const message = isMergeQueuePatch
     ? "GitHub merge queue tasks cannot be restarted."
     : "This task is not restartable.";
 
   return (
-    <Tooltip
-      align={Align.Top}
-      enabled={disabled}
-      justify={Justify.Middle}
-      trigger={
-        isMenuButton ? (
-          <Menu
-            trigger={
-              <LoadingButton
-                data-testid="restart-task"
-                disabled={disabled}
-                loading={loadingRestartTask}
-                size={ButtonSize.Small}
-              >
-                Restart
-              </LoadingButton>
-            }
-          >
-            <MenuItem
-              onClick={() => {
-                restartTask({ variables: { taskId, failedOnly: false } });
-                taskAnalytics.sendEvent({
-                  name: "Clicked restart task button",
-                  allTasks: true,
-                  "task.is_display_task": true,
-                });
-              }}
+    <DisabledButtonTooltip isDisabled={disabled} reason={message}>
+      {isMenuButton ? (
+        <Menu
+          trigger={
+            <Button
+              data-testid="restart-task"
+              isDisabled={disabled}
+              isPending={loadingRestartTask}
+              size="small"
             >
-              Restart all tasks
-            </MenuItem>
-            <MenuItem
-              onClick={() => {
-                restartTask({ variables: { taskId, failedOnly: true } });
-                taskAnalytics.sendEvent({
-                  name: "Clicked restart task button",
-                  allTasks: false,
-                  "task.is_display_task": true,
-                });
-              }}
-            >
-              Restart unsuccessful tasks
-            </MenuItem>
-          </Menu>
-        ) : (
-          <LoadingButton
-            key="restart"
-            data-testid="restart-task"
-            disabled={disabled}
-            loading={loadingRestartTask}
+              Restart
+            </Button>
+          }
+        >
+          <MenuItem
             onClick={() => {
               restartTask({ variables: { taskId, failedOnly: false } });
               taskAnalytics.sendEvent({
                 name: "Clicked restart task button",
-                "task.is_display_task": false,
+                allTasks: true,
+                "task.is_display_task": true,
               });
             }}
-            size={ButtonSize.Small}
           >
-            Restart
-          </LoadingButton>
-        )
-      }
-    >
-      {message}
-    </Tooltip>
+            Restart all tasks
+          </MenuItem>
+          <MenuItem
+            onClick={() => {
+              restartTask({ variables: { taskId, failedOnly: true } });
+              taskAnalytics.sendEvent({
+                name: "Clicked restart task button",
+                allTasks: false,
+                "task.is_display_task": true,
+              });
+            }}
+          >
+            Restart unsuccessful tasks
+          </MenuItem>
+        </Menu>
+      ) : (
+        <Button
+          key="restart"
+          data-testid="restart-task"
+          isDisabled={disabled}
+          isPending={loadingRestartTask}
+          onPress={() => {
+            restartTask({ variables: { taskId, failedOnly: false } });
+            taskAnalytics.sendEvent({
+              name: "Clicked restart task button",
+              "task.is_display_task": false,
+            });
+          }}
+          size="small"
+        >
+          Restart
+        </Button>
+      )}
+    </DisabledButtonTooltip>
   );
 };

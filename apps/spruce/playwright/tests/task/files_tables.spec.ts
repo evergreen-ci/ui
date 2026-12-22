@@ -11,7 +11,10 @@ test.describe("files table", () => {
     page,
   }) => {
     await page.goto(FILES_ROUTE);
-    await page.getByTestId("file-search-input").fill("Hello world");
+    await page
+      .getByTestId("file-search-input")
+      .getByRole("textbox")
+      .fill("Hello world");
     await expect(page.getByTestId("files-table")).toBeHidden();
     await expect(page.getByTestId("file-link")).toBeHidden();
     await expect(page.getByText("No files found")).toBeVisible();
@@ -21,7 +24,10 @@ test.describe("files table", () => {
     page,
   }) => {
     await page.goto(FILES_ROUTE);
-    await page.getByTestId("file-search-input").fill("458");
+    await page
+      .getByTestId("file-search-input")
+      .getByRole("textbox")
+      .fill("458");
     await expect(page.getByTestId("file-link")).toHaveCount(4);
   });
 
@@ -32,25 +38,18 @@ test.describe("files table", () => {
     await expect(page.getByText("No files found")).toBeVisible();
   });
 
-  test("Should display associated links when a file has them", async ({
+  test("Should display associated links under their file on load", async ({
     page,
   }) => {
     await page.goto(FILES_ROUTE_WITH_ASSOCIATED_LINKS);
+    const rows = page.getByTestId("files-table").getByTestId("via-table-row");
+    await expect(rows).toHaveCount(3);
+    await expect(rows.nth(0)).toContainText("sample file");
     await expect(
-      page.getByTestId("file-link").getByText("sample file"),
-    ).toBeVisible();
-
-    await expect(page.getByTestId("associated-links-container")).toBeVisible();
-    await expect(
-      page
-        .getByTestId("associated-links-container")
-        .getByText("Associated Links"),
+      rows.nth(1).getByTestId("associated-link").getByText("Documentation"),
     ).toBeVisible();
     await expect(
-      page.getByTestId("associated-link").getByText("Documentation"),
-    ).toBeVisible();
-    await expect(
-      page.getByTestId("associated-link").getByText("Test Results"),
+      rows.nth(2).getByTestId("associated-link").getByText("Test Results"),
     ).toBeVisible();
   });
 });

@@ -1,6 +1,9 @@
 import { skipToken, useQuery } from "@apollo/client/react";
-import { Code } from "@leafygreen-ui/code"; // TODO(UXE-616): swap to Via CodeEditor
-import { Body, Popover, PopoverRoot, Skeleton } from "@via-ds/components";
+import { CodeBlock, CodeSnippet } from "@via-ds/components/code-block";
+import { CopyButton } from "@via-ds/components/copyable";
+import { Popover, PopoverRoot } from "@via-ds/components/popover";
+import { Skeleton } from "@via-ds/components/skeleton";
+import { Body } from "@via-ds/components/typography";
 import TaskStatusBadge from "@evg-ui/lib/components/Badge/TaskStatusBadge";
 import { StyledRouterLink } from "@evg-ui/lib/components/styles";
 import { TaskStatus } from "@evg-ui/lib/types/task";
@@ -83,7 +86,7 @@ export const TaskOverviewPopup: React.FC<Props> = ({
       side={isRightmostBuild ? "left" : "right"}
       triggerType="dialog"
     >
-      <Popover aria-label="Task overview" role="dialog">
+      <Popover aria-label="Task overview">
         <MetadataCard
           className={styles.popoverCard}
           data-testid="task-overview-popup"
@@ -131,9 +134,14 @@ export const TaskOverviewPopup: React.FC<Props> = ({
               {command && (
                 <div className={styles.commandBlock}>
                   <b>{isFailingTask ? "Failing Command: " : "Command: "}</b>
-                  <Code className={styles.codeBlock} language="none">
-                    {command}
-                  </Code>
+                  <CodeBlock className={styles.codeBlock} language="none">
+                    <CodeSnippet>{command}</CodeSnippet>
+                    <CopyButton
+                      aria-label="Copy"
+                      copyText={command}
+                      isIconOnly
+                    />
+                  </CodeBlock>
                 </div>
               )}
               {isFailingTask && (

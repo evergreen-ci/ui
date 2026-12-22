@@ -49,7 +49,7 @@ const AnnotationTicketsList: React.FC<AnnotationTicketsListProps> = ({
         `There was an error removing the ${issueString}: ${error.message}`,
       );
     },
-    refetchQueries: ["SuspectedIssues", "Issues"],
+    refetchQueries: ["BuildBaron"],
   });
 
   const [moveAnnotation] = useMutation<
@@ -68,15 +68,14 @@ const AnnotationTicketsList: React.FC<AnnotationTicketsListProps> = ({
         `There was an error moving the ${issueString}: ${error.message}`,
       );
     },
-    refetchQueries: ["SuspectedIssues", "Issues"],
+    refetchQueries: ["BuildBaron"],
   });
 
   const handleRemove = (url: string, issueKey: string): void => {
-    const apiIssue = {
-      url,
-      issueKey,
-    };
-    removeAnnotation({ variables: { taskId, execution, apiIssue, isIssue } });
+    const issue = { url, issueKey };
+    removeAnnotation({
+      variables: { opts: { taskId, execution, issue, isIssue } },
+    });
 
     annotationAnalytics.sendEvent({
       name: "Deleted annotation",
@@ -84,14 +83,12 @@ const AnnotationTicketsList: React.FC<AnnotationTicketsListProps> = ({
     });
   };
 
-  const handleMove = (apiIssue: {
-    url: string;
-    issueKey: string;
-    confidenceScore: number;
-  }): void => {
-    moveAnnotation({ variables: { taskId, execution, apiIssue, isIssue } });
+  const handleMove = (issueKey: string): void => {
+    moveAnnotation({
+      variables: { opts: { taskId, execution, issueKey, isIssue } },
+    });
 
-    setSelectedRowKey(apiIssue.issueKey);
+    setSelectedRowKey(issueKey);
     annotationAnalytics.sendEvent({
       name: "Clicked move annotation button",
       type: isIssue ? "Issue" : "Suspected Issue",
@@ -112,19 +109,21 @@ const AnnotationTicketsList: React.FC<AnnotationTicketsListProps> = ({
 
   return (
     <div data-testid={isIssue ? "issues-list" : "suspected-issues-list"}>
-      {/* @ts-expect-error: FIXME. This comment was added by an automated script. */}
       {jiraIssues.map((issue) => (
         <AnnotationTicketRowWithActions
           key={issue.issueKey}
           ref={issue.issueKey === selectedRowKey ? rowRef : null}
+          confidenceScore={issue.confidenceScore}
           isIssue={isIssue}
+          issueKey={issue.issueKey ?? undefined}
           issueString={issueString}
+          jiraTicket={issue.jiraTicket ?? undefined}
           loading={loading}
           onMove={handleMove}
           onRemove={handleRemove}
           selected={issue.issueKey === selectedRowKey}
+          url={issue.url ?? undefined}
           userCanModify={userCanModify}
-          {...issue}
         />
       ))}
     </div>

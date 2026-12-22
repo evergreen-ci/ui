@@ -1,6 +1,5 @@
 import { useCallback } from "react";
 import { useApolloClient } from "@apollo/client/react";
-import styled from "@emotion/styled";
 import { useQueryParam, useQueryParams } from "@evg-ui/lib/hooks";
 import { useWaterfallAnalytics } from "analytics";
 import { DateFilter } from "components/DateFilter";
@@ -13,7 +12,9 @@ import { PaginationButtons } from "./PaginationButtons";
 import { RequesterFilter } from "./RequesterFilter";
 import { StatusFilter } from "./StatusFilter";
 import { TaskFilter } from "./TaskFilter";
+import { TextFilterChips } from "./TextFilterChips";
 import { Pagination, WaterfallFilterOptions } from "./types";
+import styles from "./WaterfallFilters.module.css";
 import { WaterfallMenu } from "./WaterfallMenu";
 
 type WaterfallFiltersProps = {
@@ -48,87 +49,60 @@ export const WaterfallFilters: React.FC<WaterfallFiltersProps> = ({
   );
 
   return (
-    <Container>
-      <BVTaskFilterItem>
-        <BuildVariantFilter />
-      </BVTaskFilterItem>
-      <BVTaskFilterItem>
-        <TaskFilter />
-      </BVTaskFilterItem>
-      <StatusFilterItem>
-        <StatusFilter />
-      </StatusFilterItem>
-      <RequesterFilterItem>
-        <RequesterFilter />
-      </RequesterFilterItem>
-      <DateFilterItem>
-        <DateFilter
-          dataProps={{ [waterfallGuideId]: walkthroughSteps[3].targetId }}
-          onChange={(newDate) => {
-            setQueryParams({
-              ...queryParams,
-              [WaterfallFilterOptions.MaxOrder]: undefined,
-              [WaterfallFilterOptions.MinOrder]: undefined,
-              [WaterfallFilterOptions.Date]: newDate,
-            });
-            sendEvent({ name: "Filtered by date" });
-          }}
-          showLabel
-          value={date}
-        />
-      </DateFilterItem>
-      <ProjectFilterItem>
-        <ProjectSelect
-          getProjectRoute={projectSelectRoute}
-          onSubmit={(project: string) => {
-            evictWaterfallCache(cache, { broadcast: false });
+    <>
+      <div className={styles.container}>
+        <div className={styles.buildVariantTaskFilterItem}>
+          <BuildVariantFilter />
+        </div>
+        <div className={styles.buildVariantTaskFilterItem}>
+          <TaskFilter />
+        </div>
+        <div className={styles.statusFilterItem}>
+          <StatusFilter />
+        </div>
+        <div className={styles.requesterFilterItem}>
+          <RequesterFilter />
+        </div>
+        <div className={styles.dateFilterItem}>
+          <DateFilter
+            dataProps={{ [waterfallGuideId]: walkthroughSteps[3].targetId }}
+            onChange={(newDate) => {
+              setQueryParams({
+                ...queryParams,
+                [WaterfallFilterOptions.MaxOrder]: undefined,
+                [WaterfallFilterOptions.MinOrder]: undefined,
+                [WaterfallFilterOptions.Date]: newDate,
+              });
+              sendEvent({ name: "Filtered by date" });
+            }}
+            showLabel
+            value={date}
+          />
+        </div>
+        <div className={styles.projectFilterItem}>
+          <ProjectSelect
+            getProjectRoute={projectSelectRoute}
+            onSubmit={(project: string) => {
+              evictWaterfallCache(cache, { broadcast: false });
 
-            sendEvent({
-              name: "Changed project",
-              project,
-            });
-          }}
-          selectedProjectIdentifier={projectIdentifier}
+              sendEvent({
+                name: "Changed project",
+                project,
+              });
+            }}
+            selectedProjectIdentifier={projectIdentifier}
+          />
+        </div>
+        <WaterfallMenu
+          omitInactiveBuilds={omitInactiveBuilds}
+          projectIdentifier={projectIdentifier}
+          restartWalkthrough={restartWalkthrough}
+          setOmitInactiveBuilds={setOmitInactiveBuilds}
         />
-      </ProjectFilterItem>
-      <WaterfallMenu
-        omitInactiveBuilds={omitInactiveBuilds}
-        projectIdentifier={projectIdentifier}
-        restartWalkthrough={restartWalkthrough}
-        setOmitInactiveBuilds={setOmitInactiveBuilds}
-      />
-      <PaginationButtons pagination={pagination} />
-    </Container>
+        <PaginationButtons pagination={pagination} />
+      </div>
+
+      <TextFilterChips />
+    </>
   );
 };
-
-const BVTaskFilterItem = styled.div`
-  flex-basis: 25%;
-`;
-
-// Combobox's overflow handling requires a fixed width
-const StatusFilterItem = styled.div`
-  min-width: 185px;
-  flex-shrink: 0;
-  flex-basis: 12%;
-`;
-
-const RequesterFilterItem = styled.div`
-  min-width: 120px;
-  flex-basis: 12%;
-`;
-
-const DateFilterItem = styled.div`
-  flex-basis: content;
-`;
-
-const ProjectFilterItem = styled.div`
-  flex-basis: 20%;
-`;
-
-const Container = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 12px;
-`;

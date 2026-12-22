@@ -1,6 +1,59 @@
+import { WaterfallOptions } from "gql/generated/types";
 import { buildVariants, groupedVersions, versions } from "./testData";
 import { Version } from "./types";
-import { groupBuildVariants, groupInactiveVersions } from "./utils";
+import {
+  groupBuildVariants,
+  groupInactiveVersions,
+  normalizeWaterfallFilters,
+  summarizeSelection,
+} from "./utils";
+
+describe("normalizeWaterfallFilters", () => {
+  const defaults: WaterfallOptions = {
+    projectIdentifier: "spruce",
+    requesters: [],
+    statuses: [],
+    tasks: [],
+    taskTags: [],
+    variants: [],
+    variantTags: [],
+    includeAllBuildsAndTasks: true,
+    omitInactiveBuilds: false,
+  };
+
+  it.each([
+    { projectIdentifier: "spruce" },
+    defaults,
+    {
+      projectIdentifier: "spruce",
+      requesters: null,
+      statuses: null,
+      tasks: null,
+      taskTags: null,
+      variants: null,
+      variantTags: null,
+      includeAllBuildsAndTasks: null,
+      omitInactiveBuilds: null,
+    },
+  ])("normalizes default request options: %j", (options) => {
+    expect(normalizeWaterfallFilters(options)).toEqual(defaults);
+  });
+
+  it("preserves explicitly selected filters and non-default flags", () => {
+    const options: WaterfallOptions = {
+      projectIdentifier: "another-project",
+      requesters: ["git_tag_request"],
+      statuses: ["success"],
+      tasks: ["Task A"],
+      taskTags: [],
+      variants: ["variant"],
+      variantTags: [],
+      includeAllBuildsAndTasks: false,
+      omitInactiveBuilds: true,
+    };
+    expect(normalizeWaterfallFilters(options)).toEqual(options);
+  });
+});
 
 describe("groupInactiveVersions", () => {
   it("correctly groups inactive versions", () => {
@@ -120,5 +173,33 @@ describe("groupBuildVariants", () => {
         ],
       },
     ]);
+  });
+});
+
+describe("summarizeSelection", () => {
+  const labels = { failed: "Failed", success: "Succeeded" };
+
+  it("returns an empty string when nothing is selected", () => {
+    expect(summarizeSelection([], labels)).toBe("");
+  });
+
+  it("formats a single value using its label", () => {
+    expect(summarizeSelection(["failed"], labels)).toBe("Failed");
+  });
+
+  it("joins multiple values into a conjunction list", () => {
+    expect(summarizeSelection(["failed", "success"], labels)).toBe(
+      "Failed and Succeeded",
+    );
+  });
+
+  it("falls back to the raw value when there is no label", () => {
+    expect(summarizeSelection(["failed", "mystery"], labels)).toBe(
+      "Failed and mystery",
+    );
+  });
+
+  it("does not resolve inherited object properties as labels", () => {
+    expect(summarizeSelection(["toString"], labels)).toBe("toString");
   });
 });

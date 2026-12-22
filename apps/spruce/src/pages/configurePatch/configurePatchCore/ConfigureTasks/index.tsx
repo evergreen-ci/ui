@@ -329,7 +329,13 @@ const getSelectAllCheckboxCopy = (
 const Actions = styled.div`
   margin-bottom: ${size.xs};
   display: flex;
-  align-items: center;
+  /* Keep Select All aligned with the regex input and reserve room for its
+     error so the task list doesn't shift. */
+  align-items: flex-start;
+  min-block-size: calc(
+    var(--via-size-control-height-md) + var(--via-space-400) +
+      var(--via-space-100)
+  );
   & > :first-of-type {
     margin-right: 40px;
   }
@@ -364,6 +370,8 @@ const IconContainer = styled.div`
 `;
 const InlineCheckbox = styled(Checkbox)`
   display: inline-flex;
+  align-items: center;
+  min-block-size: var(--via-size-control-height-md);
 `;
 
 export default ConfigureTasks;

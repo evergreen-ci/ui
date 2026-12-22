@@ -16,7 +16,7 @@ const config: CodegenConfig = {
     },
   },
   hooks: {
-    afterAllFileWrite: ["prettier --write"],
+    afterAllFileWrite: ["oxfmt"],
   },
   schema: "sdlschema/**/*.graphql",
 };

@@ -14,7 +14,7 @@ test.describe("Name change modal", () => {
 
     await page.getByTestId("name-change-modal-trigger").click();
     const newName = "a different name";
-    const nameInput = page.locator("textarea");
+    const nameInput = page.getByRole("textbox", { name: "New Patch Name" });
     await nameInput.clear();
     await nameInput.fill(newName);
     await page.getByRole("button", { name: "Confirm" }).click();
@@ -31,8 +31,11 @@ test.describe("Name change modal", () => {
     page,
   }) => {
     await page.getByTestId("name-change-modal-trigger").click();
-    const nameInput = page.locator("textarea");
+    const nameInput = page.getByRole("textbox", { name: "New Patch Name" });
     const confirmButton = page.getByRole("button", { name: "Confirm" });
+
+    await expect(nameInput).toBeFocused();
+    await expect(confirmButton).toBeDisabled();
 
     await nameInput.clear();
     await expect(confirmButton).toBeDisabled();

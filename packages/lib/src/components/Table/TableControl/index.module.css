@@ -4,6 +4,6 @@
   gap: var(--via-space-200);
 }
 
-.paginationContainer * {
-  min-width: fit-content;
+.chip {
+  font-variant-numeric: tabular-nums;
 }

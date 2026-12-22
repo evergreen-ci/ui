@@ -1,7 +1,13 @@
-.content {
-  padding: var(--via-space-100) 0;
+.link {
+  align-self: start;
 }
 
 .tabularNum {
   font-variant-numeric: tabular-nums;
+}
+
+.categoryWithTooltip {
+  align-items: center;
+  display: flex;
+  gap: var(--via-space-100);
 }

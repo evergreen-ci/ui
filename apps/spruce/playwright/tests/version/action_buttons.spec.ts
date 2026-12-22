@@ -11,13 +11,13 @@ test.describe("Action Buttons", () => {
       await page.goto(versionPath(patch));
     });
 
-    test("Clicking 'Schedule' button shows modal and clicking on 'Cancel' closes it", async ({
+    test("Clicking 'Schedule' button shows drawer and clicking on 'Cancel' closes it", async ({
       page,
     }) => {
       await page.getByRole("button", { name: "Schedule" }).click();
-      await expect(page.getByTestId("schedule-tasks-modal")).toBeVisible();
+      await expect(page.getByTestId("schedule-tasks-drawer")).toBeVisible();
       await page.getByRole("button", { name: "Cancel" }).click();
-      await expect(page.getByTestId("schedule-tasks-modal")).toBeHidden();
+      await expect(page.getByTestId("schedule-tasks-drawer")).toBeHidden();
     });
 
     test("Clicking ellipses dropdown shows ellipses options", async ({
@@ -80,7 +80,9 @@ test.describe("Action Buttons", () => {
     }) => {
       const priority = "99";
       await page.getByRole("menuitem", { name: "Set patch priority" }).click();
-      const patchPriorityInput = page.getByTestId("patch-priority-input");
+      const patchPriorityInput = page.getByRole("textbox", {
+        name: "Set New Priority",
+      });
       await patchPriorityInput.fill(priority);
       await patchPriorityInput.press("Enter");
       await validateToast(page, "success", priority);
@@ -98,7 +100,9 @@ test.describe("Action Buttons", () => {
         ],
       });
       await page.getByRole("menuitem", { name: "Set patch priority" }).click();
-      const patchPriorityInput = page.getByTestId("patch-priority-input");
+      const patchPriorityInput = page.getByRole("textbox", {
+        name: "Set New Priority",
+      });
       await patchPriorityInput.fill("80");
       await patchPriorityInput.press("Enter");
       await validateToast(page, "error", "Error updating priority for patch");
@@ -120,7 +124,9 @@ test.describe("Action Buttons", () => {
         "Set task priority (2)",
       );
       await setTaskPriorityButton.click();
-      const taskPriorityInput = page.getByTestId("task-priority-input");
+      const taskPriorityInput = page.getByRole("textbox", {
+        name: "Set New Priority",
+      });
       await taskPriorityInput.fill("10");
       await taskPriorityInput.press("Enter");
       await validateToast(page, "success", "Priority updated for 2 tasks.");
@@ -160,11 +166,15 @@ test.describe("Action Buttons", () => {
       await page.goto(versionPath(patch));
       await page.getByTestId("ellipsis-btn").click();
       await expect(page.getByTestId("card-dropdown")).toBeVisible();
-      await page
+      const neverActivatedCheckbox = page
         .getByTestId("card-dropdown")
-        .getByText("Include never-activated tasks")
-        .click();
+        .getByRole("checkbox", {
+          name: "Include never-activated tasks",
+        });
+      await expect(neverActivatedCheckbox).not.toBeChecked();
+      await page.getByTestId("include-never-activated-tasks").click();
       await expect(page).toHaveURL(/includeNeverActivatedTasks=true/);
+      await expect(neverActivatedCheckbox).toBeChecked();
 
       const cookies = await page.context().cookies();
       const cookie = cookies.find(

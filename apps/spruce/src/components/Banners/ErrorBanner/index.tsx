@@ -1,7 +1,13 @@
 import { useState } from "react";
-import { Callout } from "@leafygreen-ui/callout";
+import { Callout } from "@via-ds/components/callout";
+import {
+  Drawer,
+  DrawerCloseButton,
+  DrawerRoot,
+} from "@via-ds/components/drawer";
+import { Content, Header } from "@via-ds/components/structure";
+import { Text } from "@via-ds/components/typography";
 import Warning from "@via-ds/icons/Warning";
-import { DisplayModal } from "components/DisplayModal";
 import {
   BannerContainer,
   ListItem,
@@ -15,7 +21,7 @@ interface ErrorBannerProps {
 }
 
 export const ErrorBanner: React.FC<ErrorBannerProps> = ({ errors }) => {
-  const [showModal, setShowModal] = useState(false);
+  const [showDrawer, setShowDrawer] = useState(false);
 
   const errorTitle =
     errors.length === 1
@@ -24,37 +30,39 @@ export const ErrorBanner: React.FC<ErrorBannerProps> = ({ errors }) => {
 
   return (
     <BannerContainer data-testid="configuration-errors-banner">
-      <Callout title={errorTitle} variant="warning">
+      <Callout variant="warning">
+        <Text slot="title">{errorTitle}</Text>
         {errors[0]}
         {errors.length > 1 && (
           <>
             <br />
             <ModalTriggerText
               data-testid="configuration-errors-modal-trigger"
-              onClick={() => setShowModal(true)}
+              onClick={() => setShowDrawer(true)}
             >
               See all errors
             </ModalTriggerText>
           </>
         )}
       </Callout>
-      <DisplayModal
-        data-testid="configuration-errors-modal"
-        open={showModal}
-        setOpen={setShowModal}
-        title={
-          <TitleWrapper>
-            <Warning size="xlarge" />
-            <span>{errorTitle}</span>
-          </TitleWrapper>
-        }
-      >
-        <OrderedList>
-          {errors.map((e) => (
-            <ListItem key={e}>{e}</ListItem>
-          ))}
-        </OrderedList>
-      </DisplayModal>
+      <DrawerRoot isOpen={showDrawer} onOpenChange={setShowDrawer}>
+        <Drawer data-testid="configuration-errors-drawer">
+          <Header>
+            <TitleWrapper>
+              <Warning size="xlarge" />
+              <Text slot="title">{errorTitle}</Text>
+            </TitleWrapper>
+            <DrawerCloseButton />
+          </Header>
+          <Content isScrollable>
+            <OrderedList>
+              {errors.map((e) => (
+                <ListItem key={e}>{e}</ListItem>
+              ))}
+            </OrderedList>
+          </Content>
+        </Drawer>
+      </DrawerRoot>
     </BannerContainer>
   );
 };

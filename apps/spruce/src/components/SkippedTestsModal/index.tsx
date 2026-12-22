@@ -1,36 +1,34 @@
 import { useMemo, useState } from "react";
-import { Button } from "@leafygreen-ui/button";
-import {
-  SearchInput,
-  Size as SearchInputSize,
-} from "@leafygreen-ui/search-input";
-import { LGTableDataType } from "@leafygreen-ui/table";
-import { Disclaimer } from "@leafygreen-ui/typography";
+import { Button } from "@via-ds/components/button";
+import { SearchField } from "@via-ds/components/search-field";
+import { Content } from "@via-ds/components/structure";
+import type { ViaTableDataType } from "@via-ds/components/table";
+import { Disclaimer } from "@via-ds/components/typography";
 import Download from "@via-ds/icons/Download";
 import {
-  BaseTable,
-  LGColumnDef,
-  LGRowData,
   TablePlaceholder,
-  useLeafyGreenTable,
+  ViaBaseTable,
+  ViaColumnDef,
+  ViaRowData,
+  useTable,
 } from "@evg-ui/lib/components/Table";
 import { DisplayModal } from "components/DisplayModal";
 import styles from "./index.module.css";
 
-interface SkippedTestsModalProps<T extends LGRowData> {
-  columns: LGColumnDef<T>[];
+interface SkippedTestsModalProps<T extends ViaRowData> {
+  columns: ViaColumnDef<T>[];
   getSearchText: (row: T) => string;
   loading?: boolean;
   onClickDownload: () => void;
   open: boolean;
-  rows: LGTableDataType<T>[];
+  rows: ViaTableDataType<T>[];
   searchPlaceholder: string;
   setOpen: (open: boolean) => void;
   subtitle: string;
   totalCount: number;
 }
 
-export const SkippedTestsModal = <T extends LGRowData>({
+export const SkippedTestsModal = <T extends ViaRowData>({
   columns,
   getSearchText,
   loading = false,
@@ -52,7 +50,7 @@ export const SkippedTestsModal = <T extends LGRowData>({
     [rows, getSearchText, search],
   );
 
-  const table = useLeafyGreenTable<T>({
+  const table = useTable<T>({
     columns,
     data: visibleRows,
     enableColumnFilters: false,
@@ -61,46 +59,46 @@ export const SkippedTestsModal = <T extends LGRowData>({
   return (
     <DisplayModal
       data-testid="skipped-tests-modal"
-      open={open}
-      setOpen={setOpen}
+      isOpen={open}
+      onOpenChange={setOpen}
       size="large"
       subtitle={subtitle}
       title="Tests skipped by TSS"
     >
-      <div className={styles.headerRow}>
-        <SearchInput
-          aria-label={searchPlaceholder}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder={searchPlaceholder}
-          size={SearchInputSize.Small}
-          value={search}
-        />
-        <Button
-          data-testid="skipped-tests-download"
-          disabled={loading}
-          leftGlyph={<Download />}
-          onClick={onClickDownload}
-          size="small"
-        >
-          Download JSON
-        </Button>
-      </div>
-      {!loading && rows.length < totalCount && (
-        <Disclaimer data-testid="skipped-tests-truncation-note">
-          Showing the first {rows.length} of {totalCount} tests. Download the
-          JSON for all available stored tests.
-        </Disclaimer>
-      )}
-      <div className={styles.overflowContainer}>
-        <BaseTable
-          data-testid="skipped-tests-table"
-          emptyComponent={<TablePlaceholder message="No matching tests." />}
-          loading={loading}
-          loadingRows={5}
-          shouldAlternateRowColor
-          table={table}
-        />
-      </div>
+      <Content>
+        <div className={styles.headerRow}>
+          <SearchField
+            aria-label={searchPlaceholder}
+            onChange={setSearch}
+            placeholder={searchPlaceholder}
+            value={search}
+          />
+          <Button
+            data-testid="skipped-tests-download"
+            isDisabled={loading}
+            onPress={onClickDownload}
+          >
+            <Download role="presentation" />
+            Download JSON
+          </Button>
+        </div>
+        {!loading && rows.length < totalCount && (
+          <Disclaimer data-testid="skipped-tests-truncation-note">
+            Showing the first {rows.length} of {totalCount} tests. Download the
+            JSON for all available stored tests.
+          </Disclaimer>
+        )}
+        <div className={styles.overflowContainer}>
+          <ViaBaseTable
+            data-testid="skipped-tests-table"
+            emptyComponent={<TablePlaceholder message="No matching tests." />}
+            loading={loading}
+            loadingRows={5}
+            shouldAlternateRowColor
+            table={table}
+          />
+        </div>
+      </Content>
     </DisplayModal>
   );
 };

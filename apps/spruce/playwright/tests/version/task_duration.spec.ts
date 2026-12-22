@@ -14,7 +14,9 @@ test.describe("Task Duration Tab", () => {
       const filterInput = page.getByPlaceholder("Task name regex");
       await filterInput.fill("test-annotation");
       await filterInput.press("Enter");
-      await expect(page.getByTestId("task-duration-table-row")).toHaveCount(1);
+      await expect(
+        page.getByTestId("task-duration-table").getByTestId("via-table-row"),
+      ).toHaveCount(1);
       await expect(page).toHaveURL(
         /page=0&sorts=DURATION%3ADESC&taskName=test-annotation/,
       );
@@ -41,7 +43,9 @@ test.describe("Task Duration Tab", () => {
         .first();
       await clickCheckbox(runningCheckbox);
 
-      await expect(page.getByTestId("task-duration-table-row")).toHaveCount(3);
+      await expect(
+        page.getByTestId("task-duration-table").getByTestId("via-table-row"),
+      ).toHaveCount(3);
       await expect(page).toHaveURL(
         /statuses=running-umbrella,started,dispatched/,
       );
@@ -63,7 +67,9 @@ test.describe("Task Duration Tab", () => {
       const filterInput = page.getByPlaceholder("Build variant regex");
       await filterInput.fill("Lint");
       await filterInput.press("Enter");
-      await expect(page.getByTestId("task-duration-table-row")).toHaveCount(2);
+      await expect(
+        page.getByTestId("task-duration-table").getByTestId("via-table-row"),
+      ).toHaveCount(2);
       await expect(page).toHaveURL(/page=0&sorts=DURATION%3ADESC&variant=Lint/);
 
       await page.getByTestId("build-variant-filter-popover").click();
@@ -93,7 +99,10 @@ test.describe("Task Duration Tab", () => {
       const longestTask = "test-thirdparty";
       await expect(page.getByText(longestTask)).toBeVisible();
       await expect(
-        page.getByTestId("task-duration-table-row").first(),
+        page
+          .getByTestId("task-duration-table")
+          .getByTestId("via-table-row")
+          .first(),
       ).toContainText(longestTask);
 
       await durationSortControl.click();
@@ -105,7 +114,10 @@ test.describe("Task Duration Tab", () => {
       const shortestTask = "clone_test-model";
       await expect(page.getByText(shortestTask)).toBeVisible();
       await expect(
-        page.getByTestId("task-duration-table-row").first(),
+        page
+          .getByTestId("task-duration-table")
+          .getByTestId("via-table-row")
+          .first(),
       ).toContainText(shortestTask);
 
       await statusSortControl.click();

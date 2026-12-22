@@ -26,6 +26,19 @@ export const useQueryVariables = (
   const [taskName] = useQueryParam<string>(PatchTasksQueryParams.TaskName, "", {
     arrayFormat: "none",
   });
+  const [taskTags] = useQueryParam<string[]>(
+    PatchTasksQueryParams.TaskTags,
+    [],
+    {
+      parseNumbers: false,
+      parseBooleans: false,
+    },
+  );
+  const [variantTags] = useQueryParam<string[]>(
+    PatchTasksQueryParams.VariantTags,
+    [],
+    { parseNumbers: false, parseBooleans: false },
+  );
 
   const [statuses] = useQueryParam<string[]>(
     PatchTasksQueryParams.Statuses,
@@ -50,9 +63,12 @@ export const useQueryVariables = (
 
   return {
     versionId,
+    includeNeverActivatedTasks,
     taskFilterOptions: {
       variant,
       taskName,
+      taskTags,
+      variantTags,
       statuses,
       baseStatuses,
       sorts: sortsToApply,

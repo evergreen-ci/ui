@@ -1,12 +1,18 @@
 import { SerializedStyles } from "@emotion/react";
-import { Button } from "@leafygreen-ui/button";
-import { ExpandableCard } from "@leafygreen-ui/expandable-card";
-import { Body } from "@leafygreen-ui/typography";
 import {
   ArrayFieldItemTemplateProps,
   ArrayFieldTemplateProps,
   getUiOptions,
 } from "@rjsf/utils";
+import { Button } from "@via-ds/components/button";
+import { Card } from "@via-ds/components/card";
+import {
+  Disclosure,
+  DisclosureHeader,
+  DisclosurePanel,
+  DisclosureTrigger,
+} from "@via-ds/components/disclosure";
+import { Body } from "@via-ds/components/typography";
 import ArrowDown from "@via-ds/icons/ArrowDown";
 import ArrowUp from "@via-ds/icons/ArrowUp";
 import Trash from "@via-ds/icons/Trash";
@@ -36,6 +42,7 @@ export const ArrayFieldItemTemplate: React.FC<ArrayFieldItemTemplateProps> = ({
     onRemoveItem,
   } = buttonsProps;
   const arrayItemCss = parentUiSchema["ui:arrayItemCSS"] as SerializedStyles;
+  const arrayItemClassName = parentUiSchema["ui:arrayItemClassName"];
   const border = parentUiSchema["ui:border"] ?? false;
   const topAlignDelete = parentUiSchema["ui:topAlignDelete"] ?? false;
   const useExpandableCard = parentUiSchema["ui:useExpandableCard"] ?? false;
@@ -49,31 +56,34 @@ export const ArrayFieldItemTemplate: React.FC<ArrayFieldItemTemplateProps> = ({
   const isDisabled = disabled || readonly;
   const deleteButton = (
     <Button
+      aria-label="Delete item"
       data-testid="delete-item-button"
-      disabled={isDisabled}
-      leftGlyph={<Trash />}
-      onClick={onRemoveItem}
-    />
+      isDisabled={isDisabled}
+      onPress={() => onRemoveItem()}
+    >
+      <Trash />
+    </Button>
   );
   return useExpandableCard ? (
-    <ExpandableCard
-      className={styles.expandableCard}
-      data-testid="expandable-card"
-      defaultOpen={!isDisabled}
-      title={
-        <>
-          <span
-            className={styles.titleWrapper}
-            data-testid="expandable-card-title"
+    <Card className={styles.expandableCard} data-testid="expandable-card">
+      <Disclosure defaultExpanded={!isDisabled}>
+        <DisclosureHeader className={styles.expandableCardHeader}>
+          <DisclosureTrigger
+            aria-label={title ? undefined : "Item"}
+            className={styles.expandableCardTrigger}
           >
-            {title}
-          </span>
+            <span
+              className={styles.expandableCardTitle}
+              data-testid="expandable-card-title"
+            >
+              {title}
+            </span>
+          </DisclosureTrigger>
           {hasRemove && !readonly && deleteButton}
-        </>
-      }
-    >
-      {children}
-    </ExpandableCard>
+        </DisclosureHeader>
+        <DisclosurePanel>{children}</DisclosurePanel>
+      </Disclosure>
+    </Card>
   ) : (
     <div
       key={itemKey}
@@ -82,6 +92,7 @@ export const ArrayFieldItemTemplate: React.FC<ArrayFieldItemTemplateProps> = ({
         border && index === 0 && styles.firstBordered,
         border && styles.bordered,
         emotionCssToClassName(arrayItemCss),
+        arrayItemClassName,
       )}
     >
       {(hasMoveUp || hasMoveDown) && !readonly && (
@@ -93,17 +104,23 @@ export const ArrayFieldItemTemplate: React.FC<ArrayFieldItemTemplateProps> = ({
         >
           {hasMoveUp && (
             <Button
+              aria-label="Move item up"
               data-testid="array-up-button"
-              leftGlyph={<ArrowUp />}
-              onClick={onMoveUpItem}
-            />
+              isDisabled={isDisabled}
+              onPress={() => onMoveUpItem()}
+            >
+              <ArrowUp />
+            </Button>
           )}
           {hasMoveDown && (
             <Button
+              aria-label="Move item down"
               data-testid="array-down-button"
-              leftGlyph={<ArrowDown />}
-              onClick={onMoveDownItem}
-            />
+              isDisabled={isDisabled}
+              onPress={() => onMoveDownItem()}
+            >
+              <ArrowDown />
+            </Button>
           )}
         </div>
       )}
@@ -153,18 +170,18 @@ export const ArrayFieldTemplate: React.FC<ArrayFieldTemplateProps> = ({
   const arrayCss = uiSchema["ui:arrayCSS"];
   // Override RJSF's default array behavior; add new elements to beginning of array unless otherwise specified.
   const addToEnd = uiSchema["ui:addToEnd"] ?? false;
-  const handleAddClick = (event?: React.MouseEvent) => {
+  const handleAddClick = () => {
     const addIndex = items.length && !addToEnd ? 0 : undefined;
     // RJSF's type omits the optional insertion index supported by the callback.
     // @ts-expect-error RJSF accepts an optional index at runtime.
-    onAddClick(event, addIndex);
+    onAddClick(undefined, addIndex);
   };
 
   const addButton = (
     <PlusButton
       data-testid="add-button"
-      disabled={isDisabled}
-      onClick={handleAddClick}
+      isDisabled={isDisabled}
+      onPress={handleAddClick}
       size={addButtonSize}
     >
       {addButtonText}
@@ -176,7 +193,12 @@ export const ArrayFieldTemplate: React.FC<ArrayFieldTemplateProps> = ({
   const buttonAtEnd = addToEnd && hasAddButton;
 
   return (
-    <>
+    <div
+      className={cx(
+        emotionCssToClassName(uiSchema["ui:elementWrapperCSS"]),
+        uiSchema["ui:elementWrapperClassName"],
+      )}
+    >
       {showLabel && (
         <TitleFieldTemplate
           id={`${id}__title`}
@@ -224,6 +246,6 @@ export const ArrayFieldTemplate: React.FC<ArrayFieldTemplateProps> = ({
           </ElementWrapper>
         )}
       </div>
-    </>
+    </div>
   );
 };

@@ -5,12 +5,10 @@ import { useQueryParam } from "@evg-ui/lib/hooks";
 import { AnalyticsIdentifier } from "analytics/types";
 import { slugs } from "constants/routes";
 import {
-  TaskQuery,
-  TaskQueryVariables,
-  TaskTestCountQuery,
-  TaskTestCountQueryVariables,
+  TaskAnalyticsQuery,
+  TaskAnalyticsQueryVariables,
 } from "gql/generated/types";
-import { TASK, TASK_TEST_COUNT } from "gql/queries";
+import { TASK_ANALYTICS } from "gql/queries";
 import { useProjectBuildBaronSettings } from "hooks";
 import { RequiredQueryParams } from "types/task";
 
@@ -39,32 +37,24 @@ export const useAnnotationAnalytics = () => {
   const { [slugs.taskId]: taskId } = useParams();
   const [execution] = useQueryParam(RequiredQueryParams.Execution, 0);
 
-  const { data: taskData } = useQuery<TaskQuery, TaskQueryVariables>(
-    TASK,
+  const { data: taskData } = useQuery<
+    TaskAnalyticsQuery,
+    TaskAnalyticsQueryVariables
+  >(
+    TASK_ANALYTICS,
     taskId
       ? {
           variables: { taskId, execution },
           errorPolicy: "all",
-          fetchPolicy: "cache-first",
+          fetchPolicy: "cache-only",
         }
       : skipToken,
   );
 
-  const { data: taskTestCountData } = useQuery<
-    TaskTestCountQuery,
-    TaskTestCountQueryVariables
-  >(TASK_TEST_COUNT, {
-    variables: {
-      taskId: taskId || "",
-      execution: execution,
-    },
-    fetchPolicy: "cache-first",
-  });
-  const { failedTestCount } = taskTestCountData?.task || {};
-
   const {
     displayName,
     displayStatus,
+    failedTestCount,
     latestExecution,
     project,
     requester = "",
@@ -74,7 +64,9 @@ export const useAnnotationAnalytics = () => {
   const { id: projectId, identifier } = project || {};
   const isLatestExecution = latestExecution === execution;
 
-  const { buildBaronConfigured } = useProjectBuildBaronSettings({ projectId });
+  const { ticketCreateProject } = useProjectBuildBaronSettings({
+    projectIdentifier: identifier ?? projectId,
+  });
 
   return useAnalyticsRoot<Action, AnalyticsIdentifier>("Annotations", {
     "task.display_status": displayStatus || "",
@@ -87,6 +79,6 @@ export const useAnnotationAnalytics = () => {
     "task.status": taskStatus || "",
     "version.is_patch": isPatch,
     "version.requester": requester,
-    "task.build_baron_configured": buildBaronConfigured,
+    "task.build_baron_configured": !!ticketCreateProject,
   });
 };

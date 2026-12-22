@@ -10,6 +10,7 @@ import { ProjectTriggerLevel } from "types/triggers";
 import { toArray } from "utils/array";
 
 export enum PageNames {
+  Commits = "commits",
   HTMLLog = "html-log",
   TestHTMLLog = "test-html-log",
   Diff = "diff",
@@ -159,6 +160,7 @@ export const routes = {
   login: paths.login,
   myPatches: `${paths.user}/${PageNames.Patches}`,
   preferences: paths.preferences,
+  projectCommits: `${paths.project}/:${slugs.projectIdentifier}/${PageNames.Commits}`,
   projectPatches: `${paths.project}/:${slugs.projectIdentifier}/${PageNames.Patches}`,
   projectSettings: `${paths.project}/:${slugs.projectIdentifier}/${PageNames.Settings}`,
   repoSettings: `${paths.repo}/:${slugs.repoId}/${PageNames.Settings}`,
@@ -199,6 +201,9 @@ export const getVersionRoute = (
   options?: {
     tab?: VersionPageTabs;
     variant?: string;
+    taskName?: string;
+    taskTags?: string[];
+    variantTags?: string[];
     page?: number;
     statuses?: string[];
     sorts?: string | string[];
@@ -392,6 +397,9 @@ export const getDistroSettingsRoute = (
     ? `${paths.distro}/${distroId}/${PageNames.Settings}/${tab}`
     : `${paths.distro}/${distroId}/${PageNames.Settings}/${DistroSettingsTabRoutes.General}`;
 
+export const getProjectCommitsRoute = (projectIdentifier: string) =>
+  `${paths.project}/${encodeURIComponent(projectIdentifier)}/${PageNames.Commits}`;
+
 export const getWaterfallRoute = (
   projectIdentifier?: string,
   options?: {
@@ -399,15 +407,22 @@ export const getWaterfallRoute = (
     variantFilters?: string[];
     requesterFilters?: string[];
     taskFilters?: string[];
+    revision?: string;
   },
 ) => {
-  const { requesterFilters, statusFilters, taskFilters, variantFilters } =
-    options || {};
+  const {
+    requesterFilters,
+    revision,
+    statusFilters,
+    taskFilters,
+    variantFilters,
+  } = options || {};
   const queryParams = stringifyQuery({
     [WaterfallFilterOptions.Statuses]: statusFilters,
     [WaterfallFilterOptions.Task]: taskFilters,
     [WaterfallFilterOptions.Requesters]: requesterFilters,
     [WaterfallFilterOptions.BuildVariant]: variantFilters,
+    [WaterfallFilterOptions.Revision]: revision,
   });
   return `${paths.project}/${encodeURIComponent(projectIdentifier ?? "")}${paths.waterfall}${queryParams ? `?${queryParams}` : ""}`;
 };

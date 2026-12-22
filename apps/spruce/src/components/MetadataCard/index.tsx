@@ -1,16 +1,16 @@
 import { Children } from "react";
+import { InfoSprinkle } from "@via-ds/components/info-sprinkle";
+import { LabeledValue } from "@via-ds/components/labeled-value";
+import { Skeleton } from "@via-ds/components/skeleton";
+import { Align, Orientation } from "@via-ds/components/types";
 import {
-  Align,
   Body,
   H5,
   H6,
-  InfoSprinkle,
   Label,
-  LabeledValue,
   Link,
-  Skeleton,
   TextAliasProps,
-} from "@via-ds/components";
+} from "@via-ds/components/typography";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { ErrorWrapper } from "components/ErrorWrapper";
 import { SiderCard } from "components/styles";
@@ -86,6 +86,7 @@ interface ItemProps {
   elementType?: "p" | "div";
   label?: string;
   labelColor?: string;
+  orientation?: Orientation;
   tooltipDescription?: string;
 }
 
@@ -95,6 +96,7 @@ export const MetadataItem: React.FC<ItemProps> = ({
   elementType = "p",
   label,
   labelColor,
+  orientation = Orientation.Horizontal,
   tooltipDescription,
 }) => (
   <div className={styles.itemWrapper}>
@@ -102,10 +104,11 @@ export const MetadataItem: React.FC<ItemProps> = ({
       <LabeledValue
         className={styles.item}
         data-testid={dataTestId}
-        orientation="horizontal"
+        orientation={orientation}
       >
         <Label style={labelColor ? { color: labelColor } : undefined}>
-          {label}:
+          {label}
+          {orientation === Orientation.Horizontal ? ":" : null}
         </Label>
         <Body elementType={elementType === "div" ? "div" : "span"}>
           {children}
@@ -161,3 +164,5 @@ export const MetadataCardTitle: React.FC<TextAliasProps> = (props) => (
 );
 
 export default MetadataCard;
+
+export { ProjectMetadata } from "./Fields/ProjectMetadata";

@@ -3,7 +3,7 @@ import { useQuery } from "@apollo/client/react";
 import styled from "@emotion/styled";
 import { Subtitle } from "@leafygreen-ui/typography";
 import Cookies from "js-cookie";
-import { size, transitionDuration } from "@evg-ui/lib/constants/tokens";
+import { size } from "@evg-ui/lib/constants/tokens";
 import {
   useErrorToast,
   useQueryParam,
@@ -89,14 +89,6 @@ const TaskHistory: React.FC<TaskHistoryProps> = ({ baseTaskId, task }) => {
   const timezone = useUserTimeZone();
   const utcDate = getUTCEndOfDay(date, timezone);
 
-  // Polling refetches the timeline on an interval, which yanks the user around
-  // once they've paginated into history. Only poll on the default, most-recent
-  // view (cursor still at its default and no date filter applied).
-  const isFirstPage =
-    cursorId === defaultCursorId &&
-    direction === TaskHistoryDirection.Before &&
-    !date;
-
   const { data, error, loading } = useQuery<
     TaskHistoryQuery,
     TaskHistoryQueryVariables
@@ -117,9 +109,11 @@ const TaskHistory: React.FC<TaskHistoryProps> = ({ baseTaskId, task }) => {
       includeGenerator: !!task.generatedBy,
     },
     fetchPolicy: "cache-first",
-    pollInterval: isFirstPage ? DEFAULT_POLL_INTERVAL : 0,
+    pollInterval: DEFAULT_POLL_INTERVAL,
   });
   useErrorToast(error, "Unable to get task history");
+
+  const isLoading = loading && !data;
 
   const { taskHistory } = data ?? {};
   const { pagination, tasks = [] } = taskHistory ?? {};
@@ -187,7 +181,7 @@ const TaskHistory: React.FC<TaskHistoryProps> = ({ baseTaskId, task }) => {
           />
           <TaskTimeline
             ref={timelineRef}
-            loading={loading}
+            loading={isLoading}
             pagination={{
               mostRecentTaskOrder,
               oldestTaskOrder,
@@ -200,7 +194,7 @@ const TaskHistory: React.FC<TaskHistoryProps> = ({ baseTaskId, task }) => {
         </StickyHeader>
         <ListContent>
           <Subtitle>Commit Details</Subtitle>
-          <CommitDetailsList loading={loading} tasks={visibleTasks} />
+          <CommitDetailsList loading={isLoading} tasks={visibleTasks} />
         </ListContent>
       </Container>
       <OnboardingTutorial guideCueRef={guideCueRef} />
@@ -214,7 +208,7 @@ const Container = styled.div``;
 
 const StickyHeader = styled.div<{ showShadow: boolean }>`
   position: sticky;
-  top: -${size.m};
+  top: calc(-1 * ${size.m});
   z-index: 1;
 
   display: flex;
@@ -223,14 +217,14 @@ const StickyHeader = styled.div<{ showShadow: boolean }>`
   background: white;
   padding: ${size.xs} 0;
 
-  margin: 0 -${size.xs};
+  margin: 0 calc(-1 * ${size.xs});
   padding: ${size.xs} ${size.xs};
 
   ${({ showShadow }) =>
     showShadow
       ? "box-shadow: 0 3px 4px -4px rgba(0, 0, 0, 0.6);"
       : "box-shadow: unset;"}
-  transition: box-shadow ${transitionDuration.default}ms ease-in-out;
+  transition: box-shadow var(--via-duration-default) ease-in-out;
 `;
 
 const ListContent = styled.div`

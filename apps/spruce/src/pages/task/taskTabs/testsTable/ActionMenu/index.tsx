@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import { Size as ButtonSize } from "@leafygreen-ui/button";
+import { Text } from "@via-ds/components/typography";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useTaskAnalytics } from "analytics";
 import { ButtonDropdown, DropdownItem } from "components/ButtonDropdown";
@@ -13,6 +13,7 @@ import {
   UnquarantineTestMutationVariables,
 } from "gql/generated/types";
 import { QUARANTINE_TEST, UNQUARANTINE_TEST } from "gql/mutations";
+import { QuarantineDetails, QuarantineTestModal } from "./QuarantineTestModal";
 
 interface ActionMenuProps {
   task: NonNullable<TaskQuery["task"]>;
@@ -23,6 +24,7 @@ export const ActionMenu: React.FC<ActionMenuProps> = ({ task, test }) => {
   const { sendEvent } = useTaskAnalytics();
   const dispatchToast = useToastContext();
   const [open, setOpen] = useState(false);
+  const [isQuarantineModalOpen, setIsQuarantineModalOpen] = useState(false);
 
   const [quarantineTest] = useMutation<
     QuarantineTestMutation,
@@ -52,8 +54,10 @@ export const ActionMenu: React.FC<ActionMenuProps> = ({ task, test }) => {
     },
   });
 
-  const onQuarantineTest = () => {
-    setOpen(false);
+  const onQuarantineTest = ({
+    existingJiraTicketsToLink,
+    justification,
+  }: QuarantineDetails) => {
     // Fall back to task.id since the field is nullable in the schema; for non-display tasks the two IDs are equal.
     const taskId = test.taskId ?? task.id;
     sendEvent({
@@ -62,7 +66,12 @@ export const ActionMenu: React.FC<ActionMenuProps> = ({ task, test }) => {
       "test.task_id": taskId,
     });
     quarantineTest({
-      variables: { taskId, testName: test.testFile },
+      variables: {
+        taskId,
+        testName: test.testFile,
+        existingJiraTicketsToLink,
+        justification,
+      },
     });
   };
 
@@ -80,10 +89,10 @@ export const ActionMenu: React.FC<ActionMenuProps> = ({ task, test }) => {
   };
 
   let dropdownItems: React.ReactNode[];
-  if (!task.testSelectionEnabled) {
+  if (!test.canQuarantine) {
     dropdownItems = [
-      <DropdownItem key="disabled" disabled>
-        Test selection did not run for this task, so its tests cannot be
+      <DropdownItem key="disabled" isDisabled>
+        Test selection did not check this test in this task run, so it cannot be
         quarantined.
       </DropdownItem>,
     ];
@@ -92,10 +101,12 @@ export const ActionMenu: React.FC<ActionMenuProps> = ({ task, test }) => {
       <DropdownItem
         key="unquarantine"
         data-testid="unquarantine-test"
-        description="Allow this test to run in future task runs."
-        onClick={onUnquarantineTest}
+        onAction={onUnquarantineTest}
       >
         Unquarantine
+        <Text slot="description">
+          Allow this test to run in future task runs.
+        </Text>
       </DropdownItem>,
     ];
   } else {
@@ -103,20 +114,34 @@ export const ActionMenu: React.FC<ActionMenuProps> = ({ task, test }) => {
       <DropdownItem
         key="quarantine"
         data-testid="quarantine-test"
-        description="Quarantine test so that it does not run in future task runs."
-        onClick={onQuarantineTest}
+        onAction={() => {
+          setIsQuarantineModalOpen(true);
+        }}
       >
         Quarantine
+        <Text slot="description">
+          Quarantine test so that it does not run in future task runs.
+        </Text>
       </DropdownItem>,
     ];
   }
 
   return (
-    <ButtonDropdown
-      dropdownItems={dropdownItems}
-      open={open}
-      setOpen={setOpen}
-      size={ButtonSize.XSmall}
-    />
+    <>
+      <ButtonDropdown
+        dropdownItems={dropdownItems}
+        open={open}
+        setOpen={setOpen}
+      />
+      <QuarantineTestModal
+        isOpen={isQuarantineModalOpen}
+        onClose={() => setIsQuarantineModalOpen(false)}
+        onConfirm={onQuarantineTest}
+        requireJiraTickets={
+          task.project?.testSelection?.quarantineJiraTicketsRequired ?? false
+        }
+        testName={test.testFile}
+      />
+    </>
   );
 };

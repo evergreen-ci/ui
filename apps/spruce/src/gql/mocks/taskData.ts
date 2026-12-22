@@ -35,6 +35,7 @@ export const taskQuery: TaskQueryType = {
         detected: false,
       },
       status: TaskStatus.Failed,
+      systemFailureReason: null,
       type: "type",
       failureMetadataTags: [
         "failure_tag_1",
@@ -84,6 +85,7 @@ export const taskQuery: TaskQueryType = {
     executionPlatform: ExecutionPlatform.Host,
     expectedDuration: 123,
     hostId: "i-0e0e62799806e037d",
+    isVirtual: false,
     latestExecution: 0,
     logs: {
       __typename: "TaskLogLinks",

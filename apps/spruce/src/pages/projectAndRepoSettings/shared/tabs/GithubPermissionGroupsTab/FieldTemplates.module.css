@@ -1,0 +1,25 @@
+.emptyMessage {
+  margin: var(--via-space-200) 0 var(--via-space-400) var(--via-space-800);
+}
+
+.arrayItem {
+  align-items: center;
+  display: flex;
+  gap: var(--via-space-200);
+}
+
+.headerLabels {
+  display: flex;
+  gap: var(--via-space-800);
+  padding-right: var(--via-space-1200);
+  width: 100%;
+}
+
+.headerLabels > span {
+  flex: 1;
+}
+
+/* TODO(UXE-1623): Remove once Via cell content fills the cell. */
+.table [data-column="fields"] > div > div {
+  flex: 1;
+}

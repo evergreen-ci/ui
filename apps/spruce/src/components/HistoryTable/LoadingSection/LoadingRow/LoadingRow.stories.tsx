@@ -1,5 +1,4 @@
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
-
 import LoadingRow from ".";
 
 export default {

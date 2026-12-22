@@ -1,14 +1,12 @@
 import { StyledLink } from "@evg-ui/lib/components/styles";
 import { GetFormSchema } from "components/SpruceForm";
 import { CardFieldTemplate } from "components/SpruceForm/FieldTemplates";
-import { SpruceFormProps } from "components/SpruceForm/types";
 import widgets from "components/SpruceForm/Widgets";
 import {
   debugSpawnHostsDocumentationUrl,
   runEveryMainlineCommitDocumentationUrl,
   versionControlDocumentationUrl,
 } from "constants/externalResources";
-import { SourceCacheMode } from "gql/generated/types";
 import { ProjectType, form } from "../utils";
 import {
   DeactivateStepbackTaskField,
@@ -213,13 +211,19 @@ export const getFormSchema = (
                   repoData?.projectFlags?.scheduling?.deactivatePrevious,
                 ),
               },
+            },
+          },
+          stepback: {
+            type: "object" as const,
+            title: "Stepback Settings",
+            properties: {
               stepbackDisabled: {
                 type: ["boolean", "null"],
                 title: "Stepback",
                 oneOf: radioBoxOptions(
                   ["Enabled", "Disabled"],
                   // @ts-expect-error: FIXME. This comment was added by an automated script.
-                  repoData?.projectFlags?.scheduling?.stepbackDisabled,
+                  repoData?.projectFlags?.stepback?.stepbackDisabled,
                   true,
                 ),
               },
@@ -229,7 +233,16 @@ export const getFormSchema = (
                 oneOf: radioBoxOptions(
                   ["Enabled", "Disabled"],
                   // @ts-expect-error: FIXME. This comment was added by an automated script.
-                  repoData?.projectFlags?.scheduling?.stepbackBisection,
+                  repoData?.projectFlags?.stepback?.stepbackBisection,
+                ),
+              },
+              stepbackPushTriggers: {
+                type: ["boolean", "null"],
+                title: "Stepback Push Triggers",
+                oneOf: radioBoxOptions(
+                  ["Enabled", "Disabled"],
+                  // @ts-expect-error: FIXME. This comment was added by an automated script.
+                  repoData?.projectFlags?.stepback?.stepbackPushTriggers,
                 ),
               },
               deactivateStepback: {
@@ -270,45 +283,6 @@ export const getFormSchema = (
               repoData?.historicalTaskDataCaching?.disabledStatsCache,
               true,
             ),
-          },
-        },
-      },
-      sourceCache: {
-        type: "object" as const,
-        title: "Source Cache",
-        properties: {
-          sourceCacheMode: {
-            type: ["string", "null"],
-            title: "Source Cache Mode",
-            oneOf: [
-              {
-                type: ["string", "null"],
-                title: "Disabled",
-                enum: [SourceCacheMode.Off],
-              },
-              {
-                type: ["string", "null"],
-                title: "All builds",
-                enum: [SourceCacheMode.All],
-              },
-              {
-                type: ["string", "null"],
-                title: "Waterfall builds",
-                enum: [SourceCacheMode.Waterfall],
-              },
-              ...(projectType === ProjectType.AttachedProject
-                ? [
-                    {
-                      type: ["string", "null"],
-                      title: `Default to repo (${sourceCacheModeLabel(
-                        repoData?.sourceCache?.sourceCacheMode ??
-                          SourceCacheMode.Off,
-                      )})`,
-                      enum: [null],
-                    } as SpruceFormProps["schema"],
-                  ]
-                : []),
-            ],
           },
         },
       },
@@ -461,6 +435,8 @@ export const getFormSchema = (
           "ui:description":
             "When unscheduled, tasks from previous revisions will be unscheduled when the equivalent task in a newer commit finishes successfully.",
         },
+      },
+      stepback: {
         stepbackDisabled: {
           "ui:widget": widgets.RadioBoxWidget,
           "ui:description":
@@ -471,6 +447,12 @@ export const getFormSchema = (
           "ui:description":
             "Bisection will cause your stepback to activate the midway task between the last failing task and last passing task.",
           "ui:data-testid": "stepback-bisect-group",
+        },
+        stepbackPushTriggers: {
+          "ui:widget": widgets.RadioBoxWidget,
+          "ui:description":
+            "When enabled, stepback includes versions created from mainline commits and push level triggers (i.e. module commits). Versions created from task and build level triggers are still skipped.",
+          "ui:data-testid": "stepback-push-triggers-group",
         },
         deactivateStepback: {
           "ui:field": "deactivateStepbackTask",
@@ -492,16 +474,6 @@ export const getFormSchema = (
         "ui:widget": widgets.RadioBoxWidget,
         "ui:description":
           "Task execution statistics aggregated by project, build variant, distro, task name, and task creation date.",
-      },
-    },
-    sourceCache: {
-      "ui:rootFieldId": "sourceCache",
-      "ui:ObjectFieldTemplate": CardFieldTemplate,
-      sourceCacheMode: {
-        "ui:widget": widgets.RadioBoxWidget,
-        "ui:data-testid": "source-cache-mode-radio-box",
-        "ui:description":
-          "This setting is temporary and will eventually be automatically enabled for all projects.",
       },
     },
     delete: {
@@ -561,16 +533,3 @@ const RunEveryMainlineCommitDescription = (
     </StyledLink>
   </>
 );
-
-const sourceCacheModeLabel = (
-  mode: GeneralFormState["sourceCache"]["sourceCacheMode"],
-) => {
-  switch (mode) {
-    case SourceCacheMode.All:
-      return "all builds";
-    case SourceCacheMode.Waterfall:
-      return "waterfall builds";
-    default:
-      return "disabled";
-  }
-};

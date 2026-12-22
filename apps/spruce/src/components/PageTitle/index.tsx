@@ -1,4 +1,5 @@
-import { H2, H4, Skeleton } from "@via-ds/components";
+import { Skeleton } from "@via-ds/components/skeleton";
+import { H2, H4 } from "@via-ds/components/typography";
 import { usePageTitle } from "@evg-ui/lib/hooks/usePageTitle";
 import { cx } from "@evg-ui/lib/utils/css";
 import styles from "./index.module.css";

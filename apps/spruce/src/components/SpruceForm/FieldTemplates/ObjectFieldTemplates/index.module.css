@@ -12,10 +12,9 @@
 }
 
 .accordionTitle.accordionTitle {
-  font-size: 18px;
   margin: var(--via-space-200) 0;
 }
 
-.banner.banner {
+.banner {
   margin-bottom: var(--via-space-400);
 }

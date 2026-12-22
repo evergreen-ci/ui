@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { skipToken, useQuery } from "@apollo/client/react";
+import { Button } from "@via-ds/components/button";
 import {
-  Button,
   Popover,
-  PopoverFrameWithArrow,
+  PopoverFrame,
+  PopoverFrameVariant,
   PopoverRoot,
-  Skeleton,
-  Text,
-} from "@via-ds/components";
+} from "@via-ds/components/popover";
+import { Skeleton } from "@via-ds/components/skeleton";
+import { Text } from "@via-ds/components/typography";
 import Chart from "@via-ds/icons/Chart";
 import { taskStatusToCopy } from "@evg-ui/lib/constants/task";
 import { useOnClickOutside } from "@evg-ui/lib/hooks";
@@ -100,7 +101,11 @@ export const TaskStatsTooltip: React.FC<
       </div>
       <Popover ref={popoverRef}>
         <div data-testid="task-stats-tooltip">
-          <PopoverFrameWithArrow className={styles.popover}>
+          <PopoverFrame
+            className={styles.popover}
+            hasArrow
+            variant={PopoverFrameVariant.Inverse}
+          >
             {isLoading ? (
               <Skeleton isLoading>
                 <Text>Loading task stats</Text>
@@ -139,7 +144,7 @@ export const TaskStatsTooltip: React.FC<
                 </tbody>
               </table>
             )}
-          </PopoverFrameWithArrow>
+          </PopoverFrame>
         </div>
       </Popover>
     </PopoverRoot>

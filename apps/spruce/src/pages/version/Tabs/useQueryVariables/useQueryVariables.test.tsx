@@ -50,8 +50,11 @@ describe("useQueryVariables", () => {
     });
     expect(result.current).toStrictEqual({
       versionId,
+      includeNeverActivatedTasks: false,
       taskFilterOptions: {
         taskName: "generate",
+        taskTags: [],
+        variantTags: [],
         includeNeverActivatedTasks: false,
         variant: "",
         statuses: ["success"],
@@ -77,8 +80,11 @@ describe("useQueryVariables", () => {
     });
     expect(result.current).toStrictEqual({
       versionId,
+      includeNeverActivatedTasks: false,
       taskFilterOptions: {
         taskName: "generate",
+        taskTags: [],
+        variantTags: [],
         includeNeverActivatedTasks: false,
         variant: "",
         statuses: ["success"],
@@ -100,6 +106,7 @@ describe("useQueryVariables", () => {
     });
     expect(result.current).toStrictEqual({
       versionId,
+      includeNeverActivatedTasks: true,
       taskFilterOptions: {
         baseStatuses: [],
         statuses: [],
@@ -108,6 +115,8 @@ describe("useQueryVariables", () => {
         limit: 20,
         includeNeverActivatedTasks: true,
         taskName: "",
+        taskTags: [],
+        variantTags: [],
         variant: "",
       },
     });
@@ -146,6 +155,30 @@ describe("useQueryVariables", () => {
     ]);
   });
 
+  it.each([
+    ["taskTags=compile&variantTags=linux", ["compile"], ["linux"]],
+    [
+      "taskTags=compile,lint&variantTags=linux,macos",
+      ["compile", "lint"],
+      ["linux", "macos"],
+    ],
+    [
+      "taskTags=compile%7Clint&variantTags=linux%7Cmacos",
+      ["compile|lint"],
+      ["linux|macos"],
+    ],
+    ["taskTags=123&variantTags=true", ["123"], ["true"]],
+  ])(
+    "passes literal tag filters from %s to the query",
+    (search, taskTags, variantTags) => {
+      const { result } = renderHook(() => useQueryVariables("version"), {
+        wrapper: getWrapper(search),
+      });
+      expect(result.current.taskFilterOptions.taskTags).toEqual(taskTags);
+      expect(result.current.taskFilterOptions.variantTags).toEqual(variantTags);
+    },
+  );
+
   it("uses cookie when includeNeverActivatedTasks is not in the search string", () => {
     const versionId = "version";
     const search = "page=0&limit=20";
@@ -157,8 +190,11 @@ describe("useQueryVariables", () => {
     });
     expect(result.current).toStrictEqual({
       versionId,
+      includeNeverActivatedTasks: true,
       taskFilterOptions: {
         taskName: "",
+        taskTags: [],
+        variantTags: [],
         includeNeverActivatedTasks: true,
         variant: "",
         statuses: [],

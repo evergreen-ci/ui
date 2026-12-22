@@ -70,20 +70,22 @@ export const AddIssueModal: React.FC<Props> = ({
         `There was an error adding the issue: ${error.message}`,
       );
     },
-    refetchQueries: ["SuspectedIssues", "Issues"],
+    refetchQueries: ["BuildBaron"],
   });
 
   const spruceConfig = useSpruceConfig();
   const jiraHost = spruceConfig?.jira?.host;
 
   const handleSubmit = () => {
-    const apiIssue: IssueLinkInput = {
+    const issue: IssueLinkInput = {
       url: formState.url,
       // @ts-expect-error: FIXME. This comment was added by an automated script.
       issueKey,
       confidenceScore: toDecimal(formState.advancedOptions.confidenceScore),
     };
-    addAnnotation({ variables: { taskId, execution, apiIssue, isIssue } });
+    addAnnotation({
+      variables: { opts: { taskId, execution, issue, isIssue } },
+    });
   };
 
   const handleCancel = () => {

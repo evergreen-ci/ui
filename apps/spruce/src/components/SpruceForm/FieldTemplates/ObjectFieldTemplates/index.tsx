@@ -1,6 +1,6 @@
-import { Banner } from "@leafygreen-ui/banner";
-import { Subtitle } from "@leafygreen-ui/typography";
 import { ObjectFieldTemplateProps, getUiOptions } from "@rjsf/utils";
+import { Banner } from "@via-ds/components/banner";
+import { Text, TextStyle } from "@via-ds/components/typography";
 import Accordion from "@evg-ui/lib/components/Accordion";
 import { cx } from "@evg-ui/lib/utils/css";
 import { emotionCssToClassName, getFields } from "components/SpruceForm/utils";
@@ -24,7 +24,10 @@ export const ObjectFieldTemplate = ({
   const { label: showLabel = true } = getUiOptions(uiSchema);
   return (
     <fieldset
-      className={emotionCssToClassName(uiSchema["ui:elementWrapperCSS"])}
+      className={cx(
+        emotionCssToClassName(uiSchema["ui:elementWrapperCSS"]),
+        uiSchema["ui:elementWrapperClassName"],
+      )}
       data-cy={dataCy}
       data-testid={dataTestId}
       id={fieldPathId.$id}
@@ -54,7 +57,7 @@ export const ObjectFieldTemplate = ({
         <Banner
           className={styles.banner}
           data-testid="error-banner"
-          variant="danger"
+          variant="error"
         >
           {errors.join(", ")}
         </Banner>
@@ -83,6 +86,7 @@ export const CardFieldTemplate: React.FC<ObjectFieldTemplateProps> = ({
 }) => {
   const dataTestId = uiSchema["ui:data-testid"];
   const uiDescription = uiSchema["ui:description"];
+  const objectFieldClassName = uiSchema["ui:objectFieldClassName"];
   const objectFieldCss = uiSchema["ui:objectFieldCss"];
   const uiTitle = uiSchema["ui:title"];
   const warnings = uiSchema["ui:warnings"] ?? [];
@@ -103,6 +107,7 @@ export const CardFieldTemplate: React.FC<ObjectFieldTemplateProps> = ({
         )
       }
       id={`${fieldPathId.$id}__title`}
+      objectFieldClassName={objectFieldClassName}
       objectFieldCss={objectFieldCss}
       scrollMarginTop={cardScrollMarginTop}
       title={uiTitle || title}
@@ -166,11 +171,16 @@ export const FieldRow: React.FC<
 > = ({ formData, properties, uiSchema }) => {
   const dataTestId = uiSchema?.["ui:data-testid"];
   const rowCss = uiSchema?.["ui:elementWrapperCSS"];
+  const rowClassName = uiSchema?.["ui:elementWrapperClassName"];
   const fields = getFields(properties, formData?.isDisabled ?? false);
 
   return (
     <div
-      className={cx(styles.rowContainer, emotionCssToClassName(rowCss))}
+      className={cx(
+        styles.rowContainer,
+        emotionCssToClassName(rowCss),
+        rowClassName,
+      )}
       data-testid={dataTestId}
     >
       {fields}
@@ -180,7 +190,15 @@ export const FieldRow: React.FC<
 
 const AccordionTitle: React.FC<{ children?: React.ReactNode }> = ({
   children,
-}) => <Subtitle className={styles.accordionTitle}>{children}</Subtitle>;
+}) => (
+  <Text
+    className={styles.accordionTitle}
+    elementType="h6"
+    textStyle={TextStyle.heading4}
+  >
+    {children}
+  </Text>
+);
 
 // Extract index of the current field via its ID
 const getIndex = (id: string): number | null => {

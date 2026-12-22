@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { Checkbox, SearchField, Text, TextStyle } from "@via-ds/components";
+import { Checkbox } from "@via-ds/components/checkbox";
+import { SearchField } from "@via-ds/components/search-field";
+import { Text, TextStyle } from "@via-ds/components/typography";
 import Cookies from "js-cookie";
 import { useQueryParam } from "@evg-ui/lib/hooks";
 import { usePageTitle } from "@evg-ui/lib/hooks/usePageTitle";
 import { useProjectPatchesAnalytics, useUserPatchesAnalytics } from "analytics";
-import { FiltersWrapper, PageWrapper } from "components/styles";
+import { PageWrapper } from "components/styles";
 import { INCLUDE_HIDDEN_PATCHES } from "constants/cookies";
 import { PatchesPagePatchesFragment } from "gql/generated/types";
 import { PatchPageQueryParams } from "types/patch";
@@ -20,6 +22,7 @@ interface Props {
   pageTitle: string;
   pageType: "project" | "user";
   patches?: PatchesPagePatchesFragment;
+  summaryComp?: React.ReactNode;
 }
 
 export const PatchesPage: React.FC<Props> = ({
@@ -28,6 +31,7 @@ export const PatchesPage: React.FC<Props> = ({
   pageTitle,
   pageType,
   patches,
+  summaryComp,
 }) => {
   usePageTitle(pageTitle);
   const userPatchesAnalytics = useUserPatchesAnalytics();
@@ -78,50 +82,58 @@ export const PatchesPage: React.FC<Props> = ({
 
   return (
     <PageWrapper>
-      <Text
-        className={styles.pageTitle}
-        data-testid="patches-page-title"
-        elementType="h2"
-        textStyle={TextStyle.heading2}
-      >
-        {pageTitle}
-      </Text>
-      <FiltersWrapper className={styles.filtersWrapperSpaceBetween}>
-        <SearchField
-          aria-label="Search patch descriptions"
-          data-testid="patch-description-input"
-          errorMessage="Invalid regex"
-          isInvalid={!validateRegexp(patchNameInput)}
-          onChange={handleInputChange}
-          placeholder="Patch description regex"
-          value={patchNameInput}
-        />
-        <StatusSelector />
-        {filterComp}
-        <Checkbox
-          className={styles.hiddenCheckbox}
-          data-testid="include-hidden-checkbox"
-          isSelected={includeHiddenCheckboxChecked}
-          onChange={includeHiddenCheckboxOnChange}
+      <div className={styles.titleRow}>
+        <Text
+          data-testid="patches-page-title"
+          elementType="h2"
+          textStyle={TextStyle.heading2}
         >
-          Include hidden
-        </Checkbox>
-      </FiltersWrapper>
-      <PaginationButtons
-        filteredPatchCount={filteredCount}
-        loading={loading}
-        pageType={pageType}
-      />
+          {pageTitle}
+        </Text>
+        {summaryComp}
+      </div>
+      <div className={styles.filterRow}>
+        <div className={styles.filters}>
+          <SearchField
+            aria-label="Search patch descriptions"
+            data-testid="patch-description-input"
+            errorMessage="Invalid regex"
+            isInvalid={!validateRegexp(patchNameInput)}
+            onChange={handleInputChange}
+            placeholder="Patch description regex"
+            value={patchNameInput}
+          />
+          <StatusSelector />
+          {filterComp}
+          <Checkbox
+            className={styles.hiddenCheckbox}
+            data-testid="include-hidden-checkbox"
+            isSelected={includeHiddenCheckboxChecked}
+            onChange={includeHiddenCheckboxOnChange}
+          >
+            Include hidden
+          </Checkbox>
+        </div>
+        <div className={styles.topPagination}>
+          <PaginationButtons
+            filteredPatchCount={filteredCount}
+            loading={loading}
+            pageType={pageType}
+          />
+        </div>
+      </div>
       <ListArea
         loading={loading}
         pageType={pageType}
         patches={patches?.patches || []}
       />
       {!loading && filteredCount > 10 ? (
-        <PaginationButtons
-          filteredPatchCount={filteredCount}
-          pageType={pageType}
-        />
+        <div className={styles.bottomPagination}>
+          <PaginationButtons
+            filteredPatchCount={filteredCount}
+            pageType={pageType}
+          />
+        </div>
       ) : null}
     </PageWrapper>
   );

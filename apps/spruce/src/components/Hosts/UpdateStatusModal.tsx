@@ -1,20 +1,12 @@
 import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import {
-  Banner,
-  BannerVariant,
-  Body,
-  Button,
-  Content,
-  Dialog,
-  DialogRoot,
-  Footer,
-  Header,
-  Select,
-  SelectItem,
-  Text,
-  TextArea,
-} from "@via-ds/components";
+import { Banner, BannerVariant } from "@via-ds/components/banner";
+import { Button } from "@via-ds/components/button";
+import { Dialog, DialogRoot } from "@via-ds/components/dialog";
+import { Select, SelectItem } from "@via-ds/components/select";
+import { Content, Footer, Header } from "@via-ds/components/structure";
+import { TextArea } from "@via-ds/components/text-area";
+import { Body, Text } from "@via-ds/components/typography";
 import pluralize from "pluralize";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useHostsTableAnalytics } from "analytics";
@@ -149,9 +141,9 @@ export const UpdateStatusModal: React.FC<Props> = ({
           />
         </Content>
         <Footer>
-          <Button slot="cancel">Cancel</Button>
-          {/* No slot="action" on Update: that slot injects an immediate
-              close, but this dialog stays open until the mutation resolves
+          <Button slot="close">Cancel</Button>
+          {/* No slot="close" on Update: it would close the dialog immediately,
+              but this dialog stays open until the mutation resolves
               (matching the old ConfirmationModal semantics). */}
           <Button
             isDisabled={!status || loadingUpdateHostStatus}

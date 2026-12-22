@@ -8,7 +8,7 @@ import Sparkle from "@via-ds/icons/Sparkle";
 import Trash from "@via-ds/icons/Trash";
 import pluralize from "pluralize";
 import { useChatContext } from "@evg-ui/fungi";
-import Icon from "@evg-ui/lib/components/Icon";
+import { Icon } from "@evg-ui/lib/components/Icon";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useQueryParams } from "@evg-ui/lib/hooks";

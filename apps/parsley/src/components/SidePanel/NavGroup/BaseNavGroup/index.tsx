@@ -4,7 +4,7 @@ import { Badge, Variant } from "@leafygreen-ui/badge";
 import { palette } from "@leafygreen-ui/palette";
 import { SideNavGroup } from "@leafygreen-ui/side-nav";
 import { Body } from "@leafygreen-ui/typography";
-import Icon, { IconProps } from "@evg-ui/lib/components/Icon";
+import { Icon, IconProps } from "@evg-ui/lib/components/Icon";
 import { size } from "@evg-ui/lib/constants/tokens";
 
 const { green } = palette;

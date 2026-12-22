@@ -1,6 +1,5 @@
 import { expect, test } from "../../fixtures";
 import {
-  clickCheckbox,
   mockGraphQLResponse,
   selectOption,
   validateToast,
@@ -15,44 +14,63 @@ test.describe("Waterfall menu settings", () => {
     page,
   }) => {
     await page.getByTestId("waterfall-menu").click();
-    const omitInactiveBuildsCheckbox = page.getByRole("checkbox", {
-      name: "Omit inactive builds",
+    const omitInactiveBuildsItem = page.getByRole("menuitem", {
+      name: "Omit inactive builds: off",
     });
-    await expect(omitInactiveBuildsCheckbox).not.toBeChecked();
-    await clickCheckbox(omitInactiveBuildsCheckbox);
-    await expect(omitInactiveBuildsCheckbox).toBeChecked();
+    await omitInactiveBuildsItem.click();
 
     await page.reload();
     await page.getByTestId("waterfall-menu").click();
-    await expect(omitInactiveBuildsCheckbox).toBeChecked();
+    const selectedOmitInactiveBuildsItem = page.getByRole("menuitem", {
+      name: "Omit inactive builds: on",
+    });
+    await expect(selectedOmitInactiveBuildsItem).toBeVisible();
 
-    await clickCheckbox(omitInactiveBuildsCheckbox);
+    await selectedOmitInactiveBuildsItem.click();
   });
 
   test("omits inactive build variants when filter is applied and setting is enabled", async ({
     page,
   }) => {
-    await page.getByTestId("build-variant-filter-input").fill("Lint");
-    await page.getByTestId("build-variant-filter-input").press("Enter");
+    await page
+      .getByTestId("build-variant-filter-input")
+      .getByRole("textbox")
+      .fill("Lint");
+    await page
+      .getByTestId("build-variant-filter-input")
+      .getByRole("textbox")
+      .press("Enter");
     await expect(page.getByTestId("build-variant-label")).toHaveCount(1);
 
     await page.getByTestId("waterfall-menu").click();
 
-    const omitInactiveBuildsCheckbox = page.getByRole("checkbox", {
-      name: "Omit inactive builds",
+    const omitInactiveBuildsItem = page.getByRole("menuitem", {
+      name: "Omit inactive builds: off",
     });
-    await clickCheckbox(omitInactiveBuildsCheckbox);
+    await omitInactiveBuildsItem.click();
     await page.locator("body").click();
 
-    await page.getByTestId("build-variant-filter-input").clear();
-    await page.getByTestId("build-variant-filter-input").fill("Ubuntu");
-    await page.getByTestId("build-variant-filter-input").press("Enter");
+    await page.getByTestId("filter-chip").getByRole("button").click();
+    await page
+      .getByTestId("build-variant-filter-input")
+      .getByRole("textbox")
+      .fill("ubuntu1604");
+    await page
+      .getByTestId("build-variant-filter-input")
+      .getByRole("textbox")
+      .press("Enter");
 
-    const count = await page.getByTestId("build-variant-label").count();
-    expect(count).toBeGreaterThanOrEqual(1);
+    await expect(
+      page
+        .getByTestId("build-variant-label")
+        .filter({ hasText: "Ubuntu 16.04" })
+        .first(),
+    ).toBeVisible();
 
     await page.getByTestId("waterfall-menu").click();
-    await clickCheckbox(omitInactiveBuildsCheckbox);
+    await page
+      .getByRole("menuitem", { name: "Omit inactive builds: on" })
+      .click();
   });
 });
 

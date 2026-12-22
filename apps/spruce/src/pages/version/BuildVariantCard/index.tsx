@@ -1,10 +1,7 @@
 import { useQuery } from "@apollo/client/react";
-import styled from "@emotion/styled";
 import Cookies from "js-cookie";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { useQueryParam } from "@evg-ui/lib/hooks";
 import MetadataCard from "components/MetadataCard";
-import { navBarHeight } from "components/styles/Layout";
 import { INCLUDE_NEVER_ACTIVATED_TASKS } from "constants/cookies";
 import { DEFAULT_POLL_INTERVAL } from "constants/index";
 import {
@@ -14,6 +11,7 @@ import {
 import { BUILD_VARIANTS_STATS } from "gql/queries";
 import { usePolling } from "hooks";
 import { PatchTasksQueryParams } from "types/task";
+import styles from "./index.module.css";
 import VariantTaskGroup from "./VariantTaskGroup";
 
 interface BuildVariantCardProps {
@@ -43,7 +41,8 @@ const BuildVariantCard: React.FC<BuildVariantCardProps> = ({ versionId }) => {
   const { version } = data || {};
 
   return (
-    <StickyMetadataCard
+    <MetadataCard
+      className={styles.stickyCard}
       data-testid="build-variants"
       error={error}
       loading={loading && !data}
@@ -60,23 +59,8 @@ const BuildVariantCard: React.FC<BuildVariantCardProps> = ({ versionId }) => {
           />
         ),
       )}
-    </StickyMetadataCard>
+    </MetadataCard>
   );
 };
-
-const StickyMetadataCard = styled(MetadataCard)`
-  display: flex;
-  flex-direction: column;
-  /* Subtract navbar height, top, and bottom margin from viewport height */
-  max-height: calc(100vh - ${navBarHeight} - ${size.m} - ${size.m});
-  position: sticky;
-  top: 0;
-  overflow: hidden;
-
-  /* Scroll only the content area, keeping the title visible */
-  > :last-child {
-    overflow-y: auto;
-  }
-`;
 
 export default BuildVariantCard;

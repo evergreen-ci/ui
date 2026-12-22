@@ -1,6 +1,10 @@
-import { ParagraphSkeleton } from "@leafygreen-ui/skeleton-loader";
+import {
+  ProgressCircle,
+  ProgressCircleSize,
+} from "@via-ds/components/progress-circle";
 import EventLog from "components/Settings/EventLog";
 import { Event } from "components/Settings/EventLog/types";
+import styles from "./EventLogsTab.module.css";
 import { ADMIN_EVENT_LIMIT, useAdminEvents } from "./useAdminEvents";
 
 export const EventLogsTab: React.FC = () => {
@@ -16,7 +20,13 @@ export const EventLogsTab: React.FC = () => {
   }));
 
   if (loading && transformedEvents.length === 0) {
-    return <ParagraphSkeleton data-testid="admin-events-skeleton" />;
+    return (
+      <ProgressCircle
+        aria-label="Loading events"
+        className={styles.loader}
+        size={ProgressCircleSize.XXXXLarge}
+      />
+    );
   }
 
   return (

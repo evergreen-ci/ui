@@ -1,21 +1,13 @@
-import { palette } from "@leafygreen-ui/palette";
+import tokens from "@via-ds/tokens";
 import { SEEN_TASK_HISTORY_ONBOARDING_TUTORIAL } from "constants/cookies";
 import { expect, test } from "../../fixtures";
 import {
-  selectDatePickerDate,
-  validateDatePickerDate,
+  typeViaDatePickerDate,
   validateToast,
+  validateViaDatePickerDate,
 } from "../../helpers";
 
-const { green, gray, blue } = palette;
-
-// Helper function to convert hex to RGB
-const hexToRGB = (hex: string) => {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return `rgb(${r}, ${g}, ${b})`;
-};
+const { blue, green, neutral } = tokens.color;
 
 test.describe("task history", () => {
   const spruceTaskHistoryLink =
@@ -27,10 +19,9 @@ test.describe("task history", () => {
   test.describe("navigation", () => {
     test("can view the task history tab", async ({ page }) => {
       await page.goto(spruceTaskHistoryLink);
-      await expect(page.getByTestId("task-history-tab")).toHaveAttribute(
-        "aria-selected",
-        "true",
-      );
+      await expect(
+        page.getByRole("tab", { name: "History", exact: true }),
+      ).toHaveAttribute("aria-selected", "true");
       await expect(page.getByTestId("task-history")).toBeVisible();
     });
   });
@@ -97,8 +88,8 @@ test.describe("task history", () => {
   });
 
   test.describe("restarting tasks", () => {
-    const successColor = hexToRGB(green.dark1);
-    const willRunColor = hexToRGB(gray.dark1);
+    const successColor = green["500"].$value;
+    const willRunColor = neutral["500"].$value;
 
     test("restarting the task that is currently being viewed should reflect changes on UI and update the URL", async ({
       page,
@@ -148,7 +139,7 @@ test.describe("task history", () => {
   });
 
   test.describe("scheduling tasks", () => {
-    const willRunColor = hexToRGB(gray.dark1);
+    const willRunColor = neutral["500"].$value;
 
     test("scheduling a task in a group of 1 inactive task", async ({
       page,
@@ -438,15 +429,15 @@ test.describe("task history", () => {
       await page.goto(mciTaskHistoryLink);
       await page.getByTestId("expanded-option").click();
 
-      await selectDatePickerDate(page, {
+      await typeViaDatePickerDate(page, {
         year: "2025",
-        month: "Feb",
-        isoDate: "2025-02-28",
+        month: "2",
+        day: "28",
       });
       await expect(page).toHaveURL(/2025-02-28/);
-      await validateDatePickerDate(page, "date-picker", {
+      await validateViaDatePickerDate(page, "date-picker", {
         year: "2025",
-        month: "02",
+        month: "2",
         day: "28",
       });
       await expect(
@@ -470,15 +461,15 @@ test.describe("task history", () => {
       await page.goto(mciTaskHistoryLink);
       await page.getByTestId("expanded-option").click();
 
-      await selectDatePickerDate(page, {
+      await typeViaDatePickerDate(page, {
         year: "2025",
-        month: "Feb",
-        isoDate: "2025-02-28",
+        month: "2",
+        day: "28",
       });
       await expect(page).toHaveURL(/2025-02-28/);
-      await validateDatePickerDate(page, "date-picker", {
+      await validateViaDatePickerDate(page, "date-picker", {
         year: "2025",
-        month: "02",
+        month: "2",
         day: "28",
       });
       await expect(
@@ -492,9 +483,9 @@ test.describe("task history", () => {
     test("date is cleared when paginating", async ({ page }) => {
       await page.goto(`${mciTaskHistoryLink}&date=2025-02-28`);
       await page.getByTestId("expanded-option").click();
-      await validateDatePickerDate(page, "date-picker", {
+      await validateViaDatePickerDate(page, "date-picker", {
         year: "2025",
-        month: "02",
+        month: "2",
         day: "28",
       });
       await expect(
@@ -515,7 +506,7 @@ test.describe("task history", () => {
           .nth(0)
           .getByText("Remove userSettings query"),
       ).toBeHidden();
-      await validateDatePickerDate(page, "date-picker");
+      await validateViaDatePickerDate(page, "date-picker");
       await expect(page).not.toHaveURL(/date/);
     });
   });
@@ -544,10 +535,10 @@ test.describe("task history", () => {
       const firstTaskCard = page.getByTestId("commit-details-card").nth(0);
       await expect(firstTaskCard.getByText("Order: 12306")).toBeVisible();
 
-      await selectDatePickerDate(page, {
+      await typeViaDatePickerDate(page, {
         year: "2025",
-        month: "Feb",
-        isoDate: "2025-02-28",
+        month: "2",
+        day: "28",
       });
       await expect(firstTaskCard.getByText("Order: 12306")).toBeHidden();
 
@@ -763,7 +754,7 @@ test.describe("task history", () => {
   });
 
   test.describe("hover and click interactions", () => {
-    const selectedColor = hexToRGB(blue.base);
+    const selectedColor = blue["400"].$value;
 
     test("hovering on commit cards highlight the corresponding task box", async ({
       page,

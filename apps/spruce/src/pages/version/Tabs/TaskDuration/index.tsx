@@ -19,10 +19,9 @@ import { useQueryVariables } from "../useQueryVariables";
 import TaskDurationTable from "./TaskDurationTable";
 
 interface Props {
-  taskCount: number;
   versionId: string;
 }
-const TaskDuration: React.FC<Props> = ({ taskCount, versionId }) => {
+const TaskDuration: React.FC<Props> = ({ versionId }) => {
   const [queryParams, setQueryParams] = useQueryParams();
   const versionAnalytics = useVersionAnalytics(versionId);
   const queryVariables = useQueryVariables(versionId);
@@ -47,6 +46,8 @@ const TaskDuration: React.FC<Props> = ({ taskCount, versionId }) => {
     setQueryParams({
       ...queryParams,
       [PatchTasksQueryParams.TaskName]: undefined,
+      [PatchTasksQueryParams.TaskTags]: undefined,
+      [PatchTasksQueryParams.VariantTags]: undefined,
       [PatchTasksQueryParams.Variant]: undefined,
       [PatchTasksQueryParams.Statuses]: undefined,
       [PatchTasksQueryParams.BaseStatuses]: undefined,
@@ -74,7 +75,7 @@ const TaskDuration: React.FC<Props> = ({ taskCount, versionId }) => {
     refetch,
   });
   const { version } = data || {};
-  const { tasks } = version || {};
+  const { taskCount, tasks } = version || {};
   const { count = 0, data: tasksData = [] } = tasks || {};
   const shouldShowBottomTableControl = tasksData.length > 10;
 
@@ -95,12 +96,13 @@ const TaskDuration: React.FC<Props> = ({ taskCount, versionId }) => {
           }}
           // @ts-expect-error: FIXME. This comment was added by an automated script.
           page={page}
-          totalCount={taskCount}
+          totalCount={taskCount ?? 0}
         />
       }
       shouldShowBottomTableControl={shouldShowBottomTableControl}
     >
       <TaskDurationTable
+        isPatch={version?.isPatch}
         loading={loading}
         // @ts-expect-error: FIXME. This comment was added by an automated script.
         numLoadingRows={limit}

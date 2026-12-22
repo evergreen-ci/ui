@@ -32,9 +32,13 @@ export const versionControlDocumentationUrl = `${projectDistroSettingsDocumentat
 
 export const patchAliasesDocumentationUrl = `${projectDistroSettingsDocumentationUrl}#patch-aliases`;
 
+export const githubTriggerAliasesDocumentationUrl = `${projectDistroSettingsDocumentationUrl}#github-trigger-aliases`;
+
 export const pullRequestAliasesDocumentationUrl = `${projectDistroSettingsDocumentationUrl}#pr-aliases`;
 
 export const mergeQueueAliasesDocumentationUrl = `${projectDistroSettingsDocumentationUrl}#merge-queue-aliases`;
+
+export const trunkMergeQueueDocumentationUrl = `${projectSettingsDocumentationUrl}/Merge-Queue#trunk-merge-queue`;
 
 export const gitTagAliasesDocumentationUrl = `${projectDistroSettingsDocumentationUrl}#git-tag-aliases`;
 
@@ -98,7 +102,7 @@ export const getGithubPRUrl = (
   repo: string,
   prNumber: number,
   headHash: string,
-) => `https://github.com/${owner}/${repo}/pull/${prNumber}/commits/${headHash}`;
+) => `https://github.com/${owner}/${repo}/pull/${prNumber}/changes/${headHash}`;
 
 export const getGithubMergeQueueUrl = (
   owner: string,
@@ -141,7 +145,3 @@ export const sageBotDocumentationUrl =
 const backstageUrl = "https://app.backstage.prod.corp.mongodb.com";
 
 export const backstageS3BucketUrl = `${backstageUrl}/autoflow`;
-
-export const backstageCatalogUrl = `${backstageUrl}/catalog`;
-
-export const backstageCatalogGroupsUrl = `${backstageCatalogUrl}?filters%5Bkind%5D=group`;

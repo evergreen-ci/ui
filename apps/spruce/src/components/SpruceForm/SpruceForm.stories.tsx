@@ -2,7 +2,7 @@ import { useState } from "react";
 import { action } from "storybook/actions";
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
 import widgets from "components/SpruceForm/Widgets";
-
+import { SpruceFormProps } from "./types";
 import { SpruceForm, SpruceFormContainer } from ".";
 
 export default {
@@ -53,6 +53,17 @@ export const Example4: CustomStoryObj<typeof SpruceForm> = {
   ),
 };
 
+export const ExpandableCards: CustomStoryObj<typeof SpruceForm> = {
+  render: () => (
+    <BaseForm
+      data={expandableCardDef.formData}
+      schema={expandableCardDef.schema}
+      title="Subscriptions"
+      uiSchema={expandableCardDef.uiSchema}
+    />
+  ),
+};
+
 export const DateTimePicker: CustomStoryObj<typeof SpruceForm> = {
   render: () => (
     <BaseForm
@@ -60,6 +71,17 @@ export const DateTimePicker: CustomStoryObj<typeof SpruceForm> = {
       schema={dateTimeSchema.schema}
       title="Periodic Builds"
       uiSchema={dateTimeSchema.uiSchema}
+    />
+  ),
+};
+
+export const TextareaWidgets: CustomStoryObj<typeof SpruceForm> = {
+  render: () => (
+    <BaseForm
+      data={textareaDef.formData}
+      schema={textareaDef.schema}
+      title="Textarea widgets"
+      uiSchema={textareaDef.uiSchema}
     />
   ),
 };
@@ -273,6 +295,60 @@ const dateTimeSchema = {
   uiSchema: {
     nextRunTime: {
       "ui:widget": "date-time",
+    },
+  },
+};
+
+const textareaDef: {
+  formData: Record<string, unknown>;
+  schema: SpruceFormProps["schema"];
+  uiSchema: SpruceFormProps["uiSchema"];
+} = {
+  formData: { textarea: "First line\nSecond line" },
+  schema: {
+    type: "object",
+    properties: {
+      textarea: { type: "string", title: "Text area" },
+      textareaRows: { type: "string", title: "Text area with 6 rows" },
+    },
+  },
+  uiSchema: {
+    textarea: {
+      "ui:focusOnMount": true,
+      "ui:widget": widgets.TextareaWidget,
+    },
+    textareaRows: { "ui:widget": widgets.TextareaWidget, "ui:rows": 6 },
+  },
+};
+
+const expandableCardDef = {
+  formData: {
+    subscriptions: [
+      { event: "Any version finishes", target: "evergreen@mongodb.com" },
+      { event: "Any task fails", target: "#evergreen-alerts" },
+    ],
+  },
+  schema: {
+    type: "object" as const,
+    properties: {
+      subscriptions: {
+        type: "array" as const,
+        title: "Subscriptions",
+        items: {
+          type: "object" as const,
+          properties: {
+            event: { type: "string" as const, title: "Event" },
+            target: { type: "string" as const, title: "Target" },
+          },
+        },
+      },
+    },
+  },
+  uiSchema: {
+    subscriptions: {
+      "ui:addButtonText": "Add Subscription",
+      "ui:useExpandableCard": true,
+      items: { "ui:label": false, "ui:title": "Subscription" },
     },
   },
 };

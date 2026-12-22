@@ -6,13 +6,21 @@ import {
   stubGetClientRects,
   userEvent,
 } from "@evg-ui/lib/test_utils";
-import { ExecutionPlatform } from "gql/generated/types";
+import { ApolloMock } from "@evg-ui/lib/test_utils/types";
+import {
+  ExecutionPlatform,
+  TaskCompletedByQuery,
+  TaskCompletedByQueryVariables,
+} from "gql/generated/types";
 import { getUserMock } from "gql/mocks/getUser";
 import { TaskQueryType, taskQuery } from "gql/mocks/taskData";
+import { TASK_COMPLETED_BY } from "gql/queries";
 import { Metadata } from ".";
 
 const wrapper = ({ children }: { children: React.ReactNode }) => (
-  <MockedProvider mocks={[getUserMock]}>{children}</MockedProvider>
+  <MockedProvider mocks={[getUserMock, taskCompletedByMock]}>
+    {children}
+  </MockedProvider>
 );
 
 describe("metadata", () => {
@@ -71,6 +79,7 @@ describe("metadata", () => {
 
     expect(screen.getByTestId("task-metadata-command")).toBeInTheDocument();
     expect(screen.getByText("more")).toBeInTheDocument();
+    await user.pointer({ target: document.body });
     await user.hover(screen.getByText("more"));
     await screen.findByTestId("task-metadata-command-tooltip");
     expect(
@@ -137,10 +146,158 @@ describe("metadata", () => {
     });
     await user.click(screen.getByTestId("cost-details-button"));
     expect(screen.getByTestId("cost-modal")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Close modal" }));
+    await user.click(screen.getByRole("button", { name: "Close dialog" }));
     expect(screen.queryByTestId("cost-modal")).not.toBeInTheDocument();
     await user.click(screen.getByTestId("cost-details-button"));
     expect(screen.getByTestId("cost-modal")).toBeInTheDocument();
+  });
+
+  it("hides host information but shows cost for a push-completed virtual task", async () => {
+    render(<Metadata loading={false} task={pushCompletedVirtualTask.task} />, {
+      route: `/task/${taskId}`,
+      path: "/task/:id",
+      wrapper,
+    });
+    expect(await screen.findByText(runnerTaskDisplayName)).toBeInTheDocument();
+    expect(screen.getByTestId("task-metadata-completed-by")).toHaveTextContent(
+      runnerTaskDisplayName,
+    );
+    expect(screen.queryByText("Host Information")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("task-host-link")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("task-distro-link")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("task-metrics-link")).not.toBeInTheDocument();
+    expect(screen.getByTestId("cost-details-button")).toBeInTheDocument();
+    expect(screen.queryByText("External Links")).not.toBeInTheDocument();
+  });
+
+  it("hides cost for a push-completed virtual task with no cost", () => {
+    render(
+      <Metadata loading={false} task={pushCompletedVirtualTaskNoCost.task} />,
+      {
+        route: `/task/${taskId}`,
+        path: "/task/:id",
+        wrapper,
+      },
+    );
+    expect(screen.queryByTestId("cost-details-button")).not.toBeInTheDocument();
+  });
+
+  it("hides the External Links section when there are no links to show", () => {
+    render(<Metadata loading={false} task={taskStarted.task} />, {
+      route: `/task/${taskId}`,
+      path: "/task/:id",
+      wrapper,
+    });
+    expect(screen.queryByText("External Links")).not.toBeInTheDocument();
+  });
+
+  it("shows the External Links section when the task has links", () => {
+    render(<Metadata loading={false} task={taskSucceeded.task} />, {
+      route: `/task/${taskId}`,
+      path: "/task/:id",
+      wrapper,
+    });
+    expect(screen.getByText("External Links")).toBeInTheDocument();
+  });
+
+  it("shows host information for a virtual task that ran on a host", () => {
+    render(<Metadata loading={false} task={ranVirtualTask.task} />, {
+      route: `/task/${taskId}`,
+      path: "/task/:id",
+      wrapper,
+    });
+    expect(
+      screen.queryByTestId("task-metadata-completed-by"),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("Host Information")).toBeInTheDocument();
+    expect(screen.getByTestId("cost-details-button")).toBeInTheDocument();
+  });
+  it("shows a host task's system failure reason", () => {
+    render(
+      <Metadata
+        loading={false}
+        task={systemFailedTask("stranded", hostStoppedReason)}
+      />,
+      { route: `/task/${taskId}`, path: "/task/:id", wrapper },
+    );
+    const command = screen.getByTestId("task-metadata-command");
+    expect(command).toHaveTextContent("Failure reason");
+    expect(command).not.toHaveTextContent("Failing command");
+    expect(command).toHaveTextContent(
+      "host was found in state 'stopped' (reason: Client.UserInitiatedShutdown: User initiated shutdown)",
+    );
+    expect(screen.queryByText("more")).not.toBeInTheDocument();
+  });
+
+  it("shows the full system failure reason in a tooltip when it is truncated", async () => {
+    const user = userEvent.setup();
+    render(
+      <Metadata
+        loading={false}
+        task={systemFailedTask("stranded", hostSpotTerminatedReason)}
+      />,
+      { route: `/task/${taskId}`, path: "/task/:id", wrapper },
+    );
+    await user.pointer({ target: document.body });
+    await user.hover(screen.getByText("more"));
+    expect(
+      await screen.findByTestId("task-metadata-command-tooltip"),
+    ).toHaveTextContent(
+      "host was found in state 'terminated' (reason: Server.SpotInstanceTermination: Spot instance termination)",
+    );
+  });
+
+  it("shows the default stranded message when there is no system failure reason", () => {
+    render(
+      <Metadata loading={false} task={systemFailedTask("stranded", null)} />,
+      { route: `/task/${taskId}`, path: "/task/:id", wrapper },
+    );
+    expect(screen.getByTestId("task-metadata-command")).toHaveTextContent(
+      "Task failed because the host became unreachable unexpectedly",
+    );
+  });
+
+  it("shows a heartbeat failure's system failure reason", () => {
+    render(
+      <Metadata
+        loading={false}
+        task={systemFailedTask(
+          "heartbeat",
+          "task has not sent a heartbeat since 2026-02-03T15:52:55Z",
+        )}
+      />,
+      { route: `/task/${taskId}`, path: "/task/:id", wrapper },
+    );
+    const command = screen.getByTestId("task-metadata-command");
+    expect(command).toHaveTextContent("Failure reason");
+    expect(command).toHaveTextContent(
+      "task has not sent a heartbeat since 2026-02-03T15:52:55Z",
+    );
+  });
+
+  it("shows the default heartbeat message when there is no system failure reason", () => {
+    render(
+      <Metadata loading={false} task={systemFailedTask("heartbeat", null)} />,
+      { route: `/task/${taskId}`, path: "/task/:id", wrapper },
+    );
+    const command = screen.getByTestId("task-metadata-command");
+    expect(command).toHaveTextContent("Failure reason");
+    expect(command).toHaveTextContent(
+      "Task failed because it stopped sending heartbeats",
+    );
+  });
+
+  it("shows the system failure reason when there is no description or failing command", () => {
+    render(
+      <Metadata
+        loading={false}
+        task={systemFailedTask("", "agent re-requested the same task 10 times")}
+      />,
+      { route: `/task/${taskId}`, path: "/task/:id", wrapper },
+    );
+    expect(screen.getByTestId("task-metadata-command")).toHaveTextContent(
+      "agent re-requested the same task 10 times",
+    );
   });
 });
 
@@ -222,3 +379,75 @@ const taskInContainer: TaskQueryType = {
     executionPlatform: ExecutionPlatform.Container,
   },
 };
+
+const runnerTaskId = "runner_task_id";
+const runnerTaskDisplayName = "engflow_runner";
+
+const taskCompletedByMock: ApolloMock<
+  TaskCompletedByQuery,
+  TaskCompletedByQueryVariables
+> = {
+  request: {
+    query: TASK_COMPLETED_BY,
+    variables: { taskId: runnerTaskId },
+  },
+  result: {
+    data: {
+      task: {
+        __typename: "Task",
+        id: runnerTaskId,
+        displayName: runnerTaskDisplayName,
+        execution: 0,
+      },
+    },
+  },
+};
+
+const ranVirtualTask: TaskQueryType = {
+  task: {
+    ...taskWithCostAndFinishTime.task,
+    isVirtual: true,
+  },
+};
+
+// Identical to ranVirtualTask (which has a cost and finish time) except for the
+// push-completion fields, so the test can isolate the effect of being push-completed.
+const pushCompletedVirtualTask: TaskQueryType = {
+  task: {
+    ...ranVirtualTask.task,
+    completedBy: runnerTaskId,
+    hostId: null,
+  },
+};
+
+const pushCompletedVirtualTaskNoCost: TaskQueryType = {
+  task: {
+    ...pushCompletedVirtualTask.task,
+    taskCost: null,
+  },
+};
+
+const hostStoppedReason =
+  "host was found in state 'stopped' (reason: Client.UserInitiatedShutdown: User initiated shutdown)";
+
+const hostSpotTerminatedReason =
+  "host was found in state 'terminated' (reason: Server.SpotInstanceTermination: Spot instance termination)";
+
+const systemFailedTask = (
+  description: string,
+  systemFailureReason: string | null,
+): TaskQueryType["task"] => ({
+  ...taskQuery.task,
+  status: "failed",
+  details: {
+    description,
+    diskDevices: [],
+    failingCommand: "",
+    failureMetadataTags: [],
+    oomTracker: { detected: false },
+    otherFailingCommands: [],
+    status: "failed",
+    systemFailureReason,
+    type: "system",
+  },
+});

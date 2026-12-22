@@ -1,4 +1,3 @@
-import { SourceCacheMode } from "gql/generated/types";
 import { ProjectType } from "../utils";
 
 export interface GeneralFormState {
@@ -26,8 +25,11 @@ export interface GeneralFormState {
     };
     scheduling: {
       deactivatePrevious: boolean | null;
+    };
+    stepback: {
       stepbackDisabled: boolean | null;
       stepbackBisection: boolean | null;
+      stepbackPushTriggers: boolean | null;
       deactivateStepback: null;
     };
     repotracker: {
@@ -42,9 +44,6 @@ export interface GeneralFormState {
   };
   historicalTaskDataCaching: {
     disabledStatsCache: boolean | null;
-  };
-  sourceCache: {
-    sourceCacheMode: SourceCacheMode | null;
   };
 }
 

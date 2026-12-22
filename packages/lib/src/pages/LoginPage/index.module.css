@@ -18,8 +18,6 @@
   border-radius: var(--via-space-600);
 }
 
-/* Doubled selector outranks LeafyGreen's runtime-injected Emotion styles.
-   Remove when this component migrates to Via. */
-.submitButton.submitButton {
+.submitButton {
   align-self: flex-end;
 }

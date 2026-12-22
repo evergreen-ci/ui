@@ -15,8 +15,8 @@ export const Default: StoryObj<typeof TextInputWithGlyph> = {
     return (
       <TextInputWithGlyph
         {...args}
-        icon={<MagnifyingGlass />}
-        onChange={(e) => setValue(e.target.value)}
+        onChange={setValue}
+        trailing={<MagnifyingGlass />}
         value={value}
       />
     );
@@ -33,7 +33,7 @@ export const WithPersistentPlaceholder: StoryObj<typeof TextInputWithGlyph> = {
     return (
       <TextInputWithGlyph
         {...args}
-        onChange={(e) => setValue(e.target.value)}
+        onChange={setValue}
         persistentPlaceholder={
           value.length > 0 ? (
             <span>
