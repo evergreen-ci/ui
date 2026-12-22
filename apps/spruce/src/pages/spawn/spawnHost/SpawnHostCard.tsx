@@ -1,9 +1,7 @@
-import styled from "@emotion/styled";
-import { Badge } from "@leafygreen-ui/badge";
-import { InfoSprinkle } from "@leafygreen-ui/info-sprinkle";
+import { Badge, BadgeVariant } from "@via-ds/components/badge";
+import { InfoSprinkle } from "@via-ds/components/info-sprinkle";
 import { Link } from "@via-ds/components/typography";
 import { ExtractAnalyticsSendEvent } from "@evg-ui/lib/analytics/hooks/types";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { useSpawnAnalytics } from "analytics/spawn/useSpawnAnalytics";
 import { DetailsCard, DoesNotExpire } from "components/Spawn";
 import { getIdeUrl } from "constants/externalResources";
@@ -12,6 +10,7 @@ import { useDateFormat } from "hooks";
 import { HostStatus } from "types/host";
 import { MyHost } from "types/spawn";
 import { workstationSupportedDistros } from "./constants";
+import styles from "./SpawnHostCard.module.css";
 
 interface SpawnHostCardProps {
   host: MyHost;
@@ -58,16 +57,19 @@ const spawnHostCardFieldMaps = (
   "Working Directory": (host: MyHost) => <span>{host?.distro?.workDir}</span>,
   "Availability Zone": (host: MyHost) => <span>{host?.availabilityZone}</span>,
   "User Tags": (host: MyHost) => (
-    <span>
+    <div className={styles.tags}>
       {host?.instanceTags?.map(
         (tag) =>
           tag.canBeModified && (
-            <PaddedBadge key={`user_tag_${host.id}_${tag.key}`}>
+            <Badge
+              key={`user_tag_${host.id}_${tag.key}`}
+              variant={BadgeVariant.Status}
+            >
               {tag.key}:{tag.value}
-            </PaddedBadge>
+            </Badge>
           ),
       )}
-    </span>
+    </div>
   ),
   "Instance Type": (host: MyHost) => <span>{host?.instanceType}</span>,
   "Mounted Volumes": (host: MyHost) => (
@@ -91,7 +93,7 @@ const spawnHostCardFieldMaps = (
     host?.distro?.isVirtualWorkStation &&
     host?.status === HostStatus.Running &&
     workstationSupportedDistros.includes(host?.distro?.id ?? "") ? (
-      <IDEContainer>
+      <div className={styles.ide}>
         <Link
           href={getIdeUrl(host.id)}
           linkStyle="internal"
@@ -105,16 +107,8 @@ const spawnHostCardFieldMaps = (
           The Evergreen IDE is now deprecated and is no longer installed on new
           workstations.
         </InfoSprinkle>
-      </IDEContainer>
+      </div>
     ) : undefined,
 });
-
-const IDEContainer = styled.div`
-  display: flex;
-  gap: ${size.xs};
-`;
-const PaddedBadge = styled(Badge)`
-  margin-right: ${size.xs};
-`;
 
 export default SpawnHostCard;

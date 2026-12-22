@@ -1,6 +1,5 @@
 import { useMemo } from "react";
-import styled from "@emotion/styled";
-import { InfoSprinkle } from "@leafygreen-ui/info-sprinkle";
+import { InfoSprinkle } from "@via-ds/components/info-sprinkle";
 import { TableSlot } from "@via-ds/components/table";
 import { ToggleButton } from "@via-ds/components/toggle-button";
 import { Link } from "@via-ds/components/typography";
@@ -13,7 +12,6 @@ import {
   useTable,
   useTableDetailsPanel,
 } from "@evg-ui/lib/components/Table";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { useQueryParam } from "@evg-ui/lib/hooks";
 import { DoesNotExpire } from "components/Spawn";
 import { getSpawnHostRoute } from "constants/routes";
@@ -126,11 +124,11 @@ const getColumns = (maxSpawnableLimit: number): ViaColumnDef<TableVolume>[] => [
         <>
           {isUnexpirable ? DoesNotExpire : formatDistanceToNow(expiration)}
           {!isUnexpirable && row.original.host && (
-            <InfoContainer>
+            <div>
               <InfoSprinkle>
                 Expiration is not applicable to mounted volumes.
               </InfoSprinkle>
-            </InfoContainer>
+            </div>
           )}
         </>
       );
@@ -155,8 +153,3 @@ const getColumns = (maxSpawnableLimit: number): ViaColumnDef<TableVolume>[] => [
     ),
   },
 ];
-
-const InfoContainer = styled.div`
-  position: relative;
-  left: ${size.xxs};
-`;

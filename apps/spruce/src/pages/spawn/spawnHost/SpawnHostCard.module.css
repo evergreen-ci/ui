@@ -1,0 +1,11 @@
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--via-space-200);
+}
+
+.ide {
+  align-items: center;
+  display: flex;
+  gap: var(--via-space-200);
+}
