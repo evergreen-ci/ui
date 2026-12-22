@@ -2,8 +2,8 @@ import { Fragment, ReactNode } from "react";
 import styled from "@emotion/styled";
 import { palette } from "@leafygreen-ui/palette";
 import { Tooltip } from "@leafygreen-ui/tooltip";
+import { Link } from "@via-ds/components/typography";
 import ChevronRight from "@via-ds/icons/ChevronRight";
-import { StyledLink, StyledRouterLink } from "@evg-ui/lib/components/styles";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { trimStringFromMiddle } from "@evg-ui/lib/utils/string";
 
@@ -12,9 +12,8 @@ const { gray } = palette;
 export interface Breadcrumb {
   "data-testid"?: string;
   href?: string;
-  onClick?: () => void;
+  onPress?: () => void;
   text: ReactNode;
-  to?: string;
   tooltipText?: ReactNode;
   trimLength?: number;
 }
@@ -47,9 +46,8 @@ const BreadcrumbFragment: React.FC<BreadcrumbFragmentProps> = ({
   const {
     "data-testid": dataTestId,
     href,
-    onClick,
+    onPress,
     text = "",
-    to,
     tooltipText,
     trimLength = 30,
   } = breadcrumb;
@@ -58,22 +56,13 @@ const BreadcrumbFragment: React.FC<BreadcrumbFragmentProps> = ({
   const message =
     typeof text === "string" ? trimStringFromMiddle(text, trimLength) : text;
 
-  let trigger;
-  if (to) {
-    trigger = (
-      <StyledRouterLink data-testid={dataTestId} onClick={onClick} to={to}>
-        {message}
-      </StyledRouterLink>
-    );
-  } else if (href) {
-    trigger = (
-      <StyledLink data-testid={dataTestId} href={href} onClick={onClick}>
-        {message}
-      </StyledLink>
-    );
-  } else {
-    trigger = <div data-testid={dataTestId}>{message}</div>;
-  }
+  const trigger = href ? (
+    <Link data-testid={dataTestId} href={href} onPress={onPress}>
+      {message}
+    </Link>
+  ) : (
+    <div data-testid={dataTestId}>{message}</div>
+  );
 
   return (
     <Tooltip

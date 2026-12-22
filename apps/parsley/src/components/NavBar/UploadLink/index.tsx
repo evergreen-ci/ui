@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { ConfirmationModal } from "@leafygreen-ui/confirmation-modal";
+import { Link } from "@via-ds/components/typography";
 import { useLocation, useNavigate } from "react-router-dom";
-import { StyledRouterLink } from "@evg-ui/lib/components/styles";
 import { leaveBreadcrumb } from "@evg-ui/lib/utils/errorReporting";
 import { SentryBreadcrumbTypes } from "@evg-ui/lib/utils/sentry/types";
 import { useLogDropAnalytics } from "analytics";
@@ -16,7 +16,7 @@ const UploadLink: React.FC<UploadLinkProps> = ({ clearLogs, hasLogs }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { sendEvent } = useLogDropAnalytics();
-  const handleClick = useCallback(() => {
+  const handlePress = useCallback(() => {
     if (hasLogs) {
       sendEvent({ "has.logs": true, name: "Clicked file upload link" });
       setOpen(true);
@@ -27,18 +27,17 @@ const UploadLink: React.FC<UploadLinkProps> = ({ clearLogs, hasLogs }) => {
         SentryBreadcrumbTypes.Navigation,
       );
       sendEvent({ "has.logs": false, name: "Clicked file upload link" });
-      navigate(routes.upload);
     }
-  }, [hasLogs, pathname, sendEvent, navigate]);
+  }, [hasLogs, pathname, sendEvent]);
   return (
     <>
-      <StyledRouterLink
+      <Link
         data-testid="upload-link"
-        onClick={handleClick}
-        to={hasLogs ? "#" : routes.upload}
+        href={hasLogs ? undefined : routes.upload}
+        onPress={handlePress}
       >
         Upload
-      </StyledRouterLink>
+      </Link>
       <ConfirmationModal
         cancelButtonProps={{
           onClick: () => setOpen(false),

@@ -1,4 +1,4 @@
-import { StyledLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components/typography";
 import { getBytesAsString } from "utils/string";
 import { docsURL } from "./externalLinks";
 import { LOG_LINE_SIZE_LIMIT } from "./logs";
@@ -12,9 +12,9 @@ export const LOG_FILE_DOWNLOAD_TOO_LARGE_WARNING = (
     Parsley was only able to partially download this log. Use the Evergreen CLI
     command in the Details panel to download the full log. See other download
     methods{" "}
-    <StyledLink href={`${docsURL}/Downloading-Logs`} target="_blank">
+    <Link href={`${docsURL}/Downloading-Logs`} isStandalone={false}>
       here
-    </StyledLink>
+    </Link>
     .
   </>
 );
