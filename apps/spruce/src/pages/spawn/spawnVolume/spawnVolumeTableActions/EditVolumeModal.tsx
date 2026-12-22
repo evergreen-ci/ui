@@ -1,7 +1,10 @@
 import { useMemo, useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import { ConfirmationModal } from "@leafygreen-ui/confirmation-modal";
 import { RJSFValidationError } from "@rjsf/utils";
+import { Button } from "@via-ds/components/button";
+import { Dialog, DialogRoot } from "@via-ds/components/dialog";
+import { Content, Footer, Header } from "@via-ds/components/structure";
+import { Text } from "@via-ds/components/typography";
 import { diff } from "deep-object-diff";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useSpawnAnalytics } from "analytics";
@@ -96,28 +99,40 @@ export const EditVolumeModal: React.FC<Props> = ({
   }, [formState, initialState]);
 
   return (
-    <ConfirmationModal
-      cancelButtonProps={{
-        onClick: onCancel,
+    <DialogRoot
+      isOpen={visible}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          onCancel();
+        }
       }}
-      confirmButtonProps={{
-        children: loading ? "Saving" : "Save",
-        disabled: loading || !hasChanges || !!formErrors.length,
-        onClick: updateVolume,
-      }}
-      data-testid="update-volume-modal"
-      open={visible}
-      title="Edit Volume"
     >
-      <SpruceForm
-        formData={formState}
-        onChange={({ errors, formData }) => {
-          setFormState(formData);
-          setFormErrors(errors);
-        }}
-        schema={schema}
-        uiSchema={uiSchema}
-      />
-    </ConfirmationModal>
+      <Dialog data-testid="update-volume-modal">
+        <Header>
+          <Text slot="title">Edit Volume</Text>
+        </Header>
+        <Content isScrollable>
+          <SpruceForm
+            formData={formState}
+            onChange={({ errors, formData }) => {
+              setFormState(formData);
+              setFormErrors(errors);
+            }}
+            schema={schema}
+            uiSchema={uiSchema}
+          />
+        </Content>
+        <Footer>
+          <Button slot="close">Cancel</Button>
+          <Button
+            isDisabled={loading || !hasChanges || !!formErrors.length}
+            onPress={updateVolume}
+            variant="primary"
+          >
+            {loading ? "Saving" : "Save"}
+          </Button>
+        </Footer>
+      </Dialog>
+    </DialogRoot>
   );
 };

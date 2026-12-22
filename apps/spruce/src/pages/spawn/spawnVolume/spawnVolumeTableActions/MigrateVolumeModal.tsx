@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useReducer } from "react";
 import { useMutation } from "@apollo/client/react";
-import { ConfirmationModal } from "@leafygreen-ui/confirmation-modal";
-import { Body } from "@leafygreen-ui/typography";
+import { Button } from "@via-ds/components/button";
+import { Dialog, DialogRoot } from "@via-ds/components/dialog";
+import { Content, Footer, Header } from "@via-ds/components/structure";
+import { Body, Text } from "@via-ds/components/typography";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useSpawnAnalytics } from "analytics";
 import { getEnabledHoursCount, getHostUptimeWarnings } from "components/Spawn";
@@ -181,34 +183,46 @@ export const MigrateVolumeModal: React.FC<MigrateVolumeModalProps> = ({
   }
 
   return (
-    <ConfirmationModal
-      cancelButtonProps={{
-        onClick: onCancel,
+    <DialogRoot
+      isOpen={open}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          onCancel();
+        }
       }}
-      confirmButtonProps={{
-        children: buttonText,
-        disabled: hasError || loadingMigration || volume.migrating,
-        onClick: onConfirm,
-      }}
-      data-testid="migrate-modal"
-      open={open}
-      title={title}
     >
-      <Body>
-        Migrate this home volume to a new host. Upon successful migration, the
-        unused host will be scheduled to expire in 24 hours.
-      </Body>
-      {onPageOne && (
-        <SpruceForm
-          formData={form}
-          onChange={({ errors, formData }) => {
-            dispatch({ type: "setForm", payload: formData });
-            dispatch({ type: "setHasError", payload: errors.length > 0 });
-          }}
-          schema={schema}
-          uiSchema={uiSchema}
-        />
-      )}
-    </ConfirmationModal>
+      <Dialog data-testid="migrate-modal">
+        <Header>
+          <Text slot="title">{title}</Text>
+        </Header>
+        <Content isScrollable>
+          <Body>
+            Migrate this home volume to a new host. Upon successful migration,
+            the unused host will be scheduled to expire in 24 hours.
+          </Body>
+          {onPageOne && (
+            <SpruceForm
+              formData={form}
+              onChange={({ errors, formData }) => {
+                dispatch({ type: "setForm", payload: formData });
+                dispatch({ type: "setHasError", payload: errors.length > 0 });
+              }}
+              schema={schema}
+              uiSchema={uiSchema}
+            />
+          )}
+        </Content>
+        <Footer>
+          <Button slot="close">Cancel</Button>
+          <Button
+            isDisabled={hasError || loadingMigration || volume.migrating}
+            onPress={onConfirm}
+            variant="primary"
+          >
+            {buttonText}
+          </Button>
+        </Footer>
+      </Dialog>
+    </DialogRoot>
   );
 };

@@ -232,6 +232,42 @@ test.describe("Spawn volume page", () => {
     await expect(page.getByTestId("spawn-volume-modal")).toBeVisible();
   });
 
+  test("Submitting the Spawn Volume modal should spawn a volume with the form values", async ({
+    page,
+  }) => {
+    await mockGraphQLResponse(page, "SpawnVolume", {
+      data: { spawnVolume: true },
+      errors: null,
+    });
+    await page.getByTestId("spawn-volume-btn").click();
+    const modal = page.getByTestId("spawn-volume-modal");
+    const sizeInput = modal.getByTestId("volume-size-input");
+    const spawnButton = modal.getByRole("button", { name: "Spawn" });
+
+    await sizeInput.fill("10000");
+    await expect(spawnButton).toBeDisabled();
+    await sizeInput.fill("24");
+    await selectOption(page, "Type", "sc1");
+    await expect(spawnButton).toBeEnabled();
+
+    const spawnRequest = page.waitForRequest(
+      (request) =>
+        request.url().includes("/graphql/query") &&
+        request.postDataJSON()?.operationName === "SpawnVolume",
+    );
+    await spawnButton.click();
+    expect(
+      (await spawnRequest).postDataJSON().variables.spawnVolumeInput,
+    ).toMatchObject({
+      hostId: null,
+      noExpiration: false,
+      size: 24,
+      type: "sc1",
+    });
+    await validateToast(page, "success", "Successfully spawned volume");
+    await expect(modal).toHaveCount(0);
+  });
+
   test("Reopening the Spawn Volume modal clears previous input changes", async ({
     page,
   }) => {
@@ -411,6 +447,26 @@ test.describe("Migrate Modal", () => {
       .getByRole("button", { name: "Cancel" })
       .click();
     await expect(page.getByTestId("distro-input")).toBeVisible();
+  });
+
+  test("pressing Escape or the close button during confirmation renders the Migrate modal form", async ({
+    page,
+  }) => {
+    await page.getByTestId(`migrate-btn-${volumeToMigrateID}`).click();
+    const modal = page.getByTestId("migrate-modal");
+    const distroInput = modal.getByTestId("distro-input");
+    await distroInput.click();
+    await page.getByTestId("distro-option-ubuntu1804-workstation").click();
+
+    await modal.getByRole("button", { name: "Next" }).click();
+    await expect(distroInput).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(distroInput).toContainText("ubuntu1804-workstation");
+
+    await modal.getByRole("button", { name: "Next" }).click();
+    await expect(distroInput).toHaveCount(0);
+    await modal.getByRole("button", { name: "Close dialog" }).click();
+    await expect(distroInput).toContainText("ubuntu1804-workstation");
   });
 
   test("open the Migrate modal and spawn a host", async ({ page }) => {

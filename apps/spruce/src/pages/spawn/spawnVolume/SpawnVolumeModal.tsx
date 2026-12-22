@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import { ConfirmationModal } from "@leafygreen-ui/confirmation-modal";
+import { Button } from "@via-ds/components/button";
+import { Dialog, DialogRoot } from "@via-ds/components/dialog";
+import { Content, Footer, Header } from "@via-ds/components/structure";
+import { Text } from "@via-ds/components/typography";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useSpawnAnalytics } from "analytics";
 import {
@@ -98,28 +101,40 @@ export const SpawnVolumeModal: React.FC<SpawnVolumeModalProps> = ({
   }
 
   return (
-    <ConfirmationModal
-      cancelButtonProps={{
-        onClick: onCancel,
+    <DialogRoot
+      isOpen={visible}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          onCancel();
+        }
       }}
-      confirmButtonProps={{
-        children: loadingSpawnVolume ? "Spawning volume" : "Spawn",
-        disabled: loadingSpawnVolume || !canSubmit,
-        onClick: spawnVolume,
-      }}
-      data-testid="spawn-volume-modal"
-      open={visible}
-      title="Spawn New Volume"
     >
-      <SpruceForm
-        formData={formState}
-        onChange={({ errors, formData }) => {
-          setFormState(formData);
-          setCanSubmit(errors.length === 0);
-        }}
-        schema={schema}
-        uiSchema={uiSchema}
-      />
-    </ConfirmationModal>
+      <Dialog data-testid="spawn-volume-modal">
+        <Header>
+          <Text slot="title">Spawn New Volume</Text>
+        </Header>
+        <Content isScrollable>
+          <SpruceForm
+            formData={formState}
+            onChange={({ errors, formData }) => {
+              setFormState(formData);
+              setCanSubmit(errors.length === 0);
+            }}
+            schema={schema}
+            uiSchema={uiSchema}
+          />
+        </Content>
+        <Footer>
+          <Button slot="close">Cancel</Button>
+          <Button
+            isDisabled={loadingSpawnVolume || !canSubmit}
+            onPress={spawnVolume}
+            variant="primary"
+          >
+            {loadingSpawnVolume ? "Spawning volume" : "Spawn"}
+          </Button>
+        </Footer>
+      </Dialog>
+    </DialogRoot>
   );
 };
