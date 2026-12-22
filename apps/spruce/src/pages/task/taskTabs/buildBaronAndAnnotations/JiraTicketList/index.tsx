@@ -1,6 +1,6 @@
 import { useCallback } from "react";
-import { Badge } from "@leafygreen-ui/badge";
-import { Disclaimer } from "@leafygreen-ui/typography";
+import { Badge, BadgeVariant } from "@via-ds/components/badge";
+import { Disclaimer } from "@via-ds/components/typography";
 import { StyledLink } from "@evg-ui/lib/components/styles";
 import { trimStringFromMiddle } from "@evg-ui/lib/utils/string";
 import { useAnnotationAnalytics } from "analytics";
@@ -43,7 +43,7 @@ const JiraTicketList: React.FC<{
               {key}: {trimStringFromMiddle(summary, 80)}
             </StyledLink>
 
-            <Badge data-testid={`${key}-badge`} variant="lightgray">
+            <Badge data-testid={`${key}-badge`} variant={BadgeVariant.Status}>
               {status.name}
             </Badge>
 

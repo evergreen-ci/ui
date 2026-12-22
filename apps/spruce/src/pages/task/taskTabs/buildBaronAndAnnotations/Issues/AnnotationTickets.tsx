@@ -1,7 +1,5 @@
 import { useState } from "react";
-import styled from "@emotion/styled";
-import { Description } from "@leafygreen-ui/typography";
-import { size } from "@evg-ui/lib/constants/tokens";
+import { Description } from "@via-ds/components/typography";
 import { PlusButton } from "components/Buttons";
 import { DisabledButtonTooltip } from "components/DisabledButtonTooltip";
 import { Divider } from "components/styles";
@@ -9,6 +7,7 @@ import { IssueLink } from "gql/generated/types";
 import { AddIssueModal } from "../AddIssueModal";
 import AnnotationTicketsList from "../AnnotationTicketsList";
 import { TicketsTitle } from "../BBComponents";
+import styles from "./AnnotationTickets.module.css";
 
 interface AnnotationTicketsProps {
   tickets: IssueLink[];
@@ -47,7 +46,7 @@ const AnnotationTickets: React.FC<AnnotationTicketsProps> = ({
     <>
       <TicketsTitle>{title}</TicketsTitle>
       <Description>{description}</Description>
-      <ButtonContainer>
+      <div className={styles.buttonContainer}>
         <DisabledButtonTooltip
           isDisabled={!userCanModify}
           reason="You are not authorized to edit failure details."
@@ -62,7 +61,7 @@ const AnnotationTickets: React.FC<AnnotationTicketsProps> = ({
             {buttonText}
           </PlusButton>
         </DisabledButtonTooltip>
-      </ButtonContainer>
+      </div>
       {tickets.length > 0 && (
         <AnnotationTicketsList
           execution={execution}
@@ -77,7 +76,6 @@ const AnnotationTickets: React.FC<AnnotationTicketsProps> = ({
       )}
       <AddIssueModal
         closeModal={() => setIsAddAnnotationModalVisible(false)}
-        data-testid="addIssueModal"
         execution={execution}
         isIssue={isIssue}
         setSelectedRowKey={setSelectedRowKey}
@@ -88,9 +86,5 @@ const AnnotationTickets: React.FC<AnnotationTicketsProps> = ({
     </>
   );
 };
-
-const ButtonContainer = styled.div`
-  margin: ${size.xs} 0;
-`;
 
 export default AnnotationTickets;
