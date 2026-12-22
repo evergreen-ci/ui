@@ -2,6 +2,7 @@ import { palette } from "@leafygreen-ui/palette";
 import { SEEN_TASK_HISTORY_ONBOARDING_TUTORIAL } from "constants/cookies";
 import { expect, test } from "../../fixtures";
 import {
+  selectOption,
   typeViaDatePickerDate,
   validateToast,
   validateViaDatePickerDate,
@@ -460,13 +461,11 @@ test.describe("task history", () => {
       page,
     }) => {
       await page.goto("/preferences");
-      await page.getByRole("button", { name: /Select a timezone/ }).click();
-      const timezoneOption = page.getByRole("option", {
-        name: /Japan, South Korea/,
-      });
-      await expect(timezoneOption).toBeVisible();
-      await timezoneOption.click();
+      await selectOption(page, "Timezone", /Japan, South Korea/);
       await page.getByRole("button", { name: "Save changes" }).click();
+      await expect(
+        page.getByText("Your changes have been saved."),
+      ).toBeVisible();
 
       await page.goto(mciTaskHistoryLink);
       await page.getByTestId("expanded-option").click();
