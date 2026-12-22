@@ -23,6 +23,7 @@ import { getTaskErrorsMessage } from "utils/string";
 import { useTaskHistoryContext } from "../context";
 import { TaskHistoryTask } from "../types";
 import styles from "./CommitDetailsCard.module.css";
+import KnownIssueLinks from "./KnownIssueLinks";
 
 interface HeaderProps {
   dateCopy: string;
@@ -46,6 +47,7 @@ export const Header: React.FC<HeaderProps> = ({
     canRestart,
     canSchedule,
     canSetPriority,
+    displayStatus,
     execution,
     generator,
     id: taskId,
@@ -142,6 +144,9 @@ export const Header: React.FC<HeaderProps> = ({
           variant={ChipVariant.Gray}
         />
       ) : null}
+      {displayStatus === TaskStatus.KnownIssue && (
+        <KnownIssueLinks execution={execution} taskId={taskId} />
+      )}
       {priority && priority > 0 ? (
         <Chip
           data-testid="priority-chip"
