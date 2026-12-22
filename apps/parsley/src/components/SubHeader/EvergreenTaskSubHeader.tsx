@@ -1,15 +1,15 @@
 import { skipToken, useQuery } from "@apollo/client/react";
 import { Badge, Variant } from "@leafygreen-ui/badge";
 import { InlineCode } from "@leafygreen-ui/typography";
+import { Link } from "@via-ds/components/typography";
 import TaskStatusBadge from "@evg-ui/lib/components/Badge/TaskStatusBadge";
 import TestStatusBadge from "@evg-ui/lib/components/Badge/TestStatusBadge";
 import { Icon } from "@evg-ui/lib/components/Icon";
-import { StyledLink } from "@evg-ui/lib/components/styles";
 import { usePageTitle } from "@evg-ui/lib/hooks/usePageTitle";
 import { TaskStatus } from "@evg-ui/lib/types/task";
 import { shortenGithash, trimStringFromMiddle } from "@evg-ui/lib/utils/string";
 import { usePreferencesAnalytics } from "analytics";
-import Breadcrumbs from "components/Breadcrumbs";
+import Breadcrumbs, { type Breadcrumb } from "components/Breadcrumbs";
 import { LogTypes } from "constants/enums";
 import { getEvergreenTaskURL } from "constants/externalURLTemplates";
 import {
@@ -72,12 +72,12 @@ export const EvergreenTaskSubHeader: React.FC<Props> = ({
     return (
       <>
         <Icon glyph="EvergreenLogo" size={24} />
-        <StyledLink
+        <Link
           href={getEvergreenTaskURL(taskID, execution)}
-          onClick={() => sendEvent({ name: "Clicked task link" })}
+          onPress={() => sendEvent({ name: "Clicked task link" })}
         >
           Task Page
-        </StyledLink>
+        </Link>
       </>
     );
   }
@@ -93,7 +93,7 @@ export const EvergreenTaskSubHeader: React.FC<Props> = ({
   const { isPatch, message, projectMetadata, revision } = versionMetadata;
   const projectIdentifier = projectMetadata?.identifier;
 
-  const breadcrumbs = [
+  const breadcrumbs: Breadcrumb[] = [
     {
       "data-testid": "project-breadcrumb",
       text: projectIdentifier,
@@ -110,11 +110,17 @@ export const EvergreenTaskSubHeader: React.FC<Props> = ({
     {
       "data-testid": "task-breadcrumb",
       href: getEvergreenTaskURL(taskID, taskExecution),
-      onClick: () => {
+      linkProps: {
+        linkStyle: "internal",
+        rel: "noopener noreferrer",
+        target: "_blank",
+      },
+      onPress: () => {
         sendEvent({ name: "Clicked task link" });
       },
       text: (
-        <>
+        // TODO(UXE-1865): Remove the span once Via Link preserves nested badge colors.
+        <span>
           {trimStringFromMiddle(displayName, 30)}{" "}
           <TaskStatusBadge status={displayStatus as TaskStatus} />{" "}
           {executionPlatform === ExecutionPlatform.Container && (
@@ -125,7 +131,7 @@ export const EvergreenTaskSubHeader: React.FC<Props> = ({
               Container
             </Badge>
           )}
-        </>
+        </span>
       ),
       tooltipText: displayName.length > 30 && displayName,
     },

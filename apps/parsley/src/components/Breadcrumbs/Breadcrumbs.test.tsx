@@ -77,19 +77,20 @@ describe("breadcrumbs", () => {
     });
   });
 
-  it("clicking on a tooltip with a link and event handler should call the event", async () => {
+  it("calls the event handler when the breadcrumb link is activated", async () => {
     const user = userEvent.setup();
-    const onClick = vi.fn();
+    const onPress = vi.fn();
     const breadcrumbs = [
-      { "data-testid": "bc", onClick, text: "test", to: "/" },
+      { "data-testid": "bc", href: "/", onPress, text: "test" },
     ];
     render(<Breadcrumbs breadcrumbs={breadcrumbs} />);
-    expect(screen.getByText("test")).toBeInTheDocument();
-    expect(screen.getByRole("link")).toHaveAttribute("href", "/");
-    await user.click(screen.getByText("test"));
-    await waitFor(() => {
-      expect(onClick).toHaveBeenCalledTimes(1);
-    });
+    expect(screen.getByRole("link", { name: "test" })).toHaveAttribute(
+      "href",
+      "/",
+    );
+    await user.tab();
+    await user.keyboard("{Enter}");
+    expect(onPress).toHaveBeenCalledTimes(1);
   });
 
   it("uses tooltip text if specified", async () => {

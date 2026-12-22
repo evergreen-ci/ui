@@ -3,9 +3,9 @@ import styled from "@emotion/styled";
 import { Button } from "@leafygreen-ui/button";
 import { IconButton } from "@leafygreen-ui/icon-button";
 import { palette } from "@leafygreen-ui/palette";
+import { Link } from "@via-ds/components/typography";
 import InfoWithCircle from "@via-ds/icons/InfoWithCircle";
 import { Icon } from "@evg-ui/lib/components/Icon";
-import { StyledLink } from "@evg-ui/lib/components/styles";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { useAuthProviderContext } from "@evg-ui/lib/context/AuthProvider";
 import DetailsMenu from "components/DetailsMenu";
@@ -30,7 +30,7 @@ const NavBar: React.FC = () => {
         {/* @ts-expect-error: useStroke is not recognized as a valid prop */}
         <Logo glyph="ParsleyLogo" size={24} useStroke />
         <LinkContainer>
-          <StyledLink href={`${docsURL}/Home`}>Docs</StyledLink>
+          <Link href={`${docsURL}/Home`}>Docs</Link>
           <UploadLink clearLogs={clearLogs} hasLogs={hasLogs} />
         </LinkContainer>
         <Search />

@@ -1,3 +1,5 @@
+import { ViaProvider } from "@via-ds/components/provider";
+import { useNavigate } from "react-router-dom";
 import {
   renderWithRouterMatch as render,
   screen,
@@ -6,27 +8,39 @@ import {
 } from "@evg-ui/lib/test_utils";
 import UploadLink from ".";
 
-describe("uploadLink", () => {
-  it("links to /upload page when there are no logs", () => {
-    const clearLogs = vi.fn();
-    render(<UploadLink clearLogs={clearLogs} hasLogs={false} />);
-    expect(screen.getByText("Upload")).toBeInTheDocument();
-    expect(screen.queryByTestId("upload-link")).toHaveAttribute(
-      "href",
-      "/upload",
-    );
-  });
+const ViaRouter: React.FC<React.PropsWithChildren> = ({ children }) => {
+  const navigate = useNavigate();
+  return <ViaProvider navigate={navigate}>{children}</ViaProvider>;
+};
 
-  it("opens a confirmation modal when there are logs", async () => {
+describe("uploadLink", () => {
+  it("navigates to /upload without prompting when there are no logs", async () => {
     const user = userEvent.setup();
     const clearLogs = vi.fn();
-    render(<UploadLink clearLogs={clearLogs} hasLogs />);
-    expect(screen.getByText("Upload")).toBeInTheDocument();
-    expect(screen.queryByTestId("upload-link")).toHaveAttribute("href", "/");
-    await user.click(screen.getByText("Upload"));
+    const { router } = render(
+      <UploadLink clearLogs={clearLogs} hasLogs={false} />,
+      { path: "/*", wrapper: ViaRouter },
+    );
+    const link = screen.getByRole("link", { name: "Upload" });
+    expect(link).toHaveAttribute("href", "/upload");
+    await user.click(link);
+    expect(router.state.location.pathname).toBe("/upload");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("opens a confirmation modal without navigating when there are logs", async () => {
+    const user = userEvent.setup();
+    const clearLogs = vi.fn();
+    const { router } = render(<UploadLink clearLogs={clearLogs} hasLogs />, {
+      path: "/*",
+      route: "/logs",
+    });
+    await user.tab();
+    await user.keyboard("{Enter}");
     await waitFor(() => {
       expect(screen.queryByTestId("confirmation-modal")).toBeVisible();
     });
+    expect(router.state.location.pathname).toBe("/logs");
   });
 
   it("closing the modal does not clear logs", async () => {
@@ -52,8 +66,8 @@ describe("uploadLink", () => {
     const user = userEvent.setup();
     const clearLogs = vi.fn();
     const { router } = render(<UploadLink clearLogs={clearLogs} hasLogs />, {
-      path: "/upload",
-      route: "/upload",
+      path: "/*",
+      route: "/logs",
     });
     await user.click(screen.getByText("Upload"));
     await waitFor(() => {
