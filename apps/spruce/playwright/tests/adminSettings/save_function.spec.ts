@@ -12,8 +12,12 @@ test.describe("admin settings save properly", () => {
 
     await page.getByLabel("Config Directory").clear();
     await page.getByLabel("Config Directory").fill("/test/config/dir");
-    await page.getByLabel("GitHub Organizations").fill("testorg");
-    await page.getByLabel("GitHub Organizations").press("Enter");
+    await page
+      .getByLabel("GitHub Organizations", { exact: true })
+      .fill("testorg");
+    await page
+      .getByLabel("GitHub Organizations", { exact: true })
+      .press("Enter");
 
     await page.getByLabel("Finance Formula").clear();
     await page.getByLabel("Finance Formula").fill("0.75");
@@ -38,8 +42,12 @@ test.describe("admin settings save properly", () => {
     await page.getByLabel("Total Spawn Hosts Per User").clear();
     await page.getByLabel("Total Spawn Hosts Per User").fill("10");
 
-    await page.getByLabel("Permanently Exempt Hosts").fill("test-host");
-    await page.getByLabel("Permanently Exempt Hosts").press("Enter");
+    await page
+      .getByLabel("Permanently Exempt Hosts", { exact: true })
+      .fill("test-host");
+    await page
+      .getByLabel("Permanently Exempt Hosts", { exact: true })
+      .press("Enter");
 
     const tracerConfiguration = page.getByTestId("tracer-configuration");
     const tracerEnabledCheckbox = tracerConfiguration.getByRole("checkbox", {

@@ -11,12 +11,14 @@ import styles from "./DisplayModal.module.css";
 
 type DisplayModalProps = Pick<DialogProps, "children" | "size"> &
   Pick<DialogRootProps, "isOpen" | "onOpenChange"> & {
+    autoFocusTitle?: boolean;
     "data-testid"?: string;
     subtitle?: ReactNode;
     title: ReactNode;
   };
 
 export const DisplayModal: React.FC<DisplayModalProps> = ({
+  autoFocusTitle = false,
   children,
   "data-testid": dataTestId,
   isOpen,
@@ -28,7 +30,15 @@ export const DisplayModal: React.FC<DisplayModalProps> = ({
   <DialogRoot isOpen={isOpen} onOpenChange={onOpenChange}>
     <Dialog className={styles.dialog} data-testid={dataTestId} size={size}>
       <Header>
-        <Text data-testid="modal-title" slot="title">
+        <Text
+          ref={(heading) => {
+            // The native dialog reads this attribute when showModal() runs.
+            heading?.toggleAttribute("autofocus", autoFocusTitle);
+          }}
+          data-testid="modal-title"
+          slot="title"
+          tabIndex={autoFocusTitle ? -1 : undefined}
+        >
           {title}
         </Text>
         {subtitle && (

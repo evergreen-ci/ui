@@ -1,61 +1,72 @@
 import { useState } from "react";
-import { Button, Size, Variant } from "@leafygreen-ui/button";
-import { Link } from "@leafygreen-ui/typography";
+import { Button } from "@via-ds/components/button";
 import { Content } from "@via-ds/components/structure";
 import { DisplayModal } from "components/DisplayModal";
-import FilterChip, { FilterChipType } from "./FilterChip";
+import { FilterChipType } from "./FilterChip";
+import { FilterChipGroup } from "./FilterChipGroup";
 import styles from "./SeeMoreModal.module.css";
 
-interface SeeMoreModalProps {
+interface SeeMoreModalContentProps {
   chips: FilterChipType[];
-  notVisibleCount: number;
   onRemoveChip: (chip: FilterChipType) => void;
   onClearAll: () => void;
   showValueOnly: boolean;
   truncateChipLength: number;
 }
+
+interface SeeMoreModalProps extends SeeMoreModalContentProps {
+  defaultOpen?: boolean;
+  notVisibleCount: number;
+}
+
 export const SeeMoreModal: React.FC<SeeMoreModalProps> = ({
-  chips,
+  defaultOpen = false,
   notVisibleCount,
-  onClearAll,
-  onRemoveChip,
-  showValueOnly,
-  truncateChipLength,
+  ...contentProps
 }) => {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   return (
     <>
-      <Link onClick={() => setOpen((curr) => !curr)}>
+      <Button
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        onPress={() => setOpen(true)}
+        size="small"
+        variant="tertiary"
+      >
         see {notVisibleCount} more
-      </Link>
+      </Button>
       <DisplayModal
+        autoFocusTitle
         data-testid="see-more-modal"
         isOpen={open}
         onOpenChange={setOpen}
         size="large"
         title="Applied Filters"
       >
-        <Content>
-          <div className={styles.chipContainer}>
-            {chips.map((c) => (
-              <FilterChip
-                key={`filter_chip_${c.key}_${c.value}`}
-                chip={c}
-                onClose={() => onRemoveChip(c)}
-                showValueOnly={showValueOnly}
-                truncateChipLength={truncateChipLength}
-              />
-            ))}
-          </div>
-          <Button
-            onClick={onClearAll}
-            size={Size.XSmall}
-            variant={Variant.Default}
-          >
-            Clear all
-          </Button>
-        </Content>
+        <SeeMoreContent {...contentProps} />
       </DisplayModal>
     </>
   );
 };
+
+const SeeMoreContent: React.FC<SeeMoreModalContentProps> = ({
+  chips,
+  onClearAll,
+  onRemoveChip,
+  showValueOnly,
+  truncateChipLength,
+}) => (
+  <Content className={styles.content}>
+    <FilterChipGroup
+      chips={chips}
+      className={styles.chipContainer}
+      onRemove={onRemoveChip}
+      showValueOnly={showValueOnly}
+      truncateChipLength={truncateChipLength}
+    />
+    <Button onPress={onClearAll} size="small">
+      Clear all
+    </Button>
+  </Content>
+);

@@ -1,5 +1,6 @@
-import { Button, Size, Variant } from "@leafygreen-ui/button";
-import FilterChip, { FilterChipType } from "./FilterChip";
+import { Button } from "@via-ds/components/button";
+import { FilterChipType } from "./FilterChip";
+import { FilterChipGroup } from "./FilterChipGroup";
 import styles from "./index.module.css";
 import { SeeMoreModal } from "./SeeMoreModal";
 import useFilterChipQueryParams from "./useFilterChipQueryParams";
@@ -20,44 +21,30 @@ const FilterChips: React.FC<FilterChipsProps> = ({
   showValueOnly = false,
   truncateChipLength = maxChipLength,
 }) => {
-  const handleOnRemove = (chip: FilterChipType) => {
-    onRemove(chip);
-  };
-  const handleClearAll = () => {
-    onClearAll();
-  };
   const visibleChips = chips.slice(0, 8);
-  const notVisibleCount = chips.slice(8, chips.length).length;
+  const notVisibleCount = chips.length - visibleChips.length;
   return (
     <div className={styles.container}>
-      {visibleChips.map((c) => (
-        <FilterChip
-          key={`filter_chip_${c.key}_${c.value}`}
-          chip={c}
-          onClose={() => {
-            handleOnRemove(c);
-          }}
+      {visibleChips.length > 0 && (
+        <FilterChipGroup
+          chips={visibleChips}
+          onRemove={onRemove}
           showValueOnly={showValueOnly}
           truncateChipLength={truncateChipLength}
         />
-      ))}
-      {chips.length > 8 && (
+      )}
+      {notVisibleCount > 0 && (
         <SeeMoreModal
           chips={chips}
           notVisibleCount={notVisibleCount}
-          onClearAll={handleClearAll}
-          onRemoveChip={handleOnRemove}
+          onClearAll={onClearAll}
+          onRemoveChip={onRemove}
           showValueOnly={showValueOnly}
           truncateChipLength={truncateChipLength}
         />
       )}
       {chips.length > 0 && (
-        <Button
-          data-testid="clear-filters"
-          onClick={handleClearAll}
-          size={Size.XSmall}
-          variant={Variant.Default}
-        >
+        <Button data-testid="clear-filters" onPress={onClearAll} size="small">
           Clear all
         </Button>
       )}
