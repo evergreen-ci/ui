@@ -246,7 +246,9 @@ test.describe("Spawn volume page", () => {
 
     await page.getByTestId("spawn-volume-btn").click();
     await expect(page.getByTestId("spawn-volume-modal")).toBeVisible();
-    await expect(page.getByTestId("type-select")).toContainText("gp3");
+    await expect(
+      page.getByTestId("type-select").getByRole("button"),
+    ).toContainText("gp3");
   });
 });
 
@@ -420,7 +422,7 @@ test.describe("Migrate Modal", () => {
     const modal = page.getByTestId("migrate-modal");
     const region = modal
       .getByRole("textbox", { name: "Region", exact: true })
-      .or(modal.getByTestId("region-select").and(modal.getByRole("button")));
+      .or(modal.getByTestId("region-select").getByRole("button"));
     await expect(region).toBeDisabled();
     await page
       .getByTestId("migrate-modal")

@@ -368,7 +368,9 @@ test.describe("Spawn Host page", () => {
       await distroInput.click();
       await expect(page.getByText("Admin-only distros")).toHaveCount(0);
       await page.getByTestId("distro-option-ubuntu1804-workstation").click();
-      await expect(page.getByTestId("volume-select")).toBeDisabled();
+      await expect(
+        page.getByTestId("volume-select").getByRole("button"),
+      ).toBeDisabled();
     });
 
     test("ArrowDown respects the minimum virtual workstation volume size", async ({

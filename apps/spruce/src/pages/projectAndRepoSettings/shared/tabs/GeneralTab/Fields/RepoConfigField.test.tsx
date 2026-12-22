@@ -26,7 +26,6 @@ import {
   DETACH_PROJECT_FROM_REPO,
 } from "gql/mutations";
 import { GITHUB_ORGS } from "gql/queries";
-import { selectLGOption } from "test_utils/utils";
 import { ProjectType } from "../../utils";
 import { AttachDetachModal } from "./AttachDetachModal";
 import { MoveRepoModal } from "./MoveRepoModal";
@@ -225,9 +224,9 @@ describe("repoConfigField", () => {
       const { Component } = RenderFakeToastContext(<MoveModal />);
       render(<Component />);
 
-      expect(screen.queryByTestId("new-owner-select")).toHaveTextContent(
-        "evergreen-ci",
-      );
+      expect(
+        within(screen.getByTestId("new-owner-select")).getByRole("button"),
+      ).toHaveTextContent("evergreen-ci");
       expect(
         screen.getByRole("button", {
           name: "Move project",
@@ -240,10 +239,13 @@ describe("repoConfigField", () => {
       const { Component } = RenderFakeToastContext(<MoveModal />);
       render(<Component />);
 
-      expect(screen.queryByTestId("new-owner-select")).toHaveTextContent(
-        "evergreen-ci",
+      expect(
+        within(screen.getByTestId("new-owner-select")).getByRole("button"),
+      ).toHaveTextContent("evergreen-ci");
+      await user.click(
+        within(screen.getByTestId("new-owner-select")).getByRole("button"),
       );
-      await selectLGOption("new-owner-select", "10gen");
+      await user.click(await screen.findByRole("option", { name: "10gen" }));
       await user.type(
         within(screen.getByTestId("new-repo-input")).getByRole("textbox"),
         "new-repo-name",

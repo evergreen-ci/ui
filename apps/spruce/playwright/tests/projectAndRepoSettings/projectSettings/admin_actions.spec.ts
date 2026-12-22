@@ -45,10 +45,10 @@ test.describe("projectSettings/admin_actions", () => {
         page.getByTestId("performance-tooling-banner"),
       ).toBeVisible();
 
-      await page.getByLabel("Project Name").fill("my-new-project");
-      await expect(page.getByTestId("new-owner-select")).toContainText(
-        "evergreen-ci",
-      );
+      await modal.getByLabel("Project Name").fill("my-new-project");
+      await expect(
+        modal.getByTestId("new-owner-select").getByRole("button"),
+      ).toContainText("evergreen-ci");
       const repoInput = modal.getByLabel("Repo");
       await expect(repoInput).toHaveValue("spruce");
       await repoInput.fill("new-repo");

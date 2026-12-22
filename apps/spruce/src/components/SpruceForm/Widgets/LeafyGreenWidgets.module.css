@@ -118,3 +118,8 @@
 .radioBoxGroup.radioBoxGroup {
   flex-wrap: wrap;
 }
+
+.selectField.selectField {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+}

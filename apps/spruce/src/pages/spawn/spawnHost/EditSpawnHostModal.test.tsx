@@ -172,7 +172,9 @@ describe("editSpawnHostModal", () => {
         </MockedProvider>,
       );
       expect(screen.queryByTestId("edit-spawn-host-modal")).toBeVisible();
-      expect(screen.getByText("Central Time")).toBeVisible();
+      expect(
+        screen.getByRole("button", { name: /Central Time/ }),
+      ).toBeVisible();
       await user.click(
         screen.getByText("Use default host uptime schedule", {
           exact: false,

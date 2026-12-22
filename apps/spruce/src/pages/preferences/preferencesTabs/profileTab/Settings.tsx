@@ -28,6 +28,16 @@ type SettingsProps = {
   userSettings: UserSettings;
 };
 
+const DEFAULT_PREFERENCE = "__default__";
+const preferenceOption = (title: string, value = DEFAULT_PREFERENCE) => ({
+  type: "string" as const,
+  title,
+  enum: [value],
+});
+
+const storedPreference = (value: string) =>
+  value === DEFAULT_PREFERENCE ? "" : value;
+
 export const Settings: React.FC<SettingsProps> = ({
   awsRegions,
   userSettings,
@@ -50,10 +60,10 @@ export const Settings: React.FC<SettingsProps> = ({
 
   const initialState = useMemo(
     () => ({
-      timezone: userSettings?.timezone ?? "",
-      region: userSettings?.region ?? "",
+      timezone: userSettings?.timezone || DEFAULT_PREFERENCE,
+      region: userSettings?.region || DEFAULT_PREFERENCE,
       githubUser: { lastKnownAs: userSettings?.githubUser?.lastKnownAs || "" },
-      dateFormat: userSettings?.dateFormat ?? "",
+      dateFormat: userSettings?.dateFormat || DEFAULT_PREFERENCE,
       timeFormat: userSettings?.timeFormat || TimeFormat.TwelveHour,
     }),
     [userSettings],
@@ -68,7 +78,12 @@ export const Settings: React.FC<SettingsProps> = ({
   const handleSubmit = () => {
     updateUserSettings({
       variables: {
-        userSettings: formState,
+        userSettings: {
+          ...formState,
+          timezone: storedPreference(formState.timezone),
+          region: storedPreference(formState.region),
+          dateFormat: storedPreference(formState.dateFormat),
+        },
       },
     });
     sendEvent({
@@ -98,27 +113,28 @@ export const Settings: React.FC<SettingsProps> = ({
               type: "string" as const,
               title: "Timezone",
               oneOf: [
-                ...timeZones.map(({ str, value }) => ({
-                  type: "string" as const,
-                  title: str,
-                  enum: [value],
-                })),
+                preferenceOption("Browser time zone"),
+                ...timeZones.map(({ str, value }) =>
+                  preferenceOption(str, value),
+                ),
               ],
             },
             region: {
               type: "string",
               title: "AWS Region",
-              enum: awsRegions,
+              oneOf: [
+                preferenceOption("First available region"),
+                ...awsRegions.map((region) => preferenceOption(region, region)),
+              ],
             },
             dateFormat: {
               type: "string" as const,
               title: "Date Format",
               oneOf: [
-                ...dateFormats.map(({ str, value }) => ({
-                  type: "string" as const,
-                  title: str,
-                  enum: [value],
-                })),
+                preferenceOption("Default date format"),
+                ...dateFormats.map(({ str, value }) =>
+                  preferenceOption(str, value),
+                ),
               ],
             },
             timeFormat: {
