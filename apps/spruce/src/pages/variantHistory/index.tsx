@@ -9,6 +9,7 @@ import {
   SentryBreadcrumbTypes,
   leaveBreadcrumb,
 } from "@evg-ui/lib/utils/errorReporting";
+import { toEscapedRegex } from "@evg-ui/lib/utils/string";
 import { useProjectHistoryAnalytics } from "analytics/projectHistory/useProjectHistoryAnalytics";
 import { ProjectBanner } from "components/Banners";
 import FilterChips, { useFilterChipQueryParams } from "components/FilterChips";
@@ -60,7 +61,10 @@ const VariantHistoryContents: React.FC = () => {
   );
   // Filtering by task on the server collapses commits where none of the selected tasks ran.
   const taskFilters = useMemo(
-    () => toArray(selectedTasks).map(applyStrictRegex),
+    () =>
+      toArray(selectedTasks)
+        .filter(Boolean)
+        .map((taskName) => applyStrictRegex(toEscapedRegex(taskName))),
     [selectedTasks],
   );
 
