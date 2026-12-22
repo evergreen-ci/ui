@@ -28,7 +28,7 @@ export const TestSelectionGuideCue: React.FC<{
     >
       <GuideCueStep referenceElement={refEl}>
         <Text slot="title">New: Test Selection</Text>
-        <Text>
+        <Text slot="content">
           This task is using{" "}
           <span className={styles.greenText}>test selection</span>, which means
           that it will run a subset of tests based on the project&apos;s

@@ -1,7 +1,6 @@
 import { Chip, ChipGroup, TruncationLocation } from "@via-ds/components/chip";
 import MetadataCard, { MetadataCardTitle } from "components/MetadataCard";
 import { Divider } from "components/styles/Divider";
-import styles from "./TagsMetadata.module.css";
 
 interface TagsMetadataProps {
   tags?: string[];
@@ -24,7 +23,7 @@ const TagsMetadata: React.FC<TagsMetadataProps> = ({
         <div>
           <MetadataCardTitle>Tags</MetadataCardTitle>
           <Divider />
-          <ChipGroup aria-label="Tags" className={styles.tagsContainer}>
+          <ChipGroup aria-label="Tags">
             {tags.map((t) => (
               <Chip
                 key={`tag-${t}`}
@@ -43,10 +42,7 @@ const TagsMetadata: React.FC<TagsMetadataProps> = ({
         <div>
           <MetadataCardTitle>Failure Metadata Tags</MetadataCardTitle>
           <Divider />
-          <ChipGroup
-            aria-label="Failure metadata tags"
-            className={styles.tagsContainer}
-          >
+          <ChipGroup aria-label="Failure metadata tags">
             {failureMetadataTags.map((t) => (
               <Chip
                 key={`failure-tag-${t}`}

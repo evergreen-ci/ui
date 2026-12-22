@@ -1,5 +1,0 @@
-.tagsContainer {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--via-space-200);
-}

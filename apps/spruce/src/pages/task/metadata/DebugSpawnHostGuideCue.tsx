@@ -49,11 +49,11 @@ export const DebugSpawnHostGuideCue: React.FC<DebugSpawnHostGuideCueProps> = ({
   };
 
   return (
-    <MetadataItem>
+    <MetadataItem elementType="div">
       <GuideCue isOpen={enabled && open && isVisible} onOpenChange={setOpen}>
         <GuideCueStep referenceElement={refEl}>
           <Text slot="title">New: Debug Spawn Hosts</Text>
-          <Text>
+          <Text slot="content">
             This task can be debugged using{" "}
             <span className={styles.greenText}>debug spawn hosts</span>, which
             allows you to interactively re-run and inspect failed commands. Read
