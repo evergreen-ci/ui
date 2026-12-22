@@ -45,7 +45,7 @@ const FilterChip: React.FC<FilterChipProps> = ({
     >
       {chip.glyph ? (
         <>
-          <Icon aria-hidden="true" glyph={chip.glyph} slot="icon" />
+          <Icon aria-hidden="true" glyph={chip.glyph} />
           {truncateComposedLabel ? (
             <TooltipRoot align="center" side="bottom">
               <TooltipTrigger>
@@ -72,19 +72,5 @@ const FilterChip: React.FC<FilterChipProps> = ({
   );
 };
 
-const getKeyedFilterChips = (chips: FilterChipType[]) => {
-  const occurrences = new Map<string, number>();
-  return chips.map((chip) => {
-    const identity = JSON.stringify([chip.key, chip.value]);
-    const occurrence = occurrences.get(identity) ?? 0;
-    occurrences.set(identity, occurrence + 1);
-    const id = encodeURIComponent(
-      JSON.stringify([chip.key, chip.value, occurrence]),
-    );
-    return { chip, id };
-  });
-};
-
 export default FilterChip;
 export type { FilterChipType };
-export { getKeyedFilterChips };

@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Button } from "@via-ds/components/button";
-import { ChipGroup } from "@via-ds/components/chip";
 import { Content } from "@via-ds/components/structure";
 import { DisplayModal } from "components/DisplayModal";
-import FilterChip, { FilterChipType, getKeyedFilterChips } from "./FilterChip";
+import { FilterChipType } from "./FilterChip";
+import { FilterChipGroup } from "./FilterChipGroup";
 import styles from "./SeeMoreModal.module.css";
 
 interface SeeMoreModalContentProps {
@@ -37,6 +37,7 @@ export const SeeMoreModal: React.FC<SeeMoreModalProps> = ({
         see {notVisibleCount} more
       </Button>
       <DisplayModal
+        autoFocusTitle
         data-testid="see-more-modal"
         isOpen={open}
         onOpenChange={setOpen}
@@ -55,33 +56,17 @@ const SeeMoreContent: React.FC<SeeMoreModalContentProps> = ({
   onRemoveChip,
   showValueOnly,
   truncateChipLength,
-}) => {
-  const keyedChips = getKeyedFilterChips(chips);
-  return (
-    <Content className={styles.content}>
-      <ChipGroup
-        aria-label="Applied filters"
-        className={styles.chipContainer}
-        onRemove={(keys) => {
-          keyedChips.forEach(({ chip, id }) => {
-            if (keys.has(id)) onRemoveChip(chip);
-          });
-        }}
-        size="medium"
-      >
-        {keyedChips.map(({ chip, id }) => (
-          <FilterChip
-            key={id}
-            chip={chip}
-            id={id}
-            showValueOnly={showValueOnly}
-            truncateChipLength={truncateChipLength}
-          />
-        ))}
-      </ChipGroup>
-      <Button onPress={onClearAll} size="small">
-        Clear all
-      </Button>
-    </Content>
-  );
-};
+}) => (
+  <Content className={styles.content}>
+    <FilterChipGroup
+      chips={chips}
+      className={styles.chipContainer}
+      onRemove={onRemoveChip}
+      showValueOnly={showValueOnly}
+      truncateChipLength={truncateChipLength}
+    />
+    <Button onPress={onClearAll} size="small">
+      Clear all
+    </Button>
+  </Content>
+);

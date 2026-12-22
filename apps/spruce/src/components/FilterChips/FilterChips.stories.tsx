@@ -27,6 +27,7 @@ export const Overflow: CustomStoryObj<typeof FilterChips> = {
 };
 
 export const OverflowDialog: CustomStoryObj<typeof FilterChips> = {
+  tags: ["!autodocs"],
   render: () => (
     <SeeMoreModal
       chips={overflowChips}
