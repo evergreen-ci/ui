@@ -11,8 +11,6 @@ export const Default: CustomStoryObj<typeof AnnotationCreatedTickets> = {
   render: (args) => <AnnotationCreatedTickets {...args} />,
   argTypes: {},
   args: {
-    execution: 0,
-    taskId: "123",
     tickets: [
       {
         confidenceScore: 0.25,

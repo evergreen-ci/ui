@@ -1,12 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ErrorSchemaBuilder, labelValue } from "@rjsf/utils";
-import {
-  DatePicker,
-  Description,
-  Internationalized,
-  Label,
-  TimeField,
-} from "@via-ds/components";
+import { DatePicker } from "@via-ds/components/date-picker";
+import { Internationalized } from "@via-ds/components/internationalized";
+import { TimeField } from "@via-ds/components/time-field";
+import { Description, Label } from "@via-ds/components/typography";
 import { useUserTimeZone } from "hooks/useUserTimeZone";
 import ElementWrapper from "../ElementWrapper";
 import styles from "./DateTimePicker.module.css";

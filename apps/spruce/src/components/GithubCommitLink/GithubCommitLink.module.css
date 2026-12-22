@@ -3,3 +3,12 @@
   vertical-align: text-bottom;
   margin-right: var(--via-space-100);
 }
+
+/* TODO(UXE-1477): Remove once Via keeps the external icon attached to the last word. */
+.link {
+  white-space: nowrap;
+}
+
+.repo {
+  white-space: normal;
+}

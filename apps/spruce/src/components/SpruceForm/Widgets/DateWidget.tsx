@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ErrorSchemaBuilder, labelValue } from "@rjsf/utils";
-import { DatePicker, Description, Internationalized } from "@via-ds/components";
+import { DatePicker } from "@via-ds/components/date-picker";
+import { Internationalized } from "@via-ds/components/internationalized";
+import { Description } from "@via-ds/components/typography";
 import ElementWrapper from "../ElementWrapper";
 import styles from "./DateWidget.module.css";
 import { SpruceWidgetProps } from "./types";

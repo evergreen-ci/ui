@@ -1,17 +1,16 @@
 import { Children } from "react";
+import { InfoSprinkle } from "@via-ds/components/info-sprinkle";
+import { LabeledValue } from "@via-ds/components/labeled-value";
+import { Skeleton } from "@via-ds/components/skeleton";
+import { Align, Orientation } from "@via-ds/components/types";
 import {
-  Align,
   Body,
   H5,
   H6,
-  InfoSprinkle,
   Label,
-  LabeledValue,
   Link,
-  Orientation,
-  Skeleton,
   TextAliasProps,
-} from "@via-ds/components";
+} from "@via-ds/components/typography";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { ErrorWrapper } from "components/ErrorWrapper";
 import { SiderCard } from "components/styles";

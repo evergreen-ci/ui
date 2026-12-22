@@ -144,6 +144,7 @@ export const getFormSchema = (
         interval: {
           specifier: {
             "ui:widget": widgets.SegmentedControlWidget,
+            "ui:ariaLabel": "Interval Specifier",
           },
           intervalHours: {
             "ui:data-testid": "interval-input",

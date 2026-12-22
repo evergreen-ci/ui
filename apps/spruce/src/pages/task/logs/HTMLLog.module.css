@@ -1,0 +1,22 @@
+/* useHTMLStream adds these class names imperatively, so they can't be module-scoped. */
+.log :global(.selected-line) {
+  background-color: #ffc;
+}
+
+.log :global(.line) {
+  display: flex;
+  align-items: center;
+}
+
+.log :global(.line-link) {
+  margin-right: 8px;
+  padding: 0 4px;
+  opacity: 0.4;
+  transition: opacity 0.2s;
+  user-select: none;
+}
+
+.log :global(.selected-line) :global(.line-link),
+.log :global(.line-link):hover {
+  opacity: 1;
+}
