@@ -96,6 +96,7 @@ const CliDownloadBox: React.FC<CliDownloadBoxProps> = ({
       <H4 elementType="h5">{title}</H4>
       {description && <Disclaimer>{description}</Disclaimer>}
       <LinkButton
+        aria-label={`Download ${title}`}
         className={styles.cliDownloadButton}
         href={link ?? undefined}
         isDisabled={!link}

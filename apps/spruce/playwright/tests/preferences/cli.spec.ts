@@ -79,7 +79,7 @@ test.describe("CLI tab", () => {
     page,
   }) => {
     const downloadButton = page.getByRole("link", {
-      name: "Download",
+      name: "Download Linux (64-bit)",
       exact: true,
     });
     expect(await binaryRequestUrl(page, downloadButton)).toBe(
