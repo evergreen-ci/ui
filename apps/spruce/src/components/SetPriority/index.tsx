@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@apollo/client/react";
 import { Button, Size as ButtonSize } from "@leafygreen-ui/button";
-import { Align, Side, TextField } from "@via-ds/components";
+import { TextField } from "@via-ds/components/text-field";
+import { Align, Side } from "@via-ds/components/types";
 import pluralize from "pluralize";
 import { Icon } from "@evg-ui/lib/components/Icon";
 import Popconfirm from "@evg-ui/lib/components/Popconfirm";

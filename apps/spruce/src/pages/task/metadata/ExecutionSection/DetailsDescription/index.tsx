@@ -1,7 +1,7 @@
 import styled from "@emotion/styled";
 import { Chip, Variant as ChipVariant } from "@leafygreen-ui/chip";
 import { palette } from "@leafygreen-ui/palette";
-import { Orientation } from "@via-ds/components";
+import { Orientation } from "@via-ds/components/types";
 import { size } from "@evg-ui/lib/constants/tokens";
 import ExpandedText from "components/ExpandedText";
 import { MetadataItem, MetadataLabel } from "components/MetadataCard";

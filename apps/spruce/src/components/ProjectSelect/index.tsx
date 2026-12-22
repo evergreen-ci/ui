@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { skipToken, useQuery } from "@apollo/client/react";
-import { Skeleton, Text } from "@via-ds/components";
+import { Skeleton } from "@via-ds/components/skeleton";
+import { Text } from "@via-ds/components/typography";
 import { useNavigate } from "react-router-dom";
 import { Unpacked } from "@evg-ui/lib/types/utils";
 import { cx } from "@evg-ui/lib/utils/css";

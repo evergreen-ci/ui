@@ -1,4 +1,6 @@
-import { Content, Dialog, DialogRoot, Header, Text } from "@via-ds/components";
+import { Dialog, DialogRoot } from "@via-ds/components/dialog";
+import { Content, Header } from "@via-ds/components/structure";
+import { Text } from "@via-ds/components/typography";
 import pluralize from "pluralize";
 import { Version } from "../types";
 import { VersionLabel, VersionLabelView } from "../VersionLabel";

@@ -1,8 +1,6 @@
 import { type ComponentProps, useMemo, useState } from "react";
-import {
-  Internationalized,
-  DatePicker as ViaDatePicker,
-} from "@via-ds/components";
+import { DatePicker as ViaDatePicker } from "@via-ds/components/date-picker";
+import { Internationalized } from "@via-ds/components/internationalized";
 
 const { parseDate } = Internationalized;
 

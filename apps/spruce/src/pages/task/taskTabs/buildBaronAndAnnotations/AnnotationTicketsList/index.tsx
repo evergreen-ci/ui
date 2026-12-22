@@ -49,7 +49,7 @@ const AnnotationTicketsList: React.FC<AnnotationTicketsListProps> = ({
         `There was an error removing the ${issueString}: ${error.message}`,
       );
     },
-    refetchQueries: ["SuspectedIssues", "Issues"],
+    refetchQueries: ["BuildBaron"],
   });
 
   const [moveAnnotation] = useMutation<
@@ -68,7 +68,7 @@ const AnnotationTicketsList: React.FC<AnnotationTicketsListProps> = ({
         `There was an error moving the ${issueString}: ${error.message}`,
       );
     },
-    refetchQueries: ["SuspectedIssues", "Issues"],
+    refetchQueries: ["BuildBaron"],
   });
 
   const handleRemove = (url: string, issueKey: string): void => {
@@ -109,19 +109,21 @@ const AnnotationTicketsList: React.FC<AnnotationTicketsListProps> = ({
 
   return (
     <div data-testid={isIssue ? "issues-list" : "suspected-issues-list"}>
-      {/* @ts-expect-error: FIXME. This comment was added by an automated script. */}
       {jiraIssues.map((issue) => (
         <AnnotationTicketRowWithActions
           key={issue.issueKey}
           ref={issue.issueKey === selectedRowKey ? rowRef : null}
+          confidenceScore={issue.confidenceScore}
           isIssue={isIssue}
+          issueKey={issue.issueKey ?? undefined}
           issueString={issueString}
+          jiraTicket={issue.jiraTicket ?? undefined}
           loading={loading}
           onMove={handleMove}
           onRemove={handleRemove}
           selected={issue.issueKey === selectedRowKey}
+          url={issue.url ?? undefined}
           userCanModify={userCanModify}
-          {...issue}
         />
       ))}
     </div>

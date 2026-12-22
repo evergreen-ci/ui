@@ -1,5 +1,5 @@
 import { useMutation } from "@apollo/client/react";
-import { MenuItem } from "@via-ds/components";
+import { MenuItem } from "@via-ds/components/menu";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { usePatchAnalytics } from "analytics";
 import {

@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import { Banner, Button, Text, TextField } from "@via-ds/components";
+import { Banner } from "@via-ds/components/banner";
+import { Button } from "@via-ds/components/button";
+import { TextField } from "@via-ds/components/text-field";
+import { Text } from "@via-ds/components/typography";
 import Cookies from "js-cookie";
 import Popconfirm from "@evg-ui/lib/components/Popconfirm";
 import { CharKey } from "@evg-ui/lib/constants/keys";

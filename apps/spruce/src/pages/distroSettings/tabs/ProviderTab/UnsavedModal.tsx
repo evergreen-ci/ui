@@ -1,4 +1,4 @@
-import { Banner, BannerVariant } from "@via-ds/components";
+import { Banner, BannerVariant } from "@via-ds/components/banner";
 import {
   unstable_BlockerFunction as BlockerFunction,
   unstable_useBlocker as useBlocker,

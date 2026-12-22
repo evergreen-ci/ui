@@ -1,4 +1,4 @@
-import { Body, Text, TextStyle } from "@via-ds/components";
+import { Body, Text, TextStyle } from "@via-ds/components/typography";
 import Checkmark from "@via-ds/icons/Checkmark";
 import { cx } from "@evg-ui/lib/utils/css";
 import { FavoriteStar } from "./FavoriteStar";

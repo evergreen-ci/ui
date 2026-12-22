@@ -1,5 +1,7 @@
 import { skipToken, useQuery } from "@apollo/client/react";
-import { Badge, BadgeVariant, Body, Skeleton } from "@via-ds/components";
+import { Badge, BadgeVariant } from "@via-ds/components/badge";
+import { Skeleton } from "@via-ds/components/skeleton";
+import { Body } from "@via-ds/components/typography";
 import { useErrorToast } from "@evg-ui/lib/hooks";
 import {
   MergeQueueStatsQuery,

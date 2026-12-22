@@ -3,7 +3,6 @@ import { ApolloProvider } from "@apollo/client/react";
 import { MockLink } from "@apollo/client/testing";
 import { renderHook, waitFor } from "@evg-ui/lib/test_utils";
 import { ApolloMock } from "@evg-ui/lib/test_utils/types";
-import { PROJECT_BUILD_BARON_SETTINGS_FRAGMENT } from "gql/fragments/projectBuildBaronSettings";
 import {
   ProjectBuildBaronSettingsQuery,
   ProjectBuildBaronSettingsQueryVariables,
@@ -67,8 +66,8 @@ describe("useProjectBuildBaronSettings", () => {
 
     await waitFor(() => {
       expect(result.current).toEqual({
-        bbTicketCreationDefined: true,
-        buildBaronConfigured: true,
+        ticketCreateProject: "EVG",
+        ticketSearchProjects: ["EVG"],
       });
     });
   });
@@ -82,7 +81,7 @@ describe("useProjectBuildBaronSettings", () => {
     await waitFor(() => {
       expect(requests).toEqual(["ProjectBuildBaronSettings"]);
     });
-    expect(result.current.buildBaronConfigured).toBe(false);
+    expect(result.current.ticketSearchProjects).toEqual([]);
   });
 
   it("fetches settings once for multiple consumers in the same project", async () => {
@@ -93,7 +92,7 @@ describe("useProjectBuildBaronSettings", () => {
       { wrapper },
     );
     await waitFor(() => {
-      expect(firstResult.current.buildBaronConfigured).toBe(true);
+      expect(firstResult.current.ticketSearchProjects).toEqual(["EVG"]);
     });
 
     const { result: secondResult } = renderHook(
@@ -101,53 +100,9 @@ describe("useProjectBuildBaronSettings", () => {
       { wrapper },
     );
     await waitFor(() => {
-      expect(secondResult.current.buildBaronConfigured).toBe(true);
+      expect(secondResult.current.ticketSearchProjects).toEqual(["EVG"]);
     });
 
     expect(requests).toEqual(["ProjectBuildBaronSettings"]);
-  });
-
-  it("uses settings populated by another operation", async () => {
-    const { cache, requests, wrapper } = setup([]);
-    cache.writeFragment({
-      id: cache.identify({ __typename: "Project", id: projectId }),
-      fragment: PROJECT_BUILD_BARON_SETTINGS_FRAGMENT,
-      data: {
-        __typename: "Project",
-        id: projectId,
-        buildBaronSettings: {
-          __typename: "BuildBaronSettings",
-          ticketCreateProject: "EVG",
-          ticketSearchProjects: ["EVG"],
-        },
-      },
-    });
-
-    const { result } = renderHook(
-      () => useProjectBuildBaronSettings({ projectId }),
-      { wrapper },
-    );
-
-    expect(result.current.buildBaronConfigured).toBe(true);
-    await waitFor(() => {
-      expect(requests).toEqual([]);
-    });
-  });
-
-  it("does not fetch settings when fetching is disabled", async () => {
-    const { requests, wrapper } = setup([]);
-    const { result } = renderHook(
-      () =>
-        useProjectBuildBaronSettings({
-          ...options,
-          shouldFetch: false,
-        }),
-      { wrapper },
-    );
-
-    expect(result.current.buildBaronConfigured).toBe(false);
-    await waitFor(() => {
-      expect(requests).toEqual([]);
-    });
   });
 });
