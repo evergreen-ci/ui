@@ -135,10 +135,8 @@ export const getFormSchema = ({
           ? "Instance type can only be changed when the host is stopped."
           : "",
         "ui:disabled": !canEditInstanceType,
-        "ui:allowDeselect": false,
       },
       volume: {
-        "ui:allowDeselect": false,
         "ui:disabled": volumes.length === 0,
         "ui:description": volumes.length === 0 ? "No volumes available." : "",
       },

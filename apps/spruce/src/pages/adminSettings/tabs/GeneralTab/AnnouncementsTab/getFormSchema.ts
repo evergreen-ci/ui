@@ -39,7 +39,6 @@ export const formSchema: ReturnType<GetFormSchema> = {
         "ui:rows": 2,
       },
       bannerTheme: {
-        "ui:allowDeselect": false,
         "ui:optionsLabelMap": bannerThemeToLabelMap,
       },
     },

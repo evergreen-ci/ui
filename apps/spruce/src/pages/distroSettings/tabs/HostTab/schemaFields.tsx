@@ -37,9 +37,7 @@ const bootstrapMethod = {
     title: "Host Bootstrap Method",
     oneOf: enumSelect(bootstrapMethodToCopy),
   },
-  uiSchema: {
-    "ui:allowDeselect": false,
-  },
+  uiSchema: {},
 };
 
 const communicationMethod = {
@@ -48,9 +46,7 @@ const communicationMethod = {
     title: "Host Communication Method",
     oneOf: enumSelect(communicationMethodToCopy),
   },
-  uiSchema: {
-    "ui:allowDeselect": false,
-  },
+  uiSchema: {},
 };
 
 const arch = {
@@ -59,9 +55,7 @@ const arch = {
     title: "Agent Architecture",
     oneOf: enumSelect(architectureToCopy),
   },
-  uiSchema: {
-    "ui:allowDeselect": false,
-  },
+  uiSchema: {},
 };
 
 const workDir = {
@@ -510,9 +504,7 @@ const version = {
     title: "Host Allocator Version",
     oneOf: enumSelect(hostAllocatorVersionToCopy),
   },
-  uiSchema: {
-    "ui:allowDeselect": false,
-  },
+  uiSchema: {},
 };
 
 const roundingRule = {
@@ -522,7 +514,6 @@ const roundingRule = {
     oneOf: enumSelect(roundingRuleToCopy),
   },
   uiSchema: (hasStaticProvider: boolean) => ({
-    "ui:allowDeselect": false,
     "ui:data-testid": "rounding-rule-select",
     ...(hasStaticProvider && { "ui:widget": "hidden" }),
   }),
@@ -535,7 +526,6 @@ const feedbackRule = {
     oneOf: enumSelect(feedbackRuleToCopy),
   },
   uiSchema: (hasStaticProvider: boolean) => ({
-    "ui:allowDeselect": false,
     "ui:data-testid": "feedback-rule-select",
     ...(hasStaticProvider && { "ui:widget": "hidden" }),
   }),
@@ -547,9 +537,7 @@ const hostsOverallocatedRule = {
     title: "Host Overallocation Rule",
     oneOf: enumSelect(overallocatedRuleToCopy),
   },
-  uiSchema: {
-    "ui:allowDeselect": false,
-  },
+  uiSchema: {},
 };
 
 const autoTuneMaximumHosts = {

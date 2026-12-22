@@ -109,9 +109,7 @@ export const slack = {
     token: {
       "ui:widget": "password",
     },
-    level: {
-      "ui:allowDeselect": false,
-    },
+    level: {},
     fieldsSet: {
       "ui:widget": widgets.ChipInputWidget,
       "ui:description":

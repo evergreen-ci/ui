@@ -351,9 +351,7 @@ export const aws = {
     },
     resourceTags: {
       "ui:fieldCss": nestedObjectGridCss,
-      mongodbEnv: {
-        "ui:allowDeselect": false,
-      },
+      mongodbEnv: {},
       mongodbOwner: {
         "ui:widget": widgets.TextWidget,
         "ui:options": {

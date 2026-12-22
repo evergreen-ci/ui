@@ -469,7 +469,6 @@ export const getFormSchema = ({
           "ui:disabled": isMigration || availableRegions.length === 0,
           "ui:elementWrapperCSS": dropdownWrapperCSS,
           "ui:placeholder": "Select a region",
-          "ui:allowDeselect": false,
         },
       },
       publicKeySection: publicKeys.uiSchema,
@@ -584,7 +583,6 @@ export const getFormSchema = ({
               : "hidden",
           },
           volumeSelect: {
-            "ui:allowDeselect": false,
             "ui:data-testid": "volume-select",
             "ui:disabled": availableVolumes?.length === 0,
             "ui:enumDisabled": (volumes || [])

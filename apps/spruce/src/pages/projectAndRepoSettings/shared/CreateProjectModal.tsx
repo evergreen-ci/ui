@@ -171,7 +171,6 @@ const modalFormDefinition = (githubOrgs: string[]) => ({
     projectName: projectName.uiSchema,
     owner: {
       "ui:data-testid": "new-owner-select",
-      "ui:allowDeselect": false,
     },
     repo: {
       "ui:data-testid": "new-repo-input",
