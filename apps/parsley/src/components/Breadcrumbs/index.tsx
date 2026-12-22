@@ -1,4 +1,4 @@
-import { Fragment, ReactNode } from "react";
+import { ComponentProps, Fragment, ReactNode } from "react";
 import styled from "@emotion/styled";
 import { palette } from "@leafygreen-ui/palette";
 import { Tooltip } from "@leafygreen-ui/tooltip";
@@ -12,6 +12,7 @@ const { gray } = palette;
 export interface Breadcrumb {
   "data-testid"?: string;
   href?: string;
+  linkProps?: Pick<ComponentProps<typeof Link>, "linkStyle" | "rel" | "target">;
   onPress?: () => void;
   text: ReactNode;
   tooltipText?: ReactNode;
@@ -46,6 +47,7 @@ const BreadcrumbFragment: React.FC<BreadcrumbFragmentProps> = ({
   const {
     "data-testid": dataTestId,
     href,
+    linkProps,
     onPress,
     text = "",
     tooltipText,
@@ -57,7 +59,7 @@ const BreadcrumbFragment: React.FC<BreadcrumbFragmentProps> = ({
     typeof text === "string" ? trimStringFromMiddle(text, trimLength) : text;
 
   const trigger = href ? (
-    <Link data-testid={dataTestId} href={href} onPress={onPress}>
+    <Link data-testid={dataTestId} href={href} onPress={onPress} {...linkProps}>
       {message}
     </Link>
   ) : (

@@ -9,7 +9,7 @@ import { usePageTitle } from "@evg-ui/lib/hooks/usePageTitle";
 import { TaskStatus } from "@evg-ui/lib/types/task";
 import { shortenGithash, trimStringFromMiddle } from "@evg-ui/lib/utils/string";
 import { usePreferencesAnalytics } from "analytics";
-import Breadcrumbs from "components/Breadcrumbs";
+import Breadcrumbs, { type Breadcrumb } from "components/Breadcrumbs";
 import { LogTypes } from "constants/enums";
 import { getEvergreenTaskURL } from "constants/externalURLTemplates";
 import {
@@ -93,7 +93,7 @@ export const EvergreenTaskSubHeader: React.FC<Props> = ({
   const { isPatch, message, projectMetadata, revision } = versionMetadata;
   const projectIdentifier = projectMetadata?.identifier;
 
-  const breadcrumbs = [
+  const breadcrumbs: Breadcrumb[] = [
     {
       "data-testid": "project-breadcrumb",
       text: projectIdentifier,
@@ -110,6 +110,11 @@ export const EvergreenTaskSubHeader: React.FC<Props> = ({
     {
       "data-testid": "task-breadcrumb",
       href: getEvergreenTaskURL(taskID, taskExecution),
+      linkProps: {
+        linkStyle: "internal",
+        rel: "noopener noreferrer",
+        target: "_blank",
+      },
       onPress: () => {
         sendEvent({ name: "Clicked task link" });
       },

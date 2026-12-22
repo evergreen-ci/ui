@@ -24,11 +24,10 @@ describe("evergreen task subheader", () => {
     await waitFor(() => {
       expect(screen.getByText("spruce")).toBeInTheDocument();
     });
-    // check_codegen task should be failing
-    expect(screen.getByText("check_codegen")).toBeInTheDocument();
-    expect(screen.getByTestId("task-status-badge").textContent).toContain(
-      "Failed",
-    );
+    const taskLink = screen.getByRole("link", { name: "check_codegen Failed" });
+    expect(taskLink).toHaveAttribute("target", "_blank");
+    expect(taskLink).toHaveAttribute("rel", "noopener noreferrer");
+    expect(screen.getByTestId("task-status-badge")).toHaveTextContent("Failed");
     // JustAFakeTestInALonelyWorld test should not be in the document
     expect(screen.queryByText("JustAFakeTestInALonelyWorld")).toBeNull();
     expect(screen.queryByText("test-status-badge")).toBeNull();
