@@ -1,4 +1,4 @@
-import { Banner, BannerVariant } from "@via-ds/components";
+import { Banner, BannerVariant } from "@via-ds/components/banner";
 
 export const GithubWebhooksDisabledBanner: React.FC = () => (
   <Banner data-testid="disabled-webhook-banner" variant={BannerVariant.Warning}>

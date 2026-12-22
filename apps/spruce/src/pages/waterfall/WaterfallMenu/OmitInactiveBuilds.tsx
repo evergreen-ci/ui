@@ -1,4 +1,4 @@
-import { Text } from "@via-ds/components";
+import { Text } from "@via-ds/components/typography";
 import Checkmark from "@via-ds/icons/Checkmark";
 import styles from "./OmitInactiveBuilds.module.css";
 

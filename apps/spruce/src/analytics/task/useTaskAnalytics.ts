@@ -6,14 +6,12 @@ import { AnalyticsIdentifier } from "analytics/types";
 import { TaskTimingMetric } from "constants/externalResources/honeycomb";
 import { slugs } from "constants/routes";
 import {
-  TaskQuery,
-  TaskQueryVariables,
+  TaskAnalyticsQuery,
+  TaskAnalyticsQueryVariables,
   TaskSortCategory,
-  TaskTestCountQuery,
-  TaskTestCountQueryVariables,
   TestSortCategory,
 } from "gql/generated/types";
-import { TASK, TASK_TEST_COUNT } from "gql/queries";
+import { TASK_ANALYTICS } from "gql/queries";
 import { CommitType } from "pages/task/ActionButtons/StepbackMenu/types";
 import {
   CreatedNotificationAction,
@@ -118,36 +116,24 @@ export const useTaskAnalytics = () => {
   const { [slugs.taskId]: taskId } = useParams();
 
   const [execution] = useQueryParam(RequiredQueryParams.Execution, 0);
-  const { data: eventData } = useQuery<TaskQuery, TaskQueryVariables>(
-    TASK,
+  const { data: eventData } = useQuery<
+    TaskAnalyticsQuery,
+    TaskAnalyticsQueryVariables
+  >(
+    TASK_ANALYTICS,
     taskId
       ? {
           variables: { taskId, execution },
           errorPolicy: "all",
-          fetchPolicy: "cache-first",
+          fetchPolicy: "cache-only",
         }
       : skipToken,
   );
-  const { data: taskTestCountData } = useQuery<
-    TaskTestCountQuery,
-    TaskTestCountQueryVariables
-  >(
-    TASK_TEST_COUNT,
-    taskId && execution !== null
-      ? {
-          variables: {
-            taskId,
-            execution,
-          },
-          fetchPolicy: "cache-first",
-        }
-      : skipToken,
-  );
-  const { failedTestCount } = taskTestCountData?.task || {};
 
   const {
     displayName,
     displayStatus,
+    failedTestCount,
     latestExecution,
     project,
     requester = "",
@@ -166,7 +152,7 @@ export const useTaskAnalytics = () => {
   return useAnalyticsRoot<Action, AnalyticsIdentifier>("Task", {
     "task.display_status": displayStatus || "",
     "task.execution": execution,
-    "task.failed_test_count": failedTestCount || "",
+    "task.failed_test_count": failedTestCount || 0,
     "task.id": taskId || "",
     "task.is_latest_execution": isLatestExecution,
     "task.name": displayName || "",

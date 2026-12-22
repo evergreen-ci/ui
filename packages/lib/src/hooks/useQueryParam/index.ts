@@ -33,7 +33,7 @@ const useQueryParams = (
   // Use a ref to track current params so the setter can read fresh values
   // without needing searchParams in its dependency array.
   // This is necessary because react-router-dom's setSearchParams is not stable.
-  const paramsRef = useRef(searchParamsObject);
+  const paramsRef = useRef<QueryParams>(searchParamsObject);
   useEffect(() => {
     paramsRef.current = searchParamsObject;
   }, [searchParamsObject]);
@@ -43,6 +43,8 @@ const useQueryParams = (
       const currentParams = paramsRef.current;
       const newParams =
         typeof updater === "function" ? updater(currentParams) : updater;
+      // Consecutive setters in one event must build on each other before the URL re-renders.
+      paramsRef.current = newParams;
 
       const stringifiedQuery = stringifyQuery(newParams, {
         skipEmptyString: false,

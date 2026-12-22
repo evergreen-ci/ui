@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo } from "react";
 import { useQuery } from "@apollo/client/react";
 import styled from "@emotion/styled";
 import { Body } from "@leafygreen-ui/typography";
-import { BadgeVariant } from "@via-ds/components";
+import { BadgeVariant } from "@via-ds/components/badge";
 import { useNavigate, useParams } from "react-router-dom";
 import { StyledLink } from "@evg-ui/lib/components/styles";
 import { size } from "@evg-ui/lib/constants/tokens";
@@ -72,15 +72,16 @@ const useTabConfig = (
   const { fileCount } = files ?? {};
   const { id: projectId, identifier: projectIdentifier } = project || {};
   const isFailedTask = isFailedTaskStatus(displayStatus);
-  const { bbTicketCreationDefined, buildBaronConfigured } =
+  const { ticketCreateProject, ticketSearchProjects } =
     useProjectBuildBaronSettings({
-      projectId,
       projectIdentifier,
-      shouldFetch: isFailedTask,
     });
   const showBuildBaron =
     isFailedTask &&
-    (buildBaronConfigured || !!annotation || canModifyAnnotation);
+    (!!ticketCreateProject ||
+      !!ticketSearchProjects.length ||
+      !!annotation ||
+      canModifyAnnotation);
 
   const tabIsActive: Record<TaskTab, boolean> = {
     // Display tasks have no execution logs, but the Logs tab still surfaces
@@ -156,12 +157,11 @@ const useTabConfig = (
       name: "Failure Details",
       content: (
         <BuildBaron
-          /* @ts-expect-error: FIXME. This comment was added by an automated script. */
-          annotation={annotation}
-          bbTicketCreationDefined={bbTicketCreationDefined}
-          buildBaronConfigured={buildBaronConfigured}
           execution={execution}
+          note={annotation?.note}
           taskId={id}
+          ticketCreateProject={ticketCreateProject}
+          ticketSearchProjects={ticketSearchProjects}
           userCanModify={canModifyAnnotation}
         />
       ),
@@ -234,7 +234,7 @@ const TaskHistoryDisclaimer = styled.div`
 const TaskTabs: React.FC<TaskTabProps> = ({ isDisplayTask, task }) => {
   const { [slugs.tab]: urlTab } = useParams<{ [slugs.tab]: TaskTab }>();
   const taskAnalytics = useTaskAnalytics();
-  const { data: taskTestCountData } = useQuery<
+  const { data: taskTestCountData, loading: taskTestCountLoading } = useQuery<
     TaskTestCountQuery,
     TaskTestCountQueryVariables
   >(TASK_TEST_COUNT, {
@@ -278,6 +278,10 @@ const TaskTabs: React.FC<TaskTabProps> = ({ isDisplayTask, task }) => {
 
   // Update the default tab in the url if it isn't populated or if the tab is not the same as the current tab
   useEffect(() => {
+    // The default tab depends on failedTestCount.
+    if (taskTestCountLoading) {
+      return;
+    }
     if (!isValidTab) {
       navigate(
         getTaskRoute(task.id, {
@@ -295,7 +299,15 @@ const TaskTabs: React.FC<TaskTabProps> = ({ isDisplayTask, task }) => {
       return;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [urlTab, activeTabs, params, task.id, task.execution, tabIndex]);
+  }, [
+    urlTab,
+    activeTabs,
+    params,
+    task.id,
+    task.execution,
+    tabIndex,
+    taskTestCountLoading,
+  ]);
 
   const setURLTab = useCallback(
     (newTabIndex: number) => {

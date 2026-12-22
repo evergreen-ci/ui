@@ -1,5 +1,6 @@
 import { useMutation } from "@apollo/client/react";
-import { MenuItem, Text } from "@via-ds/components";
+import { MenuItem } from "@via-ds/components/menu";
+import { Text } from "@via-ds/components/typography";
 import {
   ScheduleTasksByFilterMutation,
   ScheduleTasksByFilterMutationVariables,

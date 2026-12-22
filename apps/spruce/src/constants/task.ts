@@ -1,9 +1,6 @@
-import { palette } from "@leafygreen-ui/palette";
 import { ALL_VALUE, TreeDataEntry } from "@evg-ui/lib/components/TreeSelect";
 import { taskStatusToCopy } from "@evg-ui/lib/constants/task";
 import { TaskStatus, TaskStatusUmbrella } from "@evg-ui/lib/types/task";
-
-const { blue, gray, green, purple, red, yellow } = palette;
 
 const taskStatuses: TreeDataEntry[] = [
   {
@@ -163,16 +160,6 @@ export const taskStatusesFilterTreeData: TreeDataEntry[] = [
   },
   ...taskStatuses,
 ];
-export const mapTaskToBarchartColor = {
-  [TaskStatusUmbrella.Undispatched]: gray.dark1,
-  [TaskStatusUmbrella.Running]: yellow.base,
-  [TaskStatusUmbrella.SystemFailure]: purple.dark2,
-  [TaskStatusUmbrella.Scheduled]: gray.base,
-  [TaskStatusUmbrella.Failed]: red.base,
-  [TaskStatus.Succeeded]: green.dark1,
-  [TaskStatus.SetupFailed]: blue.base,
-};
-
 // Represents order for waterfall barchart
 export const sortedUmbrellaStatus = [
   TaskStatus.Succeeded,

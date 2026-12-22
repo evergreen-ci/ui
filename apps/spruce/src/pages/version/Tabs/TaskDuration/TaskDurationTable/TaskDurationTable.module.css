@@ -17,6 +17,7 @@
 }
 
 .bar {
+  background-color: var(--task-status-color);
   border-radius: var(--via-border-radius-600);
   height: 6px;
 }

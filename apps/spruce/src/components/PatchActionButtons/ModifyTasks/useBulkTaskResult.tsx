@@ -1,5 +1,5 @@
-import { Button, Size } from "@via-ds/components";
-import { ColorScheme } from "@via-ds/components/types";
+import { Button } from "@via-ds/components/button";
+import { ColorScheme, Size } from "@via-ds/components/types";
 import pluralize from "pluralize";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { TaskError, TaskFilterOptions } from "gql/generated/types";

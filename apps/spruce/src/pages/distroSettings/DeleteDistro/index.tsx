@@ -1,20 +1,18 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "@apollo/client/react";
-import {
-  Button,
-  ButtonVariant,
-  Content,
-  Description,
-  Text,
-  Tooltip,
-  TooltipRoot,
-  TooltipTrigger,
-} from "@via-ds/components";
+import { Button, ButtonVariant } from "@via-ds/components/button";
 import {
   AlertDialog,
   AlertDialogVariant,
   DialogRoot,
 } from "@via-ds/components/dialog";
+import { Content } from "@via-ds/components/structure";
+import {
+  Tooltip,
+  TooltipRoot,
+  TooltipTrigger,
+} from "@via-ds/components/tooltip";
+import { Description, Text } from "@via-ds/components/typography";
 import { useParams } from "react-router-dom";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import ElementWrapper from "components/SpruceForm/ElementWrapper";

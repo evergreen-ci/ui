@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { Button } from "@leafygreen-ui/button";
-import { ConfirmationModal } from "@leafygreen-ui/confirmation-modal";
+import { Button, ButtonVariant } from "@via-ds/components/button";
+import {
+  Tooltip,
+  TooltipRoot,
+  TooltipTrigger,
+} from "@via-ds/components/tooltip";
 import { useNavigate, useParams } from "react-router-dom";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useProjectSettingsAnalytics } from "analytics";
@@ -29,6 +32,7 @@ import { useProjectSettingsContext } from "./Context";
 import { DefaultSectionToRepoModal } from "./DefaultSectionToRepoModal";
 import { getDiffRenderConfig } from "./DiffConfig";
 import { getTabTitle } from "./getTabTitle";
+import styles from "./HeaderButtons.module.css";
 import { SaveChangesModal } from "./SaveChangesModal";
 import { AppSettingsFormState } from "./tabs/GithubAppSettingsTab/types";
 import { formToGqlMap } from "./tabs/transformers";
@@ -41,6 +45,9 @@ const defaultToRepoDisabled: Set<WritableProjectSettingsType> = new Set([
   ProjectSettingsTabRoutes.ViewsAndFilters,
   ProjectSettingsTabRoutes.GithubPermissionGroups,
 ]);
+
+const disableDebugSpawnHostsWarning =
+  "This change will disable debug spawn hosts. Disabling debug spawn hosts will terminate any existing debug spawn hosts. Please proceed with caution.";
 
 interface Props<T extends WritableProjectSettingsType> {
   id: string;
@@ -67,8 +74,6 @@ export const HeaderButtons = <T extends WritableProjectSettingsType>({
   const [savePayload, setSavePayload] = useState<
     ProjectSettingsInput | RepoSettingsInput | null
   >(null);
-  const [debugSpawnHostsModalOpen, setDebugSpawnHostsModalOpen] =
-    useState(false);
 
   const { canEdit } = useHasProjectOrRepoEditPermission(id);
 
@@ -162,11 +167,7 @@ export const HeaderButtons = <T extends WritableProjectSettingsType>({
     if (!savePayload) {
       return;
     }
-    if (isDisablingDebugSpawnHosts()) {
-      setDebugSpawnHostsModalOpen(true);
-    } else {
-      performSave(savePayload);
-    }
+    performSave(savePayload);
   };
 
   const onClick = () => {
@@ -222,12 +223,12 @@ export const HeaderButtons = <T extends WritableProjectSettingsType>({
     !defaultToRepoDisabled.has(tab) && !disableDefaultToRepo;
 
   return (
-    <ButtonRow>
+    <div className={styles.buttonRow}>
       <Button
         data-testid="save-settings-button"
-        disabled={hasError || !hasChanges}
-        onClick={onClick}
-        variant="primary"
+        isDisabled={hasError || !hasChanges}
+        onPress={onClick}
+        variant={ButtonVariant.Primary}
       >
         Save changes on page
       </Button>
@@ -243,18 +244,29 @@ export const HeaderButtons = <T extends WritableProjectSettingsType>({
           onConfirm={onSaveConfirm}
           open={saveModalOpen}
           tabTitle={getTabTitle(tab).title}
+          warning={
+            isDisablingDebugSpawnHosts()
+              ? disableDebugSpawnHostsWarning
+              : undefined
+          }
         />
       )}
       {projectType === ProjectType.AttachedProject && canDefaultToRepo && (
         <>
-          <Button
-            data-testid="default-to-repo-button"
-            disabled={!canEdit}
-            onClick={() => setDefaultModalOpen(true)}
-            title="Clicking this button will open a confirmation modal with more information."
-          >
-            Default to repo on page
-          </Button>
+          <TooltipRoot>
+            <TooltipTrigger>
+              <Button
+                isDisabled={!canEdit}
+                onPress={() => setDefaultModalOpen(true)}
+              >
+                Default to repo on page
+              </Button>
+            </TooltipTrigger>
+            <Tooltip>
+              Clicking this button will open a confirmation modal with more
+              information.
+            </Tooltip>
+          </TooltipRoot>
           <DefaultSectionToRepoModal
             handleClose={() => setDefaultModalOpen(false)}
             open={defaultModalOpen}
@@ -263,28 +275,7 @@ export const HeaderButtons = <T extends WritableProjectSettingsType>({
           />
         </>
       )}
-      <ConfirmationModal
-        cancelButtonProps={{
-          onClick: () => setDebugSpawnHostsModalOpen(false),
-        }}
-        confirmButtonProps={{
-          children: "Yes, save",
-          onClick: () => {
-            setDebugSpawnHostsModalOpen(false);
-            if (savePayload) {
-              performSave(savePayload);
-            }
-          },
-        }}
-        data-testid="disable-debug-spawn-hosts-modal"
-        open={debugSpawnHostsModalOpen}
-        title="Disable Debug Spawn Hosts?"
-        variant="danger"
-      >
-        Are you sure you want to disable debug spawn hosts? Any existing debug
-        spawn hosts will be terminated.
-      </ConfirmationModal>
-    </ButtonRow>
+    </div>
   );
 };
 
@@ -319,10 +310,3 @@ const mapRouteToSection: Record<
   [ProjectSettingsTabRoutes.TaskOwnershipAndFoliage]:
     ProjectSettingsSection.TaskOwnershipAndFoliage,
 };
-
-const ButtonRow = styled.div`
-  display: flex;
-  gap: 12px;
-  justify-content: flex-end;
-  min-width: fit-content;
-`;
