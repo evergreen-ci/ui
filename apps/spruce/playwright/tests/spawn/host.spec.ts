@@ -1,10 +1,13 @@
 import { addDays, addMonths, format, subDays } from "date-fns";
-import { expect, test } from "../../fixtures";
+import { type Page, expect, test } from "../../fixtures";
 import {
   clearViaDatePickerInput,
   clickCheckbox,
   clickRadio,
+  isGraphQLQuery,
+  mockGraphQLResponse,
   typeViaDatePickerDate,
+  validateToast,
   validateViaDatePickerDate,
 } from "../../helpers";
 
@@ -38,6 +41,13 @@ const setupScriptCheckboxLabel = "Define setup script to run after host";
 const startHostsCheckboxLabel =
   "Also start any hosts this task started (if applicable)";
 const loadDataCheckboxLabel = "Load data for dist";
+
+const waitForMutationVariables = async (page: Page, operationName: string) => {
+  const request = await page.waitForRequest((r) =>
+    isGraphQLQuery(r, operationName),
+  );
+  return request.postDataJSON().variables;
+};
 
 const toDatePickerDate = (date: Date) => ({
   day: format(date, "d"),
@@ -433,6 +443,176 @@ test.describe("Spawn Host page", () => {
       await expect(projectCheckbox).toBeDisabled();
       await expect(setupCheckbox).toBeEnabled();
     });
+
+    test("Submitting the form spawns a host and closes the modal", async ({
+      page,
+    }) => {
+      await mockGraphQLResponse(page, "SpawnHost", {
+        errors: null,
+        data: {
+          spawnHost: {
+            __typename: "Host",
+            id: "i-spawned",
+            status: "building",
+          },
+        },
+      });
+      await page.getByRole("button", { name: "Spawn a host" }).click();
+      const modal = page.getByTestId("spawn-host-modal");
+      const submitButton = modal.getByRole("button", { name: "Spawn a host" });
+      await expect(submitButton).toBeDisabled();
+
+      await modal.getByTestId("distro-input").click();
+      await page.getByTestId("distro-option-ubuntu1804-workstation").click();
+      await modal.getByTestId("region-select").click();
+      await page.getByRole("option", { name: "us-east-1" }).click();
+      await clickRadio(modal.getByRole("radio", { name: "Attach new volume" }));
+      await expect(submitButton).toBeEnabled();
+
+      const variables = waitForMutationVariables(page, "SpawnHost");
+      await submitButton.click();
+      expect((await variables).spawnHostInput).toMatchObject({
+        distroId: "ubuntu1804-workstation",
+        isVirtualWorkStation: true,
+        noExpiration: false,
+        region: "us-east-1",
+        taskId: null,
+        volumeId: null,
+      });
+      await validateToast(
+        page,
+        "success",
+        "Successfully spawned host i-spawned",
+      );
+      await expect(modal).toHaveCount(0);
+    });
+
+    test("Submitting the form from a task link spawns a host for that task", async ({
+      page,
+    }) => {
+      await mockGraphQLResponse(page, "UserTokenExchange", {
+        errors: null,
+        data: {
+          user: {
+            __typename: "User",
+            userId: "admin",
+            hasTokenExchangePending: false,
+            tokenAccessTokenExpiresAt: addDays(new Date(), 1).toISOString(),
+          },
+        },
+      });
+      await mockGraphQLResponse(page, "SpawnHost", {
+        errors: null,
+        data: {
+          spawnHost: {
+            __typename: "Host",
+            id: "i-spawned",
+            status: "building",
+          },
+        },
+      });
+      await page.goto(
+        `/spawn/host?spawnHost=True&distroId=${distroId}&taskId=${hostTaskId}`,
+      );
+      const modal = page.getByTestId("spawn-host-modal");
+      const variables = waitForMutationVariables(page, "SpawnHost");
+      await modal.getByRole("button", { name: "Spawn a host" }).click();
+      expect((await variables).spawnHostInput).toMatchObject({
+        distroId,
+        taskId: hostTaskId,
+        useProjectSetupScript: true,
+      });
+      await validateToast(
+        page,
+        "success",
+        "Successfully spawned host i-spawned",
+      );
+      await expect(modal).toHaveCount(0);
+    });
+
+    test("Keeps the modal open when spawning fails", async ({ page }) => {
+      await mockGraphQLResponse(page, "SpawnHost", {
+        errors: [
+          {
+            message: "no capacity",
+            path: ["spawnHost"],
+            extensions: { code: "INTERNAL_SERVER_ERROR" },
+          },
+        ],
+        data: null,
+      });
+      await page.getByRole("button", { name: "Spawn a host" }).click();
+      const modal = page.getByTestId("spawn-host-modal");
+      await modal.getByTestId("distro-input").click();
+      await page.getByTestId(`distro-option-${distroId}`).click();
+      const submitButton = modal.getByRole("button", { name: "Spawn a host" });
+      await submitButton.click();
+      await validateToast(
+        page,
+        "error",
+        "There was an error while spawning your host: no capacity",
+      );
+      await expect(modal).toBeVisible();
+      await expect(submitButton).toBeEnabled();
+    });
+  });
+
+  test.describe("Edit host modal", () => {
+    const hostId = "i-092593689871a50dc";
+
+    test("Canceling discards unsaved changes", async ({ page }) => {
+      const editButton = page
+        .getByTestId("spawn-host-table")
+        .getByTestId("via-table-row")
+        .filter({ hasText: hostId })
+        .getByRole("button", { name: "Edit" });
+      const modal = page.getByTestId("edit-spawn-host-modal");
+      const nameInput = modal.getByRole("textbox", { name: "Edit Host Name" });
+      const saveButton = modal.getByRole("button", { name: "Save" });
+
+      await editButton.click();
+      await expect(saveButton).toBeDisabled();
+      await nameInput.fill("unsaved name");
+      await expect(saveButton).toBeEnabled();
+      await modal.getByRole("button", { name: "Cancel" }).click();
+      await expect(modal).toHaveCount(0);
+
+      await editButton.click();
+      await expect(nameInput).toHaveValue("");
+      await expect(saveButton).toBeDisabled();
+    });
+
+    test("Saving changes updates the host and closes the modal", async ({
+      page,
+    }) => {
+      const displayName = "renamed host";
+      await mockGraphQLResponse(page, "EditSpawnHost", {
+        errors: null,
+        data: {
+          editSpawnHost: { __typename: "Host", id: hostId, displayName },
+        },
+      });
+      const modal = page.getByTestId("edit-spawn-host-modal");
+      await page
+        .getByTestId("spawn-host-table")
+        .getByTestId("via-table-row")
+        .filter({ hasText: hostId })
+        .getByRole("button", { name: "Edit" })
+        .click();
+      await modal
+        .getByRole("textbox", { name: "Edit Host Name" })
+        .fill(displayName);
+
+      const variables = waitForMutationVariables(page, "EditSpawnHost");
+      await modal.getByRole("button", { name: "Save" }).click();
+      expect(await variables).toEqual({ hostId, displayName });
+      await validateToast(
+        page,
+        "success",
+        `Successfully modified spawned host ${hostId}`,
+      );
+      await expect(modal).toHaveCount(0);
+    });
   });
 
   test("Allows editing a modal with sleep schedule enabled and validates dates", async ({
@@ -440,7 +620,7 @@ test.describe("Spawn Host page", () => {
   }) => {
     await page.getByTestId("edit-host-button").nth(2).click();
 
-    const modal = page.getByTestId("edit-spawn-host-modal").nth(2);
+    const modal = page.getByTestId("edit-spawn-host-modal");
     await expect(modal).toBeVisible();
 
     const timeZoneButton = modal.getByRole("button", {
@@ -457,20 +637,20 @@ test.describe("Spawn Host page", () => {
     const validDate = toDatePickerDate(addDays(new Date(), 7));
     await typeViaDatePickerDate(page, validDate);
     await validateViaDatePickerDate(page, "date-picker", validDate);
-    await expect(saveButton).toHaveAttribute("aria-disabled", "false");
+    await expect(saveButton).toBeEnabled();
 
     // Set a date in the past
     await clearViaDatePickerInput(page);
     const pastDate = toDatePickerDate(subDays(new Date(), 1));
     await typeViaDatePickerDate(page, pastDate);
     await validateViaDatePickerDate(page, "date-picker", pastDate);
-    await expect(saveButton).toHaveAttribute("aria-disabled", "true");
+    await expect(saveButton).toBeDisabled();
 
     // Set a date too far in the future
     await clearViaDatePickerInput(page);
     const farFutureDate = toDatePickerDate(addMonths(new Date(), 2));
     await typeViaDatePickerDate(page, farFutureDate);
     await validateViaDatePickerDate(page, "date-picker", farFutureDate);
-    await expect(saveButton).toHaveAttribute("aria-disabled", "true");
+    await expect(saveButton).toBeDisabled();
   });
 });

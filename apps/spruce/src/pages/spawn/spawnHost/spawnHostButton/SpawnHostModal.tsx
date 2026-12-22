@@ -1,6 +1,9 @@
 import { useMemo, useState } from "react";
 import { skipToken, useMutation, useQuery } from "@apollo/client/react";
-import { ConfirmationModal } from "@leafygreen-ui/confirmation-modal";
+import { Button } from "@via-ds/components/button";
+import { Dialog, DialogRoot } from "@via-ds/components/dialog";
+import { Content, Footer, Header } from "@via-ds/components/structure";
+import { Text } from "@via-ds/components/typography";
 import { useLocation } from "react-router-dom";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useSpawnAnalytics } from "analytics";
@@ -172,32 +175,38 @@ export const SpawnHostModal: React.FC<SpawnHostModalProps> = ({
     tokenExchangeState !== TokenExchangeState.TokenValid;
 
   return (
-    <ConfirmationModal
-      cancelButtonProps={{
-        onClick: () => setOpen(false),
-      }}
-      confirmButtonProps={{
-        children: loadingSpawnHost ? "Spawning" : "Spawn a host",
-        onClick: spawnHost,
-        disabled:
-          hasError || loadingSpawnHost || requiresSpawnHostAuthentication,
-      }}
-      data-testid="spawn-host-modal"
-      open={open}
-      title="Spawn New Host"
-    >
-      {/* RJSF can skip a schema update triggered by the same change event. */}
-      <SpruceForm
-        key={isVirtualWorkstation ? "virtual-workstation" : "standard-host"}
-        customValidate={validator(false)}
-        formData={formState}
-        onChange={({ errors, formData }) => {
-          setFormState(formData);
-          setHasError(errors.length > 0);
-        }}
-        schema={schema}
-        uiSchema={uiSchema}
-      />
-    </ConfirmationModal>
+    <DialogRoot isOpen={open} onOpenChange={setOpen}>
+      <Dialog data-testid="spawn-host-modal">
+        <Header>
+          <Text slot="title">Spawn New Host</Text>
+        </Header>
+        <Content>
+          {/* RJSF can skip a schema update triggered by the same change event. */}
+          <SpruceForm
+            key={isVirtualWorkstation ? "virtual-workstation" : "standard-host"}
+            customValidate={validator(false)}
+            formData={formState}
+            onChange={({ errors, formData }) => {
+              setFormState(formData);
+              setHasError(errors.length > 0);
+            }}
+            schema={schema}
+            uiSchema={uiSchema}
+          />
+        </Content>
+        <Footer>
+          <Button slot="close">Cancel</Button>
+          <Button
+            isDisabled={
+              hasError || loadingSpawnHost || requiresSpawnHostAuthentication
+            }
+            onPress={spawnHost}
+            variant="primary"
+          >
+            {loadingSpawnHost ? "Spawning" : "Spawn a host"}
+          </Button>
+        </Footer>
+      </Dialog>
+    </DialogRoot>
   );
 };

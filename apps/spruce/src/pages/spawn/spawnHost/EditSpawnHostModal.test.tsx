@@ -56,10 +56,7 @@ describe("editSpawnHostModal", () => {
       </MockedProvider>,
     );
     expect(screen.queryByTestId("edit-spawn-host-modal")).toBeVisible();
-    expect(screen.getByRole("button", { name: "Save" })).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    );
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
   });
 
   describe("when default sleep schedule is enabled", () => {
@@ -264,10 +261,7 @@ describe("editSpawnHostModal", () => {
         { timeout: 5000 },
       );
       await waitFor(() =>
-        expect(screen.getByRole("button", { name: "Save" })).toHaveAttribute(
-          "aria-disabled",
-          "true",
-        ),
+        expect(screen.getByRole("button", { name: "Save" })).toBeDisabled(),
       );
     }, 15000);
   });

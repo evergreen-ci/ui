@@ -167,18 +167,18 @@ describe("SpawnHostModal token gate", () => {
 
     // loadDataOntoHostAtStartup defaults to true when spawning from a task.
     await waitFor(() => {
-      expect(spawnButton).toHaveAttribute("aria-disabled", "true");
+      expect(spawnButton).toBeDisabled();
     });
     expect(loadDataCheckbox).toBeChecked();
 
     await user.click(loadDataLabel);
     await waitFor(() => {
-      expect(spawnButton.getAttribute("aria-disabled")).not.toBe("true");
+      expect(spawnButton).toBeEnabled();
     });
 
     await user.click(loadDataLabel);
     await waitFor(() => {
-      expect(spawnButton).toHaveAttribute("aria-disabled", "true");
+      expect(spawnButton).toBeDisabled();
     });
   });
 
@@ -200,7 +200,7 @@ describe("SpawnHostModal token gate", () => {
     });
 
     await waitFor(() => {
-      expect(spawnButton.getAttribute("aria-disabled")).not.toBe("true");
+      expect(spawnButton).toBeEnabled();
     });
 
     const loadDataCheckbox = await screen.findByTestId("load-data-checkbox");
@@ -209,12 +209,12 @@ describe("SpawnHostModal token gate", () => {
 
     await user.click(loadDataLabel);
     await waitFor(() => {
-      expect(spawnButton.getAttribute("aria-disabled")).not.toBe("true");
+      expect(spawnButton).toBeEnabled();
     });
 
     await user.click(loadDataLabel);
     await waitFor(() => {
-      expect(spawnButton.getAttribute("aria-disabled")).not.toBe("true");
+      expect(spawnButton).toBeEnabled();
     });
   });
 
