@@ -2,8 +2,8 @@ import { useMemo, useState } from "react";
 import { useMutation } from "@apollo/client/react";
 import { RJSFValidationError } from "@rjsf/utils";
 import { Button } from "@via-ds/components/button";
-import { AlertDialog, DialogRoot } from "@via-ds/components/dialog";
-import { Content } from "@via-ds/components/structure";
+import { Dialog, DialogRoot } from "@via-ds/components/dialog";
+import { Content, Footer, Header } from "@via-ds/components/structure";
 import { Text } from "@via-ds/components/typography";
 import { diff } from "deep-object-diff";
 import { useToastContext } from "@evg-ui/lib/context/toast";
@@ -117,10 +117,12 @@ export const EditModal: React.FC<EditModalProps> = ({
         }
       }}
     >
-      <AlertDialog data-testid="key-edit-modal">
-        <Text slot="title">
-          {replaceKeyName ? "Update Public Key" : "Add Public Key"}
-        </Text>
+      <Dialog data-testid="key-edit-modal">
+        <Header>
+          <Text slot="title">
+            {replaceKeyName ? "Update Public Key" : "Add Public Key"}
+          </Text>
+        </Header>
         <Content>
           <SpruceForm
             customValidate={validator(myPublicKeys, replaceKeyName)}
@@ -133,15 +135,17 @@ export const EditModal: React.FC<EditModalProps> = ({
             uiSchema={uiSchema}
           />
         </Content>
-        <Button slot="cancel">Cancel</Button>
-        <Button
-          isDisabled={formErrors.length > 0 || !hasChanges}
-          onPress={onClickSave}
-          slot="action"
-        >
-          Save
-        </Button>
-      </AlertDialog>
+        <Footer>
+          <Button slot="close">Cancel</Button>
+          <Button
+            isDisabled={formErrors.length > 0 || !hasChanges}
+            onPress={onClickSave}
+            variant="primary"
+          >
+            Save
+          </Button>
+        </Footer>
+      </Dialog>
     </DialogRoot>
   );
 };

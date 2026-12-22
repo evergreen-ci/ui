@@ -25,7 +25,9 @@ test.describe("UI settings", () => {
   });
 
   test("shows beta feature settings", async ({ page }) => {
-    await expect(page.getByText("Beta Features")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Beta Features" }),
+    ).toBeVisible();
     await expect(
       page.getByText(
         "Enable beta features to get an early look at upcoming UI changes.",
