@@ -346,6 +346,24 @@ test.describe("Spawn Host page", () => {
       await expect(page.getByTestId("volume-select")).toBeDisabled();
     });
 
+    test("ArrowDown respects the minimum virtual workstation volume size", async ({
+      page,
+    }) => {
+      await page.goto(
+        "/spawn/host?spawnHost=True&distroId=ubuntu1804-workstation",
+      );
+      const modal = page.getByTestId("spawn-host-modal");
+      await clickRadio(modal.getByRole("radio", { name: "Attach new volume" }));
+      const volumeSize = modal.getByLabel("Volume size (GB)");
+
+      await volumeSize.fill("1");
+      await volumeSize.press("ArrowDown");
+      await expect(volumeSize).toHaveValue("1");
+      await expect(volumeSize).not.toHaveAttribute("aria-invalid", "true");
+      await volumeSize.press("ArrowUp");
+      await expect(volumeSize).toHaveValue("2");
+    });
+
     test("Clicking 'Add new key' hides the key name dropdown and shows the key value text area", async ({
       page,
     }) => {

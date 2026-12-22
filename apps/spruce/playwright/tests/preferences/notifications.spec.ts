@@ -12,8 +12,7 @@ test.describe("preferences/notifications", () => {
       await expect(
         page.getByTestId("save-profile-changes-button"),
       ).toHaveAttribute("aria-disabled", "true");
-      await page.getByTestId("slack-member-id-field").clear();
-      await page.getByTestId("slack-member-id-field").fill("12345");
+      await page.getByLabel("Slack Member ID").fill("12345");
       await expect(
         page.getByTestId("save-profile-changes-button"),
       ).toBeEnabled();
@@ -21,8 +20,7 @@ test.describe("preferences/notifications", () => {
 
     test("saving changes to a field should work", async ({ page }) => {
       await page.goto(pageRoute);
-      await page.getByTestId("slack-username-field").clear();
-      await page.getByTestId("slack-username-field").fill("slack.user");
+      await page.getByLabel("Slack Username").fill("slack.user");
       await expect(
         page.getByTestId("save-profile-changes-button"),
       ).toBeEnabled();

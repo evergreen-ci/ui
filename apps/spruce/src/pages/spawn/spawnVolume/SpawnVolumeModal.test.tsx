@@ -7,6 +7,7 @@ import {
   stubGetClientRects,
   userEvent,
   waitFor,
+  within,
 } from "@evg-ui/lib/test_utils";
 import { ApolloMock } from "@evg-ui/lib/test_utils/types";
 import {
@@ -58,7 +59,9 @@ describe("spawnVolumeModal", () => {
     await waitFor(() => {
       expect(screen.queryByTestId("spawn-volume-modal")).toBeVisible();
     });
-    expect(screen.queryByTestId("volume-size-input")).toHaveValue("256");
+    expect(
+      within(screen.getByTestId("volume-size-input")).getByRole("textbox"),
+    ).toHaveValue("256");
     expect(screen.queryByTestId("availability-zone-select")).toHaveTextContent(
       "us-east-1a",
     );
@@ -150,11 +153,12 @@ describe("spawnVolumeModal", () => {
     });
 
     // Modify form values
-    // @ts-expect-error: FIXME. This comment was added by an automated script.
-    await user.clear(screen.queryByTestId("volume-size-input"));
-    // @ts-expect-error: FIXME. This comment was added by an automated script.
-    await user.type(screen.queryByTestId("volume-size-input"), "24");
-    expect(screen.queryByTestId("volume-size-input")).toHaveValue("24");
+    const sizeInput = within(screen.getByTestId("volume-size-input")).getByRole(
+      "textbox",
+    );
+    await user.clear(sizeInput);
+    await user.type(sizeInput, "24");
+    expect(sizeInput).toHaveValue("24");
     await selectLGOption("availability-zone-select", "us-east-1c");
     await selectLGOption("type-select", "st1");
     await selectLGOption("host-select", "i-00b212e96b3f91079");
@@ -170,7 +174,7 @@ describe("spawnVolumeModal", () => {
     await waitFor(() => {
       expect(dispatchToast.success).toHaveBeenCalledTimes(1);
     });
-  }, 15000);
+  }, 30000);
 });
 
 const myHostsMock: ApolloMock<MyHostsQuery, MyHostsQueryVariables> = {

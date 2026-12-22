@@ -42,6 +42,35 @@ functions:
             # Set GitHub app dynamic token to ensure it can clone non-public repos for Go modules.
             git config --global url."https://x-access-token:${github_token}@github.com/evergreen-ci/".insteadOf https://github.com/evergreen-ci/
 
+  refresh-volume-fixture-expirations:
+    command: subprocess.exec
+    type: setup
+    params:
+      working_dir: ui
+      binary: bash
+      args:
+        - "-c"
+        - |
+          ${PREPARE_SHELL}
+          # Evergreen can delete expired unmounted volumes shortly after startup.
+          node --input-type=module <<'NODE'
+          import { readFileSync, writeFileSync } from "node:fs";
+
+          const path = "evergreen/testdata/local/volumes.json";
+          const now = Date.now();
+          const tomorrow = new Date(now + 24 * 60 * 60 * 1000).toISOString();
+          const volumes = readFileSync(path, "utf8").split("\n").map((line) => {
+            if (!line.trim()) return line;
+            const volume = JSON.parse(line);
+            if (!Object.hasOwn(volume, "host") && Date.parse(volume.expiration?.$date) <= now) {
+              volume.expiration.$date = tomorrow;
+              return JSON.stringify(volume);
+            }
+            return line;
+          });
+          writeFileSync(path, volumes.join("\n"));
+          NODE
+
   run-make-background:
     command: subprocess.exec
     retry_on_failure: true
@@ -317,6 +346,7 @@ tasks:
     commands:
       - func: setup-mongodb
       - func: generate-token
+      - func: refresh-volume-fixture-expirations
       - func: run-make-background
         vars:
           target: local-evergreen

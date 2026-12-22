@@ -160,7 +160,7 @@ const registryPassword = {
   schema: { type: "string" as const, title: "Password for Registries" },
   uiSchema: {
     "ui:optional": true,
-    "ui:inputType": "password",
+    "ui:widget": "password",
   },
 };
 
