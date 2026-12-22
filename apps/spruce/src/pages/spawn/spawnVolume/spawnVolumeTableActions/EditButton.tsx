@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Size } from "@leafygreen-ui/button";
+import { Button } from "@via-ds/components/button";
 import { TableVolume } from "types/spawn";
 import { EditVolumeModal } from "./EditVolumeModal";
 
@@ -14,14 +14,10 @@ export const EditButton: React.FC<Props> = ({ maxSpawnableLimit, volume }) => {
   return (
     <>
       <Button
-        as="button"
         data-testid={`edit-btn-${volume.displayName || volume.id}`}
-        disabled={volume.migrating}
-        onClick={(e) => {
-          e.stopPropagation();
-          setOpenModal(true);
-        }}
-        size={Size.XSmall}
+        isDisabled={volume.migrating}
+        onPress={() => setOpenModal(true)}
+        size="small"
       >
         Edit
       </Button>

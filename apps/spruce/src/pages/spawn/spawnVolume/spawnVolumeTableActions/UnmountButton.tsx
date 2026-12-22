@@ -1,10 +1,10 @@
 import { useMutation, useQuery } from "@apollo/client/react";
-import { Button, Size } from "@leafygreen-ui/button";
-import { Align, Justify, Tooltip, TriggerEvent } from "@leafygreen-ui/tooltip";
+import { Button } from "@via-ds/components/button";
 import { Side } from "@via-ds/components/types";
 import Popconfirm from "@evg-ui/lib/components/Popconfirm";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useSpawnAnalytics } from "analytics/spawn/useSpawnAnalytics";
+import { DisabledButtonTooltip } from "components/DisabledButtonTooltip";
 import {
   DetachVolumeFromHostMutation,
   DetachVolumeFromHostMutationVariables,
@@ -50,22 +50,15 @@ export const UnmountButton: React.FC<Props> = ({ volume }) => {
   const isHomeVolume = myHosts?.some((h) => h.homeVolumeID === volume.id);
 
   return isHomeVolume ? (
-    <Tooltip
-      align={Align.Left}
-      justify={Justify.Middle}
-      trigger={
-        <Button
-          data-testid={`detach-btn-${volume.displayName || volume.id}`}
-          disabled
-          size={Size.XSmall}
-        >
-          Unmount
-        </Button>
-      }
-      triggerEvent={TriggerEvent.Hover}
-    >
-      Cannot unmount home volume.
-    </Tooltip>
+    <DisabledButtonTooltip isDisabled reason="Cannot unmount home volume.">
+      <Button
+        data-testid={`detach-btn-${volume.displayName || volume.id}`}
+        isDisabled
+        size="small"
+      >
+        Unmount
+      </Button>
+    </DisabledButtonTooltip>
   ) : (
     <Popconfirm
       data-testid="unmount-volume-popconfirm"
@@ -79,13 +72,9 @@ export const UnmountButton: React.FC<Props> = ({ volume }) => {
       side={Side.Left}
       trigger={
         <Button
-          as="button"
           data-testid={`detach-btn-${volume.displayName || volume.id}`}
-          disabled={loadingDetachVolume || volume.migrating}
-          onClick={(e) => {
-            e.stopPropagation();
-          }}
-          size={Size.XSmall}
+          isDisabled={loadingDetachVolume || volume.migrating}
+          size="small"
         >
           Unmount
         </Button>
