@@ -14,7 +14,9 @@ test.describe("Selecting Task Execution", () => {
   }) => {
     await expect(page).toHaveURL(/execution=1/);
     await expect(
-      page.getByTestId("execution-select").getByText("Execution 2 (latest)"),
+      page
+        .getByTestId("execution-select")
+        .getByRole("button", { name: "Execution 2 (latest)" }),
     ).toBeVisible();
     await expect(
       page.getByTestId("task-status-badge").getByText("Will Run"),
@@ -26,10 +28,15 @@ test.describe("Selecting Task Execution", () => {
   }) => {
     await expect(page).toHaveURL(/execution=1/);
     await expect(
-      page.getByTestId("execution-select").getByText("Execution 2 (latest)"),
+      page
+        .getByTestId("execution-select")
+        .getByRole("button", { name: "Execution 2 (latest)" }),
     ).toBeVisible();
-    await expect(page.getByTestId("execution-select")).toBeEnabled();
-    await page.getByTestId("execution-select").click();
+    const executionSelect = page
+      .getByTestId("execution-select")
+      .getByRole("button");
+    await expect(executionSelect).toBeEnabled();
+    await executionSelect.click();
     await page.getByTestId("execution-0").click();
     await expect(
       page.getByTestId("task-status-badge").getByText("Succeeded"),

@@ -1,15 +1,12 @@
 import { skipToken, useQuery } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { Button, Size } from "@leafygreen-ui/button";
-import { Menu, MenuItem, MenuItemProps } from "@leafygreen-ui/menu";
-import { Tooltip } from "@leafygreen-ui/tooltip";
-import { InlineCode } from "@leafygreen-ui/typography";
+import { Button } from "@via-ds/components/button";
+import { Menu, MenuItem, MenuPopover, MenuRoot } from "@via-ds/components/menu";
+import { InlineCode, Text } from "@via-ds/components/typography";
 import CaretDown from "@via-ds/icons/CaretDown";
-import { Link } from "react-router-dom";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { TaskStatus } from "@evg-ui/lib/types/task";
 import { shortenGithash } from "@evg-ui/lib/utils/string";
 import { useTaskAnalytics } from "analytics";
+import { DisabledButtonTooltip } from "components/DisabledButtonTooltip";
 import { ExecutionStatusIcon } from "components/ExecutionStatusIcon";
 import { getTaskRoute } from "constants/routes";
 import {
@@ -19,6 +16,7 @@ import {
   TaskQuery,
 } from "gql/generated/types";
 import { STEPBACK_TASKS } from "gql/queries";
+import styles from "./StepbackMenu.module.css";
 import { CommitType } from "./types";
 
 interface StepbackMenuProps {
@@ -55,101 +53,102 @@ export const StepbackMenu: React.FC<StepbackMenuProps> = ({ task }) => {
 
   if (!baseTask) {
     return (
-      <Tooltip
-        justify="middle"
-        trigger={
-          <Button disabled rightGlyph={<CaretDown />} size={Size.Small}>
-            Stepback
-          </Button>
-        }
+      <DisabledButtonTooltip
+        isDisabled
+        reason="No historical task data available"
       >
-        No historical task data available
-      </Tooltip>
+        <Button isDisabled size="small">
+          Stepback
+          <CaretDown aria-hidden />
+        </Button>
+      </DisabledButtonTooltip>
     );
   }
 
   return (
-    <Menu
-      renderDarkMenu={false}
-      trigger={
-        <Button rightGlyph={<CaretDown />} size={Size.Small}>
-          Stepback
-        </Button>
-      }
-    >
-      {versionMetadata?.isPatch ? (
-        <RelevantCommitItem
-          description="View further stepback details on the base commit page."
-          disabled={loading}
-          label="Base commit"
-          onClick={() =>
-            sendEvent({
-              name: "Clicked relevant commit",
-              type: CommitType.Base,
-            })
-          }
-          task={baseTask}
-        />
-      ) : (
-        <>
-          <RelevantCommitItem
-            disabled={loading}
-            label="Previous commit"
-            onClick={() =>
-              sendEvent({
-                name: "Clicked relevant commit",
-                type: CommitType.Base,
-              })
-            }
-            task={prevTask}
-          />
-          <RelevantCommitItem
-            disabled={loading}
-            label="Last completed"
-            onClick={() =>
-              sendEvent({
-                name: "Clicked relevant commit",
-                type: CommitType.LastExecuted,
-              })
-            }
-            task={prevTaskCompleted}
-          />
-          <RelevantCommitItem
-            disabled={loading}
-            label="Last passing"
-            onClick={() =>
-              sendEvent({
-                name: "Clicked relevant commit",
-                type: CommitType.LastPassing,
-              })
-            }
-            task={prevTaskPassing}
-          />
-          <RelevantCommitItem
-            disabled={loading}
-            isCurrentTask={task.id === prevTaskPassing?.nextTaskFailing?.id}
-            label="Breaking commit"
-            onClick={() =>
-              sendEvent({
-                name: "Clicked relevant commit",
-                type: CommitType.Breaking,
-              })
-            }
-            task={prevTaskPassing?.nextTaskFailing}
-          />
-        </>
-      )}
-    </Menu>
+    <MenuRoot>
+      <Button size="small">
+        Stepback
+        <CaretDown aria-hidden />
+      </Button>
+      <MenuPopover>
+        <Menu aria-label="Stepback">
+          {versionMetadata?.isPatch ? (
+            <RelevantCommitItem
+              description="View further stepback details on the base commit page."
+              disabled={loading}
+              label="Base commit"
+              onClick={() =>
+                sendEvent({
+                  name: "Clicked relevant commit",
+                  type: CommitType.Base,
+                })
+              }
+              task={baseTask}
+            />
+          ) : (
+            <>
+              <RelevantCommitItem
+                disabled={loading}
+                label="Previous commit"
+                onClick={() =>
+                  sendEvent({
+                    name: "Clicked relevant commit",
+                    type: CommitType.Base,
+                  })
+                }
+                task={prevTask}
+              />
+              <RelevantCommitItem
+                disabled={loading}
+                label="Last completed"
+                onClick={() =>
+                  sendEvent({
+                    name: "Clicked relevant commit",
+                    type: CommitType.LastExecuted,
+                  })
+                }
+                task={prevTaskCompleted}
+              />
+              <RelevantCommitItem
+                disabled={loading}
+                label="Last passing"
+                onClick={() =>
+                  sendEvent({
+                    name: "Clicked relevant commit",
+                    type: CommitType.LastPassing,
+                  })
+                }
+                task={prevTaskPassing}
+              />
+              <RelevantCommitItem
+                disabled={loading}
+                isCurrentTask={task.id === prevTaskPassing?.nextTaskFailing?.id}
+                label="Breaking commit"
+                onClick={() =>
+                  sendEvent({
+                    name: "Clicked relevant commit",
+                    type: CommitType.Breaking,
+                  })
+                }
+                task={prevTaskPassing?.nextTaskFailing}
+              />
+            </>
+          )}
+        </Menu>
+      </MenuPopover>
+    </MenuRoot>
   );
 };
 
 type RelevantCommitItemProps = {
+  description?: string;
   isCurrentTask?: boolean;
   disabled: boolean;
   label: string;
   onClick?: () => void;
   task?: PreviousTask;
-} & MenuItemProps;
+};
 
 const RelevantCommitItem: React.FC<RelevantCommitItemProps> = ({
   description,
@@ -161,45 +160,26 @@ const RelevantCommitItem: React.FC<RelevantCommitItemProps> = ({
 }) => {
   if (disabled || !task || isCurrentTask) {
     return (
-      <MenuItem disabled>
-        <MenuContainer>
-          <IconContainer />
-          <Label>{label}</Label>
-          {isCurrentTask && <span>Current</span>}
-        </MenuContainer>
+      <MenuItem isDisabled textValue={label}>
+        <Text className={styles.label} slot="label">
+          <span>{label}</span> {isCurrentTask && <span>Current</span>}
+        </Text>
       </MenuItem>
     );
   }
 
   const to = getTaskRoute(task.id, { execution: task.execution });
   return (
-    <MenuItem as={Link} description={description} onClick={onClick} to={to}>
-      <MenuContainer>
-        <IconContainer>
-          <ExecutionStatusIcon status={task.displayStatus} />
-        </IconContainer>
-        <Label>{label}</Label>
+    <MenuItem href={to} onAction={onClick} textValue={label}>
+      <ExecutionStatusIcon status={task.displayStatus} />
+      <Text className={styles.label} slot="label">
+        <span>{label}</span>{" "}
         {task.revision && (
-          <InlineCode>{shortenGithash(task.revision)}</InlineCode>
+          // @ts-expect-error: TODO(UXE-1875) Via Text does not accept slot={null}.
+          <InlineCode slot={null}>{shortenGithash(task.revision)}</InlineCode>
         )}
-      </MenuContainer>
+      </Text>
+      {description && <Text slot="description">{description}</Text>}
     </MenuItem>
   );
 };
-
-const MenuContainer = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2px;
-`;
-
-const IconContainer = styled.span`
-  display: flex;
-  align-items: center;
-  width: ${size.s};
-`;
-
-const Label = styled.span`
-  flex-grow: 2;
-`;

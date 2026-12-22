@@ -1,4 +1,3 @@
-import styled from "@emotion/styled";
 import { Link } from "@via-ds/components/typography";
 import { useTaskAnalytics } from "analytics";
 import { MetadataItem, MetadataSection } from "components/MetadataCard";
@@ -8,6 +7,7 @@ import {
 } from "constants/externalResources/honeycomb";
 import { TaskQuery } from "gql/generated/types";
 import { isPushCompletedVirtualTask } from "utils/tasks/virtualTasks";
+import styles from "./LinksSection.module.css";
 
 type Task = NonNullable<TaskQuery["task"]>;
 
@@ -53,7 +53,7 @@ export const LinksSection: React.FC<LinksSectionProps> = ({ task }) => {
       ))}
       {(showTraceLink || showMetricsLink) && (
         <MetadataItem>
-          <HoneycombLinkContainer>
+          <span className={styles.honeycombLinkContainer}>
             {showTraceLink && (
               <Link
                 data-testid="task-trace-link"
@@ -87,14 +87,9 @@ export const LinksSection: React.FC<LinksSectionProps> = ({ task }) => {
                 Honeycomb System Metrics
               </Link>
             )}
-          </HoneycombLinkContainer>
+          </span>
         </MetadataItem>
       )}
     </MetadataSection>
   );
 };
-
-const HoneycombLinkContainer = styled.span`
-  display: flex;
-  flex-direction: column;
-`;

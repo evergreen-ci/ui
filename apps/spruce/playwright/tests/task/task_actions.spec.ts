@@ -1,5 +1,9 @@
 import { expect, test } from "../../fixtures";
-import { mockGraphQLResponse, validateToast } from "../../helpers";
+import {
+  hasOperationName,
+  mockGraphQLResponse,
+  validateToast,
+} from "../../helpers";
 
 const prioritySuccessBannerText = "Priority updated for 1 task.";
 const restartSuccessBannerText = "Task scheduled to restart";
@@ -125,6 +129,42 @@ test.describe("Task Action Buttons", () => {
     }) => {
       await page.goto(tasks[4]);
       await page.getByTestId("restart-task").click();
+      await expect(
+        page
+          .getByRole("region", { name: "Notifications" })
+          .getByRole("listitem")
+          .filter({ hasText: restartSuccessBannerText }),
+      ).toBeVisible();
+    });
+
+    test("allows restarting only unsuccessful execution tasks when some have not succeeded", async ({
+      page,
+    }) => {
+      await page.route("**/graphql/query", async (route) => {
+        if (!hasOperationName(route.request().postDataJSON(), "Task")) {
+          await route.fallback();
+          return;
+        }
+        const response = await route.fetch();
+        const json = await response.json();
+        json.data.task.executionTasksFull[0].displayStatus = "failed";
+        await route.fulfill({ response, json });
+      });
+      await page.goto(tasks[4]);
+      await page.getByTestId("restart-task").click();
+      const restartRequest = page.waitForRequest(
+        (request) =>
+          request.url().endsWith("/graphql/query") &&
+          request.postDataJSON()?.operationName === "RestartTask",
+      );
+      await page
+        .getByRole("menuitem", { name: "Restart unsuccessful tasks" })
+        .click();
+      expect((await restartRequest).postDataJSON().variables).toMatchObject({
+        failedOnly: true,
+        taskId:
+          "mci_ubuntu1604_display_asdf_patch_a1d2c8f70bf5c543de8b9641ac1ec08def1ddb26_5f74d99ab2373627c047c5e5_20_09_30_19_16_47",
+      });
       await expect(
         page
           .getByRole("region", { name: "Notifications" })

@@ -1,8 +1,6 @@
 import { useQuery } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { Option, Select, Size as SelectSize } from "@leafygreen-ui/select";
-import { Body } from "@leafygreen-ui/typography";
-import { fontSize, size } from "@evg-ui/lib/constants/tokens";
+import { Select, SelectItem } from "@via-ds/components/select";
+import { Text } from "@via-ds/components/typography";
 import { ExecutionStatusIcon } from "components/ExecutionStatusIcon";
 import {
   TaskAllExecutionsQuery,
@@ -11,6 +9,7 @@ import {
 import { TASK_ALL_EXECUTIONS } from "gql/queries";
 import { useDateFormat } from "hooks";
 import { formatZeroIndexForDisplay } from "utils/numbers";
+import styles from "./ExecutionSelector.module.css";
 
 interface ExecutionSelectorProps {
   currentExecution: number;
@@ -36,16 +35,16 @@ const ExecutionSelector: React.FC<ExecutionSelectorProps> = ({
   const getDateCopy = useDateFormat();
 
   return (
-    <StyledSelect
+    <Select
       key={currentExecution}
-      allowDeselect={false}
       aria-label="Execution Select"
+      className={styles.select}
       data-testid="execution-select"
-      disabled={loading}
-      onChange={(val: string) => {
+      isDisabled={loading}
+      onChange={(val) => {
         updateExecution(Number(val));
       }}
-      size={SelectSize.Small}
+      size="small"
       value={currentExecution.toString()}
     >
       {allExecutions?.map(
@@ -60,28 +59,21 @@ const ExecutionSelector: React.FC<ExecutionSelectorProps> = ({
               ? `Execution ${formattedIndex} (latest)`
               : `Execution ${formattedIndex}`;
           return (
-            <Option
+            <SelectItem
               key={execution}
               data-testid={`execution-${execution}`}
-              description={dateCopy}
-              glyph={<ExecutionStatusIcon status={displayStatus} />}
-              value={execution.toString()}
+              id={execution.toString()}
+              textValue={optionText}
             >
-              <StyledBody>{optionText}</StyledBody>
-            </Option>
+              <ExecutionStatusIcon status={displayStatus} />
+              <Text>{optionText}</Text>
+              <Text slot="description">{dateCopy}</Text>
+            </SelectItem>
           );
         },
       )}
-    </StyledSelect>
+    </Select>
   );
 };
-
-const StyledSelect = styled(Select)`
-  margin-bottom: ${size.xs};
-`;
-
-const StyledBody = styled(Body)`
-  font-size: ${fontSize.m};
-`;
 
 export default ExecutionSelector;

@@ -1,8 +1,6 @@
 import { useMemo } from "react";
-import styled from "@emotion/styled";
-import { Body, H2 } from "@leafygreen-ui/typography";
+import { Body, H2 } from "@via-ds/components/typography";
 import { useNavigate } from "react-router-dom";
-import { fontSize, size } from "@evg-ui/lib/constants/tokens";
 import GanttChart from "components/GanttChart";
 import {
   GANTT_CHART_COLUMN_HEADERS,
@@ -11,6 +9,7 @@ import {
 } from "components/GanttChart/types";
 import { getTaskRoute } from "constants/routes";
 import { TaskQuery } from "gql/generated/types";
+import styles from "./ExecutionTasksTiming.module.css";
 
 interface Props {
   executionTasksFull: NonNullable<TaskQuery["task"]>["executionTasksFull"];
@@ -52,11 +51,11 @@ const ExecutionTasksTiming: React.FC<Props> = ({
   return (
     <>
       <H2>Execution Tasks Timing</H2>
-      <StyledBody>
+      <Body className={styles.description}>
         This page shows a timeline view of execution task run times for{" "}
         <b>{taskName}</b>. This is a Gantt chart showing when each execution
         task started and finished running. Click on a task to visit its page.
-      </StyledBody>
+      </Body>
       <GanttChart
         data={chartData}
         loading={false}
@@ -67,10 +66,5 @@ const ExecutionTasksTiming: React.FC<Props> = ({
     </>
   );
 };
-
-const StyledBody = styled(Body)`
-  font-size: ${fontSize.m};
-  margin-bottom: ${size.s};
-`;
 
 export default ExecutionTasksTiming;

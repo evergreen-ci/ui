@@ -1,0 +1,5 @@
+.taskHistoryDisclaimer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--via-space-200);
+}

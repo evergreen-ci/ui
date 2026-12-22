@@ -1,14 +1,10 @@
-import styled from "@emotion/styled";
-import { Chip, Variant as ChipVariant } from "@leafygreen-ui/chip";
-import { palette } from "@leafygreen-ui/palette";
+import { Chip, ChipGroup } from "@via-ds/components/chip";
 import { Orientation } from "@via-ds/components/types";
-import { size } from "@evg-ui/lib/constants/tokens";
 import ExpandedText from "components/ExpandedText";
 import { MetadataItem, MetadataLabel } from "components/MetadataCard";
 import { TaskEndDetail } from "gql/generated/types";
 import { isFailedTaskStatus } from "utils/statuses";
-
-const { red } = palette;
+import styles from "./DetailsDescription.module.css";
 
 const MAX_CHAR = 100;
 
@@ -53,7 +49,7 @@ export const DetailsDescription = ({
       <MetadataItem
         data-testid="task-metadata-command"
         label={label}
-        labelColor={isFailingTask ? red.base : undefined}
+        labelColor={isFailingTask ? "var(--via-color-text-error)" : undefined}
         orientation={
           isFailingTask ? Orientation.Vertical : Orientation.Horizontal
         }
@@ -75,58 +71,41 @@ export const DetailsDescription = ({
       {otherFailingCommands.length > 0 ? (
         <MetadataItem data-testid="task-metadata-other-failing-commands">
           <details>
-            <MetadataSummary data-testid="other-failing-commands-summary">
+            <summary
+              className={styles.summary}
+              data-testid="other-failing-commands-summary"
+            >
               <MetadataLabel>
                 Other Failing Commands ({otherFailingCommands.length})
               </MetadataLabel>
-            </MetadataSummary>
-            <OtherFailingCommandContainer>
+            </summary>
+            <ul className={styles.otherFailingCommands}>
               {otherFailingCommands.map(
                 ({ failureMetadataTags, fullDisplayName }) => (
-                  <OtherFailingCommand key={fullDisplayName}>
+                  <li key={fullDisplayName}>
                     {fullDisplayName}
-                    <ChipContainer>
-                      {failureMetadataTags.map((t) => (
-                        <Chip
-                          key={`${fullDisplayName}-${t}`}
-                          label={t}
-                          variant={ChipVariant.Gray}
-                        />
-                      ))}
-                    </ChipContainer>
-                  </OtherFailingCommand>
+                    {failureMetadataTags.length > 0 && (
+                      <ChipGroup
+                        aria-label={`${fullDisplayName} failure metadata tags`}
+                        className={styles.chipGroup}
+                      >
+                        {failureMetadataTags.map((t) => (
+                          <Chip key={`${fullDisplayName}-${t}`} id={t}>
+                            {t}
+                          </Chip>
+                        ))}
+                      </ChipGroup>
+                    )}
+                  </li>
                 ),
               )}
-            </OtherFailingCommandContainer>
+            </ul>
           </details>
         </MetadataItem>
       ) : null}
     </>
   );
 };
-
-const MetadataSummary = styled.summary`
-  :hover {
-    cursor: pointer;
-  }
-`;
-
-const OtherFailingCommandContainer = styled.ul`
-  display: flex;
-  flex-direction: column;
-  gap: ${size.xxs};
-  padding-left: ${size.s};
-  margin: ${size.xs} 0 0 0;
-`;
-
-const OtherFailingCommand = styled.li``;
-
-const ChipContainer = styled.div`
-  margin-top: ${size.xxs};
-  display: flex;
-  gap: ${size.xxs};
-  flex-wrap: wrap;
-`;
 
 const processFailingCommand = (
   description: string,
