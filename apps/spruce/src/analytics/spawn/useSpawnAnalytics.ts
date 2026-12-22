@@ -4,7 +4,6 @@ import { AnalyticsIdentifier } from "analytics/types";
 type Action =
   | { name: "Clicked copy SSH command button" }
   | { name: "Changed host status"; "host.status": string }
-  | { name: "Toggled spawn host details panel"; expanded: boolean }
   | { name: "Viewed spawn host modal" }
   | {
       name: "Viewed edit spawn host modal";

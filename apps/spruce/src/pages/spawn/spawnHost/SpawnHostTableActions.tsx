@@ -1,19 +1,23 @@
 import { useEffect, useState } from "react";
-import styled from "@emotion/styled";
-import { Button, Size } from "@leafygreen-ui/button";
-import { Tooltip } from "@leafygreen-ui/tooltip";
+import { Button } from "@via-ds/components/button";
+import {
+  Tooltip,
+  TooltipRoot,
+  TooltipTrigger,
+} from "@via-ds/components/tooltip";
 import Copy from "@via-ds/icons/Copy";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { copyToClipboard } from "@evg-ui/lib/utils/string";
 import { useSpawnAnalytics } from "analytics";
+import { DisabledButtonTooltip } from "components/DisabledButtonTooltip";
 import { SECOND } from "constants/index";
 import { HostStatus } from "types/host";
 import { MyHost } from "types/spawn";
 import { EditSpawnHostButton } from "./EditSpawnHostButton";
 import { SpawnHostActionButton } from "./SpawnHostActionButton";
+import styles from "./SpawnHostTableActions.module.css";
 
 export const SpawnHostTableActions: React.FC<{ host: MyHost }> = ({ host }) => (
-  <FlexContainer>
+  <div className={styles.actions}>
     <SpawnHostActionButton host={host} />
     <CopySSHCommandButton
       hostStatus={host.status}
@@ -21,7 +25,7 @@ export const SpawnHostTableActions: React.FC<{ host: MyHost }> = ({ host }) => (
       user={host.user}
     />
     <EditSpawnHostButton host={host} />
-  </FlexContainer>
+  </div>
 );
 
 export const CopySSHCommandButton: React.FC<{
@@ -41,66 +45,32 @@ export const CopySSHCommandButton: React.FC<{
   }, [hasCopied]);
 
   return (
-    <span
-      onClick={(e) => {
-        e.stopPropagation();
-      }}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === "Space") {
-          e.stopPropagation();
-        }
-      }}
-      role="button"
-      tabIndex={0}
+    <DisabledButtonTooltip
+      isDisabled={!canSSH}
+      reason="Host must be running in order to SSH"
     >
-      <Tooltip
-        align="top"
-        data-testid="copy-ssh-tooltip"
-        justify="middle"
-        trigger={
+      <TooltipRoot isDisabled={!canSSH} shouldCloseOnPress={false}>
+        <TooltipTrigger>
           <Button
             data-testid="copy-ssh-button"
-            disabled={!canSSH}
-            leftGlyph={<Copy />}
-            onClick={(event: React.MouseEvent) => {
-              event.stopPropagation();
+            isDisabled={!canSSH}
+            onPress={() => {
               copyToClipboard(sshCommand);
               spawnAnalytics.sendEvent({
                 name: "Clicked copy SSH command button",
               });
               setHasCopied(!hasCopied);
             }}
-            size={Size.XSmall}
+            size="small"
           >
-            <Label>SSH Command</Label>
+            <Copy slot="icon" />
+            SSH Command
           </Button>
-        }
-      >
-        {hasCopied ? (
-          <Center>Copied!</Center>
-        ) : (
-          <Center>
-            {canSSH
-              ? `Must be on VPN to connect to host`
-              : `Host must be running in order to SSH`}
-          </Center>
-        )}
-      </Tooltip>
-    </span>
+        </TooltipTrigger>
+        <Tooltip data-testid="copy-ssh-tooltip">
+          {hasCopied ? "Copied!" : "Must be on VPN to connect to host"}
+        </Tooltip>
+      </TooltipRoot>
+    </DisabledButtonTooltip>
   );
 };
-
-const FlexContainer = styled.div`
-  display: flex;
-  align-items: center;
-  line-height: 1;
-  gap: ${size.xs};
-`;
-
-const Label = styled.span`
-  white-space: nowrap;
-`;
-
-const Center = styled.span`
-  text-align: center;
-`;
