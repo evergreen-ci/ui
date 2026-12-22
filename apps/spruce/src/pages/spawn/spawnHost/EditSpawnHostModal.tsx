@@ -1,6 +1,9 @@
 import { useMemo, useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import { ConfirmationModal } from "@leafygreen-ui/confirmation-modal";
+import { Button } from "@via-ds/components/button";
+import { Dialog, DialogRoot } from "@via-ds/components/dialog";
+import { Content, Footer, Header } from "@via-ds/components/structure";
+import { Text } from "@via-ds/components/typography";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useSpawnAnalytics } from "analytics";
 import {
@@ -185,32 +188,42 @@ export const EditSpawnHostModal: React.FC<EditSpawnHostModalProps> = ({
   };
 
   return (
-    <ConfirmationModal
-      cancelButtonProps={{
-        onClick: () => {
+    <DialogRoot
+      isOpen={visible}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
           onCancel();
           setFormState(initialFormState);
-        },
+        }
       }}
-      confirmButtonProps={{
-        children: loadingSpawnHost ? "Saving" : "Save",
-        disabled: !hasChanges || hasError || loadingSpawnHost,
-        onClick: onSubmit,
-      }}
-      data-testid="edit-spawn-host-modal"
-      open={visible}
-      title="Edit Host Details"
     >
-      <SpruceForm
-        customValidate={validator(!!host?.sleepSchedule?.permanentlyExempt)}
-        formData={formState}
-        onChange={({ errors, formData }) => {
-          setFormState(formData);
-          setHasError(errors.length > 0);
-        }}
-        schema={schema}
-        uiSchema={uiSchema}
-      />
-    </ConfirmationModal>
+      <Dialog data-testid="edit-spawn-host-modal">
+        <Header>
+          <Text slot="title">Edit Host Details</Text>
+        </Header>
+        <Content isScrollable>
+          <SpruceForm
+            customValidate={validator(!!host?.sleepSchedule?.permanentlyExempt)}
+            formData={formState}
+            onChange={({ errors, formData }) => {
+              setFormState(formData);
+              setHasError(errors.length > 0);
+            }}
+            schema={schema}
+            uiSchema={uiSchema}
+          />
+        </Content>
+        <Footer>
+          <Button slot="close">Cancel</Button>
+          <Button
+            isDisabled={!hasChanges || hasError || loadingSpawnHost}
+            onPress={onSubmit}
+            variant="primary"
+          >
+            {loadingSpawnHost ? "Saving" : "Save"}
+          </Button>
+        </Footer>
+      </Dialog>
+    </DialogRoot>
   );
 };
