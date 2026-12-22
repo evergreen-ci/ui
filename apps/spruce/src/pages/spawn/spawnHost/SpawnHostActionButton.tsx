@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { useLazyQuery, useMutation } from "@apollo/client/react";
-import { Button, Size } from "@leafygreen-ui/button";
+import { Button } from "@via-ds/components/button";
 import { Checkbox } from "@via-ds/components/checkbox";
 import { Disclaimer } from "@via-ds/components/typography";
+import Pause from "@via-ds/icons/Pause";
+import Play from "@via-ds/icons/Play";
 import Refresh from "@via-ds/icons/Refresh";
 import Trash from "@via-ds/icons/Trash";
-import { Icon } from "@evg-ui/lib/components/Icon";
 import Popconfirm from "@evg-ui/lib/components/Popconfirm";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useErrorToast } from "@evg-ui/lib/hooks";
@@ -29,9 +30,8 @@ export const SpawnHostActionButton: React.FC<{ host: MyHost }> = ({ host }) => {
   const dispatchToast = useToastContext();
 
   // @ts-expect-error: FIXME. This comment was added by an automated script.
-  const glyph = mapStatusToGlyph[host.status];
-  // @ts-expect-error: FIXME. This comment was added by an automated script.
   const action = mapStatusToAction[host.status];
+  const isStart = action === SpawnHostStatusActions.Start;
   const canTerminate = host.status !== HostStatus.Terminated;
   const canReboot = host.status === HostStatus.Running;
 
@@ -115,12 +115,14 @@ export const SpawnHostActionButton: React.FC<{ host: MyHost }> = ({ host }) => {
       }) && action === SpawnHostStatusActions.Stop ? (
         <>
           <Button
+            aria-label="Pause host"
             data-testid="pause-unexpirable-host-button"
-            disabled={loading || host.status === HostStatus.Stopping}
-            leftGlyph={<Icon glyph={glyph} />}
-            onClick={() => setSleepModalOpen((o) => !o)}
-            size={Size.XSmall}
-          />
+            isDisabled={loading || host.status === HostStatus.Stopping}
+            onPress={() => setSleepModalOpen(true)}
+            size="small"
+          >
+            <Pause slot="icon" />
+          </Button>
           <PauseSleepScheduleModal
             handleConfirm={(shouldKeepOff) =>
               handleClick(action, shouldKeepOff)
@@ -134,25 +136,20 @@ export const SpawnHostActionButton: React.FC<{ host: MyHost }> = ({ host }) => {
       ) : (
         action && (
           <Button
-            disabled={loading || host.status === HostStatus.Stopping}
-            leftGlyph={<Icon glyph={glyph} />}
-            onClick={() => handleClick(action)}
-            size={Size.XSmall}
-          />
+            aria-label={isStart ? "Start host" : "Pause host"}
+            isDisabled={loading || host.status === HostStatus.Stopping}
+            onPress={() => handleClick(action)}
+            size="small"
+          >
+            {isStart ? <Play slot="icon" /> : <Pause slot="icon" />}
+          </Button>
         )
       )}
       <Popconfirm
         onConfirm={() => handleClick(SpawnHostStatusActions.Reboot)}
         trigger={
-          <Button
-            as="button"
-            disabled={!canReboot}
-            onClick={(e) => {
-              e.stopPropagation();
-            }}
-            size={Size.XSmall}
-          >
-            <Refresh />
+          <Button aria-label="Reboot host" isDisabled={!canReboot} size="small">
+            <Refresh slot="icon" />
           </Button>
         }
       >
@@ -167,14 +164,11 @@ export const SpawnHostActionButton: React.FC<{ host: MyHost }> = ({ host }) => {
         onConfirm={() => handleClick(SpawnHostStatusActions.Terminate)}
         trigger={
           <Button
-            as="button"
-            disabled={!canTerminate}
-            onClick={(e) => {
-              e.stopPropagation();
-            }}
-            size={Size.XSmall}
+            aria-label="Delete host"
+            isDisabled={!canTerminate}
+            size="small"
           >
-            <Trash />
+            <Trash slot="icon" />
           </Button>
         }
       >
@@ -195,12 +189,6 @@ const mapStatusToAction = {
   [HostStatus.Running]: SpawnHostStatusActions.Stop,
   [HostStatus.Stopping]: SpawnHostStatusActions.Stop,
   [HostStatus.Stopped]: SpawnHostStatusActions.Start,
-};
-
-const mapStatusToGlyph = {
-  [HostStatus.Running]: "Pause",
-  [HostStatus.Stopping]: "Pause",
-  [HostStatus.Stopped]: "Play",
 };
 
 const copyPrefix = "I understand that this host is";

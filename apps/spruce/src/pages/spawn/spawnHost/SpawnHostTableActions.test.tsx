@@ -58,8 +58,8 @@ describe("copySSHCommandButton", () => {
 
     const copySSHButton = screen.getByTestId("copy-ssh-button");
 
-    // Hover over button to trigger tooltip.
-    await user.hover(copySSHButton);
+    await user.tab();
+    expect(copySSHButton).toHaveFocus();
     await waitFor(() => {
       expect(screen.getByTestId("copy-ssh-tooltip")).toBeInTheDocument();
     });
@@ -98,15 +98,12 @@ describe("copySSHCommandButton", () => {
     );
     const copySSHButton = screen.getByTestId("copy-ssh-button");
     expect(copySSHButton).toBeInTheDocument();
-    expect(copySSHButton).toHaveAttribute("aria-disabled", "true");
+    expect(copySSHButton).toBeDisabled();
 
-    await user.hover(copySSHButton);
-    await waitFor(() => {
-      expect(screen.getByTestId("copy-ssh-tooltip")).toBeInTheDocument();
-    });
-    expect(
-      screen.getByText("Host must be running in order to SSH"),
-    ).toBeInTheDocument();
+    await user.tab();
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "Host must be running in order to SSH",
+    );
   });
 
   it("should disable the Copy SSH Button if host is terminated", async () => {
@@ -122,15 +119,12 @@ describe("copySSHCommandButton", () => {
     );
     const copySSHButton = screen.getByTestId("copy-ssh-button");
     expect(copySSHButton).toBeInTheDocument();
-    expect(copySSHButton).toHaveAttribute("aria-disabled", "true");
+    expect(copySSHButton).toBeDisabled();
 
-    await user.hover(copySSHButton);
-    await waitFor(() => {
-      expect(screen.getByTestId("copy-ssh-tooltip")).toBeInTheDocument();
-    });
-    expect(
-      screen.getByText("Host must be running in order to SSH"),
-    ).toBeInTheDocument();
+    await user.tab();
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "Host must be running in order to SSH",
+    );
   });
 });
 

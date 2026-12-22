@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Button, Size } from "@leafygreen-ui/button";
-import { Tooltip } from "@leafygreen-ui/tooltip";
+import { Button } from "@via-ds/components/button";
 import { useSpawnAnalytics } from "analytics";
+import { DisabledButtonTooltip } from "components/DisabledButtonTooltip";
 import { EditSpawnHostModal } from "pages/spawn/spawnHost/index";
 import { HostStatus } from "types/host";
 import { MyHost } from "types/spawn";
@@ -18,41 +18,26 @@ export const EditSpawnHostButton: React.FC<EditSpawnHostButtonProps> = ({
     host.status === HostStatus.Stopped || host.status === HostStatus.Running;
   return (
     <>
-      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events,
-      jsx-a11y/no-static-element-interactions */}
-      <span
-        onClick={(e) => {
-          e.stopPropagation();
-        }}
+      <DisabledButtonTooltip
+        isDisabled={!canEditSpawnHost}
+        reason={`Can only edit a spawn host when the status is ${HostStatus.Stopped} or ${HostStatus.Running}`}
       >
-        <Tooltip
-          align="top"
-          enabled={!canEditSpawnHost}
-          justify="middle"
-          trigger={
-            <Button
-              as="button"
-              data-testid="edit-host-button"
-              disabled={!canEditSpawnHost}
-              onClick={(e) => {
-                e.stopPropagation();
-                setOpenModal(true);
-                spawnAnalytics.sendEvent({
-                  name: "Viewed edit spawn host modal",
-                  "host.id": host.id,
-                  "host.status": host.status,
-                });
-              }}
-              size={Size.XSmall}
-            >
-              Edit
-            </Button>
-          }
-          triggerEvent="hover"
+        <Button
+          data-testid="edit-host-button"
+          isDisabled={!canEditSpawnHost}
+          onPress={() => {
+            setOpenModal(true);
+            spawnAnalytics.sendEvent({
+              name: "Viewed edit spawn host modal",
+              "host.id": host.id,
+              "host.status": host.status,
+            });
+          }}
+          size="small"
         >
-          {`Can only edit a spawn host when the status is ${HostStatus.Stopped} or ${HostStatus.Running}`}
-        </Tooltip>
-      </span>
+          Edit
+        </Button>
+      </DisabledButtonTooltip>
       <EditSpawnHostModal
         key={host.id}
         host={host}
