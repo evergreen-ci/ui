@@ -1,0 +1,20 @@
+.zebra {
+  width: 450px;
+  margin-bottom: var(--via-space-400);
+}
+
+.zebra > fieldset > div:nth-child(even) {
+  background-color: var(--via-color-neutral-100);
+}
+
+.zebra > fieldset > div:not(:last-child) {
+  border-bottom: 1px solid var(--via-color-neutral-200);
+}
+
+.radioRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--via-space-200);
+  margin-bottom: 0;
+}
