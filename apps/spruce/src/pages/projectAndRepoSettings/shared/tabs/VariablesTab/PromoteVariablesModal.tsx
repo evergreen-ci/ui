@@ -1,13 +1,16 @@
 import { useReducer, useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { Button, Size } from "@leafygreen-ui/button";
-import { Checkbox } from "@leafygreen-ui/checkbox";
-import { ConfirmationModal } from "@leafygreen-ui/confirmation-modal";
-import { Tooltip } from "@leafygreen-ui/tooltip";
-import { Body } from "@leafygreen-ui/typography";
+import { Button } from "@via-ds/components/button";
+import { Checkbox } from "@via-ds/components/checkbox";
+import { AlertDialog, DialogRoot } from "@via-ds/components/dialog";
+import { Content } from "@via-ds/components/structure";
+import {
+  Tooltip,
+  TooltipRoot,
+  TooltipTrigger,
+} from "@via-ds/components/tooltip";
+import { Body, Text } from "@via-ds/components/typography";
 import ImportantWithCircle from "@via-ds/icons/ImportantWithCircle";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import {
   PromoteVarsToRepoMutation,
@@ -15,6 +18,7 @@ import {
 } from "gql/generated/types";
 import { PROMOTE_VARS_TO_REPO } from "gql/mutations";
 import { useHasProjectOrRepoEditPermission } from "hooks";
+import styles from "./PromoteVariablesModal.module.css";
 
 type Action =
   | { type: "checkCheckbox"; names: string[] }
@@ -68,10 +72,9 @@ export const PromoteVariablesModal: React.FC<PromoteVariablesModalProps> = ({
 
   const [selected, setSelected] = useReducer(reducer, new Set<string>());
 
-  // @ts-expect-error: FIXME. This comment was added by an automated script.
-  const handleClickCheckbox = (name) => (e) => {
+  const handleChangeCheckbox = (name: string) => (isSelected: boolean) => {
     setSelected({
-      type: e.target.checked ? "checkCheckbox" : "uncheckCheckbox",
+      type: isSelected ? "checkCheckbox" : "uncheckCheckbox",
       names: [name],
     });
   };
@@ -99,44 +102,51 @@ export const PromoteVariablesModal: React.FC<PromoteVariablesModalProps> = ({
   };
 
   return (
-    <ConfirmationModal
-      cancelButtonProps={{
-        onClick: handleClose,
+    <DialogRoot
+      isOpen={open}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          handleClose();
+        }
       }}
-      confirmButtonProps={{
-        children: getButtonText(selected.size),
-        disabled: selected.size === 0,
-        onClick: onConfirm,
-      }}
-      data-testid="promote-vars-modal"
-      open={open}
-      title="Move Variables to Repo"
     >
-      <Body>
-        Variables will be moved to the repo to which this project is attached,
-        allowing them to be used by all attached projects. They will be deleted
-        from this project.
-      </Body>
-      <SelectAllContainer>
-        <Button onClick={handleSelectAll} size={Size.XSmall}>
-          {selected.size === variables.length ? "Deselect all" : "Select all"}
-        </Button>
-      </SelectAllContainer>
-      {variables.map(({ inRepo, name }) => (
-        <Checkbox
-          key={name}
-          checked={selected.has(name)}
-          data-testid="promote-var-checkbox"
-          label={
-            <>
+      <AlertDialog data-testid="promote-vars-modal">
+        <Text slot="title">Move Variables to Repo</Text>
+        <Content>
+          <Body>
+            Variables will be moved to the repo to which this project is
+            attached, allowing them to be used by all attached projects. They
+            will be deleted from this project.
+          </Body>
+          <div className={styles.selectAll}>
+            <Button onPress={handleSelectAll} size="small">
+              {selected.size === variables.length
+                ? "Deselect all"
+                : "Select all"}
+            </Button>
+          </div>
+          {variables.map(({ inRepo, name }) => (
+            <Checkbox
+              key={name}
+              data-testid="promote-var-checkbox"
+              isSelected={selected.has(name)}
+              onChange={handleChangeCheckbox(name)}
+            >
               {name}
               {inRepo && <DuplicateVarTooltip />}
-            </>
-          }
-          onClick={handleClickCheckbox(name)}
-        />
-      ))}
-    </ConfirmationModal>
+            </Checkbox>
+          ))}
+        </Content>
+        <Button slot="cancel">Cancel</Button>
+        <Button
+          isDisabled={selected.size === 0}
+          onPress={onConfirm}
+          slot="action"
+        >
+          {getButtonText(selected.size)}
+        </Button>
+      </AlertDialog>
+    </DialogRoot>
   );
 };
 
@@ -146,21 +156,17 @@ const getButtonText = (selectedCount: number) =>
   }`;
 
 const DuplicateVarTooltip: React.FC = () => (
-  <Tooltip
-    data-testid="duplicate-var-tooltip"
-    justify="middle"
-    trigger={
-      <IconContainer data-testid="duplicate-var-icon">
+  <TooltipRoot align="center">
+    <TooltipTrigger>
+      <span className={styles.duplicateIcon} data-testid="duplicate-var-icon">
         <ImportantWithCircle size="small" />
-      </IconContainer>
-    }
-    triggerEvent="hover"
-  >
-    <TooltipContainer>
+      </span>
+    </TooltipTrigger>
+    <Tooltip data-testid="duplicate-var-tooltip">
       This variable is also defined in the repo. Moving it will replace the repo
       value with the value found in this project.
-    </TooltipContainer>
-  </Tooltip>
+    </Tooltip>
+  </TooltipRoot>
 );
 
 interface PromoteVariablesModalButtonProps {
@@ -187,27 +193,12 @@ export const PromoteVariablesModalButton: React.FC<
       )}
       <Button
         data-testid="promote-vars-button"
-        disabled={!canEdit}
-        onClick={() => setModalOpen(true)}
-        size={Size.Small}
-        title="Opens a confirmation modal where you can select which variables to move to the repo."
+        isDisabled={!canEdit}
+        onPress={() => setModalOpen(true)}
+        size="small"
       >
         Select variables to move to repo
       </Button>
     </>
   );
 };
-
-const SelectAllContainer = styled.div`
-  margin: ${size.s} 0 ${size.xs} 0;
-`;
-
-const TooltipContainer = styled.div`
-  max-width: 300px;
-`;
-
-const IconContainer = styled.span`
-  margin-left: ${size.xxs};
-  top: 2px;
-  vertical-align: text-top;
-`;

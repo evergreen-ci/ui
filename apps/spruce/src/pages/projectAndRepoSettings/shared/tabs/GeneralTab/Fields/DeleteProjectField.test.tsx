@@ -33,7 +33,7 @@ describe("deleteProject", () => {
     const { Component } = RenderFakeToastContext(<Field />);
     render(<Component />);
     expect(screen.getByTestId("delete-project-button")).toBeInTheDocument();
-    expect(screen.queryByTestId("delete-project-modal")).not.toBeVisible();
+    expect(screen.queryByTestId("delete-project-modal")).toBeNull();
   });
 
   it("clicking confirm deletes the project", async () => {
