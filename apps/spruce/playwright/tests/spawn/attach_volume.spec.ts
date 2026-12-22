@@ -49,7 +49,13 @@ test.describe("Attach volume modal", () => {
   test("Shows an error toast when attaching fails", async ({ page }) => {
     await mockGraphQLResponse(page, "AttachVolumeToHost", {
       data: null,
-      errors: [{ message: "host is unavailable" }],
+      errors: [
+        {
+          message: "host is unavailable",
+          path: ["attachVolumeToHost"],
+          extensions: { code: "INTERNAL_SERVER_ERROR" },
+        },
+      ],
     });
     const modal = await openAttachModal(page, freeVolumeId);
     await modal.getByRole("button", { name: "Attach", exact: true }).click();
