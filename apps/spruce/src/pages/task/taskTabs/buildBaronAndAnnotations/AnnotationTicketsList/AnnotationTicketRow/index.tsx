@@ -1,7 +1,7 @@
 import { Badge } from "@leafygreen-ui/badge";
 import { Skeleton } from "@leafygreen-ui/skeleton-loader";
 import { Disclaimer } from "@leafygreen-ui/typography";
-import { StyledLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components/typography";
 import { isValidHttpUrl } from "@evg-ui/lib/utils/url";
 import { useAnnotationAnalytics } from "analytics";
 import { JiraTicket } from "gql/generated/types";
@@ -46,11 +46,12 @@ const AnnotationTicketRow: React.FC<AnnotationTicketRowProps> = ({
   );
 
   const jiraLink = isValidHttpUrl(url) ? (
-    <StyledLink
+    <Link
       className={styles.jiraSummaryLink}
       data-testid={issueKey}
       href={url}
-      onClick={() =>
+      linkStyle="internal"
+      onPress={() =>
         annotationAnalytics.sendEvent({
           name: "Clicked annotation link",
           target: "Jira ticket link",
@@ -59,7 +60,7 @@ const AnnotationTicketRow: React.FC<AnnotationTicketRowProps> = ({
       target="_blank"
     >
       {summaryText}
-    </StyledLink>
+    </Link>
   ) : (
     <span className={styles.unlinkedJiraSummary} data-testid={issueKey}>
       {summaryText}

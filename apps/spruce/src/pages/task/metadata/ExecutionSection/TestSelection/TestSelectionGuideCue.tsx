@@ -6,8 +6,8 @@ import {
   TooltipAlign,
 } from "@leafygreen-ui/guide-cue";
 import { palette } from "@leafygreen-ui/palette";
+import { Link } from "@via-ds/components/typography";
 import Cookies from "js-cookie";
-import { StyledLink } from "@evg-ui/lib/components/styles";
 import { SEEN_TEST_SELECTION_GUIDE_CUE } from "constants/cookies";
 import { projectDistroSettingsDocumentationUrl } from "constants/externalResources";
 
@@ -42,11 +42,15 @@ export const TestSelectionGuideCue: React.FC<{
       This task is using <GreenText>test selection</GreenText>, which means that
       it will run a subset of tests based on the project&apos;s optimization
       strategies. Read more about test selection in{" "}
-      <StyledLink
+      <Link
         href={`${projectDistroSettingsDocumentationUrl}#test-selection-settings`}
+        isStandalone={false}
+        linkStyle="internal"
+        rel="noopener noreferrer"
+        target="_blank"
       >
         the docs
-      </StyledLink>
+      </Link>
       .
     </GuideCue>
   );

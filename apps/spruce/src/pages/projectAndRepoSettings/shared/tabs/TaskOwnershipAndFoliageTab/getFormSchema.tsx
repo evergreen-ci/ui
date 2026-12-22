@@ -1,4 +1,4 @@
-import { StyledLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components/typography";
 import { GetFormSchema } from "components/SpruceForm";
 import { CardFieldTemplate } from "components/SpruceForm/FieldTemplates";
 import widgets from "components/SpruceForm/Widgets";
@@ -68,9 +68,9 @@ export const getFormSchema = (
       "ui:description": (
         <span>
           Team names can be found in the{" "}
-          <StyledLink href="https://github.com/10gen/team-data">
+          <Link href="https://github.com/10gen/team-data" isStandalone={false}>
             10gen/team-data
-          </StyledLink>{" "}
+          </Link>{" "}
           repo.
         </span>
       ),

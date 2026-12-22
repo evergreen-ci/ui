@@ -4,7 +4,7 @@ import {
   TooltipRoot,
   TooltipTrigger,
 } from "@via-ds/components/tooltip";
-import { StyledRouterLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components/typography";
 import { MetadataItem } from "components/MetadataCard";
 import { getWaterfallRoute } from "constants/routes";
 import { Project } from "gql/generated/types";
@@ -24,9 +24,9 @@ export const ProjectMetadata: React.FC<ProjectProps> = ({
   repo,
 }) => (
   <MetadataItem label="Project">
-    <StyledRouterLink onClick={handleClick} to={getWaterfallRoute(identifier)}>
+    <Link href={getWaterfallRoute(identifier)} onPress={handleClick}>
       {identifier || `${owner}/${repo}`}
-    </StyledRouterLink>{" "}
+    </Link>{" "}
     {enabled ? null : (
       <TooltipRoot>
         <TooltipTrigger>

@@ -2,11 +2,11 @@ import styled from "@emotion/styled";
 import { Badge, Variant } from "@leafygreen-ui/badge";
 import { palette } from "@leafygreen-ui/palette";
 import { Disclaimer } from "@leafygreen-ui/typography";
+import { Link } from "@via-ds/components/typography";
 import Calendar from "@via-ds/icons/Calendar";
 import Checkmark from "@via-ds/icons/Checkmark";
 import Refresh from "@via-ds/icons/Refresh";
 import X from "@via-ds/icons/X";
-import { StyledRouterLink } from "@evg-ui/lib/components/styles";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { getTaskRoute } from "constants/routes";
 import { MetStatus, RequiredStatus } from "gql/generated/types";
@@ -28,9 +28,9 @@ export const DependsOn: React.FC<Props> = ({
   <DependsOnWrapper>
     <LeftContainer>{metStatusToIcon[metStatus]}</LeftContainer>
     <RightContainer>
-      <StyledRouterLink data-testid="depends-on-link" to={getTaskRoute(taskId)}>
+      <Link data-testid="depends-on-link" href={getTaskRoute(taskId)}>
         {name}
-      </StyledRouterLink>
+      </Link>
       <Subtitle>in {buildVariant}</Subtitle>
       {requiredStatusToBadge[requiredStatus]}
     </RightContainer>

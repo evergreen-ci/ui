@@ -1,6 +1,7 @@
 import WithToastContext from "@evg-ui/lib/test_utils/toast-decorator";
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
 import { TaskQuery } from "gql/generated/types";
+import { getSpruceConfigMock } from "gql/mocks/getSpruceConfig";
 import { taskQuery } from "gql/mocks/taskData";
 import { TaskHistoryContextProvider } from "../context";
 import { tasks } from "../testData";
@@ -15,6 +16,9 @@ type CommitDetailsListType = React.ComponentProps<typeof CommitDetailsList> & {
 export default {
   component: CommitDetailsList,
   decorators: [(Story: () => React.JSX.Element) => WithToastContext(Story)],
+  parameters: {
+    apolloClient: { mocks: [getSpruceConfigMock] },
+  },
   args: {
     isPatch: false,
     loading: false,

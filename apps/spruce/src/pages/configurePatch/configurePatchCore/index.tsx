@@ -8,8 +8,8 @@ import {
   TooltipRoot,
   TooltipTrigger,
 } from "@via-ds/components/tooltip";
+import { Link } from "@via-ds/components/typography";
 import { useNavigate } from "react-router-dom";
-import { StyledRouterLink } from "@evg-ui/lib/components/styles";
 import { fontSize, size } from "@evg-ui/lib/constants/tokens";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { usePatchAnalytics } from "analytics";
@@ -235,11 +235,11 @@ const ConfigurePatchCore: React.FC<ConfigurePatchCoreProps> = ({
               </MetadataItem>
             )}
             <MetadataItem label="Project">
-              <StyledRouterLink
-                to={getProjectPatchesRoute(projectIdentifier || projectID)}
+              <Link
+                href={getProjectPatchesRoute(projectIdentifier || projectID)}
               >
                 {projectIdentifier || projectID}
-              </StyledRouterLink>
+              </Link>
             </MetadataItem>
           </MetadataCard>
           <ConfigureBuildVariants

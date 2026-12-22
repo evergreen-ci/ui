@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useQuery } from "@apollo/client/react";
-import { StyledRouterLink, WordBreak } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components/typography";
+import { WordBreak } from "@evg-ui/lib/components/styles";
 import {
   ViaBaseTable,
   ViaColumnDef,
@@ -54,9 +55,9 @@ export const GeneralTable: React.FC<GeneralTableProps> = ({ imageId }) => {
       {
         property: "Latest task",
         value: image?.latestTask?.id ? (
-          <StyledRouterLink to={getTaskRoute(image.latestTask.id)}>
+          <Link href={getTaskRoute(image.latestTask.id)}>
             <WordBreak>{image.latestTask.id}</WordBreak>
-          </StyledRouterLink>
+          </Link>
         ) : (
           "N/A"
         ),

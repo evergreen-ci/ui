@@ -1,4 +1,4 @@
-import { StyledLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components/typography";
 import { GetFormSchema } from "components/SpruceForm";
 import { CardFieldTemplate } from "components/SpruceForm/FieldTemplates";
 import widgets from "components/SpruceForm/Widgets";
@@ -393,15 +393,25 @@ export const getFormSchema = (
           "ui:description": (
             <>
               Sets if project tasks can create{" "}
-              <StyledLink href={debugSpawnHostsDocumentationUrl}>
+              <Link
+                href={debugSpawnHostsDocumentationUrl}
+                isStandalone={false}
+                linkStyle="internal"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
                 debug spawn hosts
-              </StyledLink>
+              </Link>
               . Make sure you review{" "}
-              <StyledLink
+              <Link
                 href={`${debugSpawnHostsDocumentationUrl}#prerequisites-and-limitations`}
+                isStandalone={false}
+                linkStyle="internal"
+                rel="noopener noreferrer"
+                target="_blank"
               >
                 Prerequisites and Limitations
-              </StyledLink>{" "}
+              </Link>{" "}
               before enabling.
             </>
           ),
@@ -491,9 +501,15 @@ export const getFormSchema = (
 const VersionControlEnabledDescription = (
   <>
     Enabling Version Control allows{" "}
-    <StyledLink href={versionControlDocumentationUrl}>
+    <Link
+      href={versionControlDocumentationUrl}
+      isStandalone={false}
+      linkStyle="internal"
+      rel="noopener noreferrer"
+      target="_blank"
+    >
       select properties
-    </StyledLink>{" "}
+    </Link>{" "}
     to be defined in this project&rsquo;s config YAML in addition to the UI.
     Version controlled configurations must be defined in the project&rsquo;s
     main YAML file to take effect, and cannot be placed in an included YAML
@@ -528,8 +544,13 @@ const RunEveryMainlineCommitDescription = (
     By default, only the latest repotracker version is activated periodically to
     avoid redundant builds. Enable this to activate every mainline commit
     version.{" "}
-    <StyledLink href={runEveryMainlineCommitDocumentationUrl}>
+    <Link
+      href={runEveryMainlineCommitDocumentationUrl}
+      linkStyle="internal"
+      rel="noopener noreferrer"
+      target="_blank"
+    >
       Learn more
-    </StyledLink>
+    </Link>
   </>
 );

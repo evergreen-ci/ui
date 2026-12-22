@@ -1,4 +1,5 @@
-import { StyledRouterLink, WordBreak } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components/typography";
+import { WordBreak } from "@evg-ui/lib/components/styles";
 import { useTaskAnalytics } from "analytics";
 import { CopyableID } from "components/CopyableID";
 import MetadataCard, {
@@ -43,19 +44,19 @@ export const BuildVariantCard: React.FC<Props> = ({
       </MetadataItem>
       {projectIdentifier && (
         <MetadataItem>
-          <StyledRouterLink
-            onClick={() =>
+          <Link
+            href={getVariantHistoryRoute(projectIdentifier, buildVariant, {
+              visibleColumns: [taskName],
+            })}
+            onPress={() =>
               taskAnalytics.sendEvent({
                 name: "Clicked metadata link",
                 "link.type": "build variant history link",
               })
             }
-            to={getVariantHistoryRoute(projectIdentifier, buildVariant, {
-              visibleColumns: [taskName],
-            })}
           >
             View Build Variant history
-          </StyledRouterLink>
+          </Link>
         </MetadataItem>
       )}
     </MetadataCard>

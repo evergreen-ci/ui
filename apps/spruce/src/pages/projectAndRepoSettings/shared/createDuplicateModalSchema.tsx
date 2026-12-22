@@ -1,6 +1,6 @@
 import { Banner, Variant } from "@leafygreen-ui/banner";
 import { Field } from "@rjsf/utils";
-import { StyledLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components/typography";
 import { backstageS3BucketUrl } from "constants/externalResources";
 
 export const projectName = {
@@ -60,9 +60,14 @@ const S3BucketInfoBanner: Field = () => (
     variant={Variant.Info}
   >
     If you need an S3 bucket, you can set it up in{" "}
-    <StyledLink href={backstageS3BucketUrl} target="_blank">
+    <Link
+      href={backstageS3BucketUrl}
+      isStandalone={false}
+      linkStyle="internal"
+      target="_blank"
+    >
       Backstage
-    </StyledLink>
+    </Link>
     .
   </Banner>
 );

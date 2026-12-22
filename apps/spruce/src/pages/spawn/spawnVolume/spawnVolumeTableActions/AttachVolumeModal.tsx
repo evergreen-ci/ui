@@ -3,7 +3,7 @@ import { useMutation } from "@apollo/client/react";
 import styled from "@emotion/styled";
 import { ConfirmationModal } from "@leafygreen-ui/confirmation-modal";
 import { Disclaimer } from "@leafygreen-ui/typography";
-import { StyledLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components/typography";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useSpawnAnalytics } from "analytics/spawn/useSpawnAnalytics";
@@ -83,13 +83,9 @@ export const AttachVolumeModal: React.FC<Props> = ({
         />
         This action will only attach the volume to the host. You will need to
         manually{" "}
-        <StyledLink
-          hideExternalIcon={false}
-          href={hostMountVolumeDocumentationUrl}
-          target="_blank"
-        >
+        <Link href={hostMountVolumeDocumentationUrl} target="_blank">
           mount the volume to the host
-        </StyledLink>
+        </Link>
         <StyledDisclaimer>
           {`Only shows running hosts in zone ${targetAvailabilityZone}.`}
         </StyledDisclaimer>

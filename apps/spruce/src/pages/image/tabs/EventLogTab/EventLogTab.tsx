@@ -1,5 +1,4 @@
-import { Body } from "@via-ds/components/typography";
-import { StyledLink } from "@evg-ui/lib/components/styles";
+import { Body, Link } from "@via-ds/components/typography";
 import {
   buildHostConfigurationRepoURL,
   buildHostPostConfigRepoURL,
@@ -21,21 +20,21 @@ export const EventLogTab: React.FC<EventLogTabProps> = ({ imageId }) => {
       <Body className={styles.headerText}>
         With the exception of static hosts, AMI changes correspond to changes in
         the{" "}
-        <StyledLink
-          hideExternalIcon={false}
+        <Link
           href={buildHostConfigurationRepoURL}
+          isStandalone={false}
           target="_blank"
         >
           buildhost-configuration
-        </StyledLink>{" "}
+        </Link>{" "}
         and{" "}
-        <StyledLink
-          hideExternalIcon={false}
+        <Link
           href={buildHostPostConfigRepoURL}
+          isStandalone={false}
           target="_blank"
         >
           buildhost-post-config
-        </StyledLink>{" "}
+        </Link>{" "}
         repos.
       </Body>
       <ImageEventLog

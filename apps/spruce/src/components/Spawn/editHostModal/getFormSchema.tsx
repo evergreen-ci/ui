@@ -1,5 +1,5 @@
 import { Label } from "@leafygreen-ui/typography";
-import { StyledLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components/typography";
 import { GetFormSchema } from "components/SpruceForm/types";
 import { windowsPasswordRulesURL } from "constants/externalResources";
 import { MyPublicKeysQuery, MyVolumesQuery } from "gql/generated/types";
@@ -148,9 +148,13 @@ export const getFormSchema = ({
         "ui:description": (
           <>
             Password should match the criteria defined{" "}
-            <StyledLink href={windowsPasswordRulesURL} target="_blank">
+            <Link
+              href={windowsPasswordRulesURL}
+              linkStyle="internal"
+              target="_blank"
+            >
               here.
-            </StyledLink>
+            </Link>
           </>
         ),
       },

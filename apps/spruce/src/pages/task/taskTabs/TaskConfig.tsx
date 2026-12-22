@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@apollo/client/react";
-import { StyledLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components/typography";
 import {
   BaseTable,
   LGColumnDef,
@@ -77,9 +77,9 @@ export const TaskConfigTab = ({
     <>
       The following YAML config options were applied to the task when it was
       scheduled. See documentation on{" "}
-      <StyledLink href={projectConfigFilesDocumentationUrl}>
+      <Link href={projectConfigFilesDocumentationUrl} isStandalone={false}>
         Project Configuration Files
-      </StyledLink>{" "}
+      </Link>{" "}
       for details.
       <BaseTable loading={loading} shouldAlternateRowColor table={table} />
     </>

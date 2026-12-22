@@ -1,5 +1,5 @@
 import { Badge, Variant } from "@leafygreen-ui/badge";
-import { StyledLink, StyledRouterLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components/typography";
 import { useTaskAnalytics } from "analytics";
 import MetadataCard, {
   MetadataItem,
@@ -110,10 +110,10 @@ export const Metadata: React.FC<Props> = ({ error, loading, task }) => {
           )}
           {hostId && (
             <MetadataItem label="ID">
-              <StyledLink
+              <Link
                 data-testid="task-host-link"
                 href={getHostRoute(hostId)}
-                onClick={() =>
+                onPress={() =>
                   taskAnalytics.sendEvent({
                     name: "Clicked metadata link",
                     "link.type": "host link",
@@ -121,39 +121,39 @@ export const Metadata: React.FC<Props> = ({ error, loading, task }) => {
                 }
               >
                 {hostId}
-              </StyledLink>
+              </Link>
             </MetadataItem>
           )}
           {distroId && (
             <MetadataItem label="Distro">
-              <StyledRouterLink
+              <Link
                 data-testid="task-distro-link"
-                onClick={() =>
+                href={getDistroSettingsRoute(distroId)}
+                onPress={() =>
                   taskAnalytics.sendEvent({
                     name: "Clicked metadata link",
                     "link.type": "distro link",
                   })
                 }
-                to={getDistroSettingsRoute(distroId)}
               >
                 {distroId}
-              </StyledRouterLink>
+              </Link>
             </MetadataItem>
           )}
           {imageId && (
             <MetadataItem label="Image">
-              <StyledRouterLink
+              <Link
                 data-testid="task-image-link"
-                onClick={() =>
+                href={getImageRoute(imageId)}
+                onPress={() =>
                   taskAnalytics.sendEvent({
                     name: "Clicked metadata link",
                     "link.type": "image link",
                   })
                 }
-                to={getImageRoute(imageId)}
               >
                 {imageId}
-              </StyledRouterLink>
+              </Link>
             </MetadataItem>
           )}
           {ami && (

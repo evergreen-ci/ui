@@ -1,4 +1,4 @@
-import { StyledLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components/typography";
 import { Unpacked } from "@evg-ui/lib/types/utils";
 import { TaskOverviewPopupQuery } from "gql/generated/types";
 import styles from "./Annotations.module.css";
@@ -18,14 +18,9 @@ const IssueLinks: React.FC<{
 }> = ({ issues }) =>
   issues.map((i) =>
     i?.issueKey && i?.url ? (
-      <StyledLink
-        key={i.issueKey}
-        className={styles.annotationLink}
-        hideExternalIcon={false}
-        href={i.url}
-      >
+      <Link key={i.issueKey} className={styles.annotationLink} href={i.url}>
         {i.issueKey}
-      </StyledLink>
+      </Link>
     ) : null,
   );
 

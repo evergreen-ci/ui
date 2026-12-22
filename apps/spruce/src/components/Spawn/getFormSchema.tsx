@@ -1,6 +1,6 @@
 import { Body } from "@leafygreen-ui/typography";
+import { Link } from "@via-ds/components/typography";
 import { add } from "date-fns";
-import { StyledLink } from "@evg-ui/lib/components/styles";
 import widgets from "components/SpruceForm/Widgets";
 import { hostUptimeDocumentationUrl } from "constants/externalResources";
 import { abbreviateTimeZone, timeZones } from "constants/time";
@@ -147,12 +147,9 @@ const getHostUptimeSchema = ({
       "ui:description": (
         <>
           Pausing hosts overnight reduces idle time outside of user-set hours.{" "}
-          <StyledLink
-            hideExternalIcon={false}
-            href={hostUptimeDocumentationUrl}
-          >
+          <Link href={hostUptimeDocumentationUrl} isStandalone={false}>
             Learn more about host sleep schedules
-          </StyledLink>
+          </Link>
           .
         </>
       ),

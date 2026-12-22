@@ -1,5 +1,5 @@
 import styled from "@emotion/styled";
-import { StyledLink, StyledRouterLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components/typography";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { ShortenedRouterLink } from "components/styles";
 import { getHostRoute, getTaskRoute } from "constants/routes";
@@ -15,22 +15,22 @@ export const TaskEventLogLine: React.FC<TaskEventLogEntry> = ({
   const getDateCopy = useDateFormat();
   const { blockedOn, hostId, jiraIssue, jiraLink, priority, status, userId } =
     data;
-  // @ts-expect-error: FIXME. This comment was added by an automated script.
-  const route = getHostRoute(hostId);
   let message: React.JSX.Element;
   switch (eventType) {
     case TaskEventType.TaskBlocked:
       message = (
         <>
           Task is blocked on{" "}
-          <ShortenedRouterLink
-            baseWidth={500}
-            title={blockedOn ?? ""}
-            // @ts-expect-error: FIXME. This comment was added by an automated script.
-            to={getTaskRoute(blockedOn)}
-          >
-            {blockedOn}
-          </ShortenedRouterLink>
+          {blockedOn && (
+            <ShortenedRouterLink
+              baseWidth={500}
+              href={getTaskRoute(blockedOn)}
+              isStandalone={false}
+              title={blockedOn}
+            >
+              {blockedOn}
+            </ShortenedRouterLink>
+          )}
           .
         </>
       );
@@ -49,7 +49,11 @@ export const TaskEventLogLine: React.FC<TaskEventLogEntry> = ({
       message = (
         <>
           Dispatched to host{" "}
-          <StyledRouterLink to={route}>{hostId}</StyledRouterLink>
+          {hostId && (
+            <Link href={getHostRoute(hostId)} isStandalone={false}>
+              {hostId}
+            </Link>
+          )}
         </>
       );
       break;
@@ -57,7 +61,11 @@ export const TaskEventLogLine: React.FC<TaskEventLogEntry> = ({
       message = (
         <>
           Undispatched from host{" "}
-          <StyledRouterLink to={route}>{hostId}</StyledRouterLink>
+          {hostId && (
+            <Link href={getHostRoute(hostId)} isStandalone={false}>
+              {hostId}
+            </Link>
+          )}
         </>
       );
       break;
@@ -74,9 +82,19 @@ export const TaskEventLogLine: React.FC<TaskEventLogEntry> = ({
       message = (
         <>
           Created Jira Alert{" "}
-          <StyledLink href={jiraLink ?? ""}>
+          {jiraLink ? (
+            <Link
+              href={jiraLink}
+              isStandalone={false}
+              linkStyle="internal"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              <strong>{jiraIssue}</strong>
+            </Link>
+          ) : (
             <strong>{jiraIssue}</strong>
-          </StyledLink>
+          )}
           {userId && ` by ${userId}`}
         </>
       );
