@@ -26,7 +26,12 @@ const renderActions = (volume: TableVolume, mocks: MockedResponse[] = []) => {
     <SpawnVolumeTableActions maxSpawnableLimit={1000} volume={volume} />,
   );
   render(
-    <MockedProvider mocks={[myHostsMock, ...mocks]}>
+    <MockedProvider
+      mocks={[
+        { ...myHostsMock, maxUsageCount: Number.POSITIVE_INFINITY },
+        ...mocks,
+      ]}
+    >
       <Component />
     </MockedProvider>,
   );
@@ -68,6 +73,17 @@ describe("spawnVolumeTableActions", () => {
         "Successfully unmounted the volume.",
       );
     });
+  });
+
+  it("opens the attach modal for a free volume", async () => {
+    const user = userEvent.setup();
+    renderActions(freeVolume);
+
+    await user.click(screen.getByRole("button", { name: "Attach" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("attach-volume-modal")).toBeVisible();
+    });
+    expect(screen.getByText("Attach Volume to Host")).toBeVisible();
   });
 
   it("closes the unmount confirmation when the button is pressed again", async () => {
