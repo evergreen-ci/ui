@@ -1,6 +1,11 @@
 import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
 import { Button, ButtonVariant } from "@via-ds/components/button";
+import {
+  Tooltip,
+  TooltipRoot,
+  TooltipTrigger,
+} from "@via-ds/components/tooltip";
 import { useNavigate, useParams } from "react-router-dom";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useProjectSettingsAnalytics } from "analytics";
@@ -40,6 +45,9 @@ const defaultToRepoDisabled: Set<WritableProjectSettingsType> = new Set([
   ProjectSettingsTabRoutes.ViewsAndFilters,
   ProjectSettingsTabRoutes.GithubPermissionGroups,
 ]);
+
+const disableDebugSpawnHostsWarning =
+  "This change will disable debug spawn hosts. Disabling debug spawn hosts will terminate any existing debug spawn hosts. Please proceed with caution.";
 
 interface Props<T extends WritableProjectSettingsType> {
   id: string;
@@ -238,19 +246,27 @@ export const HeaderButtons = <T extends WritableProjectSettingsType>({
           tabTitle={getTabTitle(tab).title}
           warning={
             isDisablingDebugSpawnHosts()
-              ? "This change will disable debug spawn hosts. Disabling debug spawn hosts will terminate any existing debug spawn hosts. Please proceed with caution."
+              ? disableDebugSpawnHostsWarning
               : undefined
           }
         />
       )}
       {projectType === ProjectType.AttachedProject && canDefaultToRepo && (
         <>
-          <Button
-            isDisabled={!canEdit}
-            onPress={() => setDefaultModalOpen(true)}
-          >
-            Default to repo on page
-          </Button>
+          <TooltipRoot>
+            <TooltipTrigger>
+              <Button
+                isDisabled={!canEdit}
+                onPress={() => setDefaultModalOpen(true)}
+              >
+                Default to repo on page
+              </Button>
+            </TooltipTrigger>
+            <Tooltip>
+              Clicking this button will open a confirmation modal with more
+              information.
+            </Tooltip>
+          </TooltipRoot>
           <DefaultSectionToRepoModal
             handleClose={() => setDefaultModalOpen(false)}
             open={defaultModalOpen}

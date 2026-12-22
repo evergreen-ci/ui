@@ -193,6 +193,30 @@ describe("HeaderButtons", () => {
     });
   });
 
+  it("explains that defaulting to repo opens a confirmation modal", async () => {
+    const user = userEvent.setup();
+    const { Component } = RenderFakeToastContext(
+      <MemoryRouter>
+        <HeaderButtons
+          id="project_id"
+          projectType={ProjectType.AttachedProject}
+          tab={ProjectSettingsTabRoutes.General}
+        />
+      </MemoryRouter>,
+    );
+    render(<Component />);
+
+    await user.tab();
+    await user.tab();
+
+    expect(
+      screen.getByRole("button", { name: "Default to repo on page" }),
+    ).toHaveFocus();
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "Clicking this button will open a confirmation modal with more information.",
+    );
+  });
+
   it("does not warn about debug spawn hosts for other changes", async () => {
     const user = userEvent.setup();
     const { Component } = RenderFakeToastContext(
