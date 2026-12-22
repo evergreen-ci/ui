@@ -7,7 +7,7 @@ import { TaskQuery, TestResult } from "gql/generated/types";
 import { taskQuery } from "gql/mocks/taskData";
 import { getVersionUpstreamProjectMock } from "pages/waterfall/VersionLabel/testData";
 import { TaskHistoryContextProvider } from "../context";
-import { tasks } from "../testData";
+import { getKnownIssuesMock, tasks } from "../testData";
 import CommitDetailsCard from ".";
 
 type CommitDetailsCardType = React.ComponentProps<typeof CommitDetailsCard> & {
@@ -100,6 +100,19 @@ export const WithLongMessage: CustomStoryObj<TemplateProps> = {
 export const WithUpstreamProject: CustomStoryObj<TemplateProps> = {
   args: {
     isTrigger: true,
+  },
+  render: (args) => <Template {...args} />,
+};
+
+export const WithKnownIssues: CustomStoryObj<TemplateProps> = {
+  args: {
+    execution: tasks[0].execution,
+    status: TaskStatus.KnownIssue,
+  },
+  parameters: {
+    apolloClient: {
+      mocks: [getKnownIssuesMock(tasks[0], ["BF-1234", "BF-5678"])],
+    },
   },
   render: (args) => <Template {...args} />,
 };

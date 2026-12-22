@@ -31,6 +31,7 @@ describe("historyTableContext", () => {
       nextPage: expect.any(Function),
       onChangeTableWidth: expect.any(Function),
       previousPage: expect.any(Function),
+      resetCommits: expect.any(Function),
       setHistoryTableFilters: expect.any(Function),
       setSelectedCommit: expect.any(Function),
     });
@@ -269,6 +270,35 @@ describe("historyTableContext", () => {
 
     // @ts-expect-error: FIXME. This comment was added by an automated script.
     expect(result.current.processedCommits).toHaveLength(2);
+  });
+  it("should clear loaded commits so they can be ingested again after a reset", () => {
+    const { result } = renderHook(() => useHistoryTable(), { wrapper });
+    const commitData = {
+      ...mainlineCommitData,
+      versions: [mainlineCommitData.versions[0]],
+    };
+    act(() => {
+      // @ts-expect-error: FIXME. This comment was added by an automated script.
+      result.current.ingestNewCommits(commitData);
+    });
+    // @ts-expect-error: FIXME. This comment was added by an automated script.
+    expect(result.current.processedCommitCount).toBe(2);
+
+    act(() => {
+      // @ts-expect-error: FIXME. This comment was added by an automated script.
+      result.current.resetCommits();
+    });
+    // @ts-expect-error: FIXME. This comment was added by an automated script.
+    expect(result.current.processedCommits).toStrictEqual([]);
+    // @ts-expect-error: FIXME. This comment was added by an automated script.
+    expect(result.current.processedCommitCount).toBe(0);
+
+    act(() => {
+      // @ts-expect-error: FIXME. This comment was added by an automated script.
+      result.current.ingestNewCommits(commitData);
+    });
+    // @ts-expect-error: FIXME. This comment was added by an automated script.
+    expect(result.current.processedCommitCount).toBe(2);
   });
   describe("columns", () => {
     it("should initially load in a set of columns and only display the first 7", () => {

@@ -63,6 +63,13 @@ type Action =
     }
   | {
       name: "Clicked previous page button";
+    }
+  | {
+      name: "Clicked known issue link";
+      "issue.key": string;
+    }
+  | {
+      name: "Clicked more known issues link";
     };
 
 export const useTaskHistoryAnalytics = () => {

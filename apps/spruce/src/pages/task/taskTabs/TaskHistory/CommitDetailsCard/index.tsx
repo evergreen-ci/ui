@@ -47,6 +47,7 @@ import { TaskHistoryTask } from "../types";
 import { getTaskIngestTime } from "../utils";
 import CommitDescription from "./CommitDescription";
 import FailedTestsTable from "./FailedTestsTable";
+import KnownIssueLinks from "./KnownIssueLinks";
 
 const { blue, gray } = palette;
 
@@ -261,6 +262,9 @@ const CommitDetailsCard = forwardRef<HTMLDivElement, CommitDetailsCardProps>(
               variant={ChipVariant.Gray}
             />
           ) : null}
+          {displayStatus === TaskStatus.KnownIssue && (
+            <KnownIssueLinks execution={execution} taskId={taskId} />
+          )}
           {isTrigger ? (
             <>
               •{" "}

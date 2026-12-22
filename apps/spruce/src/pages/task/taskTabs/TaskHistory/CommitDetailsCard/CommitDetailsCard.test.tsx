@@ -24,7 +24,8 @@ import {
 } from "gql/mutations";
 import { MockedProvider } from "test_utils/graphql";
 import { TaskHistoryContextProvider } from "../context";
-import { tasks } from "../testData";
+import { getKnownIssuesMock, tasks } from "../testData";
+import { TaskHistoryTask } from "../types";
 import CommitDetailsCard from ".";
 
 interface ProviderProps {
@@ -198,6 +199,57 @@ describe("CommitDetailsCard component", () => {
     renderWithRouterMatch(<Component />, { wrapper });
     const card = screen.getByTestId("commit-details-card");
     expect(card).toHaveStyle("opacity: 0.4");
+  });
+
+  describe("known issues", () => {
+    // Each test uses its own task id because the mocked provider shares the app cache.
+    const renderCard = (task: TaskHistoryTask, issueKeys: string[]) => {
+      const { Component } = RenderFakeToastContext(
+        <CommitDetailsCard isMatching task={task} />,
+      );
+      renderWithRouterMatch(<Component />, {
+        wrapper: ({ children }) =>
+          ProviderWrapper({
+            children,
+            mocks: [getKnownIssuesMock(task, issueKeys)],
+          }),
+      });
+    };
+
+    it("links to the issue for a known issue task", async () => {
+      renderCard({ ...tasks[9], id: "single-issue" }, ["BF-1234"]);
+      const issueLink = await screen.findByTestId("known-issue-link");
+      expect(issueLink).toHaveTextContent("BF-1234");
+      expect(issueLink).toHaveAttribute(
+        "href",
+        "https://jira.mongodb.org/browse/BF-1234",
+      );
+      expect(
+        screen.queryByTestId("more-known-issues-link"),
+      ).not.toBeInTheDocument();
+    });
+
+    it("links to the annotations tab when there are multiple issues", async () => {
+      const task = { ...tasks[9], id: "multiple-issues" };
+      renderCard(task, ["BF-1234", "BF-5678", "BF-9012"]);
+      expect(await screen.findByTestId("known-issue-link")).toHaveTextContent(
+        "BF-1234",
+      );
+      const moreLink = screen.getByTestId("more-known-issues-link");
+      expect(moreLink).toHaveTextContent("+2 more");
+      expect(moreLink).toHaveAttribute(
+        "href",
+        `/task/${task.id}/annotations?execution=${task.execution}`,
+      );
+    });
+
+    it("does not show issue links for other statuses", () => {
+      const { Component } = RenderFakeToastContext(
+        <CommitDetailsCard isMatching task={currentTask} />,
+      );
+      renderWithRouterMatch(<Component />, { wrapper });
+      expect(screen.queryByTestId("known-issue-links")).not.toBeInTheDocument();
+    });
   });
 
   describe("button interactions", () => {

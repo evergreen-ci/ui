@@ -1,6 +1,12 @@
+import { ApolloMock } from "@evg-ui/lib/test_utils/types";
 import { TaskStatus } from "@evg-ui/lib/types/task";
 import { TestStatus } from "@evg-ui/lib/types/test";
 import { Requester } from "constants/requesters";
+import {
+  TaskHistoryAnnotationIssuesQuery,
+  TaskHistoryAnnotationIssuesQueryVariables,
+} from "gql/generated/types";
+import { TASK_HISTORY_ANNOTATION_ISSUES } from "gql/queries";
 import { GroupedTask, TaskHistoryTask } from "./types";
 
 const emptyTests = {
@@ -476,3 +482,40 @@ export const expandedGroupedTasks: GroupedTask[] = [
     commitCardRef: { current: null },
   },
 ];
+
+export const getKnownIssuesMock = (
+  task: TaskHistoryTask,
+  issueKeys: string[],
+): ApolloMock<
+  TaskHistoryAnnotationIssuesQuery,
+  TaskHistoryAnnotationIssuesQueryVariables
+> => ({
+  request: {
+    query: TASK_HISTORY_ANNOTATION_ISSUES,
+    variables: { taskId: task.id, execution: task.execution },
+  },
+  result: {
+    data: {
+      task: {
+        __typename: "Task",
+        id: task.id,
+        execution: task.execution,
+        annotation: {
+          __typename: "Annotation",
+          id: `${task.id}-annotation`,
+          issues: issueKeys.map((issueKey) => ({
+            __typename: "IssueLink",
+            issueKey,
+            url: `https://jira.mongodb.org/browse/${issueKey}`,
+            source: {
+              __typename: "Source",
+              author: "admin",
+              requester: "ui",
+              time: new Date("2025-03-30T12:00:00Z"),
+            },
+          })),
+        },
+      },
+    },
+  },
+});
