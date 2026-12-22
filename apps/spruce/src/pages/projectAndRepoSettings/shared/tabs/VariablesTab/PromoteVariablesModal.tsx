@@ -191,14 +191,22 @@ export const PromoteVariablesModalButton: React.FC<
           variables={variables}
         />
       )}
-      <Button
-        data-testid="promote-vars-button"
-        isDisabled={!canEdit}
-        onPress={() => setModalOpen(true)}
-        size="small"
-      >
-        Select variables to move to repo
-      </Button>
+      <TooltipRoot>
+        <TooltipTrigger>
+          <Button
+            data-testid="promote-vars-button"
+            isDisabled={!canEdit}
+            onPress={() => setModalOpen(true)}
+            size="small"
+          >
+            Select variables to move to repo
+          </Button>
+        </TooltipTrigger>
+        <Tooltip>
+          Opens a confirmation modal where you can select which variables to
+          move to the repo.
+        </Tooltip>
+      </TooltipRoot>
     </>
   );
 };
