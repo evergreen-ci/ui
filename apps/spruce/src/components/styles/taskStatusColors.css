@@ -47,14 +47,18 @@
 [data-status="will-run"],
 [data-status="pending"],
 [data-status="unstarted"],
-[data-status="scheduled-umbrella"] {
+[data-status="undispatched-umbrella"] {
   --task-status-color: var(--task-status-color-scheduled);
 }
 
 [data-status="unscheduled"],
 [data-status="aborted"],
 [data-status="blocked"],
-[data-status="inactive"],
-[data-status="undispatched-umbrella"] {
+[data-status="inactive"] {
   --task-status-color: var(--task-status-color-inactive);
+}
+
+/* Umbrella statuses color the duration bars, which keep darker grays than TaskBox for contrast. */
+[data-status="scheduled-umbrella"] {
+  --task-status-color: var(--via-color-neutral-400);
 }
