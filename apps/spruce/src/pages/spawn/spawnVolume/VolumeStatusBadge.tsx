@@ -1,4 +1,4 @@
-import { Badge, Variant } from "@leafygreen-ui/badge";
+import { Badge, BadgeVariant } from "@via-ds/components/badge";
 
 interface Props {
   migrating: boolean;
@@ -17,23 +17,23 @@ export const VolumeStatusBadge: React.FC<Props> = ({ hostId, migrating }) => {
 const getBadge = (
   migrating: boolean,
   hostId?: string,
-): { text: string; variant: Variant } => {
+): { text: string; variant: BadgeVariant } => {
   if (migrating) {
     return {
       text: "Migrating",
-      variant: Variant.Yellow,
+      variant: BadgeVariant.Warning,
     };
   }
 
   if (hostId) {
     return {
       text: "Mounted",
-      variant: Variant.Green,
+      variant: BadgeVariant.Success,
     };
   }
 
   return {
     text: "Free",
-    variant: Variant.Blue,
+    variant: BadgeVariant.Info,
   };
 };

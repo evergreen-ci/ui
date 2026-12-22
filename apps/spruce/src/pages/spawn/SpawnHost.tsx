@@ -1,6 +1,6 @@
 import { useQuery } from "@apollo/client/react";
-import { Badge, Variant } from "@leafygreen-ui/badge";
-import { Subtitle } from "@leafygreen-ui/typography";
+import { Badge, BadgeVariant } from "@via-ds/components/badge";
+import { H4 } from "@via-ds/components/typography";
 import { useErrorToast } from "@evg-ui/lib/hooks";
 import { usePageTitle } from "@evg-ui/lib/hooks/usePageTitle";
 import { BadgeWrapper, Title, TitleContainer } from "components/Spawn";
@@ -49,15 +49,19 @@ export const SpawnHost = () => {
       <TitleContainer>
         <Title>Hosts</Title>
         <BadgeWrapper>
-          <Badge variant={Variant.Green}>{runningHosts.length} Running</Badge>
-          <Badge variant={Variant.Yellow}>{pausedHosts.length} Paused</Badge>
+          <Badge variant={BadgeVariant.Success}>
+            {runningHosts.length} Running
+          </Badge>
+          <Badge variant={BadgeVariant.Warning}>
+            {pausedHosts.length} Paused
+          </Badge>
         </BadgeWrapper>
       </TitleContainer>
       <SpawnHostButton />
       {hasHosts ? (
         <SpawnHostTable hosts={hosts} />
       ) : (
-        <Subtitle>No hosts available, spawn one to get started.</Subtitle>
+        <H4 elementType="p">No hosts available, spawn one to get started.</H4>
       )}
     </>
   );

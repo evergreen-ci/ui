@@ -1,7 +1,5 @@
 import { useState } from "react";
 import { useQuery } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { useQueryParam } from "@evg-ui/lib/hooks";
 import { useSpawnAnalytics } from "analytics";
 import { PlusButton } from "components/Buttons";
@@ -11,6 +9,7 @@ import { MY_HOSTS } from "gql/queries";
 import { useSpruceConfig } from "hooks";
 import { HostStatus } from "types/host";
 import { QueryParams } from "types/spawn";
+import styles from "./SpawnHostButton.module.css";
 import { SpawnHostModal } from "./spawnHostButton/SpawnHostModal";
 
 export const SpawnHostButton: React.FC = () => {
@@ -35,7 +34,7 @@ export const SpawnHostButton: React.FC = () => {
   const reachedMaxNumHosts = currentHostCount >= maxHosts;
 
   return (
-    <PaddedContainer>
+    <div className={styles.container}>
       <DisabledButtonTooltip
         isDisabled={reachedMaxNumHosts}
         reason={`You have reached the maximum number of hosts (${maxHosts}). Delete some hosts to spawn more.`}
@@ -63,12 +62,6 @@ export const SpawnHostButton: React.FC = () => {
           }}
         />
       )}
-    </PaddedContainer>
+    </div>
   );
 };
-
-const PaddedContainer = styled.div`
-  padding: ${size.l} 0;
-  display: flex;
-  align-items: center;
-`;

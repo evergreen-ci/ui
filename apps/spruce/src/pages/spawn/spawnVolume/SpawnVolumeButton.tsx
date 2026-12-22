@@ -1,11 +1,9 @@
 import { useState } from "react";
-import styled from "@emotion/styled";
-import { palette } from "@leafygreen-ui/palette";
-import { Disclaimer } from "@leafygreen-ui/typography";
-import { size } from "@evg-ui/lib/constants/tokens";
+import { Disclaimer } from "@via-ds/components/typography";
 import { useSpawnAnalytics } from "analytics/spawn/useSpawnAnalytics";
 import { PlusButton } from "components/Buttons";
 import { DisabledButtonTooltip } from "components/DisabledButtonTooltip";
+import styles from "./SpawnVolumeButton.module.css";
 import { SpawnVolumeModal } from "./SpawnVolumeModal";
 
 interface SpawnVolumeButtonProps {
@@ -23,7 +21,7 @@ export const SpawnVolumeButton: React.FC<SpawnVolumeButtonProps> = ({
   const reachedMaxVolumeSize = maxSpawnableLimit === 0;
 
   return (
-    <PaddedContainer>
+    <div className={styles.container}>
       <DisabledButtonTooltip
         isDisabled={reachedMaxVolumeSize}
         reason={`You have reached the max volume limit (${volumeLimit} GiB). Delete some volumes to spawn more.`}
@@ -41,7 +39,7 @@ export const SpawnVolumeButton: React.FC<SpawnVolumeButtonProps> = ({
           Spawn a volume
         </PlusButton>
       </DisabledButtonTooltip>
-      <Info>Limit {volumeLimit} GiB per User</Info>
+      <Disclaimer>Limit {volumeLimit} GiB per User</Disclaimer>
       {openModal && (
         <SpawnVolumeModal
           maxSpawnableLimit={maxSpawnableLimit}
@@ -49,20 +47,6 @@ export const SpawnVolumeButton: React.FC<SpawnVolumeButtonProps> = ({
           visible={openModal}
         />
       )}
-    </PaddedContainer>
+    </div>
   );
 };
-
-const PaddedContainer = styled.div`
-  padding: ${size.l} 0;
-  display: flex;
-  align-items: center;
-  gap: ${size.xs};
-`;
-
-const Info = styled(Disclaimer)`
-  font-weight: 300;
-  position: relative;
-  font-style: italic;
-  color: ${palette.gray.dark2};
-`;
