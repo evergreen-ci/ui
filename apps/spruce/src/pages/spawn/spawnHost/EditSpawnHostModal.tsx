@@ -201,7 +201,7 @@ export const EditSpawnHostModal: React.FC<EditSpawnHostModalProps> = ({
         <Header>
           <Text slot="title">Edit Host Details</Text>
         </Header>
-        <Content>
+        <Content isScrollable>
           <SpruceForm
             customValidate={validator(!!host?.sleepSchedule?.permanentlyExempt)}
             formData={formState}

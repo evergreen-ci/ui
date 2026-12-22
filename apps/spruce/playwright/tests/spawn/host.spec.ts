@@ -444,6 +444,21 @@ test.describe("Spawn Host page", () => {
       await expect(setupCheckbox).toBeEnabled();
     });
 
+    test("Keeps the buttons in view when the form is taller than the window", async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1280, height: 600 });
+      await page.getByRole("button", { name: "Spawn a host" }).click();
+      const modal = page.getByTestId("spawn-host-modal");
+      await expect(modal.getByTestId("distro-input")).toBeVisible();
+      await expect(
+        modal.getByRole("button", { name: "Cancel" }),
+      ).toBeInViewport({ ratio: 1 });
+      await expect(
+        modal.getByRole("button", { name: "Spawn a host" }),
+      ).toBeInViewport({ ratio: 1 });
+    });
+
     test("Submitting the form spawns a host and closes the modal", async ({
       page,
     }) => {

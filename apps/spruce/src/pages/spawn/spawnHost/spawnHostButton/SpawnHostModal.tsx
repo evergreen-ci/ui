@@ -180,7 +180,7 @@ export const SpawnHostModal: React.FC<SpawnHostModalProps> = ({
         <Header>
           <Text slot="title">Spawn New Host</Text>
         </Header>
-        <Content>
+        <Content isScrollable>
           {/* RJSF can skip a schema update triggered by the same change event. */}
           <SpruceForm
             key={isVirtualWorkstation ? "virtual-workstation" : "standard-host"}
