@@ -33,6 +33,8 @@ export const DownloadCard = () => {
         <SettingsCard>
           <H4>Command-Line Client</H4>
           <Body>Loading client binaries</Body>
+          <Body>Loading client binaries</Body>
+          <Body>Loading client binaries</Body>
         </SettingsCard>
       </Skeleton>
     );
@@ -91,7 +93,7 @@ const CliDownloadBox: React.FC<CliDownloadBoxProps> = ({
   const { sendEvent } = usePreferencesAnalytics();
   return (
     <Card className={styles.cliDownloadCard} density="compact">
-      <H4>{title}</H4>
+      <H4 elementType="h5">{title}</H4>
       {description && <Disclaimer>{description}</Disclaimer>}
       <LinkButton
         className={styles.cliDownloadButton}

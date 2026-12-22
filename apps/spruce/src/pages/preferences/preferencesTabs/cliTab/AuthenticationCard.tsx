@@ -22,6 +22,8 @@ export const AuthenticationCard = () => {
         <SettingsCard>
           <H4>Authentication</H4>
           <Body>Loading authentication file</Body>
+          <Body>Loading authentication file</Body>
+          <Body>Loading authentication file</Body>
         </SettingsCard>
       </Skeleton>
     );

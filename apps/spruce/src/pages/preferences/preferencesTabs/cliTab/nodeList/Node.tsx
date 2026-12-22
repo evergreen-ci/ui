@@ -13,7 +13,9 @@ export const Node: React.FC<NodeProps> = ({ child, stepNumber, title }) => (
   <div className={styles.nodeContainer}>
     <div className={styles.nodeHeader}>
       <Step stepNumber={stepNumber} />
-      <H4 className={styles.nodeTitle}>{title}</H4>
+      <H4 className={styles.nodeTitle} elementType="h3">
+        {title}
+      </H4>
     </div>
     {child && <div className={styles.childContainer}>{child}</div>}
   </div>

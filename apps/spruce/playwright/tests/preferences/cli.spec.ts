@@ -1,4 +1,5 @@
 import { Locator, Page } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 import { expect, test } from "../../fixtures";
 import { mockGraphQLResponse } from "../../helpers";
 
@@ -20,6 +21,28 @@ const clientBinaries = [
     url: "https://example.com/clients/linux_arm64/evergreen",
   },
 ];
+
+const userConfig = {
+  __typename: "UserConfig",
+  api_server_host: "https://example.com/api",
+  corp_api_server_host: "https://corp.example.com/api",
+  oauth_client_id: "test-client",
+  oauth_connector_id: "test-connector",
+  oauth_issuer: "https://example.com/oauth",
+  ui_server_host: "https://example.com",
+  user: "test.user",
+};
+
+const authFile = `user: "test.user"
+api_server_host: "https://example.com/api"
+corp_api_server_host: "https://corp.example.com/api"
+ui_server_host: "https://example.com"
+oauth:
+    issuer: "https://example.com/oauth"
+    client_id: "test-client"
+    connector_id: "test-connector"
+    do_not_use_browser: false
+`;
 
 const binaryRequestUrl = async (page: Page, link: Locator) => {
   const context = page.context();
@@ -44,6 +67,10 @@ test.describe("CLI tab", () => {
           latestRevision: "2026-12-01",
         },
       },
+    });
+    await mockGraphQLResponse(page, "UserConfig", {
+      errors: null,
+      data: { userConfig },
     });
     await page.goto(cliRoute);
   });
@@ -77,5 +104,6 @@ test.describe("CLI tab", () => {
     await page.getByRole("button", { name: "Download file" }).click();
     const download = await downloadPromise;
     expect(download.suggestedFilename()).toBe("evergreen.yml");
+    expect(await readFile(await download.path(), "utf8")).toBe(authFile);
   });
 });
