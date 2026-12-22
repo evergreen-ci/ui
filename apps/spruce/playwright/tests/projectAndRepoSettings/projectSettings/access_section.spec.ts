@@ -65,9 +65,7 @@ test.describe("Access page", () => {
     await expect(defaultToRepoButton).toBeEnabled();
     await defaultToRepoButton.click();
 
-    const confirmInput = page.getByLabel(
-      'Type "confirm" to confirm your action',
-    );
+    const confirmInput = page.getByLabel('Type "confirm" to confirm');
     await confirmInput.fill("confirm");
     await page
       .getByTestId("default-to-repo-modal")

@@ -258,7 +258,7 @@ describe("repoConfigField", () => {
       const { Component } = RenderFakeToastContext(<Field />);
       render(<Component />);
 
-      expect(screen.queryByTestId("attach-repo-modal")).not.toBeVisible();
+      expect(screen.queryByTestId("attach-repo-modal")).not.toBeInTheDocument();
       await user.click(screen.getByTestId("attach-repo-button"));
       await waitFor(() => {
         expect(screen.queryByTestId("attach-repo-modal")).toBeVisible();
