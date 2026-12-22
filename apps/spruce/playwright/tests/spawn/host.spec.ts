@@ -1,4 +1,5 @@
 import { addDays, addMonths, format, subDays } from "date-fns";
+import { debugSpawnHostsDocumentationUrl } from "constants/externalResources";
 import { expect, test } from "../../fixtures";
 import {
   clearViaDatePickerInput,
@@ -287,6 +288,30 @@ test.describe("Spawn Host page", () => {
       await expect(projectSetupCheckbox).toHaveCount(1);
       await expect(loadDataCheckbox).toHaveCount(1);
       await expect(startHostsCheckbox).toHaveCount(1);
+    });
+
+    test("Debug Mode docs open without changing the checkbox", async ({
+      page,
+    }) => {
+      await page.goto(
+        `/spawn/host?spawnHost=True&distroId=rhel71-power8-large&taskId=${hostTaskId}`,
+      );
+      const modal = page.getByTestId("spawn-host-modal");
+      const checkbox = modal.getByRole("checkbox", {
+        name: /Spawn host in Debug Mode/,
+      });
+      const link = modal.getByRole("link", { name: /Debug Mode/ });
+      await page
+        .context()
+        .route(debugSpawnHostsDocumentationUrl, (route) =>
+          route.fulfill({ status: 200 }),
+        );
+
+      await expect(checkbox).not.toBeChecked();
+      const popup = page.waitForEvent("popup");
+      await link.click();
+      await expect(await popup).toHaveURL(debugSpawnHostsDocumentationUrl);
+      await expect(checkbox).not.toBeChecked();
     });
 
     test("Unchecking 'Load data for dist' hides nested checkbox selections and checking shows them", async ({

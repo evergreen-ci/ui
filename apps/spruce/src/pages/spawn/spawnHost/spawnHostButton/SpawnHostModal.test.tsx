@@ -15,6 +15,7 @@ import {
   stubGetClientRects,
   userEvent,
   waitFor,
+  within,
 } from "@evg-ui/lib/test_utils";
 import { ApolloMock } from "@evg-ui/lib/test_utils/types";
 import { TokenExchangeState } from "components/Spawn/spawnHostModal/constants";
@@ -162,8 +163,9 @@ describe("SpawnHostModal token gate", () => {
       name: /Spawn a host/i,
     });
 
-    const loadDataCheckbox = await screen.findByTestId("load-data-checkbox");
-    const loadDataLabel = screen.getByText(/Load data for/); // Need to click labels on LeafyGreen checkboxes because of pointer-events: none.
+    const loadDataCheckbox = within(
+      await screen.findByTestId("load-data-checkbox"),
+    ).getByRole("checkbox");
 
     // loadDataOntoHostAtStartup defaults to true when spawning from a task.
     await waitFor(() => {
@@ -171,12 +173,12 @@ describe("SpawnHostModal token gate", () => {
     });
     expect(loadDataCheckbox).toBeChecked();
 
-    await user.click(loadDataLabel);
+    await user.click(loadDataCheckbox);
     await waitFor(() => {
       expect(spawnButton.getAttribute("aria-disabled")).not.toBe("true");
     });
 
-    await user.click(loadDataLabel);
+    await user.click(loadDataCheckbox);
     await waitFor(() => {
       expect(spawnButton).toHaveAttribute("aria-disabled", "true");
     });
@@ -203,16 +205,17 @@ describe("SpawnHostModal token gate", () => {
       expect(spawnButton.getAttribute("aria-disabled")).not.toBe("true");
     });
 
-    const loadDataCheckbox = await screen.findByTestId("load-data-checkbox");
-    const loadDataLabel = screen.getByText(/Load data for/); // Need to click labels on LeafyGreen checkboxes because of pointer-events: none.
+    const loadDataCheckbox = within(
+      await screen.findByTestId("load-data-checkbox"),
+    ).getByRole("checkbox");
     expect(loadDataCheckbox).toBeChecked();
 
-    await user.click(loadDataLabel);
+    await user.click(loadDataCheckbox);
     await waitFor(() => {
       expect(spawnButton.getAttribute("aria-disabled")).not.toBe("true");
     });
 
-    await user.click(loadDataLabel);
+    await user.click(loadDataCheckbox);
     await waitFor(() => {
       expect(spawnButton.getAttribute("aria-disabled")).not.toBe("true");
     });

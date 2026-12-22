@@ -4,16 +4,20 @@
   margin-top: var(--via-space-200);
 }
 
-.iconContainer {
-  margin-left: var(--via-space-100);
-  top: 1px;
-  vertical-align: text-top;
+.checkboxRow {
+  align-items: flex-start;
+  display: flex;
+  gap: var(--via-space-100);
 }
 
-.toggleWrapper {
+.checkboxTooltip {
   align-items: center;
-  display: flex;
-  gap: var(--via-space-200);
+  background: transparent;
+  border: 0;
+  color: var(--via-color-text-secondary);
+  display: inline-flex;
+  height: 24px;
+  padding: 0;
 }
 
 .labelContainer {
@@ -77,11 +81,27 @@
   outline: none;
 }
 
-.toggleDescription.toggleDescription {
+.checkboxDescription.checkboxDescription {
+  /* Aligns with the label text, past the 24px indicator and 2px gap. */
+  margin-left: 26px;
   margin-top: var(--via-space-100);
 }
 
-.banner {
+.boldCheckbox.boldCheckbox {
+  font-weight: 600;
+}
+
+.copyableLabel.copyableLabel {
+  color: var(--via-color-text-primary);
+  display: block;
+  font: var(--via-typography-label);
+}
+
+.copyableDescription.copyableDescription {
+  margin-bottom: var(--via-space-100);
+}
+
+.banner.banner {
   margin-bottom: var(--via-space-400);
 }
 
