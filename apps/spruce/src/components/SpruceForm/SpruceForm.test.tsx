@@ -362,6 +362,35 @@ describe("spruce form", () => {
     });
 
     describe("checkbox", () => {
+      it("associates each checkbox label with its form field", async () => {
+        const user = userEvent.setup();
+        const onChange = vi.fn();
+        render(
+          <SpruceForm
+            formData={{ managed: false, adminOnly: false }}
+            onChange={onChange}
+            schema={{
+              type: "object",
+              properties: {
+                managed: { type: "boolean", title: "Managed by IaC" },
+                adminOnly: { type: "boolean", title: "Admin only" },
+              },
+            }}
+          />,
+        );
+        expect(
+          screen.getByRole("checkbox", { name: /Managed by IaC/ }),
+        ).toHaveAttribute("id", "root_managed");
+        expect(
+          screen.getByRole("checkbox", { name: /Admin only/ }),
+        ).toHaveAttribute("id", "root_adminOnly");
+        await user.click(screen.getByText("Managed by IaC"));
+        expect(onChange.mock.lastCall?.[0].formData).toEqual({
+          managed: true,
+          adminOnly: false,
+        });
+      });
+
       it("renders an error banner when validation fails", async () => {
         const validate = vi.fn((_formData, err) => {
           err.enabled.addError("Some error");
