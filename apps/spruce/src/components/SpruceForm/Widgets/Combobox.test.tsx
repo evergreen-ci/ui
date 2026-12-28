@@ -210,3 +210,31 @@ it("preserves null as a selected value in a nullable enum", async () => {
   await user.click(screen.getByRole("button", { name: "Remove default" }));
   expect(onChange.mock.lastCall?.[0].formData.modes).toEqual([null]);
 });
+
+it("clears the displayed option after deselecting a single enum field", async () => {
+  const user = userEvent.setup();
+  const onChange = vi.fn();
+  render(
+    <SpruceForm
+      formData={{}}
+      onChange={onChange}
+      schema={{
+        type: "object",
+        properties: {
+          task: { type: "string", title: "Task", enum: ["compile", "test"] },
+        },
+      }}
+      uiSchema={{
+        task: { "ui:widget": "ComboboxWidget", "ui:placeholder": "Pick one" },
+      }}
+    />,
+  );
+  const select = screen.getByRole("button", { name: /Task/ });
+  await user.click(select);
+  await user.click(await screen.findByRole("option", { name: "test" }));
+  expect(onChange.mock.lastCall?.[0].formData.task).toBe("test");
+  await user.click(select);
+  await user.click(await screen.findByRole("option", { name: "Pick one" }));
+  expect(onChange.mock.lastCall?.[0].formData.task).toBeUndefined();
+  expect(select).toHaveTextContent("Pick one");
+});

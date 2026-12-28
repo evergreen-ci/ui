@@ -53,7 +53,8 @@ export const ComboboxWidget: React.FC<EnumSpruceWidgetProps> = (props) => {
             [],
         }}
         rawErrors={visibleErrors}
-        value={optionKey(value)}
+        // An empty string keeps Select controlled after the value is cleared.
+        value={optionKey(value) ?? ""}
       />
     );
   }
