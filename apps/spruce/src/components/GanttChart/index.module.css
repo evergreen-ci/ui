@@ -4,3 +4,17 @@
   align-items: center;
   height: 400px;
 }
+
+.skeletonLine {
+  height: var(--via-space-400);
+  margin-bottom: var(--via-space-300);
+}
+
+.skeletonLine:nth-child(5n + 2),
+.skeletonLine:nth-child(5n + 5) {
+  width: 75%;
+}
+
+.skeletonLine:nth-child(5n + 3) {
+  width: 50%;
+}

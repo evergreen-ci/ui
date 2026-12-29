@@ -1,4 +1,5 @@
-import { Link, LinkButton } from "@via-ds/components";
+import { LinkButton } from "@via-ds/components/button";
+import { Link } from "@via-ds/components/typography";
 import TaskStatusBadge from "@evg-ui/lib/components/Badge/TaskStatusBadge";
 import {
   ViaBaseTable,

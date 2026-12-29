@@ -1,5 +1,5 @@
 import { useMutation } from "@apollo/client/react";
-import { Text } from "@via-ds/components";
+import { Text } from "@via-ds/components/typography";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useVersionAnalytics } from "analytics";
 import { DropdownItem } from "components/ButtonDropdown";

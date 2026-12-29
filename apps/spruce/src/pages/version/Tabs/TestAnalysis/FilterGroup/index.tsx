@@ -1,11 +1,7 @@
 import { useMemo } from "react";
-import {
-  Body,
-  Button,
-  Combobox,
-  ComboboxItem,
-  Disclaimer,
-} from "@via-ds/components";
+import { Button } from "@via-ds/components/button";
+import { Combobox, ComboboxItem } from "@via-ds/components/combobox";
+import { Body, Disclaimer } from "@via-ds/components/typography";
 import pluralize from "pluralize";
 import { taskStatusToCopy } from "@evg-ui/lib/constants/task";
 import { useQueryParam, useQueryParams } from "@evg-ui/lib/hooks";

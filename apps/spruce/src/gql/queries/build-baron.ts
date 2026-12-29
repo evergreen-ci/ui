@@ -15,6 +15,12 @@ export const BUILD_BARON = gql`
         createdIssues {
           ...IssueLink
         }
+        issues {
+          ...IssueLink
+        }
+        suspectedIssues {
+          ...IssueLink
+        }
       }
       buildBaronCreatedTickets @include(if: $includeCreatedTickets) {
         fields {
@@ -29,23 +35,6 @@ export const BUILD_BARON = gql`
           updated
         }
         key
-      }
-      buildBaronSuggestions {
-        issues {
-          fields {
-            assigneeDisplayName
-            created
-            resolutionName
-            status {
-              id
-              name
-            }
-            summary
-            updated
-          }
-          key
-        }
-        search
       }
       execution
     }

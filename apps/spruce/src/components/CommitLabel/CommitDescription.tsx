@@ -1,15 +1,10 @@
 import { useMemo, useState } from "react";
-import styled from "@emotion/styled";
-import { palette } from "@leafygreen-ui/palette";
-import { Body } from "@via-ds/components";
+import { Body } from "@via-ds/components/typography";
 import { WordBreak } from "@evg-ui/lib/components/styles";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { cx } from "@evg-ui/lib/utils/css";
 import { useSpruceConfig } from "hooks";
 import { jiraLinkify } from "utils/string";
 import styles from "./CommitDescription.module.css";
-
-const { blue } = palette;
 
 const DEFAULT_MAX_CHAR = 250;
 
@@ -60,44 +55,31 @@ export const CommitDescription: React.FC<CommitDescriptionProps> = ({
     onToggle?.(toggleTo);
   };
 
-  const Wrapper = inline ? Body : BottomLabel;
+  const Wrapper = inline ? Body : "div";
 
   return (
     <Wrapper
-      className={cx(className, lineClamp && styles.clamped)}
+      className={cx(
+        className,
+        !inline && styles.bottomLabel,
+        lineClamp && styles.clamped,
+      )}
       data-line-clamp={lineClamp}
       title={title}
     >
-      {author ? <AuthorLabel>{author} &middot; </AuthorLabel> : null}
+      {author ? <b className={styles.author}>{author} &middot; </b> : null}
       <WordBreak>
         {linkedMessage}
         {shouldTruncate ? (
-          <ToggleButton onClick={handleToggle}>{toggleText}</ToggleButton>
+          <button
+            className={styles.toggleButton}
+            onClick={handleToggle}
+            type="button"
+          >
+            {toggleText}
+          </button>
         ) : null}
       </WordBreak>
     </Wrapper>
   );
 };
-
-const BottomLabel = styled.div`
-  display: flex;
-  align-items: flex-start;
-  gap: ${size.xxs};
-`;
-
-const AuthorLabel = styled.b`
-  flex-shrink: 0;
-`;
-
-const ToggleButton = styled.button`
-  all: unset;
-
-  cursor: pointer;
-  color: ${blue.dark1};
-  text-decoration: underline;
-  margin-left: ${size.xxs};
-
-  font-size: 11px;
-  line-height: 16px;
-  letter-spacing: 0.2px;
-`;

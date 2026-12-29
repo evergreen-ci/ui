@@ -1,4 +1,5 @@
-import { ProgressCircle, Text } from "@via-ds/components";
+import { ProgressCircle } from "@via-ds/components/progress-circle";
+import { Text } from "@via-ds/components/typography";
 import styles from "./FetchMoreLoader.module.css";
 
 export const FetchMoreLoader: React.FC = () => (

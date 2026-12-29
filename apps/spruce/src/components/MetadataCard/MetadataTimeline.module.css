@@ -48,7 +48,7 @@
     content: "";
     position: absolute;
     left: 0;
-    top: var(--via-space-100);
+    top: 3px;
 
     width: 10px;
     height: 10px;

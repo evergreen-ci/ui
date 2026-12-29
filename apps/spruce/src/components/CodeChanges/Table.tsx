@@ -8,17 +8,19 @@ import {
 import { useVersionAnalytics } from "analytics";
 import { getFileDiffRoute } from "constants/routes";
 import { FileDiffsFragment } from "gql/generated/types";
-import { FileDiffText } from "./Badge";
+import { FileDiffText } from "./DiffStat";
 
 interface TableProps {
   disableDiffLinks?: boolean;
   fileDiffs: FileDiffsFragment[];
+  loading?: boolean;
   patchId: string;
   moduleIndex: number;
 }
 export const Table: React.FC<TableProps> = ({
   disableDiffLinks = false,
   fileDiffs,
+  loading = false,
   moduleIndex,
   patchId,
 }) => {
@@ -33,6 +35,7 @@ export const Table: React.FC<TableProps> = ({
   return (
     <ViaBaseTable
       data-testid="code-changes-table"
+      loading={loading}
       shouldAlternateRowColor
       table={table}
     />

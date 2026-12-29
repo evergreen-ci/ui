@@ -1,4 +1,4 @@
-import { Button } from "@via-ds/components";
+import { Button } from "@via-ds/components/button";
 import ChevronLeft from "@via-ds/icons/ChevronLeft";
 import ChevronRight from "@via-ds/icons/ChevronRight";
 import { useWaterfallAnalytics } from "analytics";

@@ -1,4 +1,6 @@
-import { Body, Card, Skeleton } from "@via-ds/components";
+import { Card } from "@via-ds/components/card";
+import { Skeleton } from "@via-ds/components/skeleton";
+import { Body } from "@via-ds/components/typography";
 import { ErrorWrapper } from "components/ErrorWrapper";
 import styles from "./HostCard.module.css";
 

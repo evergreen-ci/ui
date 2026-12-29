@@ -1,4 +1,5 @@
-import { Banner, Link, Text } from "@via-ds/components";
+import { Banner } from "@via-ds/components/banner";
+import { Link, Text } from "@via-ds/components/typography";
 import { taskSchedulingLimitsDocumentationUrl } from "constants/externalResources";
 
 interface TaskSchedulingWarningBannerProps {

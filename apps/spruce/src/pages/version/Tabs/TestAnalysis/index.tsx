@@ -1,6 +1,8 @@
 import { useEffect, useMemo } from "react";
 import { useQuery } from "@apollo/client/react";
-import { BasicEmptyState, Body, H3, Skeleton, Text } from "@via-ds/components";
+import { BasicEmptyState } from "@via-ds/components/empty-state";
+import { Skeleton } from "@via-ds/components/skeleton";
+import { Body, H3, Text } from "@via-ds/components/typography";
 import pluralize from "pluralize";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useErrorToast, useQueryParam } from "@evg-ui/lib/hooks";

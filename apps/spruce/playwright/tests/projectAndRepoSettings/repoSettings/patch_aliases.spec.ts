@@ -58,11 +58,15 @@ test.describe("Patch Aliases page", () => {
         ProjectSettingsTabRoutes.Access,
       ),
     );
-    await expect(page.getByTestId("default-to-repo-button")).toHaveAttribute(
-      "aria-disabled",
-      "false",
-    );
-    await page.getByTestId("default-to-repo-button").click();
+    await expect(
+      page.getByRole("button", {
+        name: "Default to repo on page",
+        exact: true,
+      }),
+    ).toBeEnabled();
+    await page
+      .getByRole("button", { name: "Default to repo on page", exact: true })
+      .click();
     await expect(page.getByTestId("default-to-repo-modal")).toBeVisible();
 
     const confirmInput = page.getByLabel(
@@ -122,11 +126,12 @@ test.describe("Patch Aliases page", () => {
     await page.getByTestId("navitem-pull-requests").click();
 
     const prTriggerAliases = page.getByTestId("github-pr-trigger-aliases");
-    await expect(prTriggerAliases.getByTestId("pta-item")).toHaveCount(1);
-    await expect(prTriggerAliases.getByText("my-alias")).toBeVisible();
+    const prAlias = prTriggerAliases.getByRole("term");
+    await expect(prAlias).toHaveCount(1);
+    await expect(prAlias).toHaveText("my-alias");
 
-    await prTriggerAliases.getByTestId("pta-item").hover();
-    const prTooltip = prTriggerAliases.getByTestId("pta-tooltip");
+    await prAlias.hover();
+    const prTooltip = prTriggerAliases.getByRole("tooltip");
     await expect(prTooltip).toHaveCount(1);
     await expect(prTooltip).toBeVisible();
     await expect(prTooltip).toContainText("spruce");
@@ -136,11 +141,12 @@ test.describe("Patch Aliases page", () => {
     await page.getByTestId("navitem-merge-queue").click();
 
     const mqTriggerAliases = page.getByTestId("github-mq-trigger-aliases");
-    await expect(mqTriggerAliases.getByTestId("pta-item")).toHaveCount(1);
-    await expect(mqTriggerAliases.getByText("my-alias")).toBeVisible();
+    const mqAlias = mqTriggerAliases.getByRole("term");
+    await expect(mqAlias).toHaveCount(1);
+    await expect(mqAlias).toHaveText("my-alias");
 
-    await mqTriggerAliases.getByTestId("pta-item").hover();
-    const mqTooltip = mqTriggerAliases.getByTestId("pta-tooltip");
+    await mqAlias.hover();
+    const mqTooltip = mqTriggerAliases.getByRole("tooltip");
     await expect(mqTooltip).toHaveCount(1);
     await expect(mqTooltip).toBeVisible();
     await expect(mqTooltip).toContainText("spruce");

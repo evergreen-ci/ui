@@ -1,4 +1,5 @@
-import { Badge, BadgeVariant, Body } from "@via-ds/components";
+import { Badge, BadgeVariant } from "@via-ds/components/badge";
+import { Body } from "@via-ds/components/typography";
 import { cx } from "@evg-ui/lib/utils/css";
 import { useWaterfallAnalytics } from "analytics";
 import {

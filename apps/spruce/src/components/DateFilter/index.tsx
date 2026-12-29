@@ -1,4 +1,4 @@
-import { Internationalized } from "@via-ds/components";
+import { Internationalized } from "@via-ds/components/internationalized";
 import { Size } from "@via-ds/components/types";
 import { StringMap } from "@evg-ui/lib/types/utils";
 import { DatePicker } from "components/DatePicker";

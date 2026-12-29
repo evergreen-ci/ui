@@ -25,6 +25,7 @@ import {
 } from "constants/routes";
 import { DistroQuery, DistroQueryVariables } from "gql/generated/types";
 import { DISTRO } from "gql/queries";
+import { useImageExists } from "hooks";
 import { DistroSettingsProvider } from "./Context";
 import { DistroSelect } from "./DistroSelect";
 import { getTabTitle } from "./getTabTitle";
@@ -49,6 +50,9 @@ const DistroSettings: React.FC = () => {
   );
   useErrorToast(error, `There was an error loading the distro ${distroId}`);
 
+  const imageId = data?.distro?.imageId ?? "";
+  const { imageExists } = useImageExists(imageId);
+
   // @ts-expect-error: FIXME. This comment was added by an automated script.
   if (!Object.values(DistroSettingsTabRoutes).includes(currentTab)) {
     return (
@@ -59,8 +63,6 @@ const DistroSettings: React.FC = () => {
       />
     );
   }
-
-  const imageId = data?.distro?.imageId ?? "";
 
   return (
     <DistroSettingsProvider key={distroId}>
@@ -109,7 +111,7 @@ const DistroSettings: React.FC = () => {
             >
               Task Queue
             </SideNavItemLink>
-            {imageId && (
+            {imageExists && (
               <SideNavItemLink
                 data-testid="navitem-image-build-information-link"
                 onClick={() =>
@@ -123,7 +125,7 @@ const DistroSettings: React.FC = () => {
                 Image Build Information
               </SideNavItemLink>
             )}
-            {imageId && (
+            {imageExists && (
               <SideNavItemLink
                 data-testid="navitem-image-event-log-link"
                 onClick={() =>

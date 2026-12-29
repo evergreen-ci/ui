@@ -1,7 +1,6 @@
 import { test as setup } from "@playwright/test";
 import { users } from "@evg-ui/playwright-config/constants";
 import {
-  SEEN_GITHUB_NAV_GUIDE_CUE,
   SEEN_TASK_HISTORY_ONBOARDING_TUTORIAL,
   SEEN_TEST_SELECTION_GUIDE_CUE,
   SEEN_WATERFALL_ONBOARDING_TUTORIAL,
@@ -32,12 +31,6 @@ const dismissalCookies = [
   },
   {
     name: SEEN_TEST_SELECTION_GUIDE_CUE,
-    value: "true",
-    domain: "localhost",
-    path: "/",
-  },
-  {
-    name: SEEN_GITHUB_NAV_GUIDE_CUE,
     value: "true",
     domain: "localhost",
     path: "/",

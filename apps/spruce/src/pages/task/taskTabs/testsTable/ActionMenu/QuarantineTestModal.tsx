@@ -1,15 +1,10 @@
 import { useState } from "react";
-import {
-  Button,
-  Content,
-  Dialog,
-  DialogRoot,
-  Footer,
-  Header,
-  Text,
-  TextArea,
-  TextField,
-} from "@via-ds/components";
+import { Button } from "@via-ds/components/button";
+import { Dialog, DialogRoot } from "@via-ds/components/dialog";
+import { Content, Footer, Header } from "@via-ds/components/structure";
+import { TextArea } from "@via-ds/components/text-area";
+import { TextField } from "@via-ds/components/text-field";
+import { Text } from "@via-ds/components/typography";
 import { validateJira } from "utils/validators";
 import styles from "./QuarantineTestModal.module.css";
 

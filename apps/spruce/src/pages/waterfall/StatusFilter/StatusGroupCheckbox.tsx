@@ -1,4 +1,4 @@
-import { Checkbox } from "@via-ds/components";
+import { Checkbox } from "@via-ds/components/checkbox";
 import { TaskStatus, TaskStatusUmbrella } from "@evg-ui/lib/types/task";
 
 interface StatusGroupCheckboxProps {

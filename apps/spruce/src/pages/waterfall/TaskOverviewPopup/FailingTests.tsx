@@ -1,5 +1,6 @@
 import { useQuery } from "@apollo/client/react";
-import { Skeleton, Text } from "@via-ds/components";
+import { Skeleton } from "@via-ds/components/skeleton";
+import { Text } from "@via-ds/components/typography";
 import { StyledRouterLink } from "@evg-ui/lib/components/styles";
 import { TestStatus } from "@evg-ui/lib/types/test";
 import { getTaskRoute } from "constants/routes";

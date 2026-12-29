@@ -6,14 +6,10 @@ import {
   useRef,
   useState,
 } from "react";
-import {
-  Align,
-  Button,
-  GuideCue,
-  GuideCueStep,
-  Side,
-  Text,
-} from "@via-ds/components";
+import { Button } from "@via-ds/components/button";
+import { GuideCue, GuideCueStep } from "@via-ds/components/guide-cue";
+import { Align, Side } from "@via-ds/components/types";
+import { Text } from "@via-ds/components/typography";
 import { reportError } from "@evg-ui/lib/utils/errorReporting";
 import styles from "./index.module.css";
 

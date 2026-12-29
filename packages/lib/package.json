@@ -35,9 +35,9 @@
     "@sentry/core": "^11.27.0",
     "@sentry/react": "^11.27.0",
     "@tanstack/table-core": "^8.20.5",
-    "@via-ds/components": "0.25.1",
+    "@via-ds/components": "0.27.0",
     "@via-ds/icons": "0.3.1",
-    "@via-ds/tokens": "0.3.7",
+    "@via-ds/tokens": "0.4.0",
     "date-fns": "4.1.0",
     "graphql": "16.12.0",
     "js-cookie": "3.0.8",
@@ -72,7 +72,7 @@
     "storybook-addon-apollo-client": "^10.0.0",
     "typescript": "npm:@typescript/typescript6@~6.0.2",
     "typescript-7": "npm:typescript@~7.0.2",
-    "vite": "8.3.3",
+    "vite": "8.4.4",
     "vitest": "^4.1.11",
     "vitest-canvas-mock": "1.1.3"
   }

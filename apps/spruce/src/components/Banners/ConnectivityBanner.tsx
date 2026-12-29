@@ -1,4 +1,4 @@
-import { Banner } from "@via-ds/components";
+import { Banner } from "@via-ds/components/banner";
 import { useNetworkStatus } from "hooks";
 
 export const ConnectivityBanner = () => {

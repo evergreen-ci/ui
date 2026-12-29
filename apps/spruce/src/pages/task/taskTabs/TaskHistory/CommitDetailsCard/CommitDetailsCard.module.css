@@ -10,7 +10,7 @@
   border: 1px solid var(--via-color-neutral-200);
 
   /* Status stripe. Border isn't used as it interferes with hover styles. */
-  background: linear-gradient(to right, var(--status-color) 10px, transparent 0)
+  background: linear-gradient(to right, var(--task-status-color) 10px, transparent 0)
     no-repeat;
 
   scroll-margin-top: var(--scroll-margin-top);

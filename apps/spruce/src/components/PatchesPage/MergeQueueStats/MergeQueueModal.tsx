@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { skipToken, useQuery } from "@apollo/client/react";
-import { Button, Skeleton, SkeletonWrapper } from "@via-ds/components";
+import { Button } from "@via-ds/components/button";
+import { Skeleton, SkeletonWrapper } from "@via-ds/components/skeleton";
 import { useErrorToast } from "@evg-ui/lib/hooks";
 import { DisplayModal } from "components/DisplayModal";
 import {

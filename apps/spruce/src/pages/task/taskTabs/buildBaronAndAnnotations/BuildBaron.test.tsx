@@ -11,8 +11,8 @@ import {
   BuildBaronCreateTicketMutationVariables,
   BuildBaronQuery,
   BuildBaronQueryVariables,
-  SuspectedIssuesQuery,
-  SuspectedIssuesQueryVariables,
+  BuildBaronSuggestionsQuery,
+  BuildBaronSuggestionsQueryVariables,
 } from "gql/generated/types";
 import {
   getSpruceConfigMock,
@@ -20,13 +20,77 @@ import {
 } from "gql/mocks/getSpruceConfig";
 import { getUserMock } from "gql/mocks/getUser";
 import { FILE_JIRA_TICKET } from "gql/mutations";
-import { BUILD_BARON, JIRA_ISSUES, JIRA_SUSPECTED_ISSUES } from "gql/queries";
+import { BUILD_BARON, BUILD_BARON_SUGGESTIONS } from "gql/queries";
 import { MockedProvider } from "test_utils/graphql";
 import BuildBaron from "./BuildBaron";
 
 const taskId =
   "spruce_ubuntu1604_e2e_test_e0ece5ad52ad01630bdf29f55b9382a26d6256b3_20_08_26_19_20_41";
 const execution = 0;
+
+const buildBaronSuggestionsQuery: BuildBaronSuggestionsQuery = {
+  task: {
+    __typename: "Task",
+    id: taskId,
+    execution,
+    buildBaronSuggestions: {
+      __typename: "SearchReturnInfo",
+      search: "test search string",
+      issues: [
+        {
+          __typename: "JiraTicket",
+          key: "EVG-12345",
+          fields: {
+            __typename: "TicketFields",
+            summary: "This is a random Jira ticket title 1",
+            assigneeDisplayName: null,
+            resolutionName: "Declined",
+            created: "2020-09-23T15:31:33.000+0000",
+            updated: "2020-09-23T15:33:02.000+0000",
+            status: { __typename: "JiraStatus", id: "5", name: "Resolved" },
+          },
+        },
+        {
+          __typename: "JiraTicket",
+          key: "EVG-12346",
+          fields: {
+            __typename: "TicketFields",
+            summary: "This is a random Jira ticket title 2",
+            assigneeDisplayName: "Some Name",
+            resolutionName: "Declined",
+            created: "2020-09-18T16:58:32.000+0000",
+            updated: "2020-09-18T19:56:42.000+0000",
+            status: { __typename: "JiraStatus", id: "6", name: "Closed" },
+          },
+        },
+        {
+          __typename: "JiraTicket",
+          key: "EVG-12347",
+          fields: {
+            __typename: "TicketFields",
+            summary: "This is a random Jira ticket title 3",
+            assigneeDisplayName: "Backlog - Evergreen Team",
+            resolutionName: "Declined",
+            created: "2020-09-18T17:04:06.000+0000",
+            updated: "2020-09-18T19:56:29.000+0000",
+            status: { __typename: "JiraStatus", id: "1", name: "Open" },
+          },
+        },
+      ],
+    },
+  },
+};
+
+const buildBaronSuggestionsMock: ApolloMock<
+  BuildBaronSuggestionsQuery,
+  BuildBaronSuggestionsQueryVariables
+> = {
+  request: {
+    query: BUILD_BARON_SUGGESTIONS,
+    variables: { taskId, execution },
+  },
+  result: { data: buildBaronSuggestionsQuery },
+};
 
 describe("buildBaronContent", () => {
   afterEach(() => {
@@ -37,12 +101,10 @@ describe("buildBaronContent", () => {
     const { Component } = RenderFakeToastContext(
       <MockedProvider mocks={buildBaronMocks}>
         <BuildBaron
-          // @ts-expect-error: FIXME. This comment was added by an automated script.
-          annotation={null}
-          bbTicketCreationDefined
-          buildBaronConfigured
           execution={execution}
           taskId={taskId}
+          ticketCreateProject="EVG"
+          ticketSearchProjects={["EVG"]}
           userCanModify
         />
       </MockedProvider>,
@@ -62,12 +124,10 @@ describe("buildBaronContent", () => {
     const { Component, dispatchToast } = RenderFakeToastContext(
       <MockedProvider mocks={buildBaronMocks}>
         <BuildBaron
-          // @ts-expect-error: FIXME. This comment was added by an automated script.
-          annotation={null}
-          bbTicketCreationDefined
-          buildBaronConfigured
           execution={execution}
           taskId={taskId}
+          ticketCreateProject="EVG"
+          ticketSearchProjects={["EVG"]}
           userCanModify
         />
       </MockedProvider>,
@@ -95,12 +155,10 @@ describe("buildBaronContent", () => {
     const { Component } = RenderFakeToastContext(
       <MockedProvider mocks={buildBaronMocks}>
         <BuildBaron
-          // @ts-expect-error: FIXME. This comment was added by an automated script.
-          annotation={null}
-          bbTicketCreationDefined
-          buildBaronConfigured
           execution={execution}
           taskId={taskId}
+          ticketCreateProject="EVG"
+          ticketSearchProjects={["EVG"]}
           userCanModify
         />
       </MockedProvider>,
@@ -111,9 +169,10 @@ describe("buildBaronContent", () => {
     });
 
     await waitFor(() => {
-      expect(screen.queryAllByTestId("jira-ticket-row")).toHaveLength(3);
+      expect(screen.queryAllByTestId("jira-ticket-row")).toHaveLength(4);
     });
 
+    expect(screen.getByTestId("EVG-1000")).toBeInTheDocument();
     expect(screen.getByTestId("EVG-12345")).toBeInTheDocument();
     expect(screen.getByTestId("EVG-12346")).toBeInTheDocument();
     expect(screen.getByTestId("EVG-12347")).toBeInTheDocument();
@@ -140,12 +199,10 @@ describe("buildBaronContent", () => {
     const { Component } = RenderFakeToastContext(
       <MockedProvider mocks={buildBaronMocks}>
         <BuildBaron
-          // @ts-expect-error: FIXME. This comment was added by an automated script.
-          annotation={null}
-          bbTicketCreationDefined={false}
-          buildBaronConfigured
           execution={execution}
           taskId={taskId}
+          ticketCreateProject=""
+          ticketSearchProjects={["EVG"]}
           userCanModify
         />
       </MockedProvider>,
@@ -166,6 +223,13 @@ const buildBaronQuery: BuildBaronQuery = {
     __typename: "Task",
     id: taskId,
     execution,
+    annotation: {
+      __typename: "Annotation",
+      id: "annotation",
+      createdIssues: [],
+      issues: [],
+      suspectedIssues: [],
+    },
     buildBaronCreatedTickets: [
       {
         __typename: "JiraTicket",
@@ -185,63 +249,6 @@ const buildBaronQuery: BuildBaronQuery = {
         },
       },
     ],
-    buildBaronSuggestions: {
-      __typename: "SearchReturnInfo",
-      search: "test search string",
-      issues: [
-        {
-          __typename: "JiraTicket",
-          key: "EVG-12345",
-          fields: {
-            __typename: "TicketFields",
-            summary: "This is a random Jira ticket title 1",
-            assigneeDisplayName: null,
-            resolutionName: "Declined",
-            created: "2020-09-23T15:31:33.000+0000",
-            updated: "2020-09-23T15:33:02.000+0000",
-            status: {
-              __typename: "JiraStatus",
-              id: "5",
-              name: "Resolved",
-            },
-          },
-        },
-        {
-          __typename: "JiraTicket",
-          key: "EVG-12346",
-          fields: {
-            __typename: "TicketFields",
-            summary: "This is a random Jira ticket title 2",
-            assigneeDisplayName: "Some Name",
-            resolutionName: "Declined",
-            created: "2020-09-18T16:58:32.000+0000",
-            updated: "2020-09-18T19:56:42.000+0000",
-            status: {
-              __typename: "JiraStatus",
-              id: "6",
-              name: "Closed",
-            },
-          },
-        },
-        {
-          __typename: "JiraTicket",
-          key: "EVG-12347",
-          fields: {
-            __typename: "TicketFields",
-            summary: "This is a random Jira ticket title 3",
-            assigneeDisplayName: "Backlog - Evergreen Team",
-            resolutionName: "Declined",
-            created: "2020-09-18T17:04:06.000+0000",
-            updated: "2020-09-18T19:56:29.000+0000",
-            status: {
-              __typename: "JiraStatus",
-              id: "1",
-              name: "Open",
-            },
-          },
-        },
-      ],
-    },
   },
 };
 
@@ -252,7 +259,7 @@ const getBuildBaronMock: ApolloMock<BuildBaronQuery, BuildBaronQueryVariables> =
       variables: {
         taskId,
         execution,
-        includeAnnotationCreatedIssues: false,
+        includeAnnotationCreatedIssues: true,
         includeCreatedTickets: true,
       },
     },
@@ -271,7 +278,7 @@ const getCustomBuildBaronMock: ApolloMock<
       taskId,
       execution,
       includeAnnotationCreatedIssues: true,
-      includeCreatedTickets: false,
+      includeCreatedTickets: true,
     },
   },
   result: {
@@ -307,50 +314,6 @@ const fileJiraTicketMock: ApolloMock<
     },
   },
 };
-const suspectedIssueMock: ApolloMock<
-  SuspectedIssuesQuery,
-  SuspectedIssuesQueryVariables
-> = {
-  request: {
-    query: JIRA_SUSPECTED_ISSUES,
-    variables: {
-      taskId,
-      execution,
-    },
-  },
-  result: {
-    data: {
-      task: {
-        id: taskId,
-        execution,
-        annotation: null,
-      },
-    },
-  },
-};
-
-const jiraIssuesMock: ApolloMock<
-  SuspectedIssuesQuery,
-  SuspectedIssuesQueryVariables
-> = {
-  request: {
-    query: JIRA_ISSUES,
-    variables: {
-      taskId,
-      execution,
-    },
-  },
-  result: {
-    data: {
-      task: {
-        id: taskId,
-        execution,
-        annotation: null,
-      },
-    },
-  },
-};
-
 const buildBaronMocks = [
   fileJiraTicketMock,
   getBuildBaronMock,
@@ -361,6 +324,5 @@ const buildBaronMocks = [
   getSpruceConfigMock,
   getUserSettingsMock,
   getUserMock,
-  jiraIssuesMock,
-  suspectedIssueMock,
+  buildBaronSuggestionsMock,
 ];

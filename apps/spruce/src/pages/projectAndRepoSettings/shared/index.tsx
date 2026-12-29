@@ -1,4 +1,3 @@
-import { useRef } from "react";
 import styled from "@emotion/styled";
 import { FormSkeleton } from "@leafygreen-ui/skeleton-loader";
 import List from "@via-ds/icons/List";
@@ -26,7 +25,6 @@ import { ProjectSettingsQuery, RepoSettingsQuery } from "gql/generated/types";
 import { ProjectSettingsProvider } from "./Context";
 import { CreateDuplicateProjectButton } from "./CreateDuplicateProjectButton";
 import { getTabTitle } from "./getTabTitle";
-import { GithubNavGuideCue } from "./GithubNavGuideCue";
 import { ProjectSettingsTabs } from "./Tabs";
 import { projectOnlyTabs } from "./tabs/types";
 import { ProjectType } from "./tabs/utils";
@@ -83,7 +81,6 @@ const SharedSettings: React.FC<SharedSettingsProps> = ({
   const otherTabs: ProjectSettingsTabRoutes[] = [
     ProjectSettingsTabRoutes.EventLog,
   ];
-  const githubGroupRef = useRef<HTMLDivElement | null>(null);
 
   if (!tabRouteValues.includes(tab as ProjectSettingsTabRoutes)) {
     return (
@@ -157,20 +154,17 @@ const SharedSettings: React.FC<SharedSettingsProps> = ({
           </SideNavGroup>
 
           <Divider margin={dividerMargin} />
-          <div ref={githubGroupRef}>
-            <SideNavGroup glyph={<Icon glyph="GitHub" />} header="GitHub">
-              {githubTabs.map((v) => (
-                <SharedSettingsNavItem
-                  key={v}
-                  currentTab={currentTab}
-                  getRoute={getRoute}
-                  id={identifier}
-                  tab={v}
-                />
-              ))}
-            </SideNavGroup>
-            <GithubNavGuideCue refEl={githubGroupRef} />
-          </div>
+          <SideNavGroup glyph={<Icon glyph="GitHub" />} header="GitHub">
+            {githubTabs.map((v) => (
+              <SharedSettingsNavItem
+                key={v}
+                currentTab={currentTab}
+                getRoute={getRoute}
+                id={identifier}
+                tab={v}
+              />
+            ))}
+          </SideNavGroup>
 
           <Divider margin={dividerMargin} />
           <SideNavGroup glyph={<List />} header="Changelog">

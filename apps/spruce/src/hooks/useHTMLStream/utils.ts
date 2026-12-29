@@ -1,5 +1,3 @@
-import { css } from "@emotion/react";
-
 export const CLASSNAME_LINE_LINK = "line-link";
 export const CLASSNAME_LINE_CONTAINER = "line";
 export const CLASSNAME_ACTIVE_LINE = "selected-line";
@@ -82,31 +80,3 @@ export const getLineContainer = ({
   lineContainer.appendChild(lineContentDiv);
   return lineContainer;
 };
-
-export const styles = css`
-  .${CLASSNAME_ACTIVE_LINE} {
-    background-color: #ffc !important;
-
-    .${CLASSNAME_LINE_LINK} {
-      opacity: 1 !important;
-    }
-  }
-
-  .${CLASSNAME_LINE_CONTAINER} {
-    display: flex;
-    align-items: center;
-  }
-
-  .${CLASSNAME_LINE_LINK} {
-    cursor: pointer;
-    margin-right: 8px;
-    padding: 0 4px;
-    opacity: 0.4;
-    transition: opacity 0.2s;
-    user-select: none;
-  }
-
-  .${CLASSNAME_LINE_LINK}:hover {
-    opacity: 1;
-  }
-`;

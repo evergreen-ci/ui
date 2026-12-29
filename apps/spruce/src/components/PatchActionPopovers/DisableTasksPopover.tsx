@@ -1,5 +1,5 @@
 import { useMutation } from "@apollo/client/react";
-import { Body } from "@via-ds/components";
+import { Body } from "@via-ds/components/typography";
 import Popconfirm from "@evg-ui/lib/components/Popconfirm";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import {

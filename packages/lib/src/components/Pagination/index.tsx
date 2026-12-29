@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Pagination as ViaPagination } from "@via-ds/components/pagination";
 import { PAGE_SIZES } from "../../constants/pagination";
 import usePagination from "../../hooks/usePagination";
@@ -36,7 +36,6 @@ export const Pagination: React.FC<Props> = ({
   totalResults,
 }) => {
   const { setLimit, setPage } = usePagination();
-  const pageSizeResetPending = useRef(false);
 
   const [prevTotalResults, setPrevTotalResults] = useState(totalResults);
   if (!loading && totalResults !== prevTotalResults) {
@@ -44,16 +43,11 @@ export const Pagination: React.FC<Props> = ({
   }
 
   const handlePageChange = (newPage: number) => {
-    if (pageSizeResetPending.current && newPage === 1) {
-      pageSizeResetPending.current = false;
-      return;
-    }
     setPage(newPage - 1);
     onPageChange?.(newPage - 1);
   };
 
   const handlePageSizeChange = (newPageSize: number) => {
-    pageSizeResetPending.current = currentPage > 0;
     setLimit(newPageSize);
     onPageSizeChange?.(newPageSize);
   };

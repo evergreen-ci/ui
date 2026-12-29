@@ -109,6 +109,9 @@ export const BaseTable = forwardRef<HTMLDivElement, BaseTableProps<any>>(
             {hasVirtualRows
               ? virtualRows.map((vr) => {
                   const { row } = vr;
+                  if (!row) {
+                    return null;
+                  }
                   return (
                     <RenderableRow
                       key={row.id}

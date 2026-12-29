@@ -1,4 +1,5 @@
-import { Skeleton, Text } from "@via-ds/components";
+import { Skeleton } from "@via-ds/components/skeleton";
+import { Text } from "@via-ds/components/typography";
 import { VERSION_LIMIT } from "../constants";
 import styles from "./index.module.css";
 

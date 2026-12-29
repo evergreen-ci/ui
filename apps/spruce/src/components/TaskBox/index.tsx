@@ -1,14 +1,11 @@
 import { ComponentPropsWithoutRef, forwardRef } from "react";
 import { TaskStatus } from "@evg-ui/lib/types/task";
 import { cx } from "@evg-ui/lib/utils/css";
-import { statusColorMap } from "./icons";
 import styles from "./index.module.css";
 
 const DEFAULT_SQUARE_SIZE = 16;
 const SQUARE_BORDER = 1;
 export const SQUARE_WITH_BORDER = DEFAULT_SQUARE_SIZE + SQUARE_BORDER * 2;
-
-export { statusColorMap };
 
 interface TaskBoxProps {
   status: TaskStatus;

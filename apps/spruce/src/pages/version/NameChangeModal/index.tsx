@@ -1,14 +1,9 @@
 import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import {
-  Button,
-  Content,
-  Dialog,
-  DialogRoot,
-  Footer,
-  Header,
-  Text,
-} from "@via-ds/components";
+import { Button } from "@via-ds/components/button";
+import { Dialog, DialogRoot } from "@via-ds/components/dialog";
+import { Content, Footer, Header } from "@via-ds/components/structure";
+import { Text } from "@via-ds/components/typography";
 import Edit from "@via-ds/icons/Edit";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { SpruceForm } from "components/SpruceForm";

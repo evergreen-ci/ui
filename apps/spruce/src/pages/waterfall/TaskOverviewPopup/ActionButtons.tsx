@@ -1,5 +1,5 @@
 import { useMutation } from "@apollo/client/react";
-import { Button, LinkButton } from "@via-ds/components";
+import { Button, LinkButton } from "@via-ds/components/button";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useQueryParams } from "@evg-ui/lib/hooks";
 import { DisabledButtonTooltip } from "components/DisabledButtonTooltip";

@@ -1,6 +1,6 @@
 import { Button, Size } from "@leafygreen-ui/button";
 import { Tooltip } from "@leafygreen-ui/tooltip";
-import { Side } from "@via-ds/components";
+import { Side } from "@via-ds/components/types";
 import { Icon, IconProps } from "@evg-ui/lib/components/Icon";
 import Popconfirm from "@evg-ui/lib/components/Popconfirm";
 

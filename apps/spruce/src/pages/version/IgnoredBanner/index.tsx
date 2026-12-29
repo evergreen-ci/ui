@@ -1,4 +1,5 @@
-import { Banner, BannerVariant, Link, Text } from "@via-ds/components";
+import { Banner, BannerVariant } from "@via-ds/components/banner";
+import { Link, Text } from "@via-ds/components/typography";
 import { ignoredFilesDocumentationUrl } from "constants/externalResources";
 import styles from "./index.module.css";
 

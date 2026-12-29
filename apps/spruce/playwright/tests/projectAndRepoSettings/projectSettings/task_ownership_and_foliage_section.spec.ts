@@ -16,9 +16,9 @@ test.describe("Task Ownership and Foliage section", () => {
   test("can set default mothra teams on the project", async ({ page }) => {
     await page.goto(projectOrigin);
 
-    await expect(page.getByTestId("project-settings-tab-title")).toContainText(
-      "Task Ownership",
-    );
+    await expect(
+      page.getByRole("heading", { name: "Task Ownership", exact: true }),
+    ).toBeVisible();
     const defaultMothraTeam = page.getByTestId("default-mothra-team");
     const defaultMothraTeamForBreakingCommit = page.getByTestId(
       "default-mothra-team-for-breaking-commit",

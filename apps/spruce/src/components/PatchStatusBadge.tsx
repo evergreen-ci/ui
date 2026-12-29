@@ -1,4 +1,4 @@
-import { Badge, BadgeVariant } from "@via-ds/components";
+import { Badge, BadgeVariant } from "@via-ds/components/badge";
 import { PatchStatus } from "types/patch";
 
 interface Props {

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Banner, BannerVariant, Text } from "@via-ds/components";
+import { Banner, BannerVariant } from "@via-ds/components/banner";
+import { Text } from "@via-ds/components/typography";
 import Cookies from "js-cookie";
 import { useSpruceConfig } from "hooks";
 import { jiraLinkify } from "utils/string";

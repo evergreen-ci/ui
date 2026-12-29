@@ -13,8 +13,8 @@ import { useQueryParam, useQueryParams } from "../useQueryParam";
  * @returns - an object containing the current page, page size limit, and functions to update the page and page limit
  */
 const usePagination = () => {
-  const [queryParams, setQueryParams] = useQueryParams();
-  const [page, setPage] = useQueryParam(PaginationQueryParams.Page, 0);
+  const [, setQueryParams] = useQueryParams();
+  const [page] = useQueryParam(PaginationQueryParams.Page, 0);
   const [limit] = useQueryParam(
     PaginationQueryParams.Limit,
     getDefaultPageSize(),
@@ -27,13 +27,24 @@ const usePagination = () => {
   const setLimit = useCallback(
     (pageSize: number) => {
       localStorage.setItem(RECENT_PAGE_SIZE_KEY, pageSize.toString());
-      setQueryParams({
-        ...queryParams,
+      setQueryParams((current) => ({
+        ...current,
         [PaginationQueryParams.Limit]: pageSize,
         [PaginationQueryParams.Page]: 0,
-      });
+      }));
     },
-    [queryParams, setQueryParams],
+    [setQueryParams],
+  );
+
+  // Shares setLimit's setter so a page change in the same event sees the new limit.
+  const setPage = useCallback(
+    (newPage: number) => {
+      setQueryParams((current) => ({
+        ...current,
+        [PaginationQueryParams.Page]: newPage,
+      }));
+    },
+    [setQueryParams],
   );
 
   return { page, limit, setLimit, setPage };

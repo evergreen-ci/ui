@@ -1,4 +1,4 @@
-import { Badge, BadgeVariant } from "@via-ds/components";
+import { Badge, BadgeVariant } from "@via-ds/components/badge";
 import { BannerTheme } from "gql/generated/types";
 
 export const bannerThemeToLabelMap: Record<BannerTheme, React.ReactNode> = {

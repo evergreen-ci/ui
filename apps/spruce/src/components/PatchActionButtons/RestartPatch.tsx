@@ -1,15 +1,12 @@
 import { useRef, useState } from "react";
+import { Button } from "@via-ds/components/button";
+import { ButtonGroup } from "@via-ds/components/button-group";
+import { Menu, MenuItem, MenuPopover, MenuRoot } from "@via-ds/components/menu";
 import {
-  Button,
-  ButtonGroup,
-  Menu,
-  MenuItem,
-  MenuPopover,
-  MenuRoot,
   Tooltip,
   TooltipRoot,
   TooltipTrigger,
-} from "@via-ds/components";
+} from "@via-ds/components/tooltip";
 import CaretDown from "@via-ds/icons/CaretDown";
 import { VersionRestartDrawer } from "components/VersionRestartDrawer";
 import { useRestartFailedTasks } from "./useRestartFailedTasks";

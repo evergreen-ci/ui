@@ -1,8 +1,8 @@
 import { useQuery } from "@apollo/client/react";
-import { Button } from "@leafygreen-ui/button";
-import { Skeleton, TableSkeleton } from "@leafygreen-ui/skeleton-loader";
-import { Body } from "@leafygreen-ui/typography";
-import { Callout, CalloutVariant } from "@via-ds/components";
+import { LinkButton } from "@via-ds/components/button";
+import { Callout, CalloutVariant } from "@via-ds/components/callout";
+import { Skeleton } from "@via-ds/components/skeleton";
+import { Body } from "@via-ds/components/typography";
 import { useVersionAnalytics } from "analytics";
 import { getVersionDiffRoute } from "constants/routes";
 import {
@@ -10,7 +10,7 @@ import {
   CodeChangesQueryVariables,
 } from "gql/generated/types";
 import { CODE_CHANGES } from "gql/queries";
-import { Badge } from "./Badge";
+import { DiffStat } from "./DiffStat";
 import styles from "./index.module.css";
 import { Table } from "./Table";
 
@@ -34,8 +34,13 @@ export const CodeChanges: React.FC<CodeChangesProps> = ({
   if (loading) {
     return (
       <>
-        <Skeleton className={styles.skeleton} />
-        <TableSkeleton numCols={3} />
+        <Skeleton isLoading>
+          <div className={styles.titleContainer}>
+            <Body>Changes on branch:</Body>
+            <DiffStat additions={0} deletions={0} />
+          </div>
+        </Skeleton>
+        <Table fileDiffs={[]} loading moduleIndex={0} patchId={patchId} />
       </>
     );
   }
@@ -90,13 +95,13 @@ export const CodeChanges: React.FC<CodeChangesProps> = ({
               </Callout>
             )}
             <div className={styles.titleContainer}>
-              <Body weight="medium">Changes on {branchName}:</Body>
+              <Body>Changes on {branchName}:</Body>
               {!disableDiffLinks && (
                 <>
-                  <Button
+                  <LinkButton
                     data-testid="html-diff-btn"
                     href={getVersionDiffRoute(patchId, index)}
-                    onClick={() =>
+                    onPress={() =>
                       sendEvent({
                         name: "Clicked code changes diff link",
                         "diff.type": "patch",
@@ -104,14 +109,13 @@ export const CodeChanges: React.FC<CodeChangesProps> = ({
                       })
                     }
                     size="small"
-                    title="Open diff as html file"
                   >
                     HTML
-                  </Button>
-                  <Button
+                  </LinkButton>
+                  <LinkButton
                     data-testid="raw-diff-btn"
                     href={rawLink}
-                    onClick={() =>
+                    onPress={() =>
                       sendEvent({
                         name: "Clicked code changes diff link",
                         "diff.type": "patch",
@@ -119,13 +123,12 @@ export const CodeChanges: React.FC<CodeChangesProps> = ({
                       })
                     }
                     size="small"
-                    title="Open diff as raw file"
                   >
                     Raw
-                  </Button>
+                  </LinkButton>
                 </>
               )}
-              <Badge additions={additions} deletions={deletions} />
+              <DiffStat additions={additions} deletions={deletions} />
             </div>
             {codeChanges}
           </div>

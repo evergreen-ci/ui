@@ -1,4 +1,4 @@
-import { Select, SelectItem } from "@via-ds/components";
+import { Select, SelectItem } from "@via-ds/components/select";
 import { Requester } from "constants/requesters";
 import { requesterSubscriberOptions } from "constants/triggers";
 import { useStatusesFilter } from "hooks";

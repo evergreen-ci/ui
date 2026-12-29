@@ -15,7 +15,12 @@ test.describe("General settings page", () => {
   });
 
   test("Does not show a 'Default to Repo' button on page", async ({ page }) => {
-    await expect(page.getByTestId("default-to-repo-button")).toHaveCount(0);
+    await expect(
+      page.getByRole("button", {
+        name: "Default to repo on page",
+        exact: true,
+      }),
+    ).toHaveCount(0);
   });
 
   test("Does not show a 'Move to New Repo' button on page", async ({

@@ -1,21 +1,17 @@
 import { useState } from "react";
 import { skipToken, useMutation, useQuery } from "@apollo/client/react";
-import {
-  Button,
-  ButtonVariant,
-  Content,
-  Description,
-  Footer,
-  Header,
-  ProgressCircle,
-  ProgressCircleSize,
-  Text,
-} from "@via-ds/components";
+import { Button, ButtonVariant } from "@via-ds/components/button";
 import {
   Drawer,
   DrawerCloseButton,
   DrawerRoot,
 } from "@via-ds/components/drawer";
+import {
+  ProgressCircle,
+  ProgressCircleSize,
+} from "@via-ds/components/progress-circle";
+import { Content, Footer, Header } from "@via-ds/components/structure";
+import { Description, Text } from "@via-ds/components/typography";
 import { toZonedTime } from "date-fns-tz";
 import { StyledRouterLink, WordBreak } from "@evg-ui/lib/components/styles";
 import { useToastContext } from "@evg-ui/lib/context/toast";

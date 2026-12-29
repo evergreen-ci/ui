@@ -20,9 +20,9 @@
     "@types/wicg-file-system-access": "^2023.10.7",
     "husky": "9.1.7",
     "lint-staged": "16.4.0",
-    "oxfmt": "0.82.0",
-    "oxlint": "1.97.0",
-    "oxlint-tsgolint": "7.0.2009",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.1.2000",
     "storybook": "^10.6.2",
     "vitest": "^4.1.11"
   },

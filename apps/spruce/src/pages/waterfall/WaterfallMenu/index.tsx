@@ -1,15 +1,15 @@
 import { useState } from "react";
+import { Button } from "@via-ds/components/button";
 import {
-  Button,
-  Header,
   Menu,
   MenuItem,
   MenuPopover,
   MenuRoot,
   MenuSection,
   MenuSeparator,
-  Text,
-} from "@via-ds/components";
+} from "@via-ds/components/menu";
+import { Header } from "@via-ds/components/structure";
+import { Text } from "@via-ds/components/typography";
 import Bell from "@via-ds/icons/Bell";
 import Bulb from "@via-ds/icons/Bulb";
 import Code from "@via-ds/icons/Code";

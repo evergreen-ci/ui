@@ -1,4 +1,3 @@
-import { Side } from "@via-ds/components";
 import {
   Breadcrumb as ViaBreadcrumb,
   Breadcrumbs as ViaBreadcrumbs,
@@ -8,6 +7,7 @@ import {
   TooltipRoot,
   TooltipTrigger,
 } from "@via-ds/components/tooltip";
+import { Side } from "@via-ds/components/types";
 import { trimStringFromMiddle } from "@evg-ui/lib/utils/string";
 import styles from "./index.module.css";
 

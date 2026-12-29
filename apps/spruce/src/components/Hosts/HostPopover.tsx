@@ -1,12 +1,11 @@
 import { useState } from "react";
+import { Button } from "@via-ds/components/button";
+import { Popover, PopoverRoot } from "@via-ds/components/popover";
 import {
-  Button,
-  Popover,
-  PopoverRoot,
   Tooltip,
   TooltipRoot,
   TooltipTrigger,
-} from "@via-ds/components";
+} from "@via-ds/components/tooltip";
 import { PopoverContainer } from "components/styles/Popover";
 import styles from "./HostPopover.module.css";
 

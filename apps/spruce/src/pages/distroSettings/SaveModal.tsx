@@ -1,16 +1,11 @@
 import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import {
-  Banner,
-  BannerVariant,
-  Body,
-  Button,
-  Content,
-  Radio,
-  RadioGroup,
-  Text,
-} from "@via-ds/components";
+import { Banner, BannerVariant } from "@via-ds/components/banner";
+import { Button } from "@via-ds/components/button";
 import { AlertDialog, DialogRoot } from "@via-ds/components/dialog";
+import { Radio, RadioGroup } from "@via-ds/components/radio-group";
+import { Content } from "@via-ds/components/structure";
+import { Body, Text } from "@via-ds/components/typography";
 import pluralize from "pluralize";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useDistroSettingsAnalytics } from "analytics";

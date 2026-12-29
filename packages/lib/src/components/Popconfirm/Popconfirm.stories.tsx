@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Button } from "@via-ds/components";
+import { Button } from "@via-ds/components/button";
 import { Checkbox } from "@via-ds/components/checkbox";
 import { CustomMeta, CustomStoryObj } from "test_utils/types";
 import { size } from "../../constants/tokens";

@@ -1,4 +1,4 @@
-import { Badge, BadgeVariant } from "@via-ds/components";
+import { Badge, BadgeVariant } from "@via-ds/components/badge";
 import IconWithTooltip from "@evg-ui/lib/components/IconWithTooltip";
 import { HostStatus } from "types/host";
 import styles from "./index.module.css";

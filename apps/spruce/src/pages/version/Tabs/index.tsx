@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { BadgeVariant } from "@via-ds/components";
+import { BadgeVariant } from "@via-ds/components/badge";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQueryParams } from "@evg-ui/lib/hooks";
 import { Unpacked } from "@evg-ui/lib/types/utils";

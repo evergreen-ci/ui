@@ -1,10 +1,7 @@
-import {
-  Checkbox,
-  Header,
-  MenuItem,
-  MenuSection,
-  Text,
-} from "@via-ds/components";
+import { Checkbox } from "@via-ds/components/checkbox";
+import { MenuItem, MenuSection } from "@via-ds/components/menu";
+import { Header } from "@via-ds/components/structure";
+import { Text } from "@via-ds/components/typography";
 import Cookies from "js-cookie";
 import { useQueryParam } from "@evg-ui/lib/hooks";
 import { useVersionAnalytics } from "analytics/version/useVersionAnalytics";

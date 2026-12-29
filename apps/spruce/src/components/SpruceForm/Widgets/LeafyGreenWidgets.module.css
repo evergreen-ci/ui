@@ -56,8 +56,3 @@
 .radioBoxGroup.radioBoxGroup {
   flex-wrap: wrap;
 }
-
-.segmentedControl {
-  box-sizing: border-box;
-  margin-bottom: var(--via-space-400);
-}

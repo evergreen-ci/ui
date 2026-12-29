@@ -1,18 +1,18 @@
 import { useMemo } from "react";
+import { Skeleton } from "@via-ds/components/skeleton";
 import {
   Cell,
   HeaderCell,
   HeaderRow,
-  Link,
   Row,
-  Skeleton,
   Table,
   TableBody,
   TableHead,
   TanStack,
   ViaColumnDef,
   useTable,
-} from "@via-ds/components";
+} from "@via-ds/components/table";
+import { Link } from "@via-ds/components/typography";
 import TestStatusBadge from "@evg-ui/lib/components/Badge/TestStatusBadge";
 import { TablePlaceholder } from "@evg-ui/lib/components/Table";
 import { isValidHttpUrl } from "@evg-ui/lib/utils/url";

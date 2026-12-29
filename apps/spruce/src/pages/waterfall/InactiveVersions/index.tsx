@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Badge, BadgeVariant, Button } from "@via-ds/components";
+import { Badge, BadgeVariant } from "@via-ds/components/badge";
+import { Button } from "@via-ds/components/button";
 import List from "@via-ds/icons/List";
 import { Version } from "../types";
 import { InactiveVersionsModal } from "./InactiveVersionsModal";

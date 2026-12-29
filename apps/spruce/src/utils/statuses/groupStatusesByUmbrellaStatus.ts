@@ -2,15 +2,13 @@ import { taskStatusToCopy } from "@evg-ui/lib/constants/task";
 import { TaskStatus, TaskStatusUmbrella } from "@evg-ui/lib/types/task";
 import {
   mapTaskStatusToUmbrellaStatus,
-  mapTaskToBarchartColor,
   sortedUmbrellaStatus,
 } from "constants/task";
 import { deduplicatedAppend, toArray } from "utils/array";
 
-type ColorCount = {
+type UmbrellaStatusCount = {
   count: number;
   statuses: string[];
-  color: string;
   umbrellaStatus: TaskStatusUmbrella;
   statusCounts: { [key: string]: number };
 };
@@ -21,7 +19,7 @@ export const groupStatusesByUmbrellaStatus = (
     count: number;
   }[],
 ) => {
-  const counts: { [key: string]: ColorCount } = {};
+  const counts: { [key: string]: UmbrellaStatusCount } = {};
 
   statusCounts.forEach((stat) => {
     const umbrellaStatus = mapTaskStatusToUmbrellaStatus[stat.status];
@@ -35,8 +33,6 @@ export const groupStatusesByUmbrellaStatus = (
       counts[umbrellaStatus] = {
         count: stat.count,
         statuses: toArray(taskStatusToCopy[stat.status as TaskStatus]),
-        // @ts-expect-error: FIXME. This comment was added by an automated script.
-        color: mapTaskToBarchartColor[umbrellaStatus],
         umbrellaStatus: umbrellaStatus as TaskStatusUmbrella,
         statusCounts: {},
       };
@@ -50,9 +46,8 @@ export const groupStatusesByUmbrellaStatus = (
 
   let max = -1;
   let total = 0;
-  const stats: ColorCount[] = [];
+  const stats: UmbrellaStatusCount[] = [];
 
-  // Populate STATS array with ColorCount object in sorted color order
   sortedUmbrellaStatus.forEach((umbrellaStatus) => {
     if (counts[umbrellaStatus]) {
       total += counts[umbrellaStatus].count;

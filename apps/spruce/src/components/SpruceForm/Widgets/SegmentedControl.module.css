@@ -1,0 +1,4 @@
+/* Via offsets the indicator from the previous segment when it can transition. */
+.segment > [aria-hidden="true"] {
+  transition: none;
+}

@@ -1,10 +1,10 @@
+import { Card } from "@via-ds/components/card";
 import {
-  Card,
   Disclosure,
   DisclosureHeader,
   DisclosurePanel,
   DisclosureTrigger,
-} from "@via-ds/components";
+} from "@via-ds/components/disclosure";
 import TaskStatusBadge from "@evg-ui/lib/components/Badge/TaskStatusBadge";
 import { TaskStatus } from "@evg-ui/lib/types/task";
 import { TaskBuildVariantField } from "../../types";

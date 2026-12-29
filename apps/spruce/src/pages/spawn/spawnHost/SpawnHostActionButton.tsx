@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useLazyQuery, useMutation } from "@apollo/client/react";
 import { Button, Size } from "@leafygreen-ui/button";
-import { Checkbox, Disclaimer } from "@via-ds/components";
+import { Checkbox } from "@via-ds/components/checkbox";
+import { Disclaimer } from "@via-ds/components/typography";
 import Refresh from "@via-ds/icons/Refresh";
 import Trash from "@via-ds/icons/Trash";
 import { Icon } from "@evg-ui/lib/components/Icon";

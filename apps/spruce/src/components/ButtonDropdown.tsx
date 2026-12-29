@@ -1,14 +1,11 @@
 import { useEffect } from "react";
+import { Button } from "@via-ds/components/button";
+import { Menu, MenuItem, MenuPopover, MenuRoot } from "@via-ds/components/menu";
 import {
-  Button,
-  Menu,
-  MenuItem,
-  MenuPopover,
-  MenuRoot,
   Tooltip,
   TooltipRoot,
   TooltipTrigger,
-} from "@via-ds/components";
+} from "@via-ds/components/tooltip";
 import CaretDown from "@via-ds/icons/CaretDown";
 import Ellipsis from "@via-ds/icons/Ellipsis";
 import styles from "./ButtonDropdown.module.css";

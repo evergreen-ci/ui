@@ -119,7 +119,10 @@ const ViaBaseTableInner = <T extends ViaRowData>(
           </TableHead>
           <TableBody>
             {hasVirtualRows
-              ? virtualRows.map((vr) => renderRow(vr.row, vr))
+              ? virtualRows.map((virtualRow) => {
+                  const { row } = virtualRow;
+                  return row ? renderRow(row, virtualRow) : null;
+                })
               : rows.map((row) => renderRow(row))}
           </TableBody>
         </Table>

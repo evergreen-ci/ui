@@ -12,7 +12,7 @@
     "lint:fix": "oxlint --fix"
   },
   "dependencies": {
-    "vite": "8.3.3"
+    "vite": "8.4.4"
   },
   "devDependencies": {
     "@evg-ui/lint-config": "workspace:*",

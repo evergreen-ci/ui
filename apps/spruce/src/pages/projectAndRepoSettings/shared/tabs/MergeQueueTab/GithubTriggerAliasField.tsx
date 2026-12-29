@@ -1,9 +1,10 @@
-import styled from "@emotion/styled";
-import { InlineDefinition } from "@leafygreen-ui/inline-definition";
-import { Body, InlineCode } from "@leafygreen-ui/typography";
 import { Field } from "@rjsf/utils";
-import { size } from "@evg-ui/lib/constants/tokens";
+import { InlineDefinition } from "@via-ds/components/inline-definition";
+import { Tooltip } from "@via-ds/components/tooltip";
+import { Align, ColorScheme, Side } from "@via-ds/components/types";
+import { InlineCode, Text } from "@via-ds/components/typography";
 import { PatchTriggerAliasStatus } from "../utils";
+import styles from "./GithubTriggerAliasField.module.css";
 
 export const GithubTriggerAliasField: Field = ({ formData }) => {
   const {
@@ -16,26 +17,29 @@ export const GithubTriggerAliasField: Field = ({ formData }) => {
 
   const hoverContent = (
     <>
-      <Body>
+      <div>
         <strong>Project:</strong> {childProjectIdentifier}
-      </Body>
+      </div>
       {parentAsModule && (
-        <Body>
+        <div>
           <strong>Module:</strong> {parentAsModule}
-        </Body>
+        </div>
       )}
       {status && (
-        <Body>
+        <div>
           {/* @ts-expect-error: FIXME. This comment was added by an automated script. */}
           <strong>Wait On:</strong> {PatchTriggerAliasStatus[status]}
-        </Body>
+        </div>
       )}
       {!!taskSpecifiers.length && (
         <>
-          <Body>
+          <div>
             <strong>Variant/Task Regex Pairs</strong>
-          </Body>
-          <Ul>
+          </div>
+          {/* Via Tooltip leaves its content in the page's light scheme, so the
+              code chips need the dark scheme. Drop colorScheme once fixed:
+              https://jira.mongodb.org/browse/UXE-1378 */}
+          <ul className={styles.list}>
             {taskSpecifiers.map(
               // @ts-expect-error: FIXME. This comment was added by an automated script.
               ({ patchAlias, taskRegex, variantRegex }, i) => (
@@ -45,33 +49,30 @@ export const GithubTriggerAliasField: Field = ({ formData }) => {
                     <>Patch Alias: {patchAlias}</>
                   ) : (
                     <>
-                      Variants: <InlineCode>{variantRegex}</InlineCode>
+                      Variants:{" "}
+                      <InlineCode colorScheme={ColorScheme.Dark}>
+                        {variantRegex}
+                      </InlineCode>
                       <br />
-                      Tasks: <InlineCode>{taskRegex}</InlineCode>
+                      Tasks:{" "}
+                      <InlineCode colorScheme={ColorScheme.Dark}>
+                        {taskRegex}
+                      </InlineCode>
                     </>
                   )}
                 </li>
               ),
             )}
-          </Ul>
+          </ul>
         </>
       )}
     </>
   );
 
   return (
-    <InlineDefinition
-      align="right"
-      data-testid="pta-tooltip"
-      definition={hoverContent}
-      justify="start"
-    >
-      <span data-testid="pta-item">{alias}</span>
+    <InlineDefinition align={Align.Start} side={Side.Right}>
+      <Text>{alias}</Text>
+      <Tooltip>{hoverContent}</Tooltip>
     </InlineDefinition>
   );
 };
-
-const Ul = styled.ul`
-  margin-bottom: 0;
-  padding-left: ${size.s};
-`;

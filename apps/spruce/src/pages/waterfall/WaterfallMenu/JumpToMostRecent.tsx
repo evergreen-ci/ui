@@ -1,4 +1,5 @@
-import { MenuItem, Text } from "@via-ds/components";
+import { MenuItem } from "@via-ds/components/menu";
+import { Text } from "@via-ds/components/typography";
 import ClockWithArrow from "@via-ds/icons/ClockWithArrow";
 import { useQueryParams } from "@evg-ui/lib/hooks";
 import { useWaterfallAnalytics } from "analytics";

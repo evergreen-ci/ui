@@ -79,6 +79,18 @@ const eslintRules = {
   "no-useless-assignment": "error",
   "no-useless-escape": "error",
   "no-with": "error",
+  "no-restricted-imports": [
+    "error",
+    {
+      paths: [
+        {
+          name: "@via-ds/components",
+          message:
+            'Import from the component subpath instead, e.g. "@via-ds/components/tooltip".',
+        },
+      ],
+    },
+  ],
   "preserve-caught-error": "error",
   "require-yield": "error",
   "use-isnan": "error",

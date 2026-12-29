@@ -1,4 +1,4 @@
-import { CopyButton } from "components/CopyButton";
+import { CopyButton } from "@via-ds/components/copyable";
 import { MetadataItem, MetadataLabel } from "components/MetadataCard";
 import styles from "./index.module.css";
 
@@ -20,7 +20,13 @@ export const CopyableID: React.FC<CopyableIDProps> = ({
         {textToCopy}
       </span>
       <span className={styles.copyButtonWrapper}>
-        <CopyButton textToCopy={textToCopy} tooltipLabel={tooltipLabel} />
+        <CopyButton
+          aria-label={tooltipLabel}
+          copyText={textToCopy}
+          hoverLabel={tooltipLabel}
+          isIconOnly
+          size="small"
+        />
       </span>
     </div>
   </MetadataItem>

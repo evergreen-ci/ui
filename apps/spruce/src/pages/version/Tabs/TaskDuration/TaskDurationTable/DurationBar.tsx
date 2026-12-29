@@ -1,8 +1,5 @@
 import { Description } from "@via-ds/components/typography";
-import {
-  mapTaskStatusToUmbrellaStatus,
-  mapTaskToBarchartColor,
-} from "constants/task";
+import { mapTaskStatusToUmbrellaStatus } from "constants/task";
 import styles from "./TaskDurationTable.module.css";
 
 interface DurationBarProps {
@@ -19,14 +16,12 @@ export const DurationBar: React.FC<DurationBarProps> = ({
   timeTaken,
 }) => {
   const barWidth = calculateBarWidth(timeTaken, maxTimeTaken);
-  const barColor =
-    // @ts-expect-error: FIXME. This comment was added by an automated script.
-    mapTaskToBarchartColor[mapTaskStatusToUmbrellaStatus[status]];
   return (
     <div className={styles.duration}>
       <div
         className={styles.bar}
-        style={{ backgroundColor: barColor, width: barWidth }}
+        data-status={mapTaskStatusToUmbrellaStatus[status]}
+        style={{ width: barWidth }}
       />
       <Description title={`${timeTaken / 1000}s`}>{label}</Description>
     </div>

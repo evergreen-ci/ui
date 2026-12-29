@@ -1,5 +1,5 @@
 import { useMutation } from "@apollo/client/react";
-import { Button, ButtonVariant } from "@via-ds/components";
+import { Button, ButtonVariant } from "@via-ds/components/button";
 import Favorite from "@via-ds/icons/Favorite";
 import OutlineFavorite from "@via-ds/icons/OutlineFavorite";
 import { useToastContext } from "@evg-ui/lib/context/toast";

@@ -1,10 +1,5 @@
-import {
-  Chip,
-  ChipGroup,
-  ChipVariant,
-  Link,
-  LinkStyle,
-} from "@via-ds/components";
+import { Chip, ChipGroup, ChipVariant } from "@via-ds/components/chip";
+import { Link, LinkStyle } from "@via-ds/components/typography";
 import Refresh from "@via-ds/icons/Refresh";
 import { Unpacked } from "@evg-ui/lib/types/utils";
 import { useProjectPatchesAnalytics, useUserPatchesAnalytics } from "analytics";

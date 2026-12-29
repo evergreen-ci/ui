@@ -1,15 +1,14 @@
 import { cloneElement, useContext, useRef } from "react";
+import { Button } from "@via-ds/components/button";
 import {
-  Align,
-  Button,
   Popover,
   PopoverContext,
   PopoverFrame,
   PopoverFrameVariant,
   PopoverRoot,
   PopoverRootProps,
-  Side,
-} from "@via-ds/components";
+} from "@via-ds/components/popover";
+import { Align, Side } from "@via-ds/components/types";
 import { cx } from "../../utils/css";
 import styles from "./index.module.css";
 
