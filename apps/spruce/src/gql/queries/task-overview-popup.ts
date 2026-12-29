@@ -37,6 +37,12 @@ export const TASK_OVERVIEW_POPUP = gql`
       execution
       finishTime
       priority
+      project {
+        id
+        enabled
+        hidden
+      }
+      requester
       status
       stepbackInfo {
         lastFailingStepbackTaskId

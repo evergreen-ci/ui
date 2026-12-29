@@ -17,6 +17,7 @@ import { mapUmbrellaStatusToQueryParam } from "constants/task";
 import { PatchesPagePatchesFragment } from "gql/generated/types";
 import { useDateFormat } from "hooks";
 import { PatchStatus } from "types/patch";
+import { isProjectDisabled } from "utils/disabledProject";
 import { groupStatusesByUmbrellaStatus } from "utils/statuses";
 import { DropdownMenu } from "./DropdownMenu";
 import styles from "./index.module.css";
@@ -153,6 +154,7 @@ const PatchCard: React.FC<PatchCardProps> = ({ pageType, patch }) => {
           hasVersion={!!versionId}
           isMergeQueuePatch={isMergeQueuePatch}
           isPatchHidden={hidden}
+          isProjectDisabled={isProjectDisabled(projectMetadata, requester)}
           patchId={id}
         />
       </div>

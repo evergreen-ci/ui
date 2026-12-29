@@ -130,6 +130,7 @@ export const VersionPage: React.FC = () => {
             <ActionButtons
               activeTaskIds={activeTaskIds}
               isPatch={!!isPatch}
+              project={projectMetadata}
               requester={requester}
               versionId={versionId}
             />

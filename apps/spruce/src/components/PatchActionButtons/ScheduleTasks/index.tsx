@@ -1,14 +1,16 @@
 import { useState } from "react";
 import { Button } from "@via-ds/components/button";
 import { useVersionAnalytics } from "analytics";
+import { DisabledButtonTooltip } from "components/DisabledButtonTooltip";
 import { ScheduleTasksDrawer } from "components/ScheduleTasksDrawer";
+import { DISABLED_PROJECT_MESSAGE } from "utils/disabledProject";
 
 interface ScheduleTasksProps {
   versionId: string;
-  disabled?: boolean;
+  isProjectDisabled?: boolean;
 }
 export const ScheduleTasks: React.FC<ScheduleTasksProps> = ({
-  disabled = false,
+  isProjectDisabled = false,
   versionId,
 }) => {
   const [open, setOpen] = useState(false);
@@ -16,17 +18,22 @@ export const ScheduleTasks: React.FC<ScheduleTasksProps> = ({
 
   return (
     <>
-      <Button
-        data-testid="schedule-patch"
-        isDisabled={disabled}
-        onPress={() => {
-          sendEvent({ name: "Viewed schedule tasks modal" });
-          setOpen(true);
-        }}
-        size="small"
+      <DisabledButtonTooltip
+        isDisabled={isProjectDisabled}
+        reason={DISABLED_PROJECT_MESSAGE}
       >
-        Schedule
-      </Button>
+        <Button
+          data-testid="schedule-patch"
+          isDisabled={isProjectDisabled}
+          onPress={() => {
+            sendEvent({ name: "Viewed schedule tasks modal" });
+            setOpen(true);
+          }}
+          size="small"
+        >
+          Schedule
+        </Button>
+      </DisabledButtonTooltip>
       <ScheduleTasksDrawer
         open={open}
         setOpen={setOpen}

@@ -68,6 +68,7 @@ const bulkMock = (
 const renderModifyTasks = (
   taskSelection: SelectionState,
   mocks: ApolloMock<unknown, unknown>[],
+  isProjectDisabled = false,
 ) => {
   const selectTasks = vi.fn();
   vi.mocked(useTaskSelectionContext).mockReturnValue({
@@ -81,7 +82,10 @@ const renderModifyTasks = (
   });
   const { Component, dispatchToast } = RenderFakeToastContext(
     <MockedProvider mocks={mocks}>
-      <ModifyTasks versionId={versionId} />
+      <ModifyTasks
+        isProjectDisabled={isProjectDisabled}
+        versionId={versionId}
+      />
     </MockedProvider>,
   );
   render(<Component />);
@@ -138,6 +142,17 @@ describe("modifyTasks", () => {
         expect(dispatchToast.success).toHaveBeenCalledWith("Scheduled 2 tasks");
       });
     });
+  });
+
+  it("disables scheduling, but not unscheduling, when the project is disabled", async () => {
+    const { user } = renderModifyTasks(includeSelection, [], true);
+    await user.click(screen.getByTestId("modify-tasks"));
+    expect(
+      screen.getByRole("menuitem", { name: "Schedule tasks" }),
+    ).toHaveAttribute("aria-disabled", "true");
+    expect(
+      screen.getByRole("menuitem", { name: "Unschedule tasks" }),
+    ).not.toHaveAttribute("aria-disabled", "true");
   });
 
   describe("unschedule", () => {

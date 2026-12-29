@@ -125,6 +125,7 @@ export const TASK = gql`
       project {
         id
         enabled
+        hidden
         identifier
         owner
         repo

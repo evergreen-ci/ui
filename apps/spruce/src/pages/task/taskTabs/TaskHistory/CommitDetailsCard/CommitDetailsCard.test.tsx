@@ -87,6 +87,56 @@ describe("CommitDetailsCard component", () => {
     expect(scheduleButton).toHaveAttribute("aria-disabled", "false");
   });
 
+  it("disables the 'Schedule Task' button if the project is disabled", () => {
+    const task = {
+      ...currentTask,
+      activated: false,
+      canSchedule: true,
+      version: {
+        ...currentTask.version,
+        projectMetadata: {
+          id: "evergreen",
+          enabled: false,
+          hidden: false,
+          owner: "evergreen-ci",
+          repo: "evergreen",
+        },
+      },
+    };
+    const { Component } = RenderFakeToastContext(
+      <CommitDetailsCard isMatching task={task} />,
+    );
+    renderWithRouterMatch(<Component />, { wrapper });
+    expect(
+      screen.getByRole("button", { name: "Schedule Task" }),
+    ).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("disables the 'Restart Task' button if the project is disabled", () => {
+    const task = {
+      ...currentTask,
+      activated: true,
+      canRestart: true,
+      version: {
+        ...currentTask.version,
+        projectMetadata: {
+          id: "evergreen",
+          enabled: false,
+          hidden: false,
+          owner: "evergreen-ci",
+          repo: "evergreen",
+        },
+      },
+    };
+    const { Component } = RenderFakeToastContext(
+      <CommitDetailsCard isMatching task={task} />,
+    );
+    renderWithRouterMatch(<Component />, { wrapper });
+    expect(
+      screen.getByRole("button", { name: "Restart Task" }),
+    ).toHaveAttribute("aria-disabled", "true");
+  });
+
   it("can expand and collapse long description", async () => {
     const user = userEvent.setup();
     const longMessage =

@@ -1,6 +1,7 @@
 import { useMutation } from "@apollo/client/react";
 import { MenuItem } from "@via-ds/components/menu";
 import { Text } from "@via-ds/components/typography";
+import { DisabledItemTooltip } from "components/ButtonDropdown";
 import {
   ScheduleTasksByFilterMutation,
   ScheduleTasksByFilterMutationVariables,
@@ -10,6 +11,7 @@ import {
 } from "gql/generated/types";
 import { SCHEDULE_TASKS_BY_FILTER, SCHEDULE_TASKS_BY_IDS } from "gql/mutations";
 import { SelectionState } from "pages/version/TaskSelection";
+import { DISABLED_PROJECT_MESSAGE } from "utils/disabledProject";
 import {
   BulkOperationHandlers,
   runBulkOperation,
@@ -17,6 +19,7 @@ import {
 } from "../useBulkTaskResult";
 
 interface ScheduleTasksProps {
+  isProjectDisabled: boolean;
   openErrorModal: () => void;
   selectTasks: (taskIds: string[]) => void;
   setTaskErrors: (taskErrors: TaskError[]) => void;
@@ -25,6 +28,7 @@ interface ScheduleTasksProps {
 }
 
 export const ScheduleTasks: React.FC<ScheduleTasksProps> = ({
+  isProjectDisabled,
   openErrorModal,
   selectTasks,
   setTaskErrors,
@@ -64,8 +68,17 @@ export const ScheduleTasks: React.FC<ScheduleTasksProps> = ({
     runBulkOperation(taskSelection, versionId, { byFilter, byIds });
 
   return (
-    <MenuItem onAction={scheduleTasks} textValue="Schedule tasks">
-      <Text>Schedule tasks</Text>
+    <MenuItem
+      isDisabled={isProjectDisabled}
+      onAction={scheduleTasks}
+      textValue="Schedule tasks"
+    >
+      <DisabledItemTooltip
+        isDisabled={isProjectDisabled}
+        message={DISABLED_PROJECT_MESSAGE}
+      >
+        <Text>Schedule tasks</Text>
+      </DisabledItemTooltip>
     </MenuItem>
   );
 };

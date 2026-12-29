@@ -34,6 +34,22 @@ describe("RestartPatch", () => {
     vi.mocked(toast.success).mockClear();
   });
 
+  it("is disabled when the project is disabled", () => {
+    const { Component } = RenderFakeToastContext(
+      <MockedProvider mocks={[getUserSettingsMock]}>
+        <RestartPatch
+          isMergeQueuePatch={false}
+          isProjectDisabled
+          patchId={patchId}
+          refetchQueries={refetchQueries}
+        />
+      </MockedProvider>,
+    );
+    renderWithRouterMatch(<Component />);
+
+    expect(screen.getByRole("button", { name: "Restart" })).toBeDisabled();
+  });
+
   it("opens and dismisses the menu by keyboard", async () => {
     const user = userEvent.setup();
     const { Component } = RenderFakeToastContext(

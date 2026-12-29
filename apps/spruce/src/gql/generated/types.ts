@@ -5657,6 +5657,8 @@ export type PatchesPagePatchesFragment = {
     projectMetadata?: {
       __typename?: "Project";
       id: string;
+      enabled?: boolean | null;
+      hidden?: boolean | null;
       identifier: string;
       owner: string;
       repo: string;
@@ -10464,6 +10466,8 @@ export type ProjectPatchesQuery = {
         projectMetadata?: {
           __typename?: "Project";
           id: string;
+          enabled?: boolean | null;
+          hidden?: boolean | null;
           identifier: string;
           owner: string;
           repo: string;
@@ -11957,6 +11961,8 @@ export type TaskHistoryQuery = {
         projectMetadata?: {
           __typename?: "Project";
           id: string;
+          enabled?: boolean | null;
+          hidden?: boolean | null;
           owner: string;
           repo: string;
         } | null;
@@ -12052,6 +12058,7 @@ export type TaskOverviewPopupQuery = {
     execution: number;
     finishTime?: Date | null;
     priority?: number | null;
+    requester: string;
     status: string;
     timeTaken?: number | null;
     annotation?: {
@@ -12084,6 +12091,12 @@ export type TaskOverviewPopupQuery = {
       __typename?: "TaskEndDetail";
       description?: string | null;
       failingCommand?: string | null;
+    } | null;
+    project?: {
+      __typename?: "Project";
+      id: string;
+      enabled?: boolean | null;
+      hidden?: boolean | null;
     } | null;
     stepbackInfo?: {
       __typename?: "StepbackInfo";
@@ -12497,6 +12510,7 @@ export type TaskQuery = {
       __typename?: "Project";
       id: string;
       enabled?: boolean | null;
+      hidden?: boolean | null;
       identifier: string;
       owner: string;
       repo: string;
@@ -12681,6 +12695,8 @@ export type UserPatchesQuery = {
         projectMetadata?: {
           __typename?: "Project";
           id: string;
+          enabled?: boolean | null;
+          hidden?: boolean | null;
           identifier: string;
           owner: string;
           repo: string;
@@ -13189,6 +13205,7 @@ export type VersionQuery = {
       id: string;
       branch: string;
       enabled?: boolean | null;
+      hidden?: boolean | null;
       identifier: string;
       owner: string;
       repo: string;

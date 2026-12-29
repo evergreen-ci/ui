@@ -59,7 +59,13 @@ const buildVariantsMock = {
   },
 };
 
-const renderMenu = (otherMenu?: React.ReactNode) => {
+const renderMenu = ({
+  isProjectDisabled = false,
+  otherMenu,
+}: {
+  isProjectDisabled?: boolean;
+  otherMenu?: React.ReactNode;
+} = {}) => {
   const { Component } = RenderFakeToastContext(
     <MockedProvider
       mocks={[unscheduleMock, buildVariantsMock, buildVariantsMock]}
@@ -70,6 +76,7 @@ const renderMenu = (otherMenu?: React.ReactNode) => {
           hasVersion
           isMergeQueuePatch={false}
           isPatchHidden={false}
+          isProjectDisabled={isProjectDisabled}
           patchId="patch_id"
         />
       </>
@@ -89,16 +96,41 @@ const openUnschedulePopconfirm = async (
 };
 
 describe("patch card dropdown menu", () => {
+  it("disables actions that run tasks when the project is disabled", async () => {
+    const user = userEvent.setup();
+    renderMenu({ isProjectDisabled: true });
+    await user.click(screen.getByTestId("patch-card-dropdown"));
+
+    expect(await screen.findByTestId("reconfigure-link")).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    expect(screen.getByTestId("schedule-patch")).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    expect(screen.getByTestId("restart-version")).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    expect(screen.getByTestId("unschedule-patch")).not.toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+  });
+
   it("anchors the popconfirm to the selected item when another menu uses the same item ID", async () => {
     const user = userEvent.setup();
     using popover = vi.spyOn(PatchActionPopovers, "UnscheduleTasksPopover");
-    renderMenu(
-      <div hidden role="menu">
-        <div data-key="unschedule" role="menuitem">
-          Unschedule another patch
+    renderMenu({
+      otherMenu: (
+        <div hidden role="menu">
+          <div data-key="unschedule" role="menuitem">
+            Unschedule another patch
+          </div>
         </div>
-      </div>,
-    );
+      ),
+    });
     await user.click(screen.getByTestId("patch-card-dropdown"));
     const selectedItem = await screen.findByTestId("unschedule-patch");
 

@@ -13,6 +13,8 @@ export const PATCHES_PAGE_PATCHES = gql`
       invalidatedByUpstream
       projectMetadata {
         id
+        enabled
+        hidden
         identifier
         owner
         repo

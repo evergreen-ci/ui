@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import {
   ButtonDropdown,
+  DisabledItemTooltip,
   DropdownItem,
   usePopconfirmMenuItemProps,
 } from "components/ButtonDropdown";
@@ -24,6 +25,11 @@ import {
 import SetPriority from "components/SetPriority";
 import { PageButtonRow } from "components/styles";
 import { Requester } from "constants/requesters";
+import { VersionQuery } from "gql/generated/types";
+import {
+  DISABLED_PROJECT_MESSAGE,
+  isProjectDisabled,
+} from "utils/disabledProject";
 
 type VersionPopconfirm =
   | "disable"
@@ -34,6 +40,7 @@ type VersionPopconfirm =
 interface ActionButtonProps {
   activeTaskIds: string[];
   isPatch: boolean;
+  project: NonNullable<VersionQuery["version"]>["projectMetadata"];
   requester: string;
   versionId: string;
 }
@@ -41,6 +48,7 @@ interface ActionButtonProps {
 export const ActionButtons: React.FC<ActionButtonProps> = ({
   activeTaskIds,
   isPatch,
+  project,
   requester,
   versionId,
 }) => {
@@ -80,11 +88,15 @@ export const ActionButtons: React.FC<ActionButtonProps> = ({
   const isMergeQueuePatch = requester === Requester.GitHubMergeQueue;
   const isGitHubPR = requester === Requester.GitHubPR;
   const canRefreshGitHubStatuses = isMergeQueuePatch || isGitHubPR;
+  const isVersionProjectDisabled = isProjectDisabled(project, requester);
+  // Base tasks aren't GitHub PR tasks, even when this version is.
+  const areBaseTasksDisabled = isProjectDisabled(project);
 
   const dropdownItems = [
     <LinkToReconfigurePage
       key="reconfigure"
       disabled={!isPatch || isMergeQueuePatch}
+      isProjectDisabled={isVersionProjectDisabled}
       patchId={versionId}
     />,
     <DropdownItem
@@ -108,10 +120,15 @@ export const ActionButtons: React.FC<ActionButtonProps> = ({
     <DropdownItem
       key="schedule-undispatched-base-tasks"
       ref={scheduleBaseTasksItemRef}
-      isDisabled={!isPatch || schedulingBaseTasks}
+      isDisabled={!isPatch || schedulingBaseTasks || areBaseTasksDisabled}
       {...getItemProps("scheduleBaseTasks")}
     >
-      Schedule failing base tasks
+      <DisabledItemTooltip
+        isDisabled={areBaseTasksDisabled}
+        message={DISABLED_PROJECT_MESSAGE}
+      >
+        Schedule failing base tasks
+      </DisabledItemTooltip>
     </DropdownItem>,
     <DropdownItem
       key="priority"
@@ -136,11 +153,18 @@ export const ActionButtons: React.FC<ActionButtonProps> = ({
 
   return (
     <PageButtonRow>
-      <ModifyTasks versionId={versionId} />
-      <ScheduleTasks versionId={versionId} />
+      <ModifyTasks
+        isProjectDisabled={isVersionProjectDisabled}
+        versionId={versionId}
+      />
+      <ScheduleTasks
+        isProjectDisabled={isVersionProjectDisabled}
+        versionId={versionId}
+      />
       <RestartPatch
         disabled={isMergeQueuePatch}
         isMergeQueuePatch={isMergeQueuePatch}
+        isProjectDisabled={isVersionProjectDisabled}
         patchId={versionId}
         refetchQueries={["VersionTasks"]}
       />

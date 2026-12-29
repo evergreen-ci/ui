@@ -14,6 +14,10 @@ import {
   TaskQuery,
 } from "gql/generated/types";
 import { RESTART_TASK } from "gql/mutations";
+import {
+  DISABLED_PROJECT_MESSAGE,
+  isProjectDisabled,
+} from "utils/disabledProject";
 
 interface Props {
   isDisplayTask: boolean;
@@ -21,7 +25,13 @@ interface Props {
 }
 
 export const RestartButton: React.FC<Props> = ({ isDisplayTask, task }) => {
-  const { canRestart, executionTasksFull, id: taskId, requester } = task || {};
+  const {
+    canRestart,
+    executionTasksFull,
+    id: taskId,
+    project,
+    requester,
+  } = task || {};
 
   const allExecutionTasksSucceeded =
     executionTasksFull?.every(
@@ -61,11 +71,15 @@ export const RestartButton: React.FC<Props> = ({ isDisplayTask, task }) => {
 
   const isMergeQueuePatch = requester === Requester.GitHubMergeQueue;
   const isMenuButton = isDisplayTask && !allExecutionTasksSucceeded;
-  const disabled = !canRestart || isMergeQueuePatch;
+  const isTaskProjectDisabled = isProjectDisabled(project, requester);
+  const disabled = !canRestart || isMergeQueuePatch || isTaskProjectDisabled;
 
-  const message = isMergeQueuePatch
-    ? "GitHub merge queue tasks cannot be restarted."
-    : "This task is not restartable.";
+  let message = "This task is not restartable.";
+  if (isMergeQueuePatch) {
+    message = "GitHub merge queue tasks cannot be restarted.";
+  } else if (isTaskProjectDisabled) {
+    message = DISABLED_PROJECT_MESSAGE;
+  }
 
   return (
     <DisabledButtonTooltip isDisabled={disabled} reason={message}>
