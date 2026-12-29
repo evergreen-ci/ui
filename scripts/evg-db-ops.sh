@@ -10,7 +10,7 @@ AMBOY_DB_NAME="amboy_local"
 AMBOY_URI="mongodb://localhost:27017/$AMBOY_DB_NAME"
 AMBOY_DUMP_FOLDER="$DUMP_ROOT/$AMBOY_DB_NAME"
 
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+RUNTIME_ENVIRONMENTS_SCRIPT_PATH="$(dirname "${BASH_SOURCE[0]}")/add-runtime-environments-creds.js"
 
 # Function to clean up temporary dump files.
 clean_up() {
@@ -20,27 +20,27 @@ clean_up() {
 
 # Function to reseed databases with smoke test data.
 reseed_databases() {
-    (
-        if ! schema_path=$(readlink -- sdlschema) || ! cd -- "$(dirname -- "$schema_path")"; then
-            echo "Unable to find Evergreen directory from the sdlschema symlink"
-            exit 1
-        fi
+    # Change the current directory sdlschema symlink.
+    if ! cd -- "$(dirname -- "$(readlink -- "sdlschema")")"; then
+        echo "Unable to find Evergreen directory from the sdlschema symlink"
+        exit 1
+    fi
 
-        fixture_dir=$(mktemp -d) || exit 1
-        trap 'rm -rf -- "$fixture_dir"' EXIT
-        cp -R ../testdata/local/. "$fixture_dir" &&
-            node "$SCRIPT_DIR/refresh-volume-fixtures.mjs" "$fixture_dir/volumes.json" &&
-            ../bin/load-smoke-data -path "$fixture_dir" -dbName "$EVERGREEN_DB_NAME" -amboyDBName "$AMBOY_DB_NAME"
-    ) || return 1
+    # Load test data into the database.
+    ../bin/load-smoke-data -path ../testdata/local -dbName "$EVERGREEN_DB_NAME" -amboyDBName "$AMBOY_DB_NAME"
+
+    cd -
 
     # Load credentials for the Image Visibility API.
     echo "Adding runtime environments credentials..."
     if [ "$CI" != 'true' ]; then
-        mongosh "$EVERGREEN_DB_NAME" --quiet "$SCRIPT_DIR/add-runtime-environments-creds.js"
+        mongosh $EVERGREEN_DB_NAME --quiet $RUNTIME_ENVIRONMENTS_SCRIPT_PATH
     else
-        ../../evergreen/mongosh/mongosh "$EVERGREEN_DB_NAME" --quiet "$SCRIPT_DIR/add-runtime-environments-creds.js"
+        ../../evergreen/mongosh/mongosh $EVERGREEN_DB_NAME --quiet $RUNTIME_ENVIRONMENTS_SCRIPT_PATH
     fi
     echo "Finished adding runtime environments credentials."
+
+    cd - || exit
 }
 
 # Helper function for dumping DBs.
@@ -63,7 +63,8 @@ dump_databases() {
 
 # Function to reseed the databases and then create dumps.
 reseed_and_dump_databases() {
-    reseed_databases && dump_databases
+    reseed_databases
+    dump_databases
 }
 
 # Function to restore database from a dump.
