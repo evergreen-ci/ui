@@ -56,12 +56,17 @@ test.describe("Slack notification banner", () => {
       slackUsername,
     );
     await expect(
-      page.locator('input[name="Patch finish"][data-label="Slack"]'),
+      page
+        .getByRole("radiogroup", { name: "Patch finish", exact: true })
+        .getByRole("radio", { name: "Slack", exact: true }),
     ).toBeChecked();
     await expect(
-      page.locator(
-        'input[name="Patch first task failure"][data-label="Slack"]',
-      ),
+      page
+        .getByRole("radiogroup", {
+          name: "Patch first task failure",
+          exact: true,
+        })
+        .getByRole("radio", { name: "Slack", exact: true }),
     ).toBeChecked();
   });
 });

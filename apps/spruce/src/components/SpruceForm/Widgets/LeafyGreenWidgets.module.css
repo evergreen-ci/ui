@@ -16,14 +16,6 @@
   gap: var(--via-space-200);
 }
 
-.labelContainer {
-  margin-bottom: var(--via-space-200);
-}
-
-.inlineLabelContainer {
-  margin-bottom: 0;
-}
-
 .textInput p {
   /* Fixes positioning of "Optional" label */
   margin: 0;
@@ -43,16 +35,35 @@
   margin-bottom: var(--via-space-400);
 }
 
-.radioGroupInline.radioGroupInline {
-  display: flex;
-  flex-direction: row;
-  gap: var(--via-space-800);
+.radioLabelContainer {
+  margin-bottom: var(--via-space-200);
 }
 
-.radioBox.radioBox {
-  line-height: 1.25;
+.radioLabelContainerInline {
+  margin-bottom: 0;
 }
 
-.radioBoxGroup.radioBoxGroup {
-  flex-wrap: wrap;
+.radioBoxDescription {
+  color: var(--via-color-text-secondary);
+}
+
+.radioLabelContainer[data-disabled] > * {
+  color: var(--via-color-text-read-only);
+}
+
+.radioBoxGroup.radioBoxGroup div:has(> label) {
+  grid-template-columns: repeat(auto-fill, minmax(0, 170px));
+}
+
+.radioBoxGroup.radioBoxGroup [slot="indicator"] {
+  display: none;
+}
+
+.radioBox {
+  justify-content: center;
+}
+
+.radioBox[data-selected][data-disabled] {
+  box-shadow: inset 0 0 0 var(--via-border-width-050)
+    var(--via-color-border-primary);
 }
