@@ -1,6 +1,6 @@
-import { Badge } from "@leafygreen-ui/badge";
-import { Skeleton } from "@leafygreen-ui/skeleton-loader";
-import { Disclaimer } from "@leafygreen-ui/typography";
+import { Badge, BadgeVariant } from "@via-ds/components/badge";
+import { Skeleton, SkeletonWrapper } from "@via-ds/components/skeleton";
+import { Disclaimer } from "@via-ds/components/typography";
 import { StyledLink } from "@evg-ui/lib/components/styles";
 import { isValidHttpUrl } from "@evg-ui/lib/utils/url";
 import { useAnnotationAnalytics } from "analytics";
@@ -71,7 +71,14 @@ const AnnotationTicketRow: React.FC<AnnotationTicketRowProps> = ({
       {loading ? (
         <>
           {jiraLink}
-          <Skeleton data-testid="loading-annotation-ticket" />
+          <Skeleton isLoading>
+            <SkeletonWrapper>
+              <div
+                className={styles.skeletonLine}
+                data-testid="loading-annotation-ticket"
+              />
+            </SkeletonWrapper>
+          </Skeleton>
         </>
       ) : (
         <>
@@ -80,7 +87,7 @@ const AnnotationTicketRow: React.FC<AnnotationTicketRowProps> = ({
             <Badge
               className={styles.badge}
               data-testid={`${issueKey}-badge`}
-              variant="lightgray"
+              variant={BadgeVariant.Status}
             >
               {/* @ts-expect-error: FIXME. This comment was added by an automated script. */}
               {status.name}
@@ -90,7 +97,7 @@ const AnnotationTicketRow: React.FC<AnnotationTicketRowProps> = ({
             <Badge
               className={styles.badge}
               data-testid={`${issueKey}-confidence-badge`}
-              variant="blue"
+              variant={BadgeVariant.Info}
             >
               {roundDecimal(toPercent(confidenceScore), 2)}% Confident in
               suggestion

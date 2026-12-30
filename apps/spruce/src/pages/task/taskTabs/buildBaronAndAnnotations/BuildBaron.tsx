@@ -1,6 +1,7 @@
 import { Suspense, useState } from "react";
 import { useQuery } from "@apollo/client/react";
-import { ParagraphSkeleton } from "@leafygreen-ui/skeleton-loader";
+import { Skeleton } from "@via-ds/components/skeleton";
+import { Body } from "@via-ds/components/typography";
 import { useErrorToast } from "@evg-ui/lib/hooks";
 import {
   BuildBaronQuery,
@@ -24,6 +25,14 @@ interface Props {
   ticketSearchProjects: string[];
   userCanModify: boolean;
 }
+
+const BuildBaronSkeleton: React.FC = () => (
+  <Skeleton isLoading>
+    <Body>Loading Build Baron information</Body>
+    <Body>Loading Build Baron information</Body>
+    <Body>Loading Build Baron information</Body>
+  </Skeleton>
+);
 
 const BuildBaron: React.FC<Props> = ({
   execution,
@@ -53,7 +62,7 @@ const BuildBaron: React.FC<Props> = ({
   const createdTickets = data?.task?.buildBaronCreatedTickets ?? [];
   const isLoading = !data && loading;
   if (isLoading) {
-    return <ParagraphSkeleton />;
+    return <BuildBaronSkeleton />;
   }
 
   return (
@@ -101,7 +110,7 @@ const BuildBaron: React.FC<Props> = ({
         userCanModify={userCanModify}
       />
       {!!ticketSearchProjects.length && (
-        <Suspense fallback={<ParagraphSkeleton />}>
+        <Suspense fallback={<BuildBaronSkeleton />}>
           <JiraIssueTable execution={execution} taskId={taskId} />
         </Suspense>
       )}

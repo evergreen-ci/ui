@@ -1,8 +1,6 @@
 import { useMutation } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { Variant } from "@leafygreen-ui/button";
+import { ButtonVariant } from "@via-ds/components/button";
 import Popconfirm from "@evg-ui/lib/components/Popconfirm";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useAnnotationAnalytics } from "analytics";
 import { PlusButton } from "components/Buttons";
@@ -11,6 +9,7 @@ import {
   BuildBaronCreateTicketMutationVariables,
 } from "gql/generated/types";
 import { FILE_JIRA_TICKET } from "gql/mutations";
+import styles from "./FileTicketButton.module.css";
 
 interface FileTicketProps {
   taskId: string;
@@ -55,7 +54,7 @@ const FileTicketButton: React.FC<FileTicketProps> = ({
   };
 
   return (
-    <Container>
+    <div className={styles.container}>
       <Popconfirm
         confirmDisabled={loadingFileJiraTicket}
         data-testid="file-ticket-popconfirm"
@@ -64,7 +63,7 @@ const FileTicketButton: React.FC<FileTicketProps> = ({
         trigger={
           <PlusButton
             data-testid="file-ticket-button"
-            variant={Variant.Primary}
+            variant={ButtonVariant.Primary}
           >
             {called ? "File another ticket" : "File failure ticket"}
           </PlusButton>
@@ -73,12 +72,8 @@ const FileTicketButton: React.FC<FileTicketProps> = ({
         Do you want to create a failure ticket for this task in the{" "}
         {ticketCreateProject} project on Jira?
       </Popconfirm>
-    </Container>
+    </div>
   );
 };
-
-const Container = styled.div`
-  margin-bottom: ${size.m};
-`;
 
 export default FileTicketButton;

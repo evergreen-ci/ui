@@ -1,7 +1,6 @@
-import styled from "@emotion/styled";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { IssueLink } from "gql/generated/types";
 import AnnotationTicketRow from "../AnnotationTicketsList/AnnotationTicketRow";
+import styles from "./AnnotationCreatedTickets.module.css";
 
 interface AnnotationCreatedTicketProps {
   tickets: IssueLink[];
@@ -11,7 +10,7 @@ const AnnotationCreatedTickets: React.FC<AnnotationCreatedTicketProps> = ({
   tickets,
 }) =>
   tickets.length > 0 ? (
-    <TicketContainer>
+    <div className={styles.ticketContainer}>
       {tickets.map(({ confidenceScore, issueKey, jiraTicket, url }) => (
         <AnnotationTicketRow
           key={issueKey}
@@ -24,13 +23,7 @@ const AnnotationCreatedTickets: React.FC<AnnotationCreatedTicketProps> = ({
           url={url}
         />
       ))}
-    </TicketContainer>
+    </div>
   ) : null;
-
-const TicketContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${size.s};
-`;
 
 export default AnnotationCreatedTickets;

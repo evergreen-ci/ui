@@ -1,10 +1,10 @@
-import { Button, Size } from "@leafygreen-ui/button";
-import { Tooltip } from "@leafygreen-ui/tooltip";
-import { Side } from "@via-ds/components/types";
+import { Button } from "@via-ds/components/button";
 import { Icon, IconProps } from "@evg-ui/lib/components/Icon";
 import Popconfirm from "@evg-ui/lib/components/Popconfirm";
+import { DisabledButtonTooltip } from "components/DisabledButtonTooltip";
 
 interface AnnotationTicketActionProps {
+  "aria-label": string;
   confirmMessage: string;
   "data-testid": string;
   iconGlyph: IconProps["glyph"];
@@ -13,6 +13,7 @@ interface AnnotationTicketActionProps {
 }
 
 export const AnnotationTicketAction: React.FC<AnnotationTicketActionProps> = ({
+  "aria-label": ariaLabel,
   confirmMessage,
   "data-testid": dataTestId,
   iconGlyph,
@@ -22,28 +23,27 @@ export const AnnotationTicketAction: React.FC<AnnotationTicketActionProps> = ({
   userCanModify ? (
     <Popconfirm
       onConfirm={onConfirm}
-      side={Side.Right}
+      side="right"
       trigger={
-        <Button
-          data-testid={dataTestId}
-          leftGlyph={<Icon glyph={iconGlyph} />}
-          size={Size.Small}
-        />
+        <Button aria-label={ariaLabel} data-testid={dataTestId} size="small">
+          <Icon glyph={iconGlyph} />
+        </Button>
       }
     >
       {confirmMessage}
     </Popconfirm>
   ) : (
-    <Tooltip
-      trigger={
-        <Button
-          data-testid={dataTestId}
-          disabled
-          leftGlyph={<Icon glyph={iconGlyph} />}
-          size={Size.Small}
-        />
-      }
+    <DisabledButtonTooltip
+      isDisabled
+      reason="You are not authorized to edit failure details."
     >
-      You are not authorized to edit failure details.
-    </Tooltip>
+      <Button
+        aria-label={ariaLabel}
+        data-testid={dataTestId}
+        isDisabled
+        size="small"
+      >
+        <Icon glyph={iconGlyph} />
+      </Button>
+    </DisabledButtonTooltip>
   );

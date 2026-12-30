@@ -1,0 +1,15 @@
+.container {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--via-space-200);
+}
+
+.selected {
+  background-color: var(--via-color-neutral-200);
+}
+
+.buttonContainer {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--via-space-200);
+}
