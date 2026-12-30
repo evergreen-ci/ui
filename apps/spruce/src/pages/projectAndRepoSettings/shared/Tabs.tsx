@@ -1,6 +1,5 @@
 import { useEffect, useMemo } from "react";
 import { skipToken, useQuery } from "@apollo/client/react";
-import styled from "@emotion/styled";
 import { Navigate, Route, Routes, useParams } from "react-router-dom";
 import { ProjectSettingsTabRoutes, slugs } from "constants/routes";
 import {
@@ -14,6 +13,7 @@ import useScrollToAnchor from "hooks/useScrollToAnchor";
 import { useProjectSettingsContext } from "./Context";
 import { Header } from "./Header";
 import { NavigationModal } from "./NavigationModal";
+import styles from "./Tabs.module.css";
 import { AppSettingsTab } from "./tabs/GithubAppSettingsTab/AppSettingsTab";
 import { PermissionGroupsTab } from "./tabs/GithubPermissionGroupsTab/PermissionGroupsTab";
 import {
@@ -104,7 +104,7 @@ export const ProjectSettingsTabs: React.FC<Props> = ({
   }, [setInitialData, tabData]);
 
   return (
-    <Container>
+    <div className={styles.container}>
       <NavigationModal />
       <Header
         id={projectId || repoId}
@@ -399,7 +399,7 @@ export const ProjectSettingsTabs: React.FC<Props> = ({
           path="*"
         />
       </Routes>
-    </Container>
+    </div>
   );
 };
 
@@ -421,8 +421,3 @@ const getTabData = (
     }),
     {} as TabDataProps,
   );
-
-const Container = styled.div`
-  min-width: 600px;
-  width: 60%;
-`;
