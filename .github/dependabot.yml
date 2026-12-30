@@ -13,6 +13,8 @@ updates:
     versioning-strategy: increase
     commit-message:
       prefix: "CHORE(NPM) - "
+    cooldown:
+      default-days: 14
     groups:
       ai:
         applies-to: version-updates
