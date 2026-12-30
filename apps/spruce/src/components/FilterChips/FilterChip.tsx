@@ -1,9 +1,11 @@
+import { Chip, ChipVariant, TruncationLocation } from "@via-ds/components/chip";
 import {
-  Chip,
-  Variant as ChipVariant,
-  TruncationLocation,
-} from "@leafygreen-ui/chip";
+  Tooltip,
+  TooltipRoot,
+  TooltipTrigger,
+} from "@via-ds/components/tooltip";
 import { Icon, type IconProps } from "@evg-ui/lib/components/Icon";
+import styles from "./index.module.css";
 
 interface FilterChipType {
   key: string;
@@ -13,28 +15,62 @@ interface FilterChipType {
 }
 interface FilterChipProps {
   chip: FilterChipType;
-  glyph?: IconProps["glyph"];
-  onClose: () => void;
+  id: string;
   showValueOnly: boolean;
   truncateChipLength: number;
 }
 
 const FilterChip: React.FC<FilterChipProps> = ({
   chip,
-  onClose,
+  id,
   showValueOnly,
   truncateChipLength,
-}) => (
-  <Chip
-    chipCharacterLimit={truncateChipLength}
-    chipTruncationLocation={TruncationLocation.Middle}
-    data-testid="filter-chip"
-    glyph={chip?.glyph ? <Icon glyph={chip.glyph} /> : undefined}
-    label={showValueOnly ? chip.value : `${chip.title}: ${chip.value}`}
-    onDismiss={onClose}
-    variant={ChipVariant.Gray}
-  />
-);
+}) => {
+  const label = showValueOnly ? chip.value : `${chip.title}: ${chip.value}`;
+  const truncateComposedLabel = chip.glyph && label.length > truncateChipLength;
+  const half = Math.max(0, truncateChipLength - 3) / 2;
+  const shortLabel = `${label.substring(0, half).trim()}…${label
+    .substring(label.length - half)
+    .trim()}`;
+
+  return (
+    <Chip
+      chipCharacterLimit={truncateChipLength}
+      chipTruncationLocation={TruncationLocation.Middle}
+      className={styles.chip}
+      data-testid="filter-chip"
+      id={id}
+      textValue={label}
+      variant={ChipVariant.Gray}
+    >
+      {chip.glyph ? (
+        <>
+          <Icon aria-hidden="true" glyph={chip.glyph} />
+          {truncateComposedLabel ? (
+            <TooltipRoot align="center" side="bottom">
+              <TooltipTrigger>
+                <span
+                  aria-label={label}
+                  className={styles.label}
+                  role="group"
+                  // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Focus reveals the full chip label.
+                  tabIndex={0}
+                >
+                  {shortLabel}
+                </span>
+              </TooltipTrigger>
+              <Tooltip>{label}</Tooltip>
+            </TooltipRoot>
+          ) : (
+            label
+          )}
+        </>
+      ) : (
+        label
+      )}
+    </Chip>
+  );
+};
 
 export default FilterChip;
 export type { FilterChipType };

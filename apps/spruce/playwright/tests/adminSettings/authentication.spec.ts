@@ -33,12 +33,12 @@ test.describe("authentication", () => {
     await okta.getByLabel("User Group").fill("test-users");
     await okta.getByLabel("Expire After (Mins)").clear();
     await okta.getByLabel("Expire After (Mins)").fill("480");
-    await okta.getByLabel("Scopes").fill("openid");
-    await okta.getByLabel("Scopes").press("Enter");
-    await okta.getByLabel("Scopes").fill("profile");
-    await okta.getByLabel("Scopes").press("Enter");
-    await okta.getByLabel("Scopes").fill("email");
-    await okta.getByLabel("Scopes").press("Enter");
+    await okta.getByLabel("Scopes", { exact: true }).fill("openid");
+    await okta.getByLabel("Scopes", { exact: true }).press("Enter");
+    await okta.getByLabel("Scopes", { exact: true }).fill("profile");
+    await okta.getByLabel("Scopes", { exact: true }).press("Enter");
+    await okta.getByLabel("Scopes", { exact: true }).fill("email");
+    await okta.getByLabel("Scopes", { exact: true }).press("Enter");
 
     // GitHub section.
     const github = page.getByTestId("github");
@@ -54,10 +54,10 @@ test.describe("authentication", () => {
     await github.getByLabel("Default Repository").fill("test-repo");
     await github.getByLabel("Organization").clear();
     await github.getByLabel("Organization").fill("test-org");
-    await github.getByLabel("Users").fill("testuser1");
-    await github.getByLabel("Users").press("Enter");
-    await github.getByLabel("Users").fill("testuser2");
-    await github.getByLabel("Users").press("Enter");
+    await github.getByLabel("Users", { exact: true }).fill("testuser1");
+    await github.getByLabel("Users", { exact: true }).press("Enter");
+    await github.getByLabel("Users", { exact: true }).fill("testuser2");
+    await github.getByLabel("Users", { exact: true }).press("Enter");
 
     // Naive section.
     const naive = page.getByTestId("naive");

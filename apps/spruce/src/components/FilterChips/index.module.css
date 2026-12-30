@@ -3,8 +3,24 @@
   gap: var(--via-space-200);
   flex-wrap: wrap;
 
-  /* height of 1 row of chips, to avoid layout shift (equal to height of XSmall button) */
-  min-height: 22px;
+  min-height: 24px;
+  align-items: center;
+}
 
-  overflow: hidden;
+.chip {
+  max-inline-size: 100%;
+}
+
+/* Let Via's inner wrapper wrap the label so the remove button stays in view. */
+.chip > [role="gridcell"] > span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.chip [slot="remove"] {
+  flex-shrink: 0;
+}
+
+.label:focus-visible {
+  outline: var(--via-border-width-050) solid var(--via-color-border-focus);
 }

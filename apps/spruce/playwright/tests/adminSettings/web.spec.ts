@@ -45,10 +45,13 @@ test.describe("web", () => {
       .fill("100000");
     await gqlComplexity.getByLabel("Cumulative Complexity Burst").clear();
     await gqlComplexity.getByLabel("Cumulative Complexity Burst").fill("10000");
-    await page.getByTestId("elevated-user-ids").fill("user1");
-    await page.getByTestId("elevated-user-ids").press("Enter");
-    await page.getByTestId("elevated-user-ids").fill("user2");
-    await page.getByTestId("elevated-user-ids").press("Enter");
+    const elevatedUserIds = page
+      .getByTestId("elevated-user-ids")
+      .getByRole("textbox");
+    await elevatedUserIds.fill("user1");
+    await elevatedUserIds.press("Enter");
+    await elevatedUserIds.fill("user2");
+    await elevatedUserIds.press("Enter");
 
     // UI section.
     const uiSection = page.getByTestId("ui-settings");
@@ -58,13 +61,13 @@ test.describe("web", () => {
     // Disabled GraphQL Queries section.
     const disabledGQLQueriesSection = page.getByTestId("disabled-gql-queries");
     await disabledGQLQueriesSection
-      .getByLabel("Disabled GraphQL Queries")
+      .getByLabel("Disabled GraphQL Queries", { exact: true })
       .clear();
     await disabledGQLQueriesSection
-      .getByLabel("Disabled GraphQL Queries")
+      .getByLabel("Disabled GraphQL Queries", { exact: true })
       .fill("query1");
     await disabledGQLQueriesSection
-      .getByLabel("Disabled GraphQL Queries")
+      .getByLabel("Disabled GraphQL Queries", { exact: true })
       .press("Enter");
 
     await save(page);

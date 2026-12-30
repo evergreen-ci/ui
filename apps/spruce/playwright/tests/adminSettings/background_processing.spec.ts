@@ -23,8 +23,10 @@ test.describe("background processing", () => {
     // Logger section.
     await selectOption(page, "Default Level", "Alert");
 
-    await page.getByLabel("Redact Keys").fill("aNewRedactedKey");
-    await page.getByLabel("Redact Keys").press("Enter");
+    await page
+      .getByLabel("Redact Keys", { exact: true })
+      .fill("aNewRedactedKey");
+    await page.getByLabel("Redact Keys", { exact: true }).press("Enter");
 
     const asyncBufferCheckbox = page.getByRole("checkbox", {
       name: "Use asynchronous buffered logger",

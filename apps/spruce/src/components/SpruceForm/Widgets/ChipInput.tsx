@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { TextInput } from "@leafygreen-ui/text-input";
 import { labelValue } from "@rjsf/utils";
+import { TextField } from "@via-ds/components/text-field";
 import { CharKey } from "@evg-ui/lib/constants/keys";
 import { cx } from "@evg-ui/lib/utils/css";
 import { PlusButton } from "components/Buttons";
@@ -44,24 +44,25 @@ export const ChipInput: React.FC<SpruceWidgetProps> = ({
       className={cx(styles.chipLayout, elementWrapperClassName)}
       css={elementWrapperCSS}
     >
-      <div className={styles.inputWrapper}>
-        <TextInput
-          className={styles.textInput}
-          data-testid={dataTestId}
-          description={description}
-          disabled={isDisabled}
-          label={widgetLabel}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => e.key === CharKey.Enter && text && handleAdd()}
-          value={text}
-        />
+      <TextField
+        aria-label={widgetLabel ? undefined : label}
+        className={styles.textInput}
+        data-testid={dataTestId}
+        description={description}
+        isDisabled={isDisabled}
+        label={widgetLabel}
+        onChange={setText}
+        onKeyDown={(e) => e.key === CharKey.Enter && text && handleAdd()}
+        value={text}
+      >
         <PlusButton
-          aria-label="Add"
+          aria-label={`Add ${label}`}
           isDisabled={isDisabled || text.trim().length === 0}
           onPress={handleAdd}
-          variant="primary"
+          slot="trailing"
+          variant="tertiary"
         />
-      </div>
+      </TextField>
       {chips.length > 0 && (
         <FilterChips
           chips={chips}
