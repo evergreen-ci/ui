@@ -1,0 +1,13 @@
+.paramsContainer {
+  margin-inline-start: var(--via-space-600);
+  width: 70%;
+}
+
+.existingParamsContainer {
+  width: 70%;
+}
+
+.badge {
+  margin-block: var(--via-space-400);
+  margin-inline-end: var(--via-space-400);
+}

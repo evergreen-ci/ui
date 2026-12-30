@@ -334,7 +334,7 @@ describe("configureTasks", () => {
       expect(screen.getByText("ubuntu2204-large")).toBeInTheDocument();
       const checkbox = screen.getByLabelText("e2e_test");
       expect(checkbox).toBeInTheDocument();
-      expect(checkbox).toHaveAttribute("aria-disabled", "true");
+      expect(checkbox).toBeDisabled();
     });
     it("should automatically select all tasks for an alias if the alias is selected", () => {
       const selectedBuildVariants = ["parsley"];

@@ -1,7 +1,6 @@
-import { Checkbox } from "@leafygreen-ui/checkbox";
-import { Body } from "@leafygreen-ui/typography";
+import { Checkbox, Text } from "@via-ds/components";
 import { VariantTask } from "gql/generated/types";
-import { TaskLayoutGrid } from "../styles";
+import styles from "../index.module.css";
 import { CheckboxState } from "../types";
 
 interface DisabledVariantTasksListProps {
@@ -18,18 +17,19 @@ const DisabledVariantTasksList: React.FC<DisabledVariantTasksListProps> = ({
   <>
     {variantTasks.map(({ name, tasks }) => (
       <div key={`variant_${name}`}>
-        <Body>{name}</Body>
-        <TaskLayoutGrid>
+        <Text>{name}</Text>
+        <div className={styles.taskGrid}>
           {tasks.map((taskName) => (
             <Checkbox
               key={`${name}-${taskName}`}
-              checked={status === CheckboxState.Checked}
               data-testid={dataTestId}
-              disabled
-              label={taskName}
-            />
+              isDisabled
+              isSelected={status === CheckboxState.Checked}
+            >
+              <span className={styles.readOnlyTaskName}>{taskName}</span>
+            </Checkbox>
           ))}
-        </TaskLayoutGrid>
+        </div>
       </div>
     ))}
   </>

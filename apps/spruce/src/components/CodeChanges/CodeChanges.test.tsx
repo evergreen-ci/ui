@@ -3,6 +3,7 @@ import {
   MockedProvider,
   renderWithRouterMatch,
   screen,
+  userEvent,
   waitFor,
 } from "@evg-ui/lib/test_utils";
 import { ApolloMock } from "@evg-ui/lib/test_utils/types";
@@ -14,8 +15,10 @@ import {
 import { CODE_CHANGES } from "gql/queries";
 import { CodeChanges } from ".";
 
+const { sendEvent } = vi.hoisted(() => ({ sendEvent: vi.fn() }));
+
 vi.mock("analytics", () => ({
-  useVersionAnalytics: () => ({ sendEvent: vi.fn() }),
+  useVersionAnalytics: () => ({ sendEvent }),
 }));
 
 vi.mock("constants/routes", () => ({
@@ -94,6 +97,31 @@ describe("CodeChanges", () => {
       "href",
       `/version/${patchId}/diff?patch_number=0`,
     );
+
+    const user = userEvent.setup();
+    const clickDiffLink = async (link: HTMLElement) => {
+      link.addEventListener("click", (event) => event.preventDefault());
+      await user.click(link);
+    };
+    await clickDiffLink(htmlButton);
+    await clickDiffLink(screen.getByTestId("raw-diff-btn"));
+    await clickDiffLink(screen.getByTestId("file-link"));
+    expect(sendEvent).toHaveBeenNthCalledWith(1, {
+      name: "Clicked code changes diff link",
+      "diff.format": "html",
+      "diff.type": "patch",
+    });
+    expect(sendEvent).toHaveBeenNthCalledWith(2, {
+      name: "Clicked code changes diff link",
+      "diff.format": "raw",
+      "diff.type": "patch",
+    });
+    expect(sendEvent).toHaveBeenNthCalledWith(3, {
+      name: "Clicked code changes diff link",
+      "diff.format": "html",
+      "diff.type": "file",
+    });
+    expect(sendEvent).toHaveBeenCalledTimes(3);
   });
 
   it("passes correct index to getVersionDiffRoute for multiple modules", async () => {

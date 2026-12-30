@@ -36,10 +36,14 @@ export const InvalidTaskRegex: CustomStoryObj<typeof ConfigurePatchCore> = {
       name: /Select all tasks/,
     });
     const tasks = canvas.getByTestId("configurePatch-tasks");
-    const positions = () =>
-      [search, checkbox, tasks].map(
-        (element) => element.getBoundingClientRect().top,
+    const panel = canvas.getByRole("tabpanel", { name: "Configure" });
+    const positions = () => {
+      const panelTop = panel.getBoundingClientRect().top;
+      return [search, checkbox, tasks].map(
+        (element) => element.getBoundingClientRect().top - panelTop,
       );
+    };
+    await search.ownerDocument.fonts.ready;
     const initial = positions();
 
     await userEvent.type(search, "(");

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useReducer } from "react";
-import styled from "@emotion/styled";
-import { inactiveElementStyle } from "components/styles";
+import { cx } from "@evg-ui/lib/utils/css";
 import { array } from "utils";
 import BuildVariantCard from "./BuildVariantCard";
+import styles from "./index.module.css";
 import { buttonPressedReducer } from "./state";
 import { MenuItemProps } from "./types";
 
@@ -46,8 +46,7 @@ export const ConfigureBuildVariants: React.FC<Props> = ({
     window.addEventListener("keydown", keyDownCb);
     window.addEventListener("keyup", keyUpCb);
     return () => {
-      // @ts-expect-error: FIXME. This comment was added by an automated script.
-      window.removeEventListener("keyDown", keyDownCb);
+      window.removeEventListener("keydown", keyDownCb);
       window.removeEventListener("keyup", keyUpCb);
     };
   }, [keyUpCb, keyDownCb]);
@@ -88,46 +87,34 @@ export const ConfigureBuildVariants: React.FC<Props> = ({
       }
     };
   return (
-    <DisableWrapper
+    <div
+      className={cx(
+        disabled && styles.inactive,
+        state.numButtonsPressed !== 0 && styles.preventTextSelection,
+      )}
       data-testid="build-variant-select-wrapper"
-      disabled={disabled}
+      {...(disabled ? { inert: "" } : {})}
     >
-      <UserSelectWrapper isHotKeyPressed={state.numButtonsPressed !== 0}>
+      <BuildVariantCard
+        data-testid="build-variant-list-item"
+        menuItems={variants}
+        onClick={getClickVariantHandler}
+        searchLabel="Search build variants"
+        selectedMenuItems={selectedBuildVariants}
+        title="Select Build Variants"
+      />
+      {aliases && aliases.length > 0 && (
         <BuildVariantCard
-          data-testid="build-variant-list-item"
-          menuItems={variants}
+          data-testid="trigger-alias-list-item"
+          menuItems={aliases}
           onClick={getClickVariantHandler}
+          searchLabel="Search downstream tasks"
           selectedMenuItems={selectedBuildVariants}
-          title="Select Build Variants"
+          title="Select Downstream Tasks"
         />
-        {/* @ts-expect-error: FIXME. This comment was added by an automated script. */}
-        {aliases?.length > 0 && (
-          <BuildVariantCard
-            data-testid="trigger-alias-list-item"
-            // @ts-expect-error: FIXME. This comment was added by an automated script.
-            menuItems={aliases}
-            onClick={getClickVariantHandler}
-            selectedMenuItems={selectedBuildVariants}
-            title="Select Downstream Tasks"
-          />
-        )}
-      </UserSelectWrapper>
-    </DisableWrapper>
+      )}
+    </div>
   );
 };
 
 const hotKeys = new Set(["Meta", "Shift", "Control"]);
-
-interface UserSelectWrapperProps {
-  isHotKeyPressed: boolean;
-}
-
-const UserSelectWrapper = styled.span<UserSelectWrapperProps>`
-  ${(props: UserSelectWrapperProps): string =>
-    // @ts-expect-error: FIXME. This comment was added by an automated script.
-    props.isHotKeyPressed && "user-select: none;"}
-`;
-
-const DisableWrapper = styled.div`
-  ${(props: { disabled: boolean }) => props.disabled && inactiveElementStyle}
-`;

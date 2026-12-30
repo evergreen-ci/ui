@@ -1,9 +1,7 @@
-import styled from "@emotion/styled";
-import { Badge } from "@leafygreen-ui/badge";
-import { Body } from "@leafygreen-ui/typography";
-import { size } from "@evg-ui/lib/constants/tokens";
+import { Badge, BadgeVariant, Text } from "@via-ds/components";
 import { EditableTagField } from "components/EditableTagField";
 import { ParameterInput, SchedulePatchMutation } from "gql/generated/types";
+import styles from "./ParametersContent.module.css";
 
 interface Props {
   patchActivated: boolean;
@@ -16,23 +14,25 @@ export const ParametersContent: React.FC<Props> = ({
   patchParameters,
   setPatchParams,
 }) => (
-  <ParamsContainer>
+  <div className={styles.paramsContainer}>
     {patchActivated ? (
       <>
-        <Body data-testid="parameters-disclaimer">
+        <Text data-testid="parameters-disclaimer">
           Parameters cannot be added or modified once a patch is configured.
-        </Body>
+        </Text>
         {patchParameters && (
-          <ExistingParamsContainer>
-            {patchParameters?.map((param) => (
-              <StyledBadge
-                key={`param_${param.key}`}
+          <div className={styles.existingParamsContainer}>
+            {patchParameters.map((param) => (
+              <Badge
+                key={param.key}
+                className={styles.badge}
                 data-testid={`badge-${param.key}`}
+                variant={BadgeVariant.Status}
               >
                 {param.key}: {param.value}
-              </StyledBadge>
+              </Badge>
             ))}
-          </ExistingParamsContainer>
+          </div>
         )}
       </>
     ) : (
@@ -42,19 +42,5 @@ export const ParametersContent: React.FC<Props> = ({
         onChange={setPatchParams}
       />
     )}
-  </ParamsContainer>
+  </div>
 );
-
-const StyledBadge = styled(Badge)`
-  margin-right: ${size.s};
-  margin-top: ${size.s};
-  margin-bottom: ${size.s};
-`;
-export const ParamsContainer = styled.div`
-  margin-left: ${size.m};
-  width: 70%;
-`;
-
-export const ExistingParamsContainer = styled.div`
-  width: 70%;
-`;
