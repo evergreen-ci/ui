@@ -36,6 +36,11 @@ export const TaskBlocked = buildStory(TaskEventType.TaskBlocked, {
   blockedOn: "blocking-task-id",
 });
 
+export const TaskBlockedLongId = buildStory(TaskEventType.TaskBlocked, {
+  blockedOn:
+    "mongodb_mongo_master_enterprise_rhel_80_64_bit_dynamic_all_feature_flags_required_jsCore_txns_large_txns_format_patch_0123456789abcdef0123456789abcdef01234567_26_05_29_12_00_00",
+});
+
 export const TaskFinished = buildStory(TaskEventType.TaskFinished, {
   status: "success",
 });

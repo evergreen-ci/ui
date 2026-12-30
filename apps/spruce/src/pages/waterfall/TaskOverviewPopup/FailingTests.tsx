@@ -1,7 +1,6 @@
 import { useQuery } from "@apollo/client/react";
 import { Skeleton } from "@via-ds/components/skeleton";
-import { Text } from "@via-ds/components/typography";
-import { StyledRouterLink } from "@evg-ui/lib/components/styles";
+import { Link, Text } from "@via-ds/components/typography";
 import { TestStatus } from "@evg-ui/lib/types/test";
 import { getTaskRoute } from "constants/routes";
 import { TaskTestsQuery, TaskTestsQueryVariables } from "gql/generated/types";
@@ -62,11 +61,9 @@ export const FailingTests: React.FC<FailingTestsProps> = ({
         ))}
       </ul>
       {filteredTestCount && filteredTestCount > FAILING_TEST_LIMIT ? (
-        <StyledRouterLink
-          to={getTaskRoute(taskId, { execution, tab: TaskTab.Tests })}
-        >
+        <Link href={getTaskRoute(taskId, { execution, tab: TaskTab.Tests })}>
           View all {filteredTestCount} failing tests
-        </StyledRouterLink>
+        </Link>
       ) : null}
     </div>
   );

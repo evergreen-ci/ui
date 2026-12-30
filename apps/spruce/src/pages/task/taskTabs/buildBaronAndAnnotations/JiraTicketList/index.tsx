@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import { Badge } from "@leafygreen-ui/badge";
 import { Disclaimer } from "@leafygreen-ui/typography";
-import { StyledLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components/typography";
 import { trimStringFromMiddle } from "@evg-ui/lib/utils/string";
 import { useAnnotationAnalytics } from "analytics";
 import { getJiraTicketUrl } from "constants/externalResources";
@@ -33,15 +33,20 @@ const JiraTicketList: React.FC<{
             className={styles.container}
             data-testid="jira-ticket-row"
           >
-            <StyledLink
+            <Link
+              aria-label={`${key}: ${summary}`}
               className={styles.jiraSummaryLink}
               data-testid={key}
               href={url}
-              onClick={handleClick}
-              title={summary}
+              linkStyle="internal"
+              onPress={handleClick}
+              rel="noopener noreferrer"
+              target="_blank"
             >
-              {key}: {trimStringFromMiddle(summary, 80)}
-            </StyledLink>
+              <span title={summary}>
+                {key}: {trimStringFromMiddle(summary, 80)}
+              </span>
+            </Link>
 
             <Badge data-testid={`${key}-badge`} variant="lightgray">
               {status.name}

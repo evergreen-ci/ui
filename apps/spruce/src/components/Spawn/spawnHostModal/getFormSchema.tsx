@@ -1,7 +1,7 @@
 import { Banner, Variant } from "@leafygreen-ui/banner";
 import { Button } from "@leafygreen-ui/button";
 import { InlineCode } from "@leafygreen-ui/typography";
-import { StyledLink, StyledRouterLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components/typography";
 import { shortenGithash } from "@evg-ui/lib/utils/string";
 import { GetFormSchema } from "components/SpruceForm/types";
 import widgets from "components/SpruceForm/Widgets";
@@ -424,14 +424,13 @@ export const getFormSchema = ({
           "ui:customLabel": (
             <>
               Spawn host in{" "}
-              <StyledLink
+              <Link
                 className={styles.debugModeLink}
-                hideExternalIcon={false}
                 href={debugSpawnHostsDocumentationUrl}
                 target="_blank"
               >
                 Debug Mode
-              </StyledLink>
+              </Link>
             </>
           ),
           "ui:description":
@@ -484,11 +483,12 @@ export const getFormSchema = ({
             <>
               This script is not guaranteed to run or succeed upon host startup.
               Consider opting into{" "}
-              <StyledRouterLink
-                to={getPreferencesRoute(PreferencesTabRoutes.Notifications)}
+              <Link
+                href={getPreferencesRoute(PreferencesTabRoutes.Notifications)}
+                isStandalone={false}
               >
                 “Spawn host outcome” notifications
-              </StyledRouterLink>{" "}
+              </Link>{" "}
               to monitor the state of setup scripts. If further investigation is
               required, details can be found in the host&apos;s logs.
             </>,

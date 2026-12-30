@@ -1,4 +1,4 @@
-import { StyledRouterLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components/typography";
 import { useVersionAnalytics } from "analytics";
 import { GithubCommitLink } from "components/GithubCommitLink";
 import { MetadataItem, MetadataSection } from "components/MetadataCard";
@@ -47,15 +47,11 @@ export const UpstreamProjectSection: React.FC<UpstreamProjectSectionProps> = ({
   return (
     <MetadataSection title="Triggered By">
       <MetadataItem label="Project">
-        <StyledRouterLink to={getWaterfallRoute(project, { revision })}>
-          {project}
-        </StyledRouterLink>
+        <Link href={getWaterfallRoute(project, { revision })}>{project}</Link>
       </MetadataItem>
       {isTaskTrigger && (
         <MetadataItem label="Task">
-          <StyledRouterLink to={triggerLink}>
-            {task.displayName}
-          </StyledRouterLink>
+          <Link href={triggerLink}>{task.displayName}</Link>
         </MetadataItem>
       )}
       {isBuildTrigger && (

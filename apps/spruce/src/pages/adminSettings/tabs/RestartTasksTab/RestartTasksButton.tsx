@@ -11,9 +11,9 @@ import {
   ProgressCircleSize,
 } from "@via-ds/components/progress-circle";
 import { Content, Footer, Header } from "@via-ds/components/structure";
-import { Description, Text } from "@via-ds/components/typography";
+import { Description, Link, Text } from "@via-ds/components/typography";
 import { toZonedTime } from "date-fns-tz";
-import { StyledRouterLink, WordBreak } from "@evg-ui/lib/components/styles";
+import { WordBreak } from "@evg-ui/lib/components/styles";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { getTaskRoute } from "constants/routes";
 import { utcTimeZone } from "constants/time";
@@ -103,9 +103,9 @@ const RestartTasksDrawer: React.FC<RestartTasksDrawerProps> = ({
                   <ul className={styles.taskList}>
                     {tasksToRestart.map((t) => (
                       <li key={t.id}>
-                        <StyledRouterLink to={getTaskRoute(t.id)}>
+                        <Link href={getTaskRoute(t.id)}>
                           <WordBreak>{t.id}</WordBreak>
-                        </StyledRouterLink>
+                        </Link>
                       </li>
                     ))}
                   </ul>

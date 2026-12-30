@@ -1,5 +1,5 @@
 import { useQuery } from "@apollo/client/react";
-import { StyledRouterLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components/typography";
 import { MetadataItem } from "components/MetadataCard";
 import { getTaskRoute } from "constants/routes";
 import {
@@ -26,9 +26,7 @@ export const CompletedBy: React.FC<CompletedByProps> = ({ completedBy }) => {
   return (
     <MetadataItem data-testid="task-metadata-completed-by" label="Completed by">
       <span className={styles.displayName} title={displayName}>
-        <StyledRouterLink to={getTaskRoute(completedBy)}>
-          {displayName}
-        </StyledRouterLink>
+        <Link href={getTaskRoute(completedBy)}>{displayName}</Link>
       </span>
     </MetadataItem>
   );

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CustomMeta, CustomStoryObj } from "@evg-ui/lib/test_utils/types";
+import { getSpruceConfigMock } from "gql/mocks/getSpruceConfig";
 import VariantHistoryRow from "pages/variantHistory/VariantHistoryRow";
 import HistoryTable from "./HistoryTable";
 import { mainlineCommitData } from "./testData";
@@ -9,6 +10,9 @@ const { HistoryTableProvider, useHistoryTable } = context;
 
 export default {
   component: HistoryTable,
+  parameters: {
+    apolloClient: { mocks: [getSpruceConfigMock] },
+  },
 } satisfies CustomMeta<typeof HistoryTable>;
 
 export const VariantHistoryTable: CustomStoryObj<typeof HistoryTable> = {

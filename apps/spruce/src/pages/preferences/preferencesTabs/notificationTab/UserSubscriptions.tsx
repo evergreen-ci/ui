@@ -99,7 +99,7 @@ const SubscriptionsTable: React.FC<{
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 
-  const columns = useMemo(() => getColumns(jiraHost ?? ""), [jiraHost]);
+  const columns = useMemo(() => getColumns(jiraHost), [jiraHost]);
 
   const table = useTable<GeneralSubscription>({
     columns,
@@ -180,7 +180,9 @@ const SubscriptionsTable: React.FC<{
   );
 };
 
-const getColumns = (jiraHost: string): ViaColumnDef<GeneralSubscription>[] => [
+const getColumns = (
+  jiraHost: string | null | undefined,
+): ViaColumnDef<GeneralSubscription>[] => [
   {
     accessorKey: "resourceType",
     id: "resourceType",
@@ -217,7 +219,7 @@ const getColumns = (jiraHost: string): ViaColumnDef<GeneralSubscription>[] => [
       );
 
       return route ? (
-        <ShortenedRouterLink to={route}>{selectorId}</ShortenedRouterLink>
+        <ShortenedRouterLink href={route}>{selectorId}</ShortenedRouterLink>
       ) : (
         selectorId
       );

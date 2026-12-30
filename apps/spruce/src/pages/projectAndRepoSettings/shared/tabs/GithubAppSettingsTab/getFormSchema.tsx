@@ -1,6 +1,6 @@
 import { css } from "@emotion/react";
 import styled from "@emotion/styled";
-import { StyledLink, StyledRouterLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components/typography";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { GetFormSchema } from "components/SpruceForm";
 import {
@@ -163,18 +163,25 @@ export const getFormSchema = ({
           permissions of the Github app by default. Adding further restrictions
           will strengthen the security of your application. You can add
           restrictions either at the{" "}
-          <StyledLink href={githubTokenPermissionRestrictionsUrl}>
+          <Link
+            href={githubTokenPermissionRestrictionsUrl}
+            isStandalone={false}
+            linkStyle="internal"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
             command level
-          </StyledLink>{" "}
+          </Link>{" "}
           or on this page using permission groups. Visit the{" "}
-          <StyledRouterLink
-            to={getProjectSettingsRoute(
+          <Link
+            href={getProjectSettingsRoute(
               identifier,
               ProjectSettingsTabRoutes.GithubPermissionGroups,
             )}
+            isStandalone={false}
           >
             GitHub Permission Groups tab
-          </StyledRouterLink>{" "}
+          </Link>{" "}
           to define permission groups.
         </StyledDescription>
       ),

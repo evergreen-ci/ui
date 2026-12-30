@@ -1,9 +1,9 @@
 import styled from "@emotion/styled";
 import { FormSkeleton } from "@leafygreen-ui/skeleton-loader";
+import { Link as ViaLink } from "@via-ds/components/typography";
 import List from "@via-ds/icons/List";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { Icon } from "@evg-ui/lib/components/Icon";
-import { StyledRouterLink } from "@evg-ui/lib/components/styles";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { ProjectBanner } from "components/Banners";
 import { ProjectSelect } from "components/ProjectSelect";
@@ -115,10 +115,9 @@ const SharedSettings: React.FC<SharedSettingsProps> = ({
               selectedProjectIdentifier={projectLabel}
             />
             {projectType === ProjectType.AttachedProject && repoId && (
-              <StyledRouterLink
-                arrowAppearance="persist"
+              <ViaLink
                 data-testid="attached-repo-link"
-                to={getRepoSettingsRoute(
+                href={getRepoSettingsRoute(
                   repoId,
                   tab && projectOnlyTabs.has(tab)
                     ? ProjectSettingsTabRoutes.General
@@ -126,7 +125,7 @@ const SharedSettings: React.FC<SharedSettingsProps> = ({
                 )}
               >
                 <strong>Go to repo settings</strong>
-              </StyledRouterLink>
+              </ViaLink>
             )}
             <CreateDuplicateProjectButton
               id={projectData?.projectRef?.id}

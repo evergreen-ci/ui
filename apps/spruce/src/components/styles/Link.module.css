@@ -1,7 +1,7 @@
-.shortened span {
+.shortened {
   display: inline-block;
-  vertical-align: bottom;
-  max-width: var(--shortened-max-width, 200px);
   overflow: hidden;
   text-overflow: ellipsis;
+  vertical-align: bottom;
+  white-space: nowrap;
 }

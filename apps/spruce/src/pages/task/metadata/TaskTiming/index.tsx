@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import styled from "@emotion/styled";
-import { StyledRouterLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components/typography";
 import { useTaskAnalytics } from "analytics";
 import MetadataCard, {
   MetadataCardTitle,
@@ -35,14 +35,14 @@ export const TaskTimingMetadata: React.FC<TaskTimingProps> = ({
   }, [configState]);
 
   const linkProps = (metric: TaskTimingMetric) => ({
-    onClick: () =>
+    onPress: () =>
       sendEvent({
         name: "Clicked task timing link",
         metric,
         only_commits: configState.onlyCommits,
         only_successful: configState.onlySuccessful,
       }),
-    to: getHoneycombTaskTimingURL({
+    href: getHoneycombTaskTimingURL({
       ...configState,
       buildVariant,
       metric,
@@ -64,19 +64,19 @@ export const TaskTimingMetadata: React.FC<TaskTimingProps> = ({
       }
     >
       <MetadataItem label="Total time">
-        <StyledRouterLink {...linkProps(TaskTimingMetric.TotalTime)}>
+        <Link linkStyle="internal" {...linkProps(TaskTimingMetric.TotalTime)}>
           Activated &rarr; Finish
-        </StyledRouterLink>
+        </Link>
       </MetadataItem>
       <MetadataItem label="Wait time">
-        <StyledRouterLink {...linkProps(TaskTimingMetric.WaitTime)}>
+        <Link linkStyle="internal" {...linkProps(TaskTimingMetric.WaitTime)}>
           Activated &rarr; Start
-        </StyledRouterLink>
+        </Link>
       </MetadataItem>
       <MetadataItem label="Run time">
-        <StyledRouterLink {...linkProps(TaskTimingMetric.RunTime)}>
+        <Link linkStyle="internal" {...linkProps(TaskTimingMetric.RunTime)}>
           Start &rarr; Finish
-        </StyledRouterLink>
+        </Link>
       </MetadataItem>
     </MetadataCard>
   );

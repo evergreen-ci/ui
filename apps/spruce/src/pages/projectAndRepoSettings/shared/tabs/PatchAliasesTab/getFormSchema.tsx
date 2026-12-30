@@ -1,5 +1,5 @@
 import { css } from "@emotion/react";
-import { StyledLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components/typography";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { GetFormSchema } from "components/SpruceForm";
 import { AccordionFieldTemplate } from "components/SpruceForm/FieldTemplates";
@@ -309,9 +309,15 @@ const aliasesUiSchema = {
 const RequiredLabelsDescription = (
   <>
     Only start the child patch for pull requests with{" "}
-    <StyledLink href={githubTriggerAliasesDocumentationUrl}>
+    <Link
+      href={githubTriggerAliasesDocumentationUrl}
+      isStandalone={false}
+      linkStyle="internal"
+      rel="noopener noreferrer"
+      target="_blank"
+    >
       at least one of these labels
-    </StyledLink>
+    </Link>
     .
   </>
 );
@@ -322,7 +328,15 @@ const PatchAliasesDescription = (
     times. The result will be their union. All regular expressions must be valid
     Golang regular expressions. Use an alias with the --alias flag passed to the
     CLI patch command. These aliases{" "}
-    <StyledLink href={patchAliasesDocumentationUrl}>may be defined</StyledLink>{" "}
+    <Link
+      href={patchAliasesDocumentationUrl}
+      isStandalone={false}
+      linkStyle="internal"
+      rel="noopener noreferrer"
+      target="_blank"
+    >
+      may be defined
+    </Link>{" "}
     in this project&rsquo;s config YAML instead. The active set of patch aliases
     for the project will be the merged result of aliases defined on this page
     and in the config YAML, with this page taking precedence in the case of

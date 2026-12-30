@@ -1,5 +1,6 @@
+import { Link } from "@via-ds/components/typography";
 import { formatDistanceToNow } from "date-fns";
-import { StyledLink, WordBreak } from "@evg-ui/lib/components/styles";
+import { WordBreak } from "@evg-ui/lib/components/styles";
 import MetadataCard, { MetadataItem } from "components/MetadataCard";
 import { MCI_USER } from "constants/hosts";
 import { getDistroSettingsRoute, getTaskRoute } from "constants/routes";
@@ -58,9 +59,9 @@ export const Metadata: React.FC<{
       <MetadataItem label="Cloud provider">{provider}</MetadataItem>
       {ami && <MetadataItem label="AMI">{ami}</MetadataItem>}
       <MetadataItem label="Distro">
-        <StyledLink data-testid="distro-link" href={distroLink}>
+        <Link data-testid="distro-link" href={distroLink}>
           {distroId}
-        </StyledLink>
+        </Link>
       </MetadataItem>
       {agentRevision && (
         <MetadataItem label="Evergreen agent version">
@@ -70,9 +71,9 @@ export const Metadata: React.FC<{
       {startedBy === MCI_USER && (
         <MetadataItem data-testid="current-running-task" label="Current task">
           {runningTaskName ? (
-            <StyledLink data-testid="running-task-link" href={taskLink}>
+            <Link data-testid="running-task-link" href={taskLink}>
               <WordBreak all>{runningTaskName}</WordBreak>
-            </StyledLink>
+            </Link>
           ) : (
             <i className={styles.emptyValue}>none</i>
           )}

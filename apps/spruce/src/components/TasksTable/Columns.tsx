@@ -5,10 +5,10 @@ import {
   TooltipTrigger,
 } from "@via-ds/components/tooltip";
 import { Align, Side } from "@via-ds/components/types";
+import { Link } from "@via-ds/components/typography";
 import pluralize from "pluralize";
 import TaskStatusBadge from "@evg-ui/lib/components/Badge/TaskStatusBadge";
 import IconWithTooltip from "@evg-ui/lib/components/IconWithTooltip";
-import { StyledRouterLink } from "@evg-ui/lib/components/styles";
 import { ViaColumnDef } from "@evg-ui/lib/components/Table";
 import { TreeDataEntry } from "@evg-ui/lib/components/TreeSelect";
 import { TaskStatus } from "@evg-ui/lib/types/task";
@@ -244,11 +244,9 @@ export const getColumnsTemplate = ({
     }) => {
       const variant = getValue() as string;
       return project?.identifier ? (
-        <StyledRouterLink
-          to={getVariantHistoryRoute(project.identifier, buildVariant)}
-        >
+        <Link href={getVariantHistoryRoute(project.identifier, buildVariant)}>
           {variant}
-        </StyledRouterLink>
+        </Link>
       ) : (
         variant
       );
@@ -271,11 +269,12 @@ export const getColumnsTemplate = ({
           <span>
             Mark unsuccessful tasks as reviewed. This is saved only on this
             machine and can be turned off in{" "}
-            <StyledRouterLink
-              to={getPreferencesRoute(PreferencesTabRoutes.UISettings)}
+            <Link
+              href={getPreferencesRoute(PreferencesTabRoutes.UISettings)}
+              isStandalone={false}
             >
               UI Settings
-            </StyledRouterLink>
+            </Link>
             .
           </span>
         </InfoSprinkle>

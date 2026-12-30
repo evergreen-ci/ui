@@ -1,7 +1,7 @@
 import { css } from "@emotion/react";
 import styled from "@emotion/styled";
 import { Description } from "@leafygreen-ui/typography";
-import { StyledLink, StyledRouterLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components/typography";
 import { size } from "@evg-ui/lib/constants/tokens";
 import { GetFormSchema } from "components/SpruceForm";
 import { FieldRow } from "components/SpruceForm/FieldTemplates";
@@ -116,23 +116,21 @@ export const getFormSchema = ({
             Create permission groups containing a set of permissions for
             generated tokens. Permission groups can be applied to one or more
             requester types in the{" "}
-            <StyledRouterLink
-              to={getProjectSettingsRoute(
+            <Link
+              href={getProjectSettingsRoute(
                 identifier,
                 ProjectSettingsTabRoutes.GithubAppSettings,
               )}
+              isStandalone={false}
             >
               GitHub App Settings tab
-            </StyledRouterLink>
+            </Link>
             . When assigned to a requester type, the generated token will only
             have the permissions that are defined on this page.
           </StyledDescription>
-          <StyledLink
-            hideExternalIcon={false}
-            href={githubPermissionsDocumentationUrl}
-          >
+          <Link href={githubPermissionsDocumentationUrl}>
             Learn more about GitHub permissions
-          </StyledLink>
+          </Link>
         </>
       ),
       "ui:orderable": false,

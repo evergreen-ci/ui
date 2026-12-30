@@ -28,6 +28,9 @@ const taskId =
   "spruce_ubuntu1604_e2e_test_e0ece5ad52ad01630bdf29f55b9382a26d6256b3_20_08_26_19_20_41";
 const execution = 0;
 
+const longTicketSummary =
+  "A task fails to find its generated configuration when the previous execution stopped before saving the configuration file";
+
 const buildBaronSuggestionsQuery: BuildBaronSuggestionsQuery = {
   task: {
     __typename: "Task",
@@ -42,7 +45,7 @@ const buildBaronSuggestionsQuery: BuildBaronSuggestionsQuery = {
           key: "EVG-12345",
           fields: {
             __typename: "TicketFields",
-            summary: "This is a random Jira ticket title 1",
+            summary: longTicketSummary,
             assigneeDisplayName: null,
             resolutionName: "Declined",
             created: "2020-09-23T15:31:33.000+0000",
@@ -173,7 +176,11 @@ describe("buildBaronContent", () => {
     });
 
     expect(screen.getByTestId("EVG-1000")).toBeInTheDocument();
-    expect(screen.getByTestId("EVG-12345")).toBeInTheDocument();
+    const ticketLink = screen.getByRole("link", {
+      name: `EVG-12345: ${longTicketSummary}`,
+    });
+    expect(ticketLink).toHaveTextContent("…");
+    expect(ticketLink).not.toHaveTextContent(longTicketSummary);
     expect(screen.getByTestId("EVG-12346")).toBeInTheDocument();
     expect(screen.getByTestId("EVG-12347")).toBeInTheDocument();
 

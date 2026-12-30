@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@via-ds/components/button";
+import { Link } from "@via-ds/components/typography";
 import Pin from "@via-ds/icons/Pin";
-import { StyledLink } from "@evg-ui/lib/components/styles";
 import { cx } from "@evg-ui/lib/utils/css";
 import { useWaterfallAnalytics } from "analytics";
 import { SQUARE_WITH_BORDER } from "components/TaskBox";
@@ -146,13 +146,13 @@ const BuildRowInner: React.FC<Props> = ({
         >
           <Pin />
         </Button>
-        <StyledLink
+        <Link
           data-testid="build-variant-link"
           href={getVariantHistoryRoute(projectIdentifier, build.id)}
-          onClick={handleVariantClick}
+          onPress={handleVariantClick}
         >
           {displayName}
-        </StyledLink>
+        </Link>
       </div>
       <VisibilityContainer
         className={styles.buildGroup}

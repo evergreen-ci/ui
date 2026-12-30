@@ -1,4 +1,4 @@
-import { StyledRouterLink } from "@evg-ui/lib/components/styles";
+import { Link } from "@via-ds/components/typography";
 import { MetadataItem } from "components/MetadataCard";
 import { getTaskRoute, getVersionRoute } from "constants/routes";
 import { AbortInfo } from "gql/generated/types";
@@ -17,23 +17,23 @@ export const AbortMessage: React.FC<AbortInfo> = ({
       {taskID && buildVariantDisplayName && taskDisplayName && (
         <span>
           because of failing task{" "}
-          <StyledRouterLink
+          <Link
             data-testid="abort-message-failing-task"
-            to={getTaskRoute(taskID)}
+            href={getTaskRoute(taskID)}
           >
             {`${buildVariantDisplayName}: ${taskDisplayName}`}
-          </StyledRouterLink>
+          </Link>
         </span>
       )}
       {newVersion && (
         <span>
           because of a new version{" "}
-          <StyledRouterLink
+          <Link
             data-testid="abort-message-new-version"
-            to={getVersionRoute(newVersion)}
+            href={getVersionRoute(newVersion)}
           >
             {newVersion}
-          </StyledRouterLink>
+          </Link>
         </span>
       )}
       {prClosed && <span>because the GitHub PR was closed</span>}
