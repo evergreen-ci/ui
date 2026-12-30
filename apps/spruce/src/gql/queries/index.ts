@@ -67,6 +67,7 @@ export { TASK_EVENT_LOGS } from "./task-event-logs";
 export { TASK_FAILURE_DETAILS } from "./task-failure-details";
 export { TASK_FILES } from "./task-files";
 export { TASK_HISTORY } from "./task-history";
+export { TASK_HISTORY_ANNOTATION_ISSUES } from "./task-history-annotation-issues";
 export { TASK_LOGS } from "./task-logs";
 export { TASK_NAMES_FOR_BUILD_VARIANT } from "./task-names-for-build-variant";
 export { TASK_OVERVIEW_POPUP } from "./task-overview-popup";

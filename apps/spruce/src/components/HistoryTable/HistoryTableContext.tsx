@@ -44,6 +44,7 @@ interface HistoryTableState {
   nextPage: () => void;
   onChangeTableWidth: (width: number) => void;
   previousPage: () => void;
+  resetCommits: () => void;
   setHistoryTableFilters: (filters: TestFilter[]) => void;
   setSelectedCommit: (order: number) => void;
   toggleRowExpansion: (rowIndex: number, expanded: boolean) => void;
@@ -128,6 +129,8 @@ const HistoryTableProvider: React.FC<HistoryTableProviderProps> = ({
       onChangeTableWidth,
       // @ts-expect-error: FIXME. This comment was added by an automated script.
       previousPage: () => dispatch({ type: "prevPageColumns" }),
+      // @ts-expect-error: FIXME. This comment was added by an automated script.
+      resetCommits: () => dispatch({ type: "resetCommits" }),
       setSelectedCommit: (order: number) =>
         // @ts-expect-error: FIXME. This comment was added by an automated script.
         dispatch({ type: "setSelectedCommit", order }),

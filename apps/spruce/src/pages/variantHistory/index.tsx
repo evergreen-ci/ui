@@ -1,14 +1,15 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { skipToken, useQuery } from "@apollo/client/react";
 import { Skeleton } from "@via-ds/components/skeleton";
 import { Body, H2 } from "@via-ds/components/typography";
 import { useParams } from "react-router-dom";
-import { useErrorToast } from "@evg-ui/lib/hooks";
+import { useErrorToast, useQueryParam } from "@evg-ui/lib/hooks";
 import { usePageTitle } from "@evg-ui/lib/hooks/usePageTitle";
 import {
   SentryBreadcrumbTypes,
   leaveBreadcrumb,
 } from "@evg-ui/lib/utils/errorReporting";
+import { toEscapedRegex } from "@evg-ui/lib/utils/string";
 import { useProjectHistoryAnalytics } from "analytics/projectHistory/useProjectHistoryAnalytics";
 import { ProjectBanner } from "components/Banners";
 import FilterChips, { useFilterChipQueryParams } from "components/FilterChips";
@@ -28,7 +29,8 @@ import {
   MainlineCommitsForHistoryQueryVariables,
 } from "gql/generated/types";
 import { MAINLINE_COMMITS_FOR_HISTORY } from "gql/queries";
-import { string } from "utils";
+import { HistoryQueryParams } from "types/history";
+import { array, string } from "utils";
 import ColumnHeaders from "./ColumnHeaders";
 import styles from "./index.module.css";
 import TaskSelector from "./TaskSelector";
@@ -36,6 +38,7 @@ import VariantHistoryRow from "./VariantHistoryRow";
 
 const { HistoryTableProvider } = context;
 const { useJumpToCommit, useTestFilters } = hooks;
+const { toArray } = array;
 const { applyStrictRegex } = string;
 
 const VariantHistoryContents: React.FC = () => {
@@ -45,13 +48,36 @@ const VariantHistoryContents: React.FC = () => {
   } = useParams();
   const { sendEvent } = useProjectHistoryAnalytics({ page: "Variant history" });
   // @ts-expect-error: FIXME. This comment was added by an automated script.
-  const { ingestNewCommits } = useHistoryTable();
+  const { ingestNewCommits, resetCommits } = useHistoryTable();
   usePageTitle(`Variant History | ${projectIdentifier} | ${variantName}`);
   useJumpToCommit();
   useTestFilters();
   const { chips, handleClearAll, handleOnRemove } = useFilterChipQueryParams(
     constants.queryParamsToDisplay,
   );
+  const [selectedTasks] = useQueryParam<string[]>(
+    HistoryQueryParams.VisibleColumns,
+    [],
+  );
+  // Filtering by task on the server collapses commits where none of the selected tasks ran.
+  const taskFilters = useMemo(
+    () =>
+      toArray(selectedTasks)
+        .filter(Boolean)
+        .map((taskName) => applyStrictRegex(toEscapedRegex(taskName))),
+    [selectedTasks],
+  );
+
+  // The URL params are reparsed whenever any param changes, so compare by value.
+  const taskFiltersKey = JSON.stringify(taskFilters);
+  const prevTaskFiltersKeyRef = useRef(taskFiltersKey);
+  useEffect(() => {
+    if (prevTaskFiltersKeyRef.current !== taskFiltersKey) {
+      prevTaskFiltersKeyRef.current = taskFiltersKey;
+      resetCommits();
+    }
+  }, [taskFiltersKey, resetCommits]);
+
   const { data, error, loading, refetch } = useQuery<
     MainlineCommitsForHistoryQuery,
     MainlineCommitsForHistoryQueryVariables
@@ -68,6 +94,7 @@ const VariantHistoryContents: React.FC = () => {
             buildVariantOptions: {
               variants: [applyStrictRegex(variantName)],
               includeBaseTasks: false,
+              tasks: taskFilters,
             },
           },
           notifyOnNetworkStatusChange: true, // This is so that we can show the loading state
@@ -127,6 +154,7 @@ const VariantHistoryContents: React.FC = () => {
           // @ts-expect-error: FIXME. This comment was added by an automated script.
           variants: [applyStrictRegex(variantName)],
           includeBaseTasks: false,
+          tasks: taskFilters,
         },
       });
     }

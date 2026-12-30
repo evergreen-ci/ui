@@ -244,6 +244,7 @@ describe("useMergedHookRender - sanity check", () => {
       nextPage: expect.any(Function),
       onChangeTableWidth: expect.any(Function),
       previousPage: expect.any(Function),
+      resetCommits: expect.any(Function),
       setHistoryTableFilters: expect.any(Function),
       setSelectedCommit: expect.any(Function),
     });

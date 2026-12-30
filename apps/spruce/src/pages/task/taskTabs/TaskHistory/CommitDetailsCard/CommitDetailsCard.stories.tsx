@@ -7,7 +7,7 @@ import { TaskQuery, TestResult } from "gql/generated/types";
 import { taskQuery } from "gql/mocks/taskData";
 import { UpstreamProject } from "gql/mocks/upstreamProject";
 import { TaskHistoryContextProvider } from "../context";
-import { tasks } from "../testData";
+import { getKnownIssuesMock, tasks } from "../testData";
 import CommitDetailsCard from ".";
 
 const TRIGGER_VERSION_ID =
@@ -113,6 +113,19 @@ export const WithLongMessage: CustomStoryObj<TemplateProps> = {
 export const WithTrigger: CustomStoryObj<TemplateProps> = {
   args: {
     isTrigger: true,
+  },
+  render: (args) => <Template {...args} />,
+};
+
+export const WithKnownIssues: CustomStoryObj<TemplateProps> = {
+  args: {
+    execution: tasks[0].execution,
+    status: TaskStatus.KnownIssue,
+  },
+  parameters: {
+    apolloClient: {
+      mocks: [getKnownIssuesMock(tasks[0], ["BF-1234", "BF-5678"])],
+    },
   },
   render: (args) => <Template {...args} />,
 };

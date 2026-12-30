@@ -17,6 +17,7 @@ type Action =
   | { type: "addColumns"; columns: string[] }
   | { type: "nextPageColumns" }
   | { type: "prevPageColumns" }
+  | { type: "resetCommits" }
   | { type: "setColumnLimit"; limit: number }
   | { type: "setHistoryTableFilters"; filters: TestFilter[] }
   | { type: "markSelectedRowVisited" }
@@ -161,6 +162,19 @@ export const reducer = (state: HistoryTableReducerState, action: Action) => {
         visibleColumns: prevPageColumns,
       };
     }
+    case "resetCommits":
+      return {
+        ...state,
+        commitCache: new Map(),
+        commitCount: 10,
+        loadedCommits: [],
+        processedCommits: [],
+        processedCommitCount: 0,
+        // Keep the selected commit so it can be located again in the refetched commits.
+        ...(state.selectedCommit && {
+          selectedCommit: { ...state.selectedCommit, loaded: false },
+        }),
+      };
     case "setColumnLimit":
       return {
         ...state,
