@@ -1,0 +1,8 @@
+.selectAll {
+  margin-block: var(--via-space-400) var(--via-space-200);
+}
+
+.duplicateIcon {
+  display: flex;
+  margin-inline-start: var(--via-space-050);
+}

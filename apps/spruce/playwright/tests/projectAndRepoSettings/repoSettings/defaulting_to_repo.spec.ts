@@ -200,7 +200,7 @@ test.describe("Project Settings when defaulting to repo", () => {
       const variableToPromoteCheckbox = page
         .getByTestId("promote-var-checkbox")
         .first();
-      await clickCheckbox(variableToPromoteCheckbox);
+      await variableToPromoteCheckbox.click();
 
       await page.getByRole("button", { name: "Move 1 variable" }).click();
       await validateToast(

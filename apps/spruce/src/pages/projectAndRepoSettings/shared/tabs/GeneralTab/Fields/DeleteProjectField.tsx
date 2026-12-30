@@ -1,12 +1,15 @@
 import { useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { Button } from "@leafygreen-ui/button";
-import { ConfirmationModal } from "@leafygreen-ui/confirmation-modal";
-import { Description } from "@leafygreen-ui/typography";
 import { Field } from "@rjsf/utils";
+import { Button, ButtonVariant } from "@via-ds/components/button";
+import {
+  AlertDialog,
+  AlertDialogVariant,
+  DialogRoot,
+} from "@via-ds/components/dialog";
+import { Content } from "@via-ds/components/structure";
+import { Body, Description, Text } from "@via-ds/components/typography";
 import { useParams } from "react-router-dom";
-import { size } from "@evg-ui/lib/constants/tokens";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { slugs } from "constants/routes";
 import {
@@ -14,6 +17,7 @@ import {
   DeleteProjectMutationVariables,
 } from "gql/generated/types";
 import { DELETE_PROJECT } from "gql/mutations";
+import styles from "./DeleteProjectField.module.css";
 
 interface ModalProps {
   closeModal: () => void;
@@ -48,22 +52,30 @@ const Modal: React.FC<ModalProps> = ({ closeModal, open, projectId }) => {
   };
 
   return (
-    <ConfirmationModal
-      cancelButtonProps={{
-        onClick: closeModal,
+    <DialogRoot
+      isOpen={open}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          closeModal();
+        }
       }}
-      confirmButtonProps={{
-        children: "Delete",
-        disabled: loading,
-        onClick: onConfirm,
-      }}
-      data-testid="delete-project-modal"
-      open={open}
-      title={`Delete “${identifier}”?`}
-      variant="danger"
     >
-      <p>This action cannot be undone. Please proceed with caution.</p>
-    </ConfirmationModal>
+      <AlertDialog
+        data-testid="delete-project-modal"
+        variant={AlertDialogVariant.Danger}
+      >
+        <Text slot="title">Delete “{identifier}”?</Text>
+        <Content>
+          <Body>
+            This action cannot be undone. Please proceed with caution.
+          </Body>
+        </Content>
+        <Button slot="cancel">Cancel</Button>
+        <Button isDisabled={loading} onPress={onConfirm} slot="action">
+          Delete
+        </Button>
+      </AlertDialog>
+    </DialogRoot>
   );
 };
 
@@ -79,22 +91,19 @@ export const DeleteProjectField: Field = ({ disabled, uiSchema }) => {
         open={open}
         projectId={projectId}
       />
-      <Description>
+      <Description elementType="p">
         Patches and tasks belonging to this project will continue to be viewable
         after deletion.
       </Description>
-      <StyledButton
+      <Button
+        className={styles.deleteButton}
         data-testid="delete-project-button"
-        disabled={disabled}
-        onClick={() => setOpen(true)}
-        variant="danger"
+        isDisabled={disabled}
+        onPress={() => setOpen(true)}
+        variant={ButtonVariant.Danger}
       >
         Delete project
-      </StyledButton>
+      </Button>
     </>
   );
 };
-
-const StyledButton = styled(Button)`
-  margin-top: ${size.xs};
-`;
