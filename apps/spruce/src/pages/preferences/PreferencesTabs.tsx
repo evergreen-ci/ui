@@ -1,12 +1,11 @@
-import styled from "@emotion/styled";
-import { Body, H2 } from "@leafygreen-ui/typography";
+import { Body, H2 } from "@via-ds/components/typography";
 import { Navigate, Route, Routes, useParams } from "react-router-dom";
-import { size } from "@evg-ui/lib/constants/tokens";
 import {
   PreferencesTabRoutes,
   getPreferencesRoute,
   slugs,
 } from "constants/routes";
+import styles from "./PreferencesTabs.module.css";
 import { CliTab } from "./preferencesTabs/CliTab";
 import { NotificationsTab } from "./preferencesTabs/NotificationsTab";
 import { ProfileTab } from "./preferencesTabs/ProfileTab";
@@ -24,56 +23,56 @@ export const PreferencesTabs: React.FC = () => {
   const { subtitle, title } = getTitle(tab);
   return (
     <>
-      <TitleContainer>
+      <div className={styles.titleContainer}>
         <H2 data-testid="preferences-tab-title">{title}</H2>
-        {subtitle && <Subtitle>{subtitle}</Subtitle>}
-      </TitleContainer>
+        {subtitle && <Body className={styles.subtitle}>{subtitle}</Body>}
+      </div>
       <Routes>
         <Route
           element={
-            <Container>
+            <main className={styles.container}>
               <ProfileTab />
-            </Container>
+            </main>
           }
           path={PreferencesTabRoutes.Profile}
         />
         <Route
           element={
-            <WideContainer>
+            <main className={styles.wideContainer}>
               <NotificationsTab />
-            </WideContainer>
+            </main>
           }
           path={PreferencesTabRoutes.Notifications}
         />
         <Route
           element={
-            <Container>
+            <main className={styles.container}>
               <CliTab />
-            </Container>
+            </main>
           }
           path={PreferencesTabRoutes.CLI}
         />
         <Route
           element={
-            <Container>
+            <main className={styles.container}>
               <UISettingsTab />
-            </Container>
+            </main>
           }
           path={PreferencesTabRoutes.UISettings}
         />
         <Route
           element={
-            <Container>
+            <main className={styles.container}>
               <PublicKeysTab />
-            </Container>
+            </main>
           }
           path={PreferencesTabRoutes.PublicKeys}
         />
         <Route
           element={
-            <Container>
+            <main className={styles.container}>
               <SageBotSettingsTab />
-            </Container>
+            </main>
           }
           path={PreferencesTabRoutes.SageBotSettings}
         />
@@ -119,21 +118,3 @@ const getTitle = (
     }[tab] ?? defaultTitle
   );
 };
-
-const Container = styled.main`
-  min-width: 600px;
-  width: 60%;
-`;
-
-const WideContainer = styled.main`
-  min-width: 600px;
-  width: 90%;
-`;
-
-const TitleContainer = styled.div`
-  margin-bottom: 30px;
-`;
-
-const Subtitle = styled(Body)`
-  padding-top: ${size.s};
-`;

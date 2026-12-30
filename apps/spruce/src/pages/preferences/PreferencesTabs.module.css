@@ -1,0 +1,17 @@
+.container {
+  min-width: 600px;
+  width: 60%;
+}
+
+.wideContainer {
+  min-width: 600px;
+  width: 90%;
+}
+
+.titleContainer {
+  margin-bottom: 30px;
+}
+
+.subtitle {
+  padding-top: var(--via-space-400);
+}

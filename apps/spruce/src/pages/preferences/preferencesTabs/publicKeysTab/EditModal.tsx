@@ -1,7 +1,10 @@
 import { useMemo, useState } from "react";
 import { useMutation } from "@apollo/client/react";
-import { ConfirmationModal } from "@leafygreen-ui/confirmation-modal";
 import { RJSFValidationError } from "@rjsf/utils";
+import { Button } from "@via-ds/components/button";
+import { Dialog, DialogRoot } from "@via-ds/components/dialog";
+import { Content, Footer, Header } from "@via-ds/components/structure";
+import { Text } from "@via-ds/components/typography";
 import { diff } from "deep-object-diff";
 import { useToastContext } from "@evg-ui/lib/context/toast";
 import { usePreferencesAnalytics } from "analytics";
@@ -106,30 +109,44 @@ export const EditModal: React.FC<EditModalProps> = ({
   };
 
   return (
-    <ConfirmationModal
-      cancelButtonProps={{
-        onClick: closeModal,
+    <DialogRoot
+      isOpen={visible}
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
+          closeModal();
+        }
       }}
-      confirmButtonProps={{
-        children: "Save",
-        disabled: formErrors.length > 0 || !hasChanges,
-        onClick: onClickSave,
-      }}
-      data-testid="key-edit-modal"
-      open={visible}
-      title={replaceKeyName ? "Update Public Key" : "Add Public Key"}
     >
-      <SpruceForm
-        customValidate={validator(myPublicKeys, replaceKeyName)}
-        formData={formState}
-        onChange={({ errors, formData }) => {
-          setFormState(formData);
-          setFormErrors(errors);
-        }}
-        schema={schema}
-        uiSchema={uiSchema}
-      />
-    </ConfirmationModal>
+      <Dialog data-testid="key-edit-modal">
+        <Header>
+          <Text slot="title">
+            {replaceKeyName ? "Update Public Key" : "Add Public Key"}
+          </Text>
+        </Header>
+        <Content>
+          <SpruceForm
+            customValidate={validator(myPublicKeys, replaceKeyName)}
+            formData={formState}
+            onChange={({ errors, formData }) => {
+              setFormState(formData);
+              setFormErrors(errors);
+            }}
+            schema={schema}
+            uiSchema={uiSchema}
+          />
+        </Content>
+        <Footer>
+          <Button slot="close">Cancel</Button>
+          <Button
+            isDisabled={formErrors.length > 0 || !hasChanges}
+            onPress={onClickSave}
+            variant="primary"
+          >
+            Save
+          </Button>
+        </Footer>
+      </Dialog>
+    </DialogRoot>
   );
 };
 
