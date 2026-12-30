@@ -1,15 +1,14 @@
 import { useQuery } from "@apollo/client/react";
-import styled from "@emotion/styled";
-import { Button as LeafyGreenButton, Variant } from "@leafygreen-ui/button";
-import { CardSkeleton } from "@leafygreen-ui/skeleton-loader";
-import { Subtitle } from "@leafygreen-ui/typography";
+import { Button, ButtonVariant } from "@via-ds/components/button";
 import { CodeBlock, CodeSnippet } from "@via-ds/components/code-block";
 import { CopyButton } from "@via-ds/components/copyable";
-import { size } from "@evg-ui/lib/constants/tokens";
+import { Skeleton } from "@via-ds/components/skeleton";
+import { Body, H4 } from "@via-ds/components/typography";
 import { usePreferencesAnalytics } from "analytics";
 import { SettingsCard } from "components/SettingsCard";
 import { UserConfigQuery, UserConfigQueryVariables } from "gql/generated/types";
 import { USER_CONFIG } from "gql/queries";
+import styles from "./AuthenticationCard.module.css";
 
 export const AuthenticationCard = () => {
   const { data, loading } = useQuery<UserConfigQuery, UserConfigQueryVariables>(
@@ -18,7 +17,16 @@ export const AuthenticationCard = () => {
   const { sendEvent } = usePreferencesAnalytics();
 
   if (loading || !data?.userConfig) {
-    return <CardSkeleton />;
+    return (
+      <Skeleton isLoading>
+        <SettingsCard>
+          <H4>Authentication</H4>
+          <Body>Loading authentication file</Body>
+          <Body>Loading authentication file</Body>
+          <Body>Loading authentication file</Body>
+        </SettingsCard>
+      </Skeleton>
+    );
   }
 
   const authCode = `user: "${data.userConfig.user}"
@@ -32,12 +40,11 @@ oauth:
     do_not_use_browser: false
 `;
 
-  const downloadFile = (e: React.MouseEvent) => {
+  const downloadFile = () => {
     sendEvent({ name: "Clicked download auth file" });
     // This creates a text blob with the contents of `authCode`
     // It then creates a `a` element and generates an objectUrl pointing to the
     // text blob which is used to get the browser to download it as if it were a file
-    e.preventDefault();
     const element = document.createElement("a");
     const file = new Blob([authCode], { type: "text/plain" });
     element.href = URL.createObjectURL(file);
@@ -50,20 +57,16 @@ oauth:
 
   return (
     <SettingsCard>
-      <Subtitle>Authentication</Subtitle>
-      <CodeContainer>
+      <H4>Authentication</H4>
+      <div className={styles.codeContainer}>
         <CodeBlock language="yaml">
           <CodeSnippet>{authCode}</CodeSnippet>
           <CopyButton aria-label="Copy" copyText={authCode} isIconOnly />
         </CodeBlock>
-      </CodeContainer>
-      <LeafyGreenButton onClick={downloadFile} variant={Variant.Primary}>
+      </div>
+      <Button onPress={downloadFile} variant={ButtonVariant.Primary}>
         Download file
-      </LeafyGreenButton>
+      </Button>
     </SettingsCard>
   );
 };
-
-const CodeContainer = styled.div`
-  margin: ${size.m} 0;
-`;

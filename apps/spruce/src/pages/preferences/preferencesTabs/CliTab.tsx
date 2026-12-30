@@ -1,5 +1,5 @@
-import styled from "@emotion/styled";
-import { InlineCode } from "@leafygreen-ui/typography";
+import { InlineCode } from "@via-ds/components/typography";
+import styles from "./CliTab.module.css";
 import {
   AuthenticationCard,
   DownloadCard,
@@ -8,14 +8,10 @@ import {
 } from "./cliTab/index";
 
 export const CliTab = () => (
-  <RelativeContainer>
+  <div className={styles.container}>
     <NodeList list={list} />
-  </RelativeContainer>
+  </div>
 );
-
-const Code = styled(InlineCode)`
-  font-size: inherit;
-`;
 
 const list = [
   {
@@ -26,14 +22,14 @@ const list = [
     title: (
       <>
         Move the command-line client to somewhere in your PATH. On many systems
-        this will be <Code>/usr/local/bin</Code>.
+        this will be <InlineCode>/usr/local/bin</InlineCode>.
       </>
     ),
   },
   {
     title: (
       <>
-        Ensure the client is executable using <Code>chmod +x</Code>.
+        Ensure the client is executable using <InlineCode>chmod +x</InlineCode>.
       </>
     ),
   },
@@ -44,7 +40,8 @@ const list = [
   {
     title: (
       <>
-        Move the authentication file to <Code>~/.evergreen.yml</Code>.
+        Move the authentication file to{" "}
+        <InlineCode>~/.evergreen.yml</InlineCode>.
       </>
     ),
   },
@@ -53,9 +50,3 @@ const list = [
     child: <VerifyCard />,
   },
 ];
-
-const RelativeContainer = styled.div`
-  // This is required for the NodeList component to allow the vertical line to render properly
-  // It has to do with absolute positioning in relation to the nearest relative parent.
-  position: relative;
-`;

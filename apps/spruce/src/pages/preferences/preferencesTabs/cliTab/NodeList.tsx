@@ -1,14 +1,12 @@
-import styled from "@emotion/styled";
-import { palette } from "@leafygreen-ui/palette";
 import { formatZeroIndexForDisplay } from "utils/numbers";
+import styles from "./NodeList.module.css";
 import { Node, NodeType } from "./nodeList/Node";
 
-const { gray } = palette;
 interface NodeListProps {
   list: NodeType[];
 }
 export const NodeList: React.FC<NodeListProps> = ({ list }) => (
-  <NodeContainer>
+  <div className={styles.nodeContainer}>
     {list.map((node, index) => (
       <Node
         key={formatZeroIndexForDisplay(index)}
@@ -17,21 +15,5 @@ export const NodeList: React.FC<NodeListProps> = ({ list }) => (
         title={node.title}
       />
     ))}
-  </NodeContainer>
+  </div>
 );
-
-const NodeContainer = styled.div`
-  :last-child:after {
-      background: ${gray.light2};
-      content: "";
-      left: 28px;
-      position: absolute;
-      top: 0%;
-      height: 90%;
-      width: 1px;
-
-      /* Connecting line should appear under circles */
-      z-index: -1;
-    }
-  }
-`;

@@ -1,0 +1,10 @@
+.nodeContainer:last-child::after {
+  background: var(--via-color-neutral-200);
+  content: "";
+  height: 90%;
+  left: 28px;
+  position: absolute;
+  top: 0;
+  width: 1px;
+  z-index: -1;
+}
