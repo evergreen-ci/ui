@@ -59,14 +59,18 @@ export const downloadObjectAsJson = (data: unknown, filename: string) => {
  * @param url - the URL of the file to download
  * @param filename - the name of the file to save
  * @param onDownloadComplete - a callback that is invoked when the file has been downloaded
+ * @param options - optional request credentials for the fetch
  * @returns - a promise that resolves when the file has been downloaded
  */
 export const downloadFile = async (
   url: string,
   filename = "logs",
   onDownloadComplete?: () => void,
+  options?: Pick<RequestInit, "credentials">,
 ): Promise<void> => {
-  const response = await fetch(url, { credentials: "include" });
+  const response = await fetch(url, {
+    credentials: options?.credentials ?? "include",
+  });
   const supportsFileSystemAccess =
     "showSaveFilePicker" in window &&
     (() => {

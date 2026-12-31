@@ -6,10 +6,14 @@ import {
   LOG_LINE_TOO_LARGE_WARNING,
 } from "constants/errors";
 import { LOG_LINE_SIZE_LIMIT } from "constants/logs";
+import { useLogOrigin } from "hooks/useLogOrigin";
 import { useLogDownloader } from ".";
 
-const API_URL = "/some/endpoint";
+vi.mock("hooks/useLogOrigin", () => ({
+  useLogOrigin: vi.fn(),
+}));
 
+const API_URL = "https://logs.example.com/some/endpoint";
 const textMessage =
   "Fetched a multiline log file\nSome more lines\nAnd some more";
 
@@ -18,10 +22,65 @@ describe("useLogDownloader", () => {
 
   beforeEach(() => {
     global.fetch = mockFetch;
+    vi.mocked(useLogOrigin).mockReturnValue({
+      error: undefined,
+      loading: false,
+      logOrigin: "https://logs.example.com",
+    });
   });
 
   afterEach(() => {
     vi.clearAllMocks();
+  });
+
+  it("waits for config before downloading logs", async () => {
+    RenderFakeToastContext();
+    const logOrigin = "https://logs.example.com";
+    vi.mocked(useLogOrigin).mockReturnValue({
+      error: undefined,
+      loading: true,
+      logOrigin: undefined,
+    });
+    mockFetch.mockResolvedValue(
+      new Response(createReadableStream([textMessage]), { status: 200 }),
+    );
+    const onComplete = vi.fn();
+    const { rerender, result } = renderHook(() =>
+      useLogDownloader({
+        logType: LogTypes.EVERGREEN_TEST_LOGS,
+        onComplete,
+        url: API_URL,
+      }),
+    );
+    expect(result.current.isLoading).toBe(true);
+    expect(mockFetch).not.toHaveBeenCalled();
+
+    vi.mocked(useLogOrigin).mockReturnValue({
+      error: undefined,
+      loading: false,
+      logOrigin,
+    });
+    rerender();
+    await waitFor(() => expect(onComplete).toHaveBeenCalledOnce());
+  });
+
+  it("returns config errors instead of waiting indefinitely", () => {
+    RenderFakeToastContext();
+    vi.mocked(useLogOrigin).mockReturnValue({
+      error: new Error("Config unavailable"),
+      loading: false,
+      logOrigin: undefined,
+    });
+    const { result } = renderHook(() =>
+      useLogDownloader({
+        logType: LogTypes.EVERGREEN_TEST_LOGS,
+        onComplete: vi.fn(),
+        url: API_URL,
+      }),
+    );
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.error).toBe("Config unavailable");
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 
   it("gets a good response from the log source and calls onComplete with log lines", async () => {
@@ -50,6 +109,10 @@ describe("useLogDownloader", () => {
       "Some more lines",
       "And some more",
     ]);
+    expect(mockFetch).toHaveBeenCalledWith(
+      API_URL,
+      expect.objectContaining({ credentials: "include" }),
+    );
   });
   it("gets a bad response from the api and returns an error", async () => {
     const mockFetchPromise = vi

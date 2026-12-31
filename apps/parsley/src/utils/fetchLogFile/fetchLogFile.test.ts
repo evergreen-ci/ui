@@ -28,10 +28,48 @@ describe("fetchLogFile", () => {
     const { result } = await fetchLogFile(url, options);
 
     expect(mockFetch).toHaveBeenCalledWith(url, {
-      credentials: "include",
+      credentials: "omit",
       signal: options.abortController?.signal,
     });
     expect(result).toStrictEqual(["Hello", "World"]);
+  });
+
+  it("includes credentials for the Parsley origin", async () => {
+    const response = new Response(createReadableStream(["Hello"]), {
+      status: 200,
+    });
+    mockFetch.mockResolvedValue(response);
+
+    await fetchLogFile(`${window.location.origin}/test.log`, options);
+
+    expect(mockFetch).toHaveBeenCalledWith(
+      `${window.location.origin}/test.log`,
+      expect.objectContaining({ credentials: "include" }),
+    );
+  });
+
+  it("includes credentials for the configured log URL origin", async () => {
+    const response = new Response(createReadableStream(["Hello"]), {
+      status: 200,
+    });
+    mockFetch.mockResolvedValue(response);
+
+    await fetchLogFile(url, {
+      ...options,
+      logOrigin: "https://example.com",
+    });
+
+    expect(mockFetch).toHaveBeenCalledWith(
+      url,
+      expect.objectContaining({ credentials: "include" }),
+    );
+  });
+
+  it("does not fetch an unsafe URL", async () => {
+    await expect(fetchLogFile("javascript:alert(1)", options)).rejects.toThrow(
+      "Log URL must use HTTP or HTTPS.",
+    );
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 
   it("should throw an error if the network response is not ok", async () => {
