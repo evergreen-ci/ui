@@ -14,17 +14,20 @@ import {
 } from "components/PatchActionPopovers";
 import { ScheduleTasksDrawer } from "components/ScheduleTasksDrawer";
 import { VersionRestartDrawer } from "components/VersionRestartDrawer";
+import { DISABLED_PROJECT_MESSAGE } from "utils/disabledProject";
 
 interface Props {
   hasVersion: boolean;
   isMergeQueuePatch: boolean;
   isPatchHidden: boolean;
+  isProjectDisabled: boolean;
   patchId: string;
 }
 export const DropdownMenu: React.FC<Props> = ({
   hasVersion,
   isMergeQueuePatch,
   isPatchHidden,
+  isProjectDisabled,
   patchId,
 }) => {
   const { sendEvent } = useVersionAnalytics(patchId);
@@ -47,29 +50,38 @@ export const DropdownMenu: React.FC<Props> = ({
     onClose: () => setUnschedulePopconfirmOpen(false),
   });
 
-  const restartDisabled = !hasVersion || isMergeQueuePatch;
-  const restartMessage = isMergeQueuePatch
-    ? "GitHub merge queue patches cannot be restarted."
-    : "This patch cannot be restarted.";
+  const restartDisabled = !hasVersion || isMergeQueuePatch || isProjectDisabled;
+  let restartMessage = "This patch cannot be restarted.";
+  if (isMergeQueuePatch) {
+    restartMessage = "GitHub merge queue patches cannot be restarted.";
+  } else if (isProjectDisabled) {
+    restartMessage = DISABLED_PROJECT_MESSAGE;
+  }
 
   const dropdownItems = [
     <LinkToReconfigurePage
       key="reconfigure"
       disabled={isMergeQueuePatch}
       hasVersion={hasVersion}
+      isProjectDisabled={isProjectDisabled}
       patchId={patchId}
     />,
     <DropdownItem
       key="schedule"
       data-testid="schedule-patch"
-      isDisabled={!hasVersion}
+      isDisabled={!hasVersion || isProjectDisabled}
       onAction={() => {
         sendEvent({ name: "Viewed schedule tasks modal" });
         setScheduleDrawerMounted(true);
         setScheduleDrawerOpen(true);
       }}
     >
-      Schedule
+      <DisabledItemTooltip
+        isDisabled={isProjectDisabled}
+        message={DISABLED_PROJECT_MESSAGE}
+      >
+        Schedule
+      </DisabledItemTooltip>
     </DropdownItem>,
     <DropdownItem
       key="unschedule"

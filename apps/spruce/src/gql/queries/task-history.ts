@@ -42,6 +42,8 @@ export const TASK_HISTORY = gql`
           message
           projectMetadata {
             id
+            enabled
+            hidden
             owner
             repo
           }

@@ -12,6 +12,10 @@ import {
 } from "gql/generated/types";
 import { RESTART_TASK } from "gql/mutations";
 import { LogTypes, TaskTab } from "types/task";
+import {
+  DISABLED_PROJECT_MESSAGE,
+  isProjectDisabled,
+} from "utils/disabledProject";
 import { WaterfallFilterOptions } from "../types";
 import styles from "./ActionButtons.module.css";
 
@@ -34,7 +38,10 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
     displayOnly,
     execution,
     id: taskId,
+    project,
+    requester,
   } = task;
+  const isTaskProjectDisabled = isProjectDisabled(project, requester);
 
   const [restartTask] = useMutation<
     RestartTaskMutation,
@@ -66,13 +73,18 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
 
   return (
     <div className={styles.buttonRow}>
-      <Button
-        isDisabled={!canRestart}
-        onPress={handleRestartClick}
-        size="small"
+      <DisabledButtonTooltip
+        isDisabled={isTaskProjectDisabled}
+        reason={DISABLED_PROJECT_MESSAGE}
       >
-        Restart
-      </Button>
+        <Button
+          isDisabled={!canRestart || isTaskProjectDisabled}
+          onPress={handleRestartClick}
+          size="small"
+        >
+          Restart
+        </Button>
+      </DisabledButtonTooltip>
       <Button onPress={handleFilterClick} size="small">
         Filter
       </Button>

@@ -15,10 +15,14 @@ import { UnscheduleTasks } from "./UnscheduleTasks";
 const MAX_SELECTED_TASKS = 1000;
 
 interface ModifyTasksProps {
+  isProjectDisabled?: boolean;
   versionId: string;
 }
 
-export const ModifyTasks: React.FC<ModifyTasksProps> = ({ versionId }) => {
+export const ModifyTasks: React.FC<ModifyTasksProps> = ({
+  isProjectDisabled = false,
+  versionId,
+}) => {
   const { selectTasks, selectedCount, taskSelection } =
     useTaskSelectionContext();
 
@@ -53,6 +57,7 @@ export const ModifyTasks: React.FC<ModifyTasksProps> = ({ versionId }) => {
           dropdownItems={[
             <ScheduleTasks
               key="schedule-tasks"
+              isProjectDisabled={isProjectDisabled}
               openErrorModal={openErrorModal}
               selectTasks={selectTasks}
               setTaskErrors={setTaskErrors}

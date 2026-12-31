@@ -9,11 +9,13 @@ import {
 } from "@via-ds/components/tooltip";
 import CaretDown from "@via-ds/icons/CaretDown";
 import { VersionRestartDrawer } from "components/VersionRestartDrawer";
+import { DISABLED_PROJECT_MESSAGE } from "utils/disabledProject";
 import { useRestartFailedTasks } from "./useRestartFailedTasks";
 
 interface RestartPatchProps {
   disabled?: boolean;
   isMergeQueuePatch: boolean;
+  isProjectDisabled?: boolean;
   patchId: string;
   refetchQueries: string[];
 }
@@ -21,6 +23,7 @@ interface RestartPatchProps {
 export const RestartPatch: React.FC<RestartPatchProps> = ({
   disabled = false,
   isMergeQueuePatch,
+  isProjectDisabled = false,
   patchId,
   refetchQueries,
 }) => {
@@ -33,17 +36,21 @@ export const RestartPatch: React.FC<RestartPatchProps> = ({
     refetchQueries,
   );
 
-  const message = isMergeQueuePatch
-    ? "GitHub merge queue patches cannot be restarted."
-    : "This patch cannot be restarted.";
+  const isDisabled = disabled || isProjectDisabled;
+  let message = "This patch cannot be restarted.";
+  if (isMergeQueuePatch) {
+    message = "GitHub merge queue patches cannot be restarted.";
+  } else if (isProjectDisabled) {
+    message = DISABLED_PROJECT_MESSAGE;
+  }
 
   return (
     <>
-      <TooltipRoot align="end" isDisabled={!disabled} side="top">
+      <TooltipRoot align="end" isDisabled={!isDisabled} side="top">
         <TooltipTrigger>
           <ButtonGroup
             aria-label="Restart actions"
-            isDisabled={disabled}
+            isDisabled={isDisabled}
             onKeyDownCapture={(event) => {
               if (
                 event.key === "Escape" &&
@@ -53,7 +60,7 @@ export const RestartPatch: React.FC<RestartPatchProps> = ({
                 menuTriggerRef.current?.focus();
               }
             }}
-            tabIndex={disabled ? 0 : undefined}
+            tabIndex={isDisabled ? 0 : undefined}
           >
             <Button
               data-testid="restart-version"

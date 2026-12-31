@@ -5,6 +5,8 @@ import { GroupedTask, TaskHistoryTask } from "./types";
 
 const projectMetadata = {
   id: "evergreen",
+  enabled: true,
+  hidden: false,
   owner: "evergreen-ci",
   repo: "evergreen",
 };

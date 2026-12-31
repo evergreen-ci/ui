@@ -9,6 +9,7 @@ import {
   DropdownItem,
   usePopconfirmMenuItemProps,
 } from "components/ButtonDropdown";
+import { DisabledButtonTooltip } from "components/DisabledButtonTooltip";
 import SetPriority from "components/SetPriority";
 import { PageButtonRow } from "components/styles";
 import {
@@ -31,6 +32,10 @@ import {
   SET_TASK_PRIORITIES,
   UNSCHEDULE_TASKS_BY_IDS,
 } from "gql/mutations";
+import {
+  DISABLED_PROJECT_MESSAGE,
+  isProjectDisabled,
+} from "utils/disabledProject";
 import { getTaskErrorsMessage } from "utils/string";
 import { MarkReviewed } from "./MarkReviewed";
 import { NotifyMeButton } from "./NotifyMeButton";
@@ -58,7 +63,10 @@ export const ActionButtons: React.FC<Props> = ({
     canSetPriority,
     canUnschedule,
     id: taskId,
+    project,
+    requester,
   } = task || {};
+  const isTaskProjectDisabled = isProjectDisabled(project, requester);
 
   const dispatchToast = useToastContext();
 
@@ -240,19 +248,28 @@ export const ActionButtons: React.FC<Props> = ({
     <PageButtonRow>
       <MarkReviewed execution={task.execution} taskId={task.id} />
       {!isExecutionTask && <StepbackMenu task={task} />}
-      <Button
+      <DisabledButtonTooltip
         key="schedule"
-        data-testid="schedule-task"
-        isDisabled={(disabled && !loadingScheduleTask) || !canSchedule}
-        isPending={loadingScheduleTask}
-        onPress={() => {
-          scheduleTask({ variables: { taskIds: [taskId] } });
-          taskAnalytics.sendEvent({ name: "Clicked schedule task button" });
-        }}
-        size="small"
+        isDisabled={isTaskProjectDisabled}
+        reason={DISABLED_PROJECT_MESSAGE}
       >
-        Schedule
-      </Button>
+        <Button
+          data-testid="schedule-task"
+          isDisabled={
+            (disabled && !loadingScheduleTask) ||
+            !canSchedule ||
+            isTaskProjectDisabled
+          }
+          isPending={loadingScheduleTask}
+          onPress={() => {
+            scheduleTask({ variables: { taskIds: [taskId] } });
+            taskAnalytics.sendEvent({ name: "Clicked schedule task button" });
+          }}
+          size="small"
+        >
+          Schedule
+        </Button>
+      </DisabledButtonTooltip>
       <RestartButton isDisplayTask={isDisplayTask} task={task} />
       <NotifyMeButton taskId={taskId} />
       <ButtonDropdown

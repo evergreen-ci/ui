@@ -14,6 +14,10 @@
   color: var(--via-color-text-primary);
 }
 
+.menu a[role="menuitem"][data-disabled] {
+  color: var(--via-color-text-disabled);
+}
+
 /* Preserve Spruce's green menu highlight after Via changed its interaction styles. */
 .menu
   [role="menuitem"]:not([data-disabled]):is(

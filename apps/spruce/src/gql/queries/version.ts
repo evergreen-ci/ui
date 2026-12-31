@@ -90,6 +90,7 @@ export const VERSION = gql`
         id
         branch
         enabled
+        hidden
         identifier
         owner
         repo

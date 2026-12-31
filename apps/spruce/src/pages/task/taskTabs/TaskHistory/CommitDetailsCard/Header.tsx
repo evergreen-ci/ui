@@ -8,6 +8,7 @@ import { useToastContext } from "@evg-ui/lib/context/toast";
 import { useQueryParam } from "@evg-ui/lib/hooks";
 import { TaskStatus } from "@evg-ui/lib/types/task";
 import { useTaskHistoryAnalytics } from "analytics";
+import { DisabledButtonTooltip } from "components/DisabledButtonTooltip";
 import SetPriority from "components/SetPriority";
 import {
   RestartTaskMutation,
@@ -19,6 +20,10 @@ import { RESTART_TASK, SCHEDULE_TASKS_BY_IDS } from "gql/mutations";
 import { NotifyMeButton } from "pages/task/ActionButtons/NotifyMeButton";
 import { NotificationModalSource } from "types/subscription";
 import { RequiredQueryParams } from "types/task";
+import {
+  DISABLED_PROJECT_MESSAGE,
+  isProjectDisabled,
+} from "utils/disabledProject";
 import { getTaskErrorsMessage } from "utils/string";
 import { useTaskHistoryContext } from "../context";
 import { TaskHistoryTask } from "../types";
@@ -50,7 +55,13 @@ export const Header: React.FC<HeaderProps> = ({
     generator,
     id: taskId,
     priority,
+    requester,
+    version,
   } = task;
+  const isTaskProjectDisabled = isProjectDisabled(
+    version?.projectMetadata,
+    requester,
+  );
 
   const [scheduleTask] = useMutation<
     ScheduleTasksByIdsMutation,
@@ -150,37 +161,42 @@ export const Header: React.FC<HeaderProps> = ({
         />
       ) : null}
       <div className={styles.buttonContainer}>
-        {activated ? (
-          <Button
-            data-testid="restart-button"
-            disabled={!canRestart}
-            onClick={() => {
-              sendEvent({
-                name: "Clicked restart task button",
-                "task.id": taskId,
-              });
-              restartTask({ variables: { taskId, failedOnly: false } });
-            }}
-            size={ButtonSize.XSmall}
-          >
-            Restart Task
-          </Button>
-        ) : (
-          <Button
-            data-testid="schedule-button"
-            disabled={!canSchedule}
-            onClick={() => {
-              sendEvent({
-                name: "Clicked schedule task button",
-                "task.id": taskId,
-              });
-              scheduleTask({ variables: { taskIds: [taskId] } });
-            }}
-            size={ButtonSize.XSmall}
-          >
-            Schedule Task
-          </Button>
-        )}
+        <DisabledButtonTooltip
+          isDisabled={isTaskProjectDisabled}
+          reason={DISABLED_PROJECT_MESSAGE}
+        >
+          {activated ? (
+            <Button
+              data-testid="restart-button"
+              disabled={!canRestart || isTaskProjectDisabled}
+              onClick={() => {
+                sendEvent({
+                  name: "Clicked restart task button",
+                  "task.id": taskId,
+                });
+                restartTask({ variables: { taskId, failedOnly: false } });
+              }}
+              size={ButtonSize.XSmall}
+            >
+              Restart Task
+            </Button>
+          ) : (
+            <Button
+              data-testid="schedule-button"
+              disabled={!canSchedule || isTaskProjectDisabled}
+              onClick={() => {
+                sendEvent({
+                  name: "Clicked schedule task button",
+                  "task.id": taskId,
+                });
+                scheduleTask({ variables: { taskIds: [taskId] } });
+              }}
+              size={ButtonSize.XSmall}
+            >
+              Schedule Task
+            </Button>
+          )}
+        </DisabledButtonTooltip>
         <NotifyMeButton
           buttonSize={ButtonSize.XSmall}
           source={NotificationModalSource.TaskHistory}
